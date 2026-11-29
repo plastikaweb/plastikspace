@@ -1,17 +1,16 @@
 import { PocketBaseMembershipStatus } from '@plastik/core/entities';
-import { EcoStoreOrderCycleStatus, ORDER_CYCLE_STATUSES } from './order-cycle';
 import { EcoStorePaymentStatus } from './order';
+import { EcoStoreOrderCycleStatus, ORDER_CYCLE_STATUSES } from './order-cycle';
 import { ecoStatusChipMaps } from './status-chip';
 
 /*
  * The status chips of the eco platform's state machines, one name per state in both apps
- * (design round 25). Icons, colour families and Catalan labels follow the frozen `Eco Admin DS`
+ * (design round 25). Icons, color families and Catalan labels follow the frozen `Eco Admin DS`
  * §06 (round 40.18) and DESIGN-BRIEF §3.4. The order family lives in `order.ts` since AREF-01.
  */
 
 /**
- * The cycle chips. DESIGN-BRIEF §3.4 draws `CLOSED` as an inverse pair («neutral-dark»), which the
- * shared chip has no variant for: it is `neutral` until the Cicles module needs it.
+ * The cycle chips. DESIGN-BRIEF §3.4 draws `CLOSED` as the inverse pair («neutral-dark»).
  */
 export const ORDER_CYCLE_STATUS_CHIPS = ecoStatusChipMaps<EcoStoreOrderCycleStatus>(
   ORDER_CYCLE_STATUSES,
@@ -20,7 +19,7 @@ export const ORDER_CYCLE_STATUS_CHIPS = ecoStatusChipMaps<EcoStoreOrderCycleStat
     OPEN: { type: 'success', icon: 'storefront' },
     PROCESSING: { type: 'info', icon: 'autorenew' },
     COMPLETED: { type: 'primary', icon: 'task_alt' },
-    CLOSED: { type: 'neutral', icon: 'lock' },
+    CLOSED: { type: 'inverse', icon: 'lock' },
   },
   'cycles.status'
 );

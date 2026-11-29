@@ -52,7 +52,10 @@ export class SharedNotificationUiHotToastService {
     const configuration: ToastOptions<void> = {
       duration: duration || 5000,
       position,
-      className: `type-${type.toLowerCase()}`,
+      // The bar carries the type as the variant of the status binding (the application's token
+      // source), which gives it its fill and its text. hot-toast sets these attributes on the bar
+      // itself, the element that reads `--hot-toast-bg` and `--hot-toast-color`.
+      attributes: { 'data-status': type.toLowerCase() },
       dismissible: !!action,
     };
 
@@ -62,7 +65,7 @@ export class SharedNotificationUiHotToastService {
     }
 
     if (containerClass) {
-      configuration.className += ` ${containerClass}`;
+      configuration.className = containerClass;
     }
 
     if (template) {

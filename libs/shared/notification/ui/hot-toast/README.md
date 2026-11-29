@@ -40,7 +40,13 @@ export class AppComponent {
 
 ## Styles
 
-The library includes custom SCSS for styling the toasts. Ensure you import `@plastik/shared/notification/ui/hot-toast/style` in your global styles if needed, or check the integration in `eco-store`.
+The library ships a stylesheet for the toasts, the partial `_notification-ui-hot-toast.scss`. An application adds `libs/shared/notification/ui/hot-toast/src`
+to the `includePaths` of its build (`stylePreprocessorOptions`) and loads the partial from its global stylesheet with `@use 'notification-ui-hot-toast';`,
+after the library's own `@use '@ngxpert/hot-toast/src/styles/styles.scss';`, as eco-store and eco-admin do.
+
+The stylesheet chooses no color for a type. The service puts the notification's type on the bar as `data-status`, and the bar takes the fill and the text
+that the status binding gives that variant; the icon and the line that counts the time down take the text color.
+The application's token source holds the binding (eco: `libs/eco/styles`, «Showing a state»); without one the bar keeps Material's surface.
 
 ## Running unit tests
 

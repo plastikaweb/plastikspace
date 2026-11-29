@@ -34,15 +34,25 @@ describe('SharedAlertUiComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should apply the correct host class for each type', () => {
+  it('should carry each type as the variant of the status binding', () => {
     const types = ['INFO', 'WARNING', 'SUCCESS', 'ERROR'] as const;
 
     for (const type of types) {
       createComponent(type);
       const el: HTMLElement = fixture.nativeElement;
 
-      expect(el.classList).toContain(`plastik-alert--${type.toLowerCase()}`);
+      expect(el.getAttribute('data-status')).toBe(type.toLowerCase());
+      // The variant is the only thing that changes with the type: no class names it.
+      expect(el.className).not.toContain(type.toLowerCase());
     }
+  });
+
+  it('should mark a closable alert, and only that one', () => {
+    createComponent('INFO', true);
+    expect(fixture.nativeElement.classList).toContain('closable');
+
+    createComponent('INFO', false);
+    expect(fixture.nativeElement.classList).not.toContain('closable');
   });
 
   it('should render the correct icon for each type', () => {

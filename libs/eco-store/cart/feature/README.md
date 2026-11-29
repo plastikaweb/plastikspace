@@ -241,12 +241,11 @@ It automatically adapts its styling and messaging based on whether the price has
 **Features:**
 
 - **Smart Visual Differentiation**:
-  - Price drops use green/primary color scheme with `trending_down` icon
-  - Price increases use terracotta/tertiary color scheme with `trending_up` icon
+  - A price drop shows as a success alert with the `trending_down` icon
+  - A price increase shows as a warning alert with the `trending_up` icon
+  - The component names no color: the shared alert takes them from the status binding
 - **Accessibility-First Design**:
-  - Semantic HTML using `<aside>` element for complementary content
-  - ARIA roles (`status` for price drops, `alert` for increases)
-  - ARIA labels for screen reader announcements
+  - The shared alert is the live region: its host carries `role="alert"` and `aria-live="polite"`
   - Color-independent indicators (icons + text)
 - **Responsive Layout**: Adapts from vertical to horizontal layout on larger screens
 - **Material Design + Tailwind**: Combines Material icons with Tailwind utility classes
@@ -261,16 +260,16 @@ It automatically adapts its styling and messaging based on whether the price has
 
 The component uses a computed signal `isPriceDrop()` to determine the price direction:
 
-- When `currentPrice < oldPrice`: Shows success state (green) with "Price drop!" message
-- When `currentPrice >= oldPrice`: Shows warning state (terracotta) with "Price increase!" message
+- When `currentPrice < oldPrice`: Shows the success alert with "Price drop!" message
+- When `currentPrice >= oldPrice`: Shows the warning alert with "Price increase!" message
 
 **Translation Keys:**
 
 All text content is internationalized under the `cart.summary` namespace:
 
-- `price-drop`: Message displayed for price reductions
-- `price-increase`: Message displayed for price hikes
-- `old-price`: Label for the previous price
+- `priceDrop`: Message displayed for price reductions
+- `priceIncrease`: Message displayed for price hikes
+- `oldPrice`: Label for the previous price
 
 **Example Usage:**
 
@@ -281,11 +280,8 @@ All text content is internationalized under the `cart.summary` namespace:
 
 **Styling:**
 
-- Compact layout with minimal padding for reduced visual disruption
-- Uses CSS grid for consistent icon-text alignment
-- Custom Material icon size (18px × 18px)
-- Dynamic color classes bound to `isPriceDrop()` signal
-- Icon colors applied via Material mixins for theme consistency
+- No styles of its own beyond `display: block`: the layout and the icon size are the shared alert's
+- The type of the alert follows the `isPriceDrop()` signal; its colors, the icon's included, come from the status binding
 
 ## Cart Steps
 

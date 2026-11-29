@@ -21,7 +21,10 @@ A reusable Angular alert/banner component for displaying contextual feedback mes
 
 ## SharedAlertUiComponent (`<plastik-shared-alert>`)
 
-Renders an accessible alert banner with a left-border colour scheme driven by the `AlertType`. Supports rich content via named slots for title, subtitle, and secondary actions.
+Renders an accessible alert banner colored by its `AlertType`. Supports rich content via named slots for title, subtitle, and secondary actions.
+The banner chooses no color. Its host carries the type in `data-status`, and it paints with the fill and the text, icon included, that the status binding
+gives that variant (`--status-bg`, `--status-fg`). The application's token source holds the binding (eco: `libs/eco/styles`, «Showing a state»);
+an application that has none gets an uncolored banner. No class names the type: select an alert of one type with `plastik-shared-alert[data-status='error']`.
 
 ### Features
 

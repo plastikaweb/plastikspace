@@ -4,8 +4,9 @@
  *
  * - Fixture workspaces in temporary git repos (files left untracked, as the
  *   check lists them with `git ls-files -co`): a clean tree that holds every
- *   near miss, one fixture per rule, the allow markers, --files routing, the
- *   JSON output and the fatal cases (exit 2).
+ *   near miss (the shared libraries included, which only status-token reads),
+ *   one fixture per rule, the allow markers, --files routing, the JSON output
+ *   and the fatal cases (exit 2).
  * - The real tree passes.
  *
  * The check runs in the pre-commit, so the clean fixture matters as much as the
@@ -132,6 +133,21 @@ const CLEAN = {
     '.b { background: url(https://example.com/#fff.png); content: "#abc"; }',
     ':host { --eco-local: var(--mat-sys-surface); }',
     '/* ::ng-deep in a comment */',
+    '/* background: var(--status-success-bg); a status token in a comment */',
+    ':host { background: var(--status-bg); color: var(--status-fg); border-color: var(--status-edge); }',
+    '.count { color: var(--status-ink); --hot-toast-bg: var(--status-bg, transparent); }',
+    '.probe { --color-status-success-bg: none; --color-status-bg: var(--status-bg); }',
+    '',
+  ].join('\n'),
+  [`${LIB}/status.component.html`]: [
+    '<!-- var(--status-error-fg) in a comment -->',
+    '<span data-status="error" class="bg-status-bg text-status-fg border-status-edge"></span>',
+    '',
+  ].join('\n'),
+  [`${LIB}/status.component.ts`]: [
+    '// var(--status-info-bg) in a comment',
+    "const classes = 'bg-status-bg text-status-fg';",
+    "const fill = getComputedStyle(document.body).getPropertyValue('--status-bg');",
     '',
   ].join('\n'),
   'apps/eco-admin/src/styles/_base.scss': [
@@ -141,8 +157,18 @@ const CLEAN = {
     '}',
     '',
   ].join('\n'),
-  'libs/eco/styles/src/_eco_tokens.css':
-    ':root { --mat-sys-primary: light-dark(#356a1f, #9ad67d); }\n',
+  'libs/eco/styles/src/_eco_tokens.css': [
+    ':root { --mat-sys-primary: light-dark(#356a1f, #9ad67d); }',
+    ':root { --status-success-bg: light-dark(#e4f7e3, #024a0b); }',
+    "[data-status='success'] { --status-bg: var(--status-success-bg); }",
+    '',
+  ].join('\n'),
+  'libs/shared/chip/src/chip.component.scss':
+    ':host { color: #fff; --mat-sys-primary: red; background: var(--status-bg); }\n',
+  'libs/shared/chip/src/chip.component.html': '<input type="text" />\n',
+  'libs/shared/chip/src/chip.component.spec.ts': "const read = 'var(--status-success-bg)';\n",
+  'libs/nasa-images/search/src/search.component.scss':
+    ':host { color: var(--status-success-fg); }\n',
   'apps/eco-store/src/styles/fresh-theme.css': ':root { --mat-sys-surface: #fafaf5; }\n',
   'libs/core/styles/src/_palette.scss': '$green: #356a1f;\n',
   'apps/nasa-images/src/app/search.component.html': '<input type="search" />\n',
@@ -246,6 +272,74 @@ try {
   );
 
   expectFindings(
+    'what only the status binding may write fails (status-token), in eco and in the shared libraries',
+    {
+      // A token of one variant, read or declared; a name that is none of the four bound ones.
+      [`${LIB}/a.component.scss`]: [
+        ':host {',
+        '  background: var(--status-success-bg);',
+        '  color: light-dark(var(--status-error-fg), var(--status-info-fg));',
+        '  --status-warning-bg: orange;',
+        '  outline-color: var(--status-background);',
+        '}',
+        '/* eco:check allow status-token: a legend that shows every pair side by side */',
+        '.legend { background: var(--status-neutral-bg); }',
+        '',
+      ].join('\n'),
+      // One of the four given a value outside the binding: a second binding in the making.
+      [`${LIB}/b.component.scss`]: [
+        '.badge { --status-edge: currentColor; }',
+        ".badge[data-status='error'] { --status-bg: var(--mat-sys-error-container); --status-ink : red }",
+        '',
+      ].join('\n'),
+      [`${LIB}/a.component.html`]: [
+        '<span [style.color]="\'var(--status-error-fg)\'" class="bg-status-warning-bg"></span>',
+        '<span [style.--status-fg]="tone()" style="--status-bg: none"></span>',
+        '',
+      ].join('\n'),
+      [`${LIB}/a.component.ts`]: [
+        '@Component({',
+        '  styles: `:host { color: var(--status-inverse-fg); }`,',
+        '})',
+        "export const TONE = 'var(--status-info-bg)';",
+        'export const fill = (variant: string) => `var(--status-${variant}-bg)`;',
+        "export const paint = (el: HTMLElement) => el.style.setProperty('--status-fg', 'red');",
+        "export const host = { '--status-edge': 'red' };",
+        '',
+      ].join('\n'),
+      'libs/shared/chip/src/chip.component.scss': ':host { color: var(--status-success-fg); }\n',
+      'libs/core/styles/src/_theme.css':
+        '@theme inline { --color-status-success-bg: var(--status-success-bg); }\n',
+      // A tenant theme is a token source for the palettes, not for the pairs or the binding.
+      'apps/eco-store/src/styles/fresh-theme.css':
+        ":root { --status-success-bg: none; } [data-status='info'] { --status-fg: none; }\n",
+    },
+    1,
+    [
+      `status-token ${LIB}/a.component.scss:2`,
+      `status-token ${LIB}/a.component.scss:3`,
+      `status-token ${LIB}/a.component.scss:3`,
+      `status-token ${LIB}/a.component.scss:4`,
+      `status-token ${LIB}/a.component.scss:5`,
+      `status-token ${LIB}/b.component.scss:1`,
+      `status-token ${LIB}/b.component.scss:2`,
+      `status-token ${LIB}/b.component.scss:2`,
+      `status-token ${LIB}/a.component.html:1`,
+      `status-token ${LIB}/a.component.html:2`,
+      `status-token ${LIB}/a.component.html:2`,
+      `status-token ${LIB}/a.component.ts:2`,
+      `status-token ${LIB}/a.component.ts:4`,
+      `status-token ${LIB}/a.component.ts:5`,
+      `status-token ${LIB}/a.component.ts:6`,
+      `status-token ${LIB}/a.component.ts:7`,
+      'status-token libs/shared/chip/src/chip.component.scss:1',
+      'status-token libs/core/styles/src/_theme.css:1',
+      'status-token apps/eco-store/src/styles/fresh-theme.css:1',
+      'status-token apps/eco-store/src/styles/fresh-theme.css:1',
+    ]
+  );
+
+  expectFindings(
     '::ng-deep is listed as info and does not fail',
     {
       [`${LIB}/a.component.scss`]: ':host {\n  ::ng-deep .card { display: block; }\n}\n',
@@ -291,7 +385,7 @@ try {
   );
 
   const routed = expectFindings(
-    '--files checks only the eco files it is given',
+    '--files checks only the files in scope it is given, the shared ones by status-token alone',
     {
       [`${LIB}/a.component.scss`]: '.a { color: #fff; }\n',
       [`${LIB}/b.component.scss`]: '.b { color: #000; }\n',
@@ -309,7 +403,11 @@ try {
       'apps/eco-store/project.json',
     ]
   );
-  if (routed && JSON.stringify(routed.files) !== JSON.stringify([`${LIB}/a.component.scss`])) {
+  if (
+    routed &&
+    JSON.stringify(routed.files) !==
+      JSON.stringify([`${LIB}/a.component.scss`, 'libs/shared/x/src/x.component.html'])
+  ) {
     failures.push(`--files routing: checked [${routed.files.join(', ')}]`);
   }
 

@@ -3,9 +3,9 @@
 :host {
   display: inline-flex;
 
-  /* The icon takes the chip's text colour in every variant. Its own `light-dark()` colour followed
-     `color-scheme` while the text and background follow Tailwind's `.dark` class, so with the
-     system theme in dark mode a light icon sat on a light chip at 1.12:1 (A11Y-022). */
+  /* The icon takes the chip's text color in every variant (the text of the bound pair, through
+     `currentColor`), so it cannot drift from the text: with a color of its own, a light icon once
+     sat on a light chip at 1.12:1 (A11Y-022). */
   @include mat.icon-overrides(
     (
       color: currentColor,

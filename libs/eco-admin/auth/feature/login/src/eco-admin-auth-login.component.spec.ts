@@ -357,10 +357,10 @@ describe('EcoAdminAuthLoginComponent', () => {
     beforeEach(() => render());
 
     it.each([
-      ['failed', 'wrong', 'plastik-alert--error'],
-      ['role-rejected', 'member', 'plastik-alert--warning'],
-      ['mfa-required', 'secondStep', 'plastik-alert--error'],
-    ])('explains the outcome %s in the card', async (outcome, error, modifier) => {
+      ['failed', 'wrong', 'error'],
+      ['role-rejected', 'member', 'warning'],
+      ['mfa-required', 'secondStep', 'error'],
+    ])('explains the outcome %s in the card', async (outcome, error, status) => {
       storeAnswers(outcome);
       fillIn();
 
@@ -368,7 +368,7 @@ describe('EcoAdminAuthLoginComponent', () => {
 
       const alert = find(ALERT);
 
-      expect(alert.classList).toContain(modifier);
+      expect(alert.getAttribute('data-status')).toBe(status);
       expect(alert.textContent).toContain(`auth.login.error.${error}.title`);
       expect(alert.textContent).toContain(`auth.login.error.${error}.body`);
       expect(navigateByUrl).not.toHaveBeenCalled();
@@ -413,7 +413,7 @@ describe('EcoAdminAuthLoginComponent', () => {
       finish('failed');
       await settle();
 
-      expect(find(ALERT).classList).toContain('plastik-alert--error');
+      expect(find(ALERT).getAttribute('data-status')).toBe('error');
     });
 
     it('hides the explanation as soon as a field changes', async () => {
@@ -486,12 +486,12 @@ describe('EcoAdminAuthLoginComponent', () => {
 
       expect(navigateByUrl).toHaveBeenCalledWith(home);
       expect(announce).toHaveBeenCalledWith(`auth.login.success.title ${text}`, 'polite');
-      expect(find('.plastik-alert--success').textContent).toContain(text);
+      expect(find(`${ALERT}[data-status='success']`).textContent).toContain(text);
 
       arrive(true);
       await settle();
 
-      expect(host.querySelector('.plastik-alert--success')).toBeNull();
+      expect(host.querySelector(`${ALERT}[data-status='success']`)).toBeNull();
     });
 
     it('goes back to the address the visitor asked for', async () => {

@@ -15,13 +15,17 @@ import { ALERT_ICONS, AlertType } from '@plastik/core/entities';
     'aria-live': 'polite',
     class:
       'plastik-alert relative flex flex-col md:flex-row gap-2 px-4 py-3 rounded-lg items-center',
-    '[class]': 'hostClass()',
+    '[class.closable]': 'closable()',
+    // The type goes out as the variant of the status binding (the application's token source),
+    // which gives the banner its fill and its text.
+    '[attr.data-status]': 'variant()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SharedAlertUiComponent {
   /**
-   * The semantic type of the alert. Controls color scheme and icon.
+   * The semantic type of the alert. The host carries it in `data-status`, where the status binding
+   * gives it its colors, and it picks the default icon.
    */
   readonly type = input.required<AlertType>();
 
@@ -42,7 +46,5 @@ export class SharedAlertUiComponent {
 
   protected readonly resolvedIcon = computed(() => this.icon() || ALERT_ICONS[this.type()]);
 
-  protected readonly hostClass = computed(
-    () => `plastik-alert--${this.type().toLowerCase()} ${this.closable() ? 'closable' : ''}`
-  );
+  protected readonly variant = computed(() => this.type().toLowerCase() as Lowercase<AlertType>);
 }

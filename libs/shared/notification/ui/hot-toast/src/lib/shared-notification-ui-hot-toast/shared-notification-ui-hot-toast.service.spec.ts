@@ -44,6 +44,23 @@ describe('SharedNotificationUiHotToastService', () => {
     expect(show.mock.calls[0][1]).toMatchObject({ position: 'top-right' });
   });
 
+  it('puts the type on the bar as the variant of the status binding, with no class for it', () => {
+    const { service, show } = setup();
+
+    service.show({ message: 'm', type: 'WARNING' }, template);
+
+    expect(show.mock.calls[0][1]).toMatchObject({ attributes: { 'data-status': 'warning' } });
+    expect(show.mock.calls[0][1].className).toBeUndefined();
+  });
+
+  it('keeps the classes a notification asks for', () => {
+    const { service, show } = setup();
+
+    service.show({ message: 'm', type: 'INFO', containerClass: 'cart-toast' }, template);
+
+    expect(show.mock.calls[0][1]).toMatchObject({ className: 'cart-toast' });
+  });
+
   it('returns the created toast ref for the caller to manage', () => {
     const { service, ref } = setup();
 
