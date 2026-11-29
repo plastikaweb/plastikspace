@@ -60,7 +60,7 @@ The accessibility suite and the `serve-static` target serve the **production** b
 
 | Path                                                                         | Guards                                                                    | What it shows                                                 |
 | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------ | :------------------------------------------------------------ |
-| `/accedir`                                                                   | `ecoAdminAnonymousGuard`                                                  | The login screen.                                             |
+| `/accedir`                                                                   | `ecoAdminAnonymousGuard`                                                  | The login screen, with its code step.                         |
 | `/recuperar-contrasenya`, `/recuperar-contrasenya-enviada`                   | `ecoAdminAnonymousGuard`                                                  | Asking for a password reset, and the notice that it was sent. |
 | `/restablir-contrasenya`                                                     | `ecoAdminAnonymousGuard`                                                  | The new password, from the link in the mail.                  |
 | `/tauler`, `/sol-licituds`, `/socis`, `/comandes`, `/lliuraments`, `/cicles` | `ecoAdminSessionGuard`, `ecoAdminTenantContextGuard`, `TENANT_ADMIN` only | The shell, with a provisional view titled with the section.   |
@@ -76,9 +76,12 @@ The session and tenant guards also run as `canActivateChild`, so moving between 
 
 | Role           | Result                                                                                    |
 | :------------- | :---------------------------------------------------------------------------------------- |
-| `TENANT_ADMIN` | Signs in; home `/tauler`.                                                                 |
-| `GLOBAL_ADMIN` | Signs in; home `/cooperatives`.                                                           |
+| `TENANT_ADMIN` | Signs in with the password and the emailed code; home `/tauler`.                          |
+| `GLOBAL_ADMIN` | Signs in with the password and the emailed code; home `/cooperatives`.                    |
 | `PARTNER`      | Refused. The session is closed and the screen says the account belongs to a store member. |
+
+PocketBase asks both administrator roles for a second factor (B-34: `mfa.rule` = `role != 'PARTNER'` in `users`): a code of 8 digits it emails, which the login takes in a second step on the same screen.
+In local development that email lands in Mailtrap's sandbox (`apps/eco-store/MAILTRAP.md`).
 
 The guards close a stored session whose role is not admitted before they redirect, so a session pasted in by hand cannot bounce between `/accedir` and `/`.
 The API rules of PocketBase are the real barrier; the guards only keep the interface honest.
@@ -131,7 +134,8 @@ yarn eco-a11y:e2e
 ```
 
 Builds eco-admin and eco-store (production configuration) and runs the Playwright + axe suite of `apps/eco-a11y-e2e` (META-40), which replaced Pa11y here.
-For eco-admin it audits the login screen and the first screen after signing in, at 320 px light and dark and at 1280 px, with PocketBase answered from fixtures: it never signs in to a real instance.
+For eco-admin it audits the login screen, its code step, the first screen after signing in and the two ends of a password reset, at 320 px light and dark and at 1280 px,
+with PocketBase answered from fixtures: it never signs in to a real instance.
 The CI workflow is `.github/workflows/eco-a11y.yml`.
 
 ### End to end
@@ -153,16 +157,20 @@ import { expect, test } from './support/test';
 test.use({ signedInAs: 'TENANT_ADMIN' });
 ```
 
-It reads the credentials of a test user from the environment:
+An administrator's password alone opens no session since B-34: PocketBase also asks for a code it emails, which a test cannot read.
+So the helper signs in as the superuser of the local instance and asks it for a session of the test user (`impersonate`), which goes through no second step.
+It reads both from the environment:
 
-| Role           | Variables                                                         |
-| :------------- | :---------------------------------------------------------------- |
-| `TENANT_ADMIN` | `ECO_ADMIN_TENANT_ADMIN_EMAIL`, `ECO_ADMIN_TENANT_ADMIN_PASSWORD` |
-| `GLOBAL_ADMIN` | `ECO_ADMIN_GLOBAL_ADMIN_EMAIL`, `ECO_ADMIN_GLOBAL_ADMIN_PASSWORD` |
-| `PARTNER`      | `ECO_ADMIN_PARTNER_EMAIL`, `ECO_ADMIN_PARTNER_PASSWORD`           |
+| What            | Variables                                                                                            |
+| :-------------- | :--------------------------------------------------------------------------------------------------- |
+| Local superuser | `POCKETBASE_DEV_ADMIN_EMAIL`, `POCKETBASE_DEV_ADMIN_PASSWORD` (the names the eco-store scripts read) |
+| `TENANT_ADMIN`  | `ECO_ADMIN_TENANT_ADMIN_EMAIL`                                                                       |
+| `GLOBAL_ADMIN`  | `ECO_ADMIN_GLOBAL_ADMIN_EMAIL`                                                                       |
+| `PARTNER`       | `ECO_ADMIN_PARTNER_EMAIL`                                                                            |
 
+The address of a role must belong to a user of that role, or the helper refuses it. The session lasts an hour and cannot be renewed, which no test needs.
 It signs in against `http://127.0.0.1:8090` and nothing else. The address is a constant on purpose: no variable can point a test login at a hosted instance.
-The request goes through Node's `fetch`, so Playwright's trace and report never hold the credentials.
+The requests go through Node's `fetch`, so Playwright's trace and report never hold the credentials.
 Keep them in the shell or in `apps/eco-admin-e2e/.env`, which git ignores and the config loads; never in a committed file.
 
 ## Documentation

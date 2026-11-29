@@ -64,7 +64,10 @@ The facade asks `pocketBaseUserProfileStore.login()` with `notifyOnFailure: fals
 | `authenticated`, account of this tenant    | Nothing: the facade navigates to `returnUrl` when it is a path of this app, or home. |
 | `authenticated`, account of another tenant | The session is closed again and `AUTH_LOGIN_ERRORS.wrong` is shown, on purpose.      |
 | `failed`, or the store throws              | `AUTH_LOGIN_ERRORS.wrong`. The same text whether or not the address exists.          |
-| `mfa-required`                             | `AUTH_LOGIN_ERRORS.secondStep`, and the pending login is dropped.                    |
+| `mfa-required`                             | `AUTH_LOGIN_ERRORS.secondStep`, and the pending login is dropped. See below.         |
+
+`mfa-required` is what an administrator gets here since B-34: PocketBase asks the two administrator roles, and no member, for a code it emails, and the storefront has no screen to type it in.
+The code step lives in the panel (`@plastik/eco-admin/auth/login`).
 
 The notice goes away as soon as a field is edited (`pendingChangesEvent` of the shared form) and when the screen is left. It also goes away while the next
 attempt runs and comes back with its answer, which is what shakes the card again (`eco-shake-on-error`, `libs/eco/styles`).

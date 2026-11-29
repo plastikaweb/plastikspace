@@ -446,6 +446,39 @@ describe('AuthFeatureComponent', () => {
       expect(textOf('.projected')).toBe('Projected body');
     });
 
+    it('should put the sentence of a typed end in a box that carries its type, with its icon', async () => {
+      const fixture = await mount(ProjectingHostComponent);
+
+      for (const [type, icon] of [
+        ['warning', 'warning'],
+        ['success', 'check_circle'],
+      ] as const) {
+        fixture.componentInstance.outcome.set({ ...end, type });
+        await fixture.whenStable();
+
+        const box = host.querySelector(`${OUTCOME} [data-status]`);
+
+        // The box names no color: it carries the type and paints with what the status binding gives it.
+        expect(box?.getAttribute('data-status')).toBe(type);
+        expect([...(box?.classList ?? [])]).toEqual(
+          expect.arrayContaining(['bg-status-bg', 'text-status-fg', 'border-status-edge'])
+        );
+        expect(box?.querySelector('mat-icon')?.textContent?.trim()).toBe(icon);
+        expect(box?.querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
+        expect(box?.querySelector('p')?.textContent?.trim()).toBe('end.body');
+      }
+    });
+
+    it('should leave the sentence of an end with no type out of any box', async () => {
+      const fixture = await mount(ProjectingHostComponent);
+
+      fixture.componentInstance.outcome.set({ title: 'end.title', body: 'end.body' });
+      await fixture.whenStable();
+
+      expect(host.querySelector(`${OUTCOME} [data-status]`)).toBeNull();
+      expect(textOf(`${OUTCOME} p`)).toBe('end.body');
+    });
+
     it('should do with a heading alone', async () => {
       const fixture = await mount(ProjectingHostComponent);
 
@@ -485,6 +518,17 @@ describe('AuthFeatureComponent', () => {
       await fixture.whenStable();
 
       expect(host.querySelector(OUTCOME)).not.toBeNull();
+      expect(await axe(host)).toHaveNoViolations();
+
+      fixture.componentInstance.outcome.set({
+        type: 'warning',
+        title: 'end.title',
+        body: 'end.body',
+        link: { label: 'end.next', route: '/next' },
+      });
+      await fixture.whenStable();
+
+      expect(host.querySelector(`${OUTCOME} [data-status='warning']`)).not.toBeNull();
       expect(await axe(host)).toHaveNoViolations();
     });
 

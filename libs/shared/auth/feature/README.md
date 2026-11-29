@@ -161,7 +161,13 @@ A view hands that end to `outcome`, and the screen draws it **in place of** the 
 </plastik-auth-feature>
 ```
 
-- It is a heading (`title`), one sentence (`body`) and one filled link (`link`), with no coloured box and no icon. `type` is not read.
+- It is a heading (`title`), one sentence (`body`) and one filled link (`link`).
+- With a `type`, the sentence sits in a box with that type's icon (`ALERT_ICONS`): the shape of the notes the auth views draw. The box names no color:
+  it carries the type in `data-status` and paints with what the status binding of the application gives that variant (`bg-status-bg text-status-fg
+border-status-edge`), as `plastik-shared-alert` and the chips do; an application that has no binding gets an uncolored box. eco design Round 42
+  (42.3, 42.4) gave a changed password a `success` box and a dead link a `warning` one. Without a type the sentence stands alone, under the heading.
+- The box is not a `plastik-shared-alert`: the panel already takes the focus and is described by the sentence, and the alert's `role="alert"` would
+  have it read a second time.
 - The panel is a `role="group"` named by its heading and described by its sentence, and **it takes the focus when it appears**:
   the button the user pressed has usually just left the screen. A focus set this way shows its ring only while the keyboard is in use.
 - `[content]` is still drawn under it. Taking the form away is the view's part (`canSubmit`), and so is whatever link stays under the end.
@@ -172,7 +178,7 @@ It is an input of the shared screen, and not markup of each view, so that the fo
 ## What the application must bring
 
 - The translation keys of the theme control (`common.theme.*`), and `auth.common.back` if it provides `canGoBack`.
-- An icon font holding its mark, `arrow_back` if it provides `canGoBack`, the icons of the alert (`error`, `warning`, `check_circle`, `info`) and of the theme control
+- An icon font holding its mark, `arrow_back` if it provides `canGoBack`, the icons of the alert and of a typed end (`error`, `warning`, `check_circle`, `info`) and of the theme control
   (`light_mode`, `dark_mode`, `desktop_mac`).
 - `<main id="mainContent" tabindex="-1">` is drawn by the screen: an application must not wrap an auth view in a `<main>` of its own.
 

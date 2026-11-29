@@ -30,6 +30,20 @@
       "password": "Contrasenya",
       "recoverAccess": "Has oblidat la contrasenya?",
       "submit": "Iniciar sessió",
+      "code": {
+        "title": "Revisa el correu",
+        "sent": "Hem enviat un codi de 8 xifres a {email}. Caduca en 3 minuts.",
+        "sending": "Enviant el codi…",
+        "label": "Codi de verificació",
+        "submit": "Verificar el codi",
+        "resend": "Tornar a enviar el codi",
+        "resendWait": "Pots demanar-ne un de nou d''aquí a {seconds} s",
+        "resent": "T''hem enviat un codi nou.",
+        "backToLogin": "Tornar a l''inici de sessió",
+        "error": {
+          "length": "Ha de tenir 8 xifres"
+        }
+      },
       "success": {
         "title": "Sessió iniciada.",
         "redirectTenant": "Redirigint al Tauler…",
@@ -44,9 +58,25 @@
           "title": "Aquest compte és de sòcia.",
           "body": "Eco Admin és només per a l''equip d''administració. Per comprar, entra a la botiga de la teva cooperativa."
         },
-        "secondStep": {
-          "title": "No hem pogut iniciar la sessió.",
-          "body": "Aquest compte demana un segon pas de verificació que encara no està disponible."
+        "codeNotSent": {
+          "title": "No hem pogut enviar el codi.",
+          "body": "Torna-ho a provar."
+        },
+        "codeWrong": {
+          "title": "El codi no és correcte o ha caducat.",
+          "body": "Revisa''l o demana''n un de nou."
+        },
+        "codeUnchecked": {
+          "title": "No hem pogut comprovar el codi.",
+          "body": "Torna-ho a provar."
+        },
+        "tooManyAttempts": {
+          "title": "Massa intents seguits.",
+          "body": "Espera uns minuts i demana un codi nou."
+        },
+        "expired": {
+          "title": "L''inici de sessió ha caducat.",
+          "body": "Torna a entrar."
         }
       }
     },

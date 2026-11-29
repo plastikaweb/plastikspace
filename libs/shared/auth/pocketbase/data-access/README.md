@@ -111,24 +111,30 @@ const outcome = await profileStore.login(credentials, { notifyOnFailure: false }
 ### Second factor (email code)
 
 The flow follows PocketBase's MFA protocol and only runs when the `users` collection has `otp` and `mfa` enabled; with both off, `login()` never resolves `'mfa-required'`.
+The eco `users` collection has both on since B-34 (AP-0 0.7 part 3), with `mfa.rule` set to `role != 'PARTNER'`: the two administrator roles get the second step and no storefront member does.
 
 1. `login()` resolves `'mfa-required'` and fills `loginChallenge`. No email is sent yet: an app with no screen to type the code must not trigger one.
-2. `requestLoginCode()` emails the code. Call it again to resend; each call replaces the `otpId`.
+2. `requestLoginCode()` emails the code. Call it again to resend. Each request PocketBase accepts replaces the `otpId`, so the previous code no longer works from that screen;
+   a request that fails keeps the last `otpId`, and the previous code still works until it expires.
+   PocketBase answers before the email goes out and deletes the code if the email then fails, and the caller is not told: `requestLoginCode()` still resolves `true`.
+   Mailtrap's sandbox does that to a second email sent within a few seconds of the last one (seen on 2026-11-29: «550 Too many emails per second»).
 3. `verifyLoginCode(code, options?)` checks it, with the same `allowedRoles` given to `login()`.
 4. `cancelLoginChallenge()` goes back to the password form. `logout()` and a new `login()` also drop the pending login.
 
 `verifyLoginCode()` resolves to one of:
 
-| Outcome               | Meaning                                                                                 | Pending login |
-| --------------------- | --------------------------------------------------------------------------------------- | ------------- |
-| `'authenticated'`     | The session is open.                                                                    | dropped       |
-| `'role-rejected'`     | Right code, role outside `allowedRoles`. The saved token is cleared.                    | dropped       |
-| `'invalid-code'`      | Wrong, expired or already used code. A wrong try does not burn the code.                | kept          |
-| `'too-many-attempts'` | PocketBase answered 429: five checks per user every three minutes, right code included. | kept          |
-| `'challenge-expired'` | The pending login ran out (`mfa.duration`). PocketBase burns the code: start again.     | dropped       |
-| `'failed'`            | No pending login, no code requested, or the request got no answer.                      | kept          |
+| Outcome               | Meaning                                                                                                                  | Pending login |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| `'authenticated'`     | The session is open.                                                                                                     | dropped       |
+| `'role-rejected'`     | Right code, role outside `allowedRoles`. The saved token is cleared.                                                     | dropped       |
+| `'invalid-code'`      | Wrong, expired or already used code. A wrong try does not burn the code.                                                 | kept          |
+| `'too-many-attempts'` | PocketBase answered 429: five checks per user and per IP address every three minutes, right code included.               | kept          |
+| `'challenge-expired'` | The pending login ran out (`mfa.duration`). PocketBase burns the code: start again.                                      | dropped       |
+| `'failed'`            | No pending login, no code requested, no answer, or an answer that is neither a 400 nor a 429 (a 403 while `otp` is off). | kept          |
 
-These outcomes were checked against a local PocketBase 0.36 with `otp` and `mfa` enabled (2026-11-11).
+These outcomes were checked against a local PocketBase 0.36 with `otp` and `mfa` enabled (2026-11-11), and again with the rule of B-34 (2026-11-29).
+The 429 of `'too-many-attempts'` is the limit of the check itself, which is always on. PocketBase's rate limiter, where an environment turns it on, answers 429 too (its default `*:auth` rule),
+and the store reads both the same way.
 A wrong code and an expired pending login are both a 400 with an empty body, so `'challenge-expired'` is read from the server message ("Invalid or expired MFA session.").
 If that text changes it degrades to `'invalid-code'`.
 

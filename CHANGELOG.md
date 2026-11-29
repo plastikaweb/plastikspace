@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-29] - Eco Admin: the emailed code of the login (AP-0 0.7, part 3)
+
+### Added
+
+- **A second step in the eco-admin login**: after a right password both administrator roles are asked for the code PocketBase emails them (8 digits, 3 minutes), on the same card and the same route, as design Round 42 froze it. One field takes what is typed or pasted and keeps its digits, so the whole line of the email can be pasted; another code can be asked for 30 seconds after the last one, from a button that stays in the tab order and counts the seconds down; the way back keeps the address. Each answer has its state: a wrong or expired code, too many attempts, no answer, a code that could not be asked for and a login that ran out (AP-0 0.7, [#123kjkdp4kw](https://app.clickup.com/t/123kjkdp4kw)).
+- **`loginCodeFormConfig()` and `codeField()`** in `@plastik/auth/config/util`, the form of a login code on the shared Formly types, and the `loginCode` validation message in `@plastik/shared/form/util` (AP-0 0.7, [#123kjkdp4kw](https://app.clickup.com/t/123kjkdp4kw)).
+- **The accessibility suite audits the code step and the two ends of a password reset** in eco-store and eco-admin; its PocketBase fixture answers the second step of a login and a reset, and it checks that the code field can be filled by the browser or by a paste (WCAG 3.3.8) (AP-0 0.7, [#123kjkdp4kw](https://app.clickup.com/t/123kjkdp4kw)).
+
+### Changed
+
+- **`users` asks every administrator for a second factor** (B-34): `otp` and `mfa` are on, with `mfa.rule` = `role != 'PARTNER'`, and the email of the code is written in Catalan with no cooperative's name. A member of a cooperative signs in with the password alone, as before. An administrator who signs in on the storefront is told that the account needs a second step the storefront does not have (AP-0 0.7, [#123kjkdp4kw](https://app.clickup.com/t/123kjkdp4kw)).
+- **The end of a password reset sits in a box of its type** in eco-store and eco-admin: `success` once the password is changed, and `warning` for a link that no longer works, which was typed as an error. The shared auth screen paints the box with the status binding (`data-status`) and the icon of the type (AP-0 0.7, [#123kjkdp4kw](https://app.clickup.com/t/123kjkdp4kw)).
+- **The e2e tests of eco-admin sign in by impersonation**: `signedInAs` asks the local PocketBase, as its superuser, for a session of the test user, since a password alone no longer signs an administrator in. It needs `POCKETBASE_DEV_ADMIN_EMAIL`, the superuser's password and `ECO_ADMIN_<ROLE>_EMAIL` (`apps/eco-admin/README.md`) (AP-0 0.7, [#123kjkdp4kw](https://app.clickup.com/t/123kjkdp4kw)).
+
+### Removed
+
+- **`auth.login.error.secondStep` in eco-admin's language files**: the panel has the second step now. The storefront keeps the key (AP-0 0.7, [#123kjkdp4kw](https://app.clickup.com/t/123kjkdp4kw)).
+
 ## [2026-11-29] - One color per state in both eco apps (AP-0 0.6e)
 
 ### Added

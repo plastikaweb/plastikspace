@@ -72,8 +72,10 @@
     <mat-card-content class="px-8! py-4!">
       @if (outcome(); as end) {
         <!-- Where the flow of the view ended. It stands in place of the heading, the description and the notice,
-             and takes the focus: the control the user came from is no longer on the screen. No colour and no icon,
-             the heading says the state. -->
+             and takes the focus: the control the user came from is no longer on the screen. The heading says the
+             state; an end that has a type puts its sentence in a box with the icon of that type, painted by the
+             status binding. The box is not a plastik-shared-alert: the panel already takes the focus and is described
+             by the sentence, and the alert's role would have it read a second time. -->
         <div
           #outcomePanel
           class="make-it-focusable rounded-lg"
@@ -85,9 +87,21 @@
             {{ end.title | translate }}
           </h2>
           @if (end.body; as body) {
-            <p id="authOutcomeBody" class="text-body-medium mb-6 text-center text-balance">
-              {{ body | translate }}
-            </p>
+            @if (end.type; as type) {
+              <!-- The top margin collapses with the heading's into one rem. -->
+              <div
+                class="bg-status-bg text-status-fg border-status-edge mt-4 mb-6 flex flex-row items-center justify-start gap-4 rounded-xl border p-4"
+                [attr.data-status]="type">
+                <mat-icon aria-hidden="true" class="flex-none">{{ outcomeIcons[type] }}</mat-icon>
+                <p id="authOutcomeBody" class="m-0 text-sm leading-relaxed font-medium">
+                  {{ body | translate }}
+                </p>
+              </div>
+            } @else {
+              <p id="authOutcomeBody" class="text-body-medium mb-6 text-center text-balance">
+                {{ body | translate }}
+              </p>
+            }
           }
           @if (end.link; as link) {
             <a matButton="filled" class="w-full!" [routerLink]="link.route">

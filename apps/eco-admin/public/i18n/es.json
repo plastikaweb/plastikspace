@@ -30,6 +30,20 @@
       "password": "Contraseña",
       "recoverAccess": "¿Has olvidado la contraseña?",
       "submit": "Iniciar sesión",
+      "code": {
+        "title": "Revisa el correo",
+        "sent": "Hemos enviado un código de 8 cifras a {email}. Caduca en 3 minutos.",
+        "sending": "Enviando el código…",
+        "label": "Código de verificación",
+        "submit": "Verificar el código",
+        "resend": "Volver a enviar el código",
+        "resendWait": "Podrás pedir otro dentro de {seconds} s",
+        "resent": "Te hemos enviado un código nuevo.",
+        "backToLogin": "Volver al inicio de sesión",
+        "error": {
+          "length": "Debe tener 8 cifras"
+        }
+      },
       "success": {
         "title": "Sesión iniciada.",
         "redirectTenant": "Redirigiendo al Panel…",
@@ -44,9 +58,25 @@
           "title": "Esta cuenta es de socia.",
           "body": "Eco Admin es solo para el equipo de administración. Para comprar, entra en la tienda de tu cooperativa."
         },
-        "secondStep": {
-          "title": "No hemos podido iniciar la sesión.",
-          "body": "Esta cuenta pide un segundo paso de verificación que aún no está disponible."
+        "codeNotSent": {
+          "title": "No hemos podido enviar el código.",
+          "body": "Vuelve a intentarlo."
+        },
+        "codeWrong": {
+          "title": "El código no es correcto o ha caducado.",
+          "body": "Revísalo o pide uno nuevo."
+        },
+        "codeUnchecked": {
+          "title": "No hemos podido comprobar el código.",
+          "body": "Vuelve a intentarlo."
+        },
+        "tooManyAttempts": {
+          "title": "Demasiados intentos seguidos.",
+          "body": "Espera unos minutos y pide un código nuevo."
+        },
+        "expired": {
+          "title": "El inicio de sesión ha caducado.",
+          "body": "Vuelve a entrar."
         }
       }
     },

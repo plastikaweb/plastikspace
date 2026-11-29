@@ -17,7 +17,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AUTH_FORM_FACADE, AUTH_SCREEN_DEFAULTS, AuthFormMessage } from '@plastik/auth/entities';
-import { AlertType } from '@plastik/core/entities';
+import { ALERT_ICONS, AlertType } from '@plastik/core/entities';
 import { SharedAlertUiComponent } from '@plastik/shared/alert/ui';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
 import { SharedImgContainerComponent } from '@plastik/shared/img-container';
@@ -91,7 +91,8 @@ export class AuthFeatureComponent {
    * @description Where the flow of the view ended (a password that was changed, a link that no
    * longer works). Set, it is drawn in place of the heading, the description and the notice of the
    * view, as a heading, a sentence and one filled link, and it takes the focus when it appears.
-   * What the view projects into `[content]` is still drawn under it.
+   * With a `type`, the sentence sits in a box with the icon of that type, in the colors the status
+   * binding gives it. What the view projects into `[content]` is still drawn under it.
    */
   readonly outcome = input<AuthFormMessage | null>(null);
 
@@ -119,6 +120,8 @@ export class AuthFeatureComponent {
   protected readonly cardFooter = computed(() => this.#defaults?.footer?.() ?? '');
   protected readonly cardClasses = `${CARD_CLASSES} ${this.#defaults?.cardClass ?? ''}`.trim();
   protected readonly canGoBack = computed(() => this.#defaults?.canGoBack?.() ?? false);
+  /** The icon of each type, for the box of a typed end. */
+  protected readonly outcomeIcons = ALERT_ICONS;
 
   /**
    * The notice over the form: the failure if there is one, else the good end, each with its kind.
