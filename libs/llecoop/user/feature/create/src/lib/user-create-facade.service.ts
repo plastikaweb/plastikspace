@@ -25,7 +25,7 @@ export class LlecoopUserCreateFacadeService implements DetailItemViewFacade<Llec
     if (this.#store.entities().some((u: LlecoopUser) => u.email === item.email)) {
       this.#storeNotificationService.create(
         `El correu electrònic ${item.email} ja està en la llista d'usuaris`,
-        'ERROR'
+        'error'
       );
 
       return;

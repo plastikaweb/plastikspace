@@ -37,7 +37,7 @@ describe('SharedNotificationUiHotToastComponent', () => {
         },
         {
           provide: NOTIFICATION_TYPES_CONFIG,
-          useValue: { SUCCESS: { type: 'SUCCESS' }, ERROR: { type: 'ERROR' } },
+          useValue: { success: { type: 'success' }, error: { type: 'error' } },
         },
         { provide: NOTIFICATION_POSITION, useValue: { verticalPosition: 'bottom' } },
       ],
@@ -54,7 +54,7 @@ describe('SharedNotificationUiHotToastComponent', () => {
   });
 
   it('shows the toast once when a notification is provided', () => {
-    fixture.componentRef.setInput('notification', { type: 'SUCCESS', message: 'Success', id: 'k' });
+    fixture.componentRef.setInput('notification', { type: 'success', message: 'Success', id: 'k' });
     fixture.detectChanges();
 
     expect(show).toHaveBeenCalledTimes(1);
@@ -62,14 +62,14 @@ describe('SharedNotificationUiHotToastComponent', () => {
 
   it('updates the existing toast in place on change instead of showing a second toast', () => {
     fixture.componentRef.setInput('notification', {
-      type: 'SUCCESS',
+      type: 'success',
       message: 'added',
       id: 'cart:1',
     });
     fixture.detectChanges();
 
     fixture.componentRef.setInput('notification', {
-      type: 'SUCCESS',
+      type: 'success',
       message: 'updated',
       id: 'cart:1',
     });
@@ -80,7 +80,7 @@ describe('SharedNotificationUiHotToastComponent', () => {
   });
 
   it('emits sendDismiss when the toast closes so the store can drop the entry', () => {
-    const notification = { type: 'SUCCESS', message: 'added', id: 'cart:1' } as Notification;
+    const notification = { type: 'success', message: 'added', id: 'cart:1' } as Notification;
     const dismissed: Notification[] = [];
 
     component.sendDismiss.subscribe(n => dismissed.push(n));

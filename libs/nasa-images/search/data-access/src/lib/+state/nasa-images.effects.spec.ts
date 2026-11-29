@@ -216,7 +216,7 @@ describe('NasaImagesEffects', () => {
   //     const action = nasaImagesAPIActions.loadFailure({ error: ERROR_MSG });
   //     const outcome = notificationStore.show({
   //       configuration: {
-  //         type: 'ERROR',
+  //         type: 'error',
   //         icon: 'cancel',
   //         action: 'close',
   //         ariaLabel: 'Close error notification',

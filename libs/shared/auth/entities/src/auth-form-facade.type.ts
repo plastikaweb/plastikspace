@@ -45,7 +45,7 @@ export interface AuthExtraLink {
  */
 export interface AuthFormMessage {
   /**
-   * The kind of notice. A failure is an `ERROR` unless the facade says otherwise.
+   * The kind of notice. A failure is an `error` unless the facade says otherwise.
    */
   type?: AlertType;
   title: string;

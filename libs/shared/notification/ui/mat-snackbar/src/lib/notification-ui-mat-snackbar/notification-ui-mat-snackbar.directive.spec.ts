@@ -50,13 +50,13 @@ describe('NotificationUiMatSnackbarDirective', () => {
 
   describe('open', () => {
     it('should open the Snackbar with the given configuration and custom styling', () => {
-      const config: Notification = { message: 'Test message', type: 'SUCCESS', duration: 1000 };
+      const config: Notification = { message: 'Test message', type: 'success', duration: 1000 };
       const openFromComponentSpy = vi.spyOn(snackBar, 'openFromComponent');
 
       directive.open(config);
 
       expect(openFromComponentSpy).toHaveBeenCalledWith(NotificationUiMatSnackbarComponent, {
-        data: { message: config.message, type: 'SUCCESS' },
+        data: { message: config.message, type: 'success' },
         duration: 1000,
         panelClass: ['message-box', 'message-box-success'],
       });

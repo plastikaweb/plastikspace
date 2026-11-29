@@ -126,7 +126,7 @@ export class AuthFeatureComponent {
   protected readonly message = computed(() => {
     const error = this.error();
     const notice = error ?? this.success();
-    const fallbackType: AlertType = error ? 'ERROR' : 'SUCCESS';
+    const fallbackType: AlertType = error ? 'error' : 'success';
 
     return notice ? { ...notice, type: notice.type ?? fallbackType } : null;
   });

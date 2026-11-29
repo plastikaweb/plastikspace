@@ -105,15 +105,20 @@ To see every rule that applies to one file, with its severity: `yarn eslint --pr
 
   ```typescript
   // instead of this 🛑
-  export enum NotificationType {
-    Error = 'ERROR',
-    Warning = 'WARNING',
-    Info = 'INFO',
-    Success = 'SUCCESS',
+  export enum StatusVariant {
+    Neutral = 'neutral',
+    Info = 'info',
+    Success = 'success',
+    Warning = 'warning',
+    Error = 'error',
   }
-  // use this 💚
-  export type NotificationType = 'ERROR' | 'WARNING' | 'INFO' | 'SUCCESS';
+  // use this 💚 (libs/core/entities/src/status-variant.ts)
+  export const STATUS_VARIANTS = ['neutral', 'info', 'success', 'warning', 'error'] as const;
+  export type StatusVariant = (typeof STATUS_VARIANTS)[number];
   ```
+
+  A type that takes some of those values derives from it instead of listing them again:
+  `export type NotificationType = Exclude<StatusVariant, 'neutral'>;`
 
 ## Links
 

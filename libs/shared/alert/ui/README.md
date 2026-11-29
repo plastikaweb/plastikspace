@@ -28,7 +28,7 @@ an application that has none gets an uncolored banner. No class names the type: 
 
 ### Features
 
-- **Semantic Types**: `INFO`, `WARNING`, `SUCCESS`, `ERROR` — each maps to a distinct colour scheme and default icon.
+- **Semantic Types**: `info`, `warning`, `success`, `error` (`AlertType`, the status variants of `@plastik/core/entities` less `neutral`): each has its own colors and default icon.
 - **Icon Override**: Pass a custom Material icon name via the `icon` input to replace the default type icon.
 - **Named Content Slots**: Project title, subtitle, and secondary action content independently.
 - **Closable**: Optional close button that emits a `closed` event.
@@ -41,7 +41,7 @@ an application that has none gets an uncolored banner. No class names the type: 
 
 | Input      | Type        | Required | Default | Description                                              |
 | :--------- | :---------- | :------- | :------ | :------------------------------------------------------- |
-| `type`     | `AlertType` | Yes      | —       | Semantic type: `INFO`, `WARNING`, `SUCCESS`, or `ERROR`. |
+| `type`     | `AlertType` | Yes      | —       | Semantic type: `info`, `warning`, `success`, or `error`. |
 | `icon`     | `string`    | No       | `''`    | Material icon name to override the default type icon.    |
 | `closable` | `boolean`   | No       | `false` | When `true`, renders a close button in the alert.        |
 
@@ -65,7 +65,7 @@ an application that has none gets an uncolored banner. No class names the type: 
 ### Usage Example
 
 ```html
-<plastik-shared-alert type="WARNING" [closable]="true" (closed)="onClose()">
+<plastik-shared-alert type="warning" [closable]="true" (closed)="onClose()">
   <strong alert-title>Your trial is ending soon</strong>
   <span alert-subtitle>You have 3 days left in your trial period.</span>
   <button alert-extras mat-flat-button>Upgrade now</button>

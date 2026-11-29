@@ -100,7 +100,7 @@ export function withPocketBaseCrud<
             );
 
             if (showNotification.success) {
-              store._notificationService.create(`${featureName}.create.success`, 'SUCCESS', {
+              store._notificationService.create(`${featureName}.create.success`, 'success', {
                 groupKey: `${featureName}:create`,
               });
             }
@@ -110,7 +110,7 @@ export function withPocketBaseCrud<
             const message = (error as ClientResponseError).message ?? `${featureName}.create.error`;
 
             if (showNotification.error) {
-              store._notificationService.create(message, 'ERROR', {
+              store._notificationService.create(message, 'error', {
                 groupKey: `${featureName}:create`,
               });
             }
@@ -146,7 +146,7 @@ export function withPocketBaseCrud<
               );
             }
             if (showNotification.success) {
-              store._notificationService.create(`${featureName}.update.success`, 'SUCCESS', {
+              store._notificationService.create(`${featureName}.update.success`, 'success', {
                 groupKey: `${featureName}:update`,
               });
             }
@@ -156,7 +156,7 @@ export function withPocketBaseCrud<
             const message = (error as ClientResponseError).message ?? `${featureName}.update.error`;
 
             if (showNotification.error) {
-              store._notificationService.create(message, 'ERROR', {
+              store._notificationService.create(message, 'error', {
                 groupKey: `${featureName}:update`,
               });
             }
@@ -181,7 +181,7 @@ export function withPocketBaseCrud<
               selectedItemId: store.selectedItemId() === id ? null : store.selectedItemId(),
             });
             if (showNotification.success) {
-              store._notificationService.create(`${featureName}.delete.success`, 'SUCCESS', {
+              store._notificationService.create(`${featureName}.delete.success`, 'success', {
                 groupKey: `${featureName}:delete`,
               });
             }
@@ -191,7 +191,7 @@ export function withPocketBaseCrud<
             const message = (error as ClientResponseError).message ?? `${featureName}.delete.error`;
 
             if (showNotification.error) {
-              store._notificationService.create(message, 'ERROR', {
+              store._notificationService.create(message, 'error', {
                 groupKey: `${featureName}:delete`,
               });
             }

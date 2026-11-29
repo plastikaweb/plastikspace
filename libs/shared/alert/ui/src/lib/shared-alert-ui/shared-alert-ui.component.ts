@@ -16,9 +16,9 @@ import { ALERT_ICONS, AlertType } from '@plastik/core/entities';
     class:
       'plastik-alert relative flex flex-col md:flex-row gap-2 px-4 py-3 rounded-lg items-center',
     '[class.closable]': 'closable()',
-    // The type goes out as the variant of the status binding (the application's token source),
-    // which gives the banner its fill and its text.
-    '[attr.data-status]': 'variant()',
+    // The type is a status variant: the status binding (the application's token source) gives
+    // the banner its fill and its text.
+    '[attr.data-status]': 'type()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -45,6 +45,4 @@ export class SharedAlertUiComponent {
   readonly closed = output<void>();
 
   protected readonly resolvedIcon = computed(() => this.icon() || ALERT_ICONS[this.type()]);
-
-  protected readonly variant = computed(() => this.type().toLowerCase() as Lowercase<AlertType>);
 }

@@ -228,7 +228,7 @@ export const pocketBaseUserProfileStore = signalStore(
         updateState(store, `[profile] login failed ${error}`, { isLoading: false });
 
         if (options?.notifyOnFailure !== false) {
-          store._notificationService.create('auth.error.login', 'ERROR');
+          store._notificationService.create('auth.error.login', 'error');
         }
 
         return 'failed';
@@ -367,7 +367,7 @@ export const pocketBaseUserProfileStore = signalStore(
       try {
         await store._authService.requestEmailChange(newEmail);
         updateState(store, `[profile] request email change success`, { isLoading: false });
-        store._notificationService.create('profile.accessSecurity.success.requested', 'SUCCESS');
+        store._notificationService.create('profile.accessSecurity.success.requested', 'success');
 
         return true;
       } catch (error) {
@@ -382,7 +382,7 @@ export const pocketBaseUserProfileStore = signalStore(
           isInvalidNewEmail
             ? 'profile.accessSecurity.error.invalidNewEmail'
             : 'profile.accessSecurity.error.requested',
-          'ERROR'
+          'error'
         );
 
         return false;
@@ -422,7 +422,7 @@ export const pocketBaseUserProfileStore = signalStore(
 
         store._notificationService.create(
           'profile.accessSecurity.password.success.changed',
-          'SUCCESS'
+          'success'
         );
 
         return true;
@@ -439,7 +439,7 @@ export const pocketBaseUserProfileStore = signalStore(
           isInvalidOldPassword
             ? 'profile.accessSecurity.password.error.invalidOldPassword'
             : 'profile.accessSecurity.password.error.changed',
-          'ERROR'
+          'error'
         );
 
         return false;
@@ -461,12 +461,12 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.success.update', 'SUCCESS');
+        store._notificationService.create('profile.success.update', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] update avatar failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.error.update', 'ERROR');
+        store._notificationService.create('profile.error.update', 'error');
 
         return false;
       }
@@ -487,12 +487,12 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.success.update', 'SUCCESS');
+        store._notificationService.create('profile.success.update', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] delete avatar failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.error.update', 'ERROR');
+        store._notificationService.create('profile.error.update', 'error');
 
         return false;
       }
@@ -513,14 +513,14 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.success.update', 'SUCCESS');
+        store._notificationService.create('profile.success.update', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] update profile failed ${error}`, {
           isLoading: false,
         });
-        store._notificationService.create('profile.error.update', 'ERROR');
+        store._notificationService.create('profile.error.update', 'error');
 
         return false;
       }
@@ -562,14 +562,14 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('store.trial.snackbar.success', 'SUCCESS');
+        store._notificationService.create('store.trial.snackbar.success', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] convert trial to active failed ${error}`, {
           isLoading: false,
         });
-        store._notificationService.create('store.trial.snackbar.error', 'ERROR');
+        store._notificationService.create('store.trial.snackbar.error', 'error');
 
         return false;
       }
@@ -615,7 +615,7 @@ export const pocketBaseUserProfileStore = signalStore(
           addressesLoaded: false,
           isLoading: false,
         });
-        store._notificationService.create('auth.error.userAddresses', 'ERROR');
+        store._notificationService.create('auth.error.userAddresses', 'error');
       }
     },
 
@@ -623,7 +623,7 @@ export const pocketBaseUserProfileStore = signalStore(
       const userId = store.user()?.id;
 
       if (!userId) {
-        store._notificationService.create('profile.addresses.error.create', 'ERROR');
+        store._notificationService.create('profile.addresses.error.create', 'error');
 
         return false;
       }
@@ -651,7 +651,7 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.create', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.create', 'success');
 
         return true;
       } catch (error) {
@@ -659,7 +659,7 @@ export const pocketBaseUserProfileStore = signalStore(
           addresses: previousAddresses,
           isLoading: false,
         });
-        store._notificationService.create('profile.addresses.error.create', 'ERROR');
+        store._notificationService.create('profile.addresses.error.create', 'error');
 
         return false;
       }
@@ -676,12 +676,12 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.delete', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.delete', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] delete address failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.addresses.error.delete', 'ERROR');
+        store._notificationService.create('profile.addresses.error.delete', 'error');
 
         return false;
       }
@@ -713,7 +713,7 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.update', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.update', 'success');
 
         return true;
       } catch (error) {
@@ -721,7 +721,7 @@ export const pocketBaseUserProfileStore = signalStore(
           addresses: previousAddresses,
           isLoading: false,
         });
-        store._notificationService.create('profile.addresses.error.update', 'ERROR');
+        store._notificationService.create('profile.addresses.error.update', 'error');
 
         return false;
       }
@@ -743,12 +743,12 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.setDefault', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.setDefault', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] set default address failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.addresses.error.setDefault', 'ERROR');
+        store._notificationService.create('profile.addresses.error.setDefault', 'error');
 
         return false;
       }
@@ -801,12 +801,12 @@ export const pocketBaseUserProfileStore = signalStore(
           : await lastValueFrom(store._userFiscalProfileService.create(payload));
 
         updateState(store, `[profile] save fiscal profile success`, { fiscalProfile: saved });
-        store._notificationService.create('profile.fiscalData.success.save', 'SUCCESS');
+        store._notificationService.create('profile.fiscalData.success.save', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] save fiscal profile failed ${error}`, {});
-        store._notificationService.create('profile.fiscalData.error.save', 'ERROR');
+        store._notificationService.create('profile.fiscalData.error.save', 'error');
 
         return false;
       }

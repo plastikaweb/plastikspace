@@ -293,7 +293,7 @@ describe('AuthFeatureComponent', () => {
     it('should keep the kind a failure brings with it', async () => {
       const fixture = await mount(BareHostComponent);
 
-      fixture.componentInstance.error.set({ type: 'WARNING', title: 'error.title' });
+      fixture.componentInstance.error.set({ type: 'warning', title: 'error.title' });
       await fixture.whenStable();
 
       expect(host.querySelector(ALERT)?.getAttribute('data-status')).toBe('warning');
@@ -382,7 +382,7 @@ describe('AuthFeatureComponent', () => {
 
   describe('where the flow of the view ended', () => {
     const end: AuthFormMessage = {
-      type: 'ERROR',
+      type: 'error',
       title: 'end.title',
       body: 'end.body',
       link: { label: 'end.next', route: '/next' },

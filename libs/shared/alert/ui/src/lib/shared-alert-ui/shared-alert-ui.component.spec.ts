@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
+import { AlertType } from '@plastik/core/entities';
 import { axe } from 'vitest-axe';
 import { SharedAlertUiComponent } from './shared-alert-ui.component';
 
@@ -10,11 +11,11 @@ describe('SharedAlertUiComponent', () => {
 
   /**
    * Creates the component fixture with the given alert type and closable flag.
-   * @param {string} type - The semantic alert type.
+   * @param {AlertType} type - The semantic alert type.
    * @param {boolean} closable - Whether the close button should be rendered.
    * @returns {ComponentFixture<SharedAlertUiComponent>} The component fixture.
    */
-  function createComponent(type: 'INFO' | 'WARNING' | 'SUCCESS' | 'ERROR', closable = false) {
+  function createComponent(type: AlertType, closable = false) {
     fixture = TestBed.createComponent(SharedAlertUiComponent);
     fixture.componentRef.setInput('type', type);
     fixture.componentRef.setInput('closable', closable);
@@ -30,41 +31,41 @@ describe('SharedAlertUiComponent', () => {
   });
 
   it('should create', () => {
-    createComponent('INFO');
+    createComponent('info');
     expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('should carry each type as the variant of the status binding', () => {
-    const types = ['INFO', 'WARNING', 'SUCCESS', 'ERROR'] as const;
+    const types: AlertType[] = ['info', 'warning', 'success', 'error'];
 
     for (const type of types) {
       createComponent(type);
       const el: HTMLElement = fixture.nativeElement;
 
-      expect(el.getAttribute('data-status')).toBe(type.toLowerCase());
+      expect(el.getAttribute('data-status')).toBe(type);
       // The variant is the only thing that changes with the type: no class names it.
-      expect(el.className).not.toContain(type.toLowerCase());
+      expect(el.className).not.toContain(type);
     }
   });
 
   it('should mark a closable alert, and only that one', () => {
-    createComponent('INFO', true);
+    createComponent('info', true);
     expect(fixture.nativeElement.classList).toContain('closable');
 
-    createComponent('INFO', false);
+    createComponent('info', false);
     expect(fixture.nativeElement.classList).not.toContain('closable');
   });
 
   it('should render the correct icon for each type', () => {
-    const iconMap = {
-      INFO: 'info',
-      WARNING: 'warning',
-      SUCCESS: 'check_circle',
-      ERROR: 'error',
-    } as const;
+    const icons: [AlertType, string][] = [
+      ['info', 'info'],
+      ['warning', 'warning'],
+      ['success', 'check_circle'],
+      ['error', 'error'],
+    ];
 
-    for (const [type, icon] of Object.entries(iconMap)) {
-      createComponent(type as keyof typeof iconMap);
+    for (const [type, icon] of icons) {
+      createComponent(type);
       const matIcon = fixture.debugElement.query(By.css('mat-icon.plastik-alert__icon'));
 
       expect(matIcon.nativeElement.textContent.trim()).toBe(icon);
@@ -72,21 +73,21 @@ describe('SharedAlertUiComponent', () => {
   });
 
   it('should not render the close button when closable is false', () => {
-    createComponent('INFO', false);
+    createComponent('info', false);
     const closeBtn = fixture.debugElement.query(By.css('button[matIconButton]'));
 
     expect(closeBtn).toBeNull();
   });
 
   it('should render the close button when closable is true', () => {
-    createComponent('INFO', true);
+    createComponent('info', true);
     const closeBtn = fixture.debugElement.query(By.css('button[matIconButton]'));
 
     expect(closeBtn).not.toBeNull();
   });
 
   it('should mirror the close button aria-label in its matTooltip', () => {
-    createComponent('INFO', true);
+    createComponent('info', true);
     const closeBtn = fixture.debugElement.query(By.css('button[matIconButton]'));
     const tooltip = closeBtn.injector.get(MatTooltip);
     const ariaLabel = closeBtn.nativeElement.getAttribute('aria-label');
@@ -96,7 +97,7 @@ describe('SharedAlertUiComponent', () => {
   });
 
   it('should emit closed event when close button is clicked', () => {
-    createComponent('INFO', true);
+    createComponent('info', true);
     const closedSpy = vi.spyOn(fixture.componentInstance.closed, 'emit');
     const closeBtn = fixture.debugElement.query(By.css('button[matIconButton]'));
 
@@ -105,12 +106,12 @@ describe('SharedAlertUiComponent', () => {
   });
 
   it('should have role="alert" on the host', () => {
-    createComponent('WARNING');
+    createComponent('warning');
     expect(fixture.nativeElement.getAttribute('role')).toBe('alert');
   });
 
-  it('should pass accessibility check for INFO type', async () => {
-    createComponent('INFO');
+  it('should pass accessibility check for the info type', async () => {
+    createComponent('info');
     const results = await axe(fixture.nativeElement);
 
     expect(results).toHaveNoViolations();

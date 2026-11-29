@@ -27,7 +27,7 @@ describe('SharedNotificationUiHotToastService', () => {
   it('keys the hot-toast library off the notification stable id', () => {
     const { service, show } = setup();
 
-    service.show({ message: 'm', type: 'SUCCESS', id: 'cart:1' }, template);
+    service.show({ message: 'm', type: 'success', id: 'cart:1' }, template);
 
     expect(show).toHaveBeenCalledTimes(1);
     expect(show.mock.calls[0][1]).toMatchObject({ id: 'cart:1' });
@@ -37,7 +37,7 @@ describe('SharedNotificationUiHotToastService', () => {
     const { service, show } = setup();
 
     service.show(
-      { message: 'm', type: 'INFO', verticalPosition: 'top', horizontalPosition: 'right' },
+      { message: 'm', type: 'info', verticalPosition: 'top', horizontalPosition: 'right' },
       template
     );
 
@@ -47,7 +47,7 @@ describe('SharedNotificationUiHotToastService', () => {
   it('puts the type on the bar as the variant of the status binding, with no class for it', () => {
     const { service, show } = setup();
 
-    service.show({ message: 'm', type: 'WARNING' }, template);
+    service.show({ message: 'm', type: 'warning' }, template);
 
     expect(show.mock.calls[0][1]).toMatchObject({ attributes: { 'data-status': 'warning' } });
     expect(show.mock.calls[0][1].className).toBeUndefined();
@@ -56,7 +56,7 @@ describe('SharedNotificationUiHotToastService', () => {
   it('keeps the classes a notification asks for', () => {
     const { service, show } = setup();
 
-    service.show({ message: 'm', type: 'INFO', containerClass: 'cart-toast' }, template);
+    service.show({ message: 'm', type: 'info', containerClass: 'cart-toast' }, template);
 
     expect(show.mock.calls[0][1]).toMatchObject({ className: 'cart-toast' });
   });
@@ -64,6 +64,6 @@ describe('SharedNotificationUiHotToastService', () => {
   it('returns the created toast ref for the caller to manage', () => {
     const { service, ref } = setup();
 
-    expect(service.show({ message: 'm', type: 'INFO', id: 'x' }, template)).toBe(ref);
+    expect(service.show({ message: 'm', type: 'info', id: 'x' }, template)).toBe(ref);
   });
 });

@@ -1,5 +1,5 @@
 <plastik-shared-alert
-  [type]="isPriceDrop() ? 'SUCCESS' : 'WARNING'"
+  [type]="isPriceDrop() ? 'success' : 'warning'"
   [icon]="isPriceDrop() ? 'trending_down' : 'trending_up'">
   <strong alert-title>{{
     (isPriceDrop() ? 'cart.summary.priceDrop' : 'cart.summary.priceIncrease') | translate
