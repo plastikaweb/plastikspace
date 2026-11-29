@@ -176,7 +176,8 @@
 <ng-template #errorTemplate let-error="error">
   <div
     role="alert"
-    class="bg-error/10 text-error flex items-center justify-between gap-4 rounded-3xl p-5 text-sm font-bold shadow-sm">
+    data-status="error"
+    class="img-cropper-error bg-status-bg text-status-fg flex items-center justify-between gap-4 rounded-3xl p-5 text-sm font-bold shadow-sm">
     <div class="flex items-center gap-4">
       <mat-icon class="scale-110">error_outline</mat-icon>
       <p>{{ error.key | translate: error.params }}</p>

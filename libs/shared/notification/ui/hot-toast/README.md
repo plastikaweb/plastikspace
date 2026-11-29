@@ -45,7 +45,9 @@ to the `includePaths` of its build (`stylePreprocessorOptions`) and loads the pa
 after the library's own `@use '@ngxpert/hot-toast/src/styles/styles.scss';`, as eco-store and eco-admin do.
 
 The stylesheet chooses no color for a type. The service puts the notification's type on the bar as `data-status`, and the bar takes the fill and the text
-that the status binding gives that variant; the icon and the line that counts the time down take the text color.
+that the status binding gives that variant; the icon, the line that counts the time down and the mark of the close button take the text color.
+The mark relies on two custom properties and one class of the library (`--hot-toast-close-btn-background-image`,
+`--hot-toast-close-btn-opacity`, `.hot-toast-close-btn`): the accessibility suite (`status-binding.spec.ts`) fails if an upgrade renames one.
 The application's token source holds the binding (eco: `libs/eco/styles`, «Showing a state»); without one the bar keeps Material's surface.
 
 ## Running unit tests

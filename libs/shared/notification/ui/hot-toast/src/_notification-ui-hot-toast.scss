@@ -1,11 +1,10 @@
-@use '@angular/material' as mat;
-
 @layer components {
   .hot-toast-bar-base {
     /* The bar names no color of a type. The service puts the notification's type on it as
        `data-status`, and the status binding (the application's token source) gives it its fill
-       and its text; the icon and the line that counts the time down take the text color. A bar
-       with no bound variant keeps the surface. */
+       and its text, and makes its icon take the text color; the line that counts the time down
+       and the mark of the close button take it here. A bar with no bound variant keeps the
+       surface. */
     --hot-toast-bg: var(--status-bg, var(--mat-sys-surface-container));
     --hot-toast-color: var(--status-fg, var(--mat-sys-on-surface));
     --hot-toast-border-radius: var(--app-main-border-radius);
@@ -16,16 +15,54 @@
     --hot-toast-shadow:
       inset 0 2px 1px rgba(255, 255, 255, 0.5), /* top glow */ 0 2px 4px rgba(0, 0, 0, 0.12) !important;
 
-    .icon-wrapper {
-      @include mat.icon-overrides(
-        (
-          color: currentColor,
-        )
-      );
-    }
-
     .shrink-line-animation {
       background: currentColor;
+    }
+
+    /* The mark of the close button: the library draws it as a black image at half opacity, which
+       does not read on a dark fill. Here its own shape is a mask over the text color of the bar,
+       so it takes the color of the pair in both schemes. The mask sits on a pseudo-element: on
+       the button it would also cut the focus ring off. */
+    .hot-toast-close-btn {
+      --hot-toast-close-btn-background-image: none;
+      --hot-toast-close-btn-opacity: 1;
+      position: relative;
+      color: inherit;
+      cursor: pointer;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e")
+          center / 0.75em no-repeat;
+      }
+
+      /* A forced palette replaces every fill, the one that draws the mark too: there the mark
+         takes the system color for the text of a button. */
+      @media (forced-colors: active) {
+        &::before {
+          forced-color-adjust: none;
+          background-color: ButtonText;
+        }
+      }
+
+      /* The library has one property for the opacity of the mark, at rest and under the pointer,
+         so a mark at full strength no longer answers by itself: a layer of the text color does,
+         at the opacity Angular Material gives the hover of a button. */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: currentColor;
+        opacity: 0;
+      }
+
+      &:hover::after {
+        opacity: var(--mat-sys-hover-state-layer-opacity);
+      }
     }
   }
 

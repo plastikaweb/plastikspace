@@ -90,7 +90,7 @@ The API rules of PocketBase are the real barrier; the guards only keep the inter
 - **Language choice**: `localStorage['eco-lang']`, then the browser language, then `ca`. `<html lang>` follows it.
 - **Theme**: `localStorage['eco-theme']` (`light` or `dark`), then the system preference. A script in `index.html` applies it before the first paint.
 - **State colors**: `src/app/status-binding.spec.ts` checks the status binding of [`libs/eco/styles`](../../libs/eco/styles/README.md#showing-a-state),
-  the one place where a variant is bound to its colors: every type a component can carry is bound once, to its own pair, with tokens that exist.
+  the one place where a variant is bound to its colors: every type a component can carry is bound once, to its own pair, with tokens that exist, and an icon takes the color of the text.
 - **Page title**: `{view title} · Eco Admin`, translated again when the language changes (`EcoAdminTitleStrategy`).
 
 ## Architecture & Libraries

@@ -1,5 +1,3 @@
-@use '@angular/material' as mat;
-
 .select-with-icons-panel {
   --mat-option-label-text-weight: 800;
 }
@@ -8,8 +6,10 @@
    `data-status`. It names no color: the status binding (the application's token source) gives it
    every one. At rest it shows the variant as text on the panel or on the field (`--status-ink`).
    Under the pointer or with the focus, an option takes the fill of the variant and the text that
-   reads on it. The chosen option at rest keeps Material's selection colors. An option with no
-   type keeps Material's colors throughout. */
+   reads on it. The chosen option at rest keeps Material's selection colors. Its icon takes the
+   color of the text beside it in every state, the chosen one included: the binding says so for
+   every element that carries a variant. An option with no type keeps Material's colors
+   throughout. */
 .select-with-icons-item[data-status] {
   --mat-option-label-text-color: var(--status-ink);
   --mat-option-hover-state-layer-color: var(--status-bg);
@@ -26,11 +26,4 @@
       --mat-pseudo-checkbox-minimal-selected-checkmark-color: var(--status-fg);
     }
   }
-
-  /* The icon takes the color of the text beside it in every state, the chosen one included. */
-  @include mat.icon-overrides(
-    (
-      color: currentColor,
-    )
-  );
 }

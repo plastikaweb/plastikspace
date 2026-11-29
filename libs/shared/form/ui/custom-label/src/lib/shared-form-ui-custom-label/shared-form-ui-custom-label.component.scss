@@ -1,21 +1,13 @@
-@use '@angular/material' as mat;
-
 :host {
   display: block;
   width: 100%;
 
   /* The label names no color. Its host carries a status variant in `data-status` (neutral, or
      the result of the check), and the status binding of the application's token source gives it
-     the fill, the text and the edge. The icons take the text color. */
+     the fill, the text and the edge, and makes its icons take the text color. */
   background-color: var(--status-bg);
   border: 1px solid var(--status-edge, transparent);
   color: var(--status-fg);
   border-radius: 1rem;
   overflow: hidden;
-
-  @include mat.icon-overrides(
-    (
-      color: currentColor,
-    )
-  );
 }

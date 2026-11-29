@@ -1,5 +1,3 @@
-@use '@angular/material' as mat;
-
 :host {
   display: block;
 
@@ -50,40 +48,13 @@
     }
   }
 
-  /* Shipping Status Box — flat tinted strip (no card-in-card, no shadow, no hover lift). */
+  /* Shipping Status Box — flat tinted strip (no card-in-card, no shadow, no hover lift). It names
+     no color: it carries a status variant in `data-status` (success once the cart ships for free,
+     info while an amount is missing) and paints with the pair the status binding gives it, its
+     icon included. */
   .cart-order-price-slots__shipping {
     transition:
       background-color 0.3s ease,
       color 0.3s ease;
-
-    &.free {
-      background-color: color-mix(
-        in srgb,
-        light-dark(var(--primary-700), var(--primary-300)) 12%,
-        transparent
-      );
-      color: light-dark(var(--primary-700), var(--primary-200));
-
-      @include mat.icon-overrides(
-        (
-          color: light-dark(var(--primary-700), var(--primary-200)),
-        )
-      );
-    }
-
-    &.not-free {
-      background-color: color-mix(
-        in srgb,
-        light-dark(var(--error-700), var(--error-300)) 12%,
-        transparent
-      );
-      color: light-dark(var(--error-700), var(--error-200));
-
-      @include mat.icon-overrides(
-        (
-          color: light-dark(var(--error-700), var(--error-200)),
-        )
-      );
-    }
   }
 }

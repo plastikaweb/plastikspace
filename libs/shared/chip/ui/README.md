@@ -23,7 +23,8 @@ This component provides consistent styling for various status indicators, unit b
 ### Features
 
 - **Semantic Types**: Supports multiple visual styles based on intent.
-- **Icon Integration**: Seamlessly integrates with `MatIconModule`. The icon takes the chip's text colour, so both keep the same contrast in light and dark mode.
+- **Icon Integration**: Seamlessly integrates with `MatIconModule`. The icon takes the chip's text color, so both keep the same contrast in light and dark mode:
+  the status binding gives every icon in an element that carries a variant the color of its text.
 - **Colors**: the chip chooses none. Its host carries the type in `data-status`, and the chip paints with the fill, the text and the edge that the status binding
   gives that variant (`bg-status-bg text-status-fg border-status-edge`). The application's token source holds the binding (eco: `libs/eco/styles`, «Showing a state»);
   an application that has none gets uncolored chips. The types are the five status variants (`neutral`, `info`, `success`, `warning`, `error`) and three of the chip's own:

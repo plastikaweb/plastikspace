@@ -43,7 +43,7 @@ The values are literal: nothing is computed at build time.
 This file and the eco-store `*-theme.css` files are the eco token sources: `yarn eco-conventions:check` (META-15) allows hex colors and `--mat-sys-*` declarations
 in them and nowhere else in eco. A new token source goes into `TOKEN_SOURCES` in `tools/scripts/check-eco-conventions.cjs`.
 The status pairs and their binding live in this file alone: a tenant theme of eco-store may not name one either.
-The Tailwind aliases for these variables (`bg-primary-container`, `text-on-surface`…) live in
+The Tailwind aliases for these variables (`bg-sys-primary-container`, `text-on-surface`…) live in
 [`core_tailwind_theme`](../../core/styles/util/tailwind4/README.md), not here.
 
 ## Showing a state
@@ -81,6 +81,9 @@ A component sets the attribute and paints with the bound properties. It never na
 ```
 
 - **The edge** is transparent in every variant but `tertiary`. Keep the border, so that nothing changes size from one variant to another.
+- **An icon** (`mat-icon`) in an element that carries a variant takes the color of the text it stands in, whatever color the icons have around the element:
+  the binding sets Angular Material's `--mat-icon-color` to `currentColor` there. A component writes no rule for its icons.
+  An icon button has a color of its own and still needs one (`mat.icon-button-overrides`).
 - **Text with no fill under it** (an option of a list, a count under a field) reads `--status-ink`, never `--status-fg`: the text of a pair is only
   promised on its own fill. The ink is the text of the pair where that also reads on the surfaces from `surface` to `surface-container-high`,
   and the text of the surface for `inverse`, whose light text reads on its dark fill alone. On any other background, paint the fill too.
@@ -97,9 +100,11 @@ Three checks hold it:
   and on one of the four being given a value (a declaration, a `[style.--status-bg]` binding, a `setProperty`): either would be a second binding.
   It reads eco, `libs/shared` and `libs/core`.
 - `apps/eco-admin/src/app/status-binding.spec.ts` reads this file and fails when a type a component accepts has no rule or has two,
-  when a rule gives a variant anything but its own pair, or when a rule reads a token that does not exist.
+  when a rule gives a variant anything but its own pair, when a rule reads a token that does not exist,
+  or when the icon rule is missing or a second one gives the icons a color.
 - `apps/eco-a11y-e2e/src/status-binding.spec.ts` paints every bound variant in both applications, in light and in dark, with and without
   `prefers-contrast: more`, and fails under 4.5:1 or on a color that is not opaque: the text on its fill, and the ink on each of those five surfaces.
+  It also fails when an icon in a sample takes another color than the text, with the icons around the samples given a color of their own.
 
 ## The three opt-in partials
 

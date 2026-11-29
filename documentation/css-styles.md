@@ -153,6 +153,7 @@ its [README](../libs/eco/styles/README.md#showing-a-state) has the details and t
 Do not read a `--status-<variant>-*` token, a palette step or a Material role to color a state, do not give one of the four properties a value
 (`yarn eco-conventions:check` fails on both), and do not add a class per variant: a domain state is mapped onto a variant in TypeScript,
 where the state is defined. Text that stands on a surface instead of on the fill reads the ink, not `--status-fg`.
+An icon (`mat-icon`) inside the element takes the color of that text with no rule of its own: the binding sets it.
 
 ## Material configuration
 

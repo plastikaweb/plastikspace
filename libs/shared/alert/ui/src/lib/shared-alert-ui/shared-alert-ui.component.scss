@@ -1,19 +1,12 @@
-@use '@angular/material' as mat;
-
 :host {
   /* The banner names no color. It paints with the fill, the text and the edge that the status
-     binding (the application's token source) gives the variant its host carries in `data-status`.
-     The icon takes the text color, as in the chips. No alert type has an edge today: the border
-     stays, transparent, so that none changes size. */
+     binding (the application's token source) gives the variant its host carries in `data-status`;
+     the binding also makes its icon take the text color. The mark of the close button is the
+     icon of an icon button, which has a color of its own, and keeps it. No alert type has an
+     edge today: the border stays, transparent, so that none changes size. */
   border: 1px solid var(--status-edge, transparent);
   background-color: var(--status-bg);
   color: var(--status-fg);
-
-  @include mat.icon-overrides(
-    (
-      color: currentColor,
-    )
-  );
 
   &.closable {
     padding-right: 4rem;

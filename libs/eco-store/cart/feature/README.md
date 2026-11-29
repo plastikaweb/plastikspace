@@ -150,6 +150,8 @@ export const routes: Route[] = [
 
 The `CartOrderPriceSlotsComponent` is a presentational component that displays a progress bar and shipping cost information based on a set of pricing tiers.
 It shows the user how much they need to add to their cart to reach the next shipping tier or to get free shipping.
+The strip under the bar carries a status variant in `data-status`, `info` while an amount is missing and `success` once shipping is free,
+and takes its colors from the status binding.
 
 **Inputs:**
 

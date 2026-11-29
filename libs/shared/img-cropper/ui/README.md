@@ -13,6 +13,8 @@ It provides validation for minimum dimensions and maximum file size.
 - **Named controls**: every icon-only button has an `aria-label` and a matching tooltip, and the zoom
   slider has a name (`common.image.crop.*` and `common.close` keys, which the host app translates).
 - **Validation**: Minimum width/height and maximum file size checks.
+- **Errors**: a failed check shows in a box that carries the `error` status variant in `data-status`. The box names no color: its fill, its text, its icon
+  and the mark of its close button come from the status binding of the application's token source (eco: `libs/eco/styles`, «Showing a state»).
 - **Customization**: Configurable titles, dimensions, and image quality.
 - **Outputs**: Emits the cropped image as a `File` object in `webp` format.
 

@@ -332,6 +332,7 @@ For eco-store that is little: without products the product page never leaves its
   (`libs/eco/styles`, «Showing a state») and paints each one twice: on its own fill, and as text alone (`--status-ink`) on each surface role
   from `surface` to `surface-container-high`. It fails under 4.5:1 (1.4.3), on a fill or a text that is not opaque, on a variant with nothing bound,
   and when a type a component accepts is missing from the page; it runs with and without `prefers-contrast: more`.
+  Each sample holds an icon, which must take the color of the text while the icons around the samples are given another.
   A chip, a banner, a notification and an option of a list paint with those colors, so the state colors are checked in light and in dark
   whether or not a screen of the suite shows them.
 - **Known violations.** A failure found before its fix is listed in the spec as a `KnownViolation`: one rule, the nodes it hits, the criterion and the task.

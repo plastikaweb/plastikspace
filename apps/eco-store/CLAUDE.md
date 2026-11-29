@@ -195,7 +195,7 @@ Floating "pill" header (`mat-toolbar`) with backdrop blur (glassmorphism). The t
 
 ### Tailwind layer pattern
 
-SCSS uses `@layer base / @layer components / @layer utilities`. M3 colors come through as CSS custom properties (e.g. `bg-tertiary-container`, `text-on-tertiary-container`) — Tailwind 4's `@theme` directive bridges them. **Don't hardcode hex values** in component styles.
+SCSS uses `@layer base / @layer components / @layer utilities`. M3 colors come through as CSS custom properties (e.g. `bg-sys-tertiary-container`, `text-sys-on-tertiary-container`) — Tailwind 4's `@theme` directive bridges them. **Don't hardcode hex values** in component styles.
 
 ---
 

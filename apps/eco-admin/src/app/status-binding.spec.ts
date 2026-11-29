@@ -9,8 +9,16 @@ const TOKEN_SOURCE = 'libs/eco/styles/src/_eco_tokens.css';
 /** The variants whose pair is a token of the design system, named after them. */
 const PAIRED = [...STATUS_VARIANTS, 'inverse'] as const;
 
-/** What every variant gets unless its own rule says otherwise. */
-const BASE = { '--status-edge': 'transparent', '--status-ink': 'var(--status-fg)' };
+/**
+ * What every variant gets unless its own rule says otherwise. The last one is not a status
+ * property: it is the one Angular Material reads for the color of a `mat-icon`, set so that an
+ * icon in an element that carries a variant takes the color of its text.
+ */
+const BASE = {
+  '--status-edge': 'transparent',
+  '--status-ink': 'var(--status-fg)',
+  '--mat-icon-color': 'currentColor',
+};
 
 /** What every variant gets instead when the system asks for more contrast. */
 const MORE_CONTRAST = { '--status-ink': 'var(--mat-sys-on-surface)' };
@@ -117,12 +125,18 @@ describe('the status binding of the eco token source', () => {
     }
   });
 
-  it('should give every variant a transparent edge and its own text as ink, before any rule', () => {
+  it('should give every variant a transparent edge, its own text as ink and icons in the color of its text, before any rule', () => {
     const [, base] = css.match(/\[data-status\]\s*\{([^}]*)\}/) ?? [];
 
     expect(declarations(base ?? '')).toEqual(BASE);
     // The base rule comes first: a variant that declares an edge or an ink after it wins.
     expect(css.indexOf('[data-status]')).toBeLessThan(css.indexOf("[data-status='"));
+  });
+
+  it('should leave the color of an icon to the base rule alone', () => {
+    // One declaration in the whole token source: no variant and no other rule gives the icons of
+    // an element a color of their own.
+    expect(timesDeclared('--mat-icon-color')).toBe(1);
   });
 
   it('should give every variant the text of the surface as ink under more contrast, after every rule', () => {

@@ -135,6 +135,7 @@
    variant in `--status-bg`, `--status-fg` and `--status-edge`, and paints with them (in a
    template, `bg-status-bg text-status-fg border-status-edge`). Where a variant shows as text
    alone, with no fill under it, the element reads `--status-ink` (`text-status-ink`) instead.
+   An icon inside it takes the color of the text around it, with nothing to add.
    The components set the attribute and never name a variant in their styles, so no two of them
    can show one state in two colors.
    The first five are `StatusVariant` (`libs/core/entities`), the base vocabulary of the
@@ -153,6 +154,12 @@
      list, a count under a field): the text of its pair, which also reads on the surfaces from
      `surface` to `surface-container-high`. */
   --status-ink: var(--status-fg);
+
+  /* An icon takes the color of the text it stands in, whatever color the icons have around the
+     element, so it cannot drift from the text: with a color of its own, a light icon once sat on
+     a light chip at 1.12:1 (A11Y-022). `--mat-icon-color` is the property Angular Material reads
+     for the color of a `mat-icon`; the accessibility suite fails if it stops reading it. */
+  --mat-icon-color: currentColor;
 }
 
 [data-status='neutral'] {

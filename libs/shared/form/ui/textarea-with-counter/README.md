@@ -21,6 +21,10 @@
 
 A formly controller that provides a textarea input with a character counter. It displays the current number of characters and enforces a maximum length limit.
 
+Near the limit the count carries a status variant in `data-status`, shown as text (`text-status-ink`): `warning` from 90 % of `maxLength`, `error` once it is reached.
+The count names no color: the status binding of the application's token source gives it (eco: `libs/eco/styles`, «Showing a state»);
+an application that has none shows the count in the color of a hint.
+
 ## Usage
 
 ### HTML Element
