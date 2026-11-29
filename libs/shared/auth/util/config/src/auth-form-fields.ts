@@ -1,4 +1,4 @@
-import { Validators } from '@angular/forms';
+import { AbstractControl, Validators } from '@angular/forms';
 import { FormlyFieldConfig } from '@ngx-formly/core';
 
 /**
@@ -20,6 +20,19 @@ export interface PasswordFieldSpec {
   placeholder?: string;
   /** Whether the field holds the password of the account or one being chosen. */
   autocomplete: 'current-password' | 'new-password';
+}
+
+/**
+ * What the code field of a login says about itself.
+ */
+export interface CodeFieldSpec {
+  /** The translation key of the label, which is the placeholder too. */
+  label: string;
+  /**
+   * The id of the text that says where the code was sent and how long it lasts. The field is then
+   * described by it, next to its own message line.
+   */
+  describedBy?: string;
 }
 
 /**
@@ -95,6 +108,67 @@ export function emailField(
     ),
     validators: {
       validation: [Validators.email],
+    },
+  };
+}
+
+/**
+ * How many digits the emailed code of a login has (`otp.length` of the PocketBase `users` collection).
+ */
+export const LOGIN_CODE_LENGTH = 8;
+
+/**
+ * @description Keeps the digits of what was typed or pasted into the code field, as many as a code has.
+ * Pasting the whole line of the email leaves the code in the field.
+ * @param {unknown} value What the field holds.
+ * @returns {string} The digits, `LOGIN_CODE_LENGTH` at most.
+ */
+function keepCodeDigits(value: unknown): string {
+  return String(value ?? '')
+    .replace(/\D/g, '')
+    .slice(0, LOGIN_CODE_LENGTH);
+}
+
+/**
+ * @description Builds the field that asks for the emailed code of a login. It is one field, which
+ * a phone fills by itself (`autocomplete="one-time-code"`) and opens the numeric keyboard for.
+ *
+ * It keeps digits only, and has no `maxlength`: the browser would cut a pasted text before the
+ * field took the digits out of it. A code that is too short fails `loginCode`, whose message is one
+ * of the auth messages (`registerAuthValidatorsTranslateExtension` in `@plastik/shared/form/util`).
+ * @param {CodeFieldSpec} spec The label of the field and the text that describes it.
+ * @param {(FieldProps | undefined)[]} layers Props laid over the defaults, the last one winning.
+ * @returns {FormlyFieldConfig} The code field.
+ */
+export function codeField(
+  spec: CodeFieldSpec,
+  ...layers: (FieldProps | undefined)[]
+): FormlyFieldConfig {
+  return {
+    key: 'code',
+    name: 'code',
+    type: 'input',
+    props: layProps(
+      FIELD_PROPS,
+      {
+        type: 'text',
+        label: spec.label,
+        placeholder: spec.label,
+        attributes: {
+          autocomplete: 'one-time-code',
+          inputmode: 'numeric',
+          ...(spec.describedBy && { 'aria-describedby': spec.describedBy }),
+        },
+        addonLeft: leadingIcon('pin'),
+      },
+      ...layers
+    ),
+    parsers: [keepCodeDigits],
+    validators: {
+      loginCode: {
+        expression: (control: AbstractControl): boolean =>
+          !control.value || String(control.value).length === LOGIN_CODE_LENGTH,
+      },
     },
   };
 }

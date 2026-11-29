@@ -24,9 +24,12 @@ export const ecoAdminAuthLoginRoutes: Route[] = [
     component: EcoAdminAuthLoginComponent,
     canActivate: [ecoAdminAnonymousGuard],
     providers: [
+      // The screen asks for the facade by its class, for the code step, which `AuthFormFacade` does
+      // not have; the shared auth screen finds the same instance under the token.
+      EcoAdminAuthLoginFacadeService,
       {
         provide: AUTH_FORM_FACADE,
-        useClass: EcoAdminAuthLoginFacadeService,
+        useExisting: EcoAdminAuthLoginFacadeService,
       },
       {
         provide: FORM_TOKEN,

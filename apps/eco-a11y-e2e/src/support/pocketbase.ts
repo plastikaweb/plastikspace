@@ -1,5 +1,5 @@
 import type { BrowserContext, Request, Route } from '@playwright/test';
-import { RECORDS, TENANT, type PocketBaseRecord } from './records';
+import { LOGIN_CODE, RECORDS, RESET_LINK, TENANT, type PocketBaseRecord } from './records';
 
 /**
  * The PocketBase the production builds talk to.
@@ -18,7 +18,7 @@ const PNG = Buffer.from(
   'base64'
 );
 
-/** What PocketBase answers when nothing matches (its `data` field is left out). */
+/** What PocketBase answers when nothing matches (its `data` field is left out, here and below). */
 const NOT_FOUND = { status: 404, message: 'No fixture.' };
 
 /** One line per PocketBase request: `<status> <method> <path>?<query>`. */
@@ -26,7 +26,9 @@ export type PocketBaseLog = string[];
 
 /**
  * Answers every PocketBase request of `context` from the records.
- * Sign-in and token refresh return `user`, whatever password is typed.
+ * Sign-in returns `user`, whatever password is typed; as the `users` collection rules since B-34,
+ * any role but a member's is first asked for the code of the email (`LOGIN_CODE`). A new password
+ * is taken with the link of the email (`RESET_LINK`) and refused with any other.
  * @param { BrowserContext } context - The browser context of the test.
  * @param { PocketBaseRecord } user - Who the sign-in and refresh calls return.
  * @returns { Promise<PocketBaseLog> } The log of the requests, to report what was not covered.
@@ -99,8 +101,45 @@ function answer(route: Route, user: PocketBaseRecord, log: PocketBaseLog): Promi
     return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
   }
 
-  if (/^\/api\/collections\/users\/auth-(with-password|refresh)$/.test(path)) {
-    return reply(200, { token: authToken(user), record: user });
+  // An answer the screen under test is there to show (a wrong code, a dead link): it is logged
+  // apart from the 4xx of a request the records do not cover, which the report lists as a gap.
+  const refuse = (status: number, body: unknown) => {
+    log.push(`refused ${status} ${request.method()} ${path}`);
+
+    return route.fulfill({
+      status,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify(body),
+    });
+  };
+  const session = { token: authToken(user), record: user };
+  const userPath = path.match(/^\/api\/collections\/users\/([a-z-]+)$/)?.[1];
+
+  if (userPath === 'auth-refresh') return reply(200, session);
+
+  if (userPath === 'auth-with-password') {
+    // `mfa.rule` of the collection: a member signs in with the password alone.
+    return user['role'] === 'PARTNER'
+      ? reply(200, session)
+      : refuse(401, { mfaId: 'mfafixture00001' });
+  }
+
+  if (userPath === 'request-otp') return reply(200, { otpId: 'otpfixture00001' });
+
+  if (userPath === 'auth-with-otp') {
+    return parseBody(request)['password'] === LOGIN_CODE
+      ? reply(200, session)
+      : refuse(400, { status: 400, message: 'Invalid or expired OTP.' });
+  }
+
+  if (userPath === 'confirm-password-reset') {
+    if (parseBody(request)['token'] !== RESET_LINK) {
+      return refuse(400, { status: 400, message: 'Invalid or expired token.' });
+    }
+    log.push(`204 POST ${path}`);
+
+    return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
   }
 
   const recordPath = path.match(/^\/api\/collections\/([^/]+)\/records(?:\/([^/]+))?$/);

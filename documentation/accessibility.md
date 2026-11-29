@@ -316,18 +316,23 @@ For eco-store that is little: without products the product page never leaves its
 `apps/eco-a11y-e2e` (META-40) audits each screen in the state a user sees it instead:
 
 - **Screens.** eco-store: the catalogue, the catalogue sorted 75 a page, a product page, the cart summary with a product, the delivery step after signing in,
-  the sign-in and password recovery screens, the personal details form, and the catalogue with the PWA install sheet open.
-  eco-admin: the sign-in screen and the first screen after signing in.
+  the sign-in and password recovery screens, the two ends of a password reset (the password changed, a link that no longer works),
+  the personal details form, and the catalogue with the PWA install sheet open.
+  eco-admin: the sign-in screen, its code step (the code sent, a wrong code), the first screen after signing in and the two ends of a password reset.
   Each one at 320 px light, 320 px dark and 1280 px.
 - **Data.** The production builds talk to the hosted PocketBase; the suite answers every request to it from `src/support/records.ts`
   (a tenant open every day, one category, two products, a member and an administrator) and aborts anything else but Google Fonts.
-  Sign-in accepts any password and returns an unsigned token, which the PocketBase SDK takes as a session.
+  Sign-in accepts any password and returns an unsigned token, which the PocketBase SDK takes as a session;
+  as the `users` collection rules, an administrator is first asked for the code of the email, and only `LOGIN_CODE` is accepted.
+  A new password is taken with `RESET_LINK` as the link's token and refused with any other.
+  An answer a screen is there to show (a wrong code, a dead link) is logged as `refused`, apart from the 4xx of a request the records do not cover.
   No PocketBase runs, local or remote.
 - **Checks.** axe with every WCAG 2.2 AA rule (`wcag2a` to `wcag22aa`), after Material Symbols loads:
   until then an icon is the word of its ligature, and axe reads it as the button's text.
   Then, in the light projects, 2.4.11: 40 presses of Tab, failing when a focused element is wholly covered by fixed or sticky content it is not part of.
-  The sign-in screens check 3.3.8 (`autocomplete` tokens, paste allowed), the personal details form 1.3.5,
-  and the delivery step 3.3.7 (home delivery offers the saved address).
+  The sign-in screens check 3.3.8 (`autocomplete` tokens, paste allowed), and so does the code step (`one-time-code`, the numeric keyboard, paste allowed),
+  which also checks that its waiting text reads like the text over the field: axe measures no contrast on a control that is off.
+  The personal details form checks 1.3.5, and the delivery step 3.3.7 (home delivery offers the saved address).
 - **The color of a state.** `status-binding.spec.ts` reads from each application's stylesheets the variants its status binding binds
   (`libs/eco/styles`, «Showing a state») and paints each one twice: on its own fill, and as text alone (`--status-ink`) on each surface role
   from `surface` to `surface-container-high`. It fails under 4.5:1 (1.4.3), on a fill or a text that is not opaque, on a variant with nothing bound,

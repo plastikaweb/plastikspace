@@ -14,12 +14,12 @@ Project `shared-auth-entities`.
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth-facade.type.ts`             | `AuthFacade` and its token `AUTH_SERVICE`: what an auth backend offers (`loggedIn`, `login`, `logout`, `register`, `requestPassword`). |
 | `auth-form-facade.type.ts`        | What a form sends, what a screen reads, and what an application says about its auth screens. See below.                                |
-| `auth-login-errors.ts`            | `AUTH_LOGIN_ERRORS`: the two failures every login screen shares, `wrong` and `secondStep`.                                             |
+| `auth-login-errors.ts`            | `AUTH_LOGIN_ERRORS`: the failures login screens share, `wrong` and, for a screen with no code step, `secondStep`.                      |
 | `auth-reset-password-messages.ts` | `AUTH_RESET_PASSWORD_MESSAGES`: `done` (links to `/accedir`) and `expired` (links to `/recuperar-contrasenya`).                        |
 
 ### What a form sends
 
-`LoginData`, `RegisterData`, `RequestPasswordData`, `ResetPasswordData` (`password`, `confirmPassword`, `token`), `ChangePasswordData`, `ConfirmEmailChangeData`.
+`LoginData`, `LoginCodeData` (the emailed code of a second step), `RegisterData`, `RequestPasswordData`, `ResetPasswordData` (`password`, `confirmPassword`, `token`), `ChangePasswordData`, `ConfirmEmailChangeData`.
 
 ### What a screen reads
 
@@ -51,7 +51,8 @@ classes for the card, and the way back. The texts are signals. The README of `@p
 ### Messages with fixed routes
 
 `AUTH_RESET_PASSWORD_MESSAGES` links to `/accedir` and `/recuperar-contrasenya` by name, so an application that uses the shared recovery facades must serve those paths.
-The reset views hand them to the `outcome` of the shared screen, which draws a heading, a sentence and one filled link and does not read their `type`.
+The reset views hand them to the `outcome` of the shared screen, which draws a heading, a sentence and one filled link, and puts the sentence in a box of their `type`:
+`done` is a `success` and `expired` a `warning` (eco design Round 42), since nothing the user did is wrong and a new link mends it.
 
 ## Running unit tests
 

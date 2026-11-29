@@ -165,6 +165,12 @@ export const ADMIN = user('useradmin00001', {
   phone: '600000001',
 });
 
+/** The code of the email, the only one the second step of a login accepts. */
+export const LOGIN_CODE = '12345678';
+
+/** What the link of the recovery email carries as `?token=`, the only one a reset accepts. */
+export const RESET_LINK = 'linkfixture0001';
+
 /** The member's saved address, which the shipping step offers instead of asking again. */
 export const MEMBER_ADDRESS: PocketBaseRecord = {
   ...base('user_addresses', 'addrmember0001'),

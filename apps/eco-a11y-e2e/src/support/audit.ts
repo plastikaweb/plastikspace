@@ -213,18 +213,36 @@ export async function expectCredentialsCanBeFilled(
   await expect(email).toHaveAttribute('autocomplete', 'email');
   await expect(password).toHaveAttribute('autocomplete', passwordToken);
 
-  for (const field of [email, password]) {
-    const isPasteBlocked = await field.evaluate(input => {
-      const clipboardData = new DataTransfer();
+  for (const field of [email, password]) await expectPasteAllowed(field);
+}
 
-      clipboardData.setData('text/plain', 'pasted');
-      const paste = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData });
+/**
+ * Checks 3.3.8 Accessible Authentication (Minimum) on the field of an emailed code.
+ * Copying a code by hand is a cognitive test unless the browser or a paste can enter it: the field
+ * says it takes a one-time code, asks for the numeric keyboard, and does not block pasting.
+ * @param { Locator } code - The code field.
+ */
+export async function expectCodeCanBeFilled(code: Locator): Promise<void> {
+  await expect(code).toHaveAttribute('autocomplete', 'one-time-code');
+  await expect(code).toHaveAttribute('inputmode', 'numeric');
+  await expectPasteAllowed(code);
+}
 
-      input.dispatchEvent(paste);
+/**
+ * Fails when `field` cancels a paste.
+ * @param { Locator } field - A field of a sign-in form.
+ */
+async function expectPasteAllowed(field: Locator): Promise<void> {
+  const isPasteBlocked = await field.evaluate(input => {
+    const clipboardData = new DataTransfer();
 
-      return paste.defaultPrevented;
-    });
+    clipboardData.setData('text/plain', 'pasted');
+    const paste = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData });
 
-    expect(isPasteBlocked, 'pasting into a credential field is blocked').toBe(false);
-  }
+    input.dispatchEvent(paste);
+
+    return paste.defaultPrevented;
+  });
+
+  expect(isPasteBlocked, 'pasting into a sign-in field is blocked').toBe(false);
 }

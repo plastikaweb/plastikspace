@@ -90,13 +90,14 @@ So pointing eco-store's email at Mailtrap is a single configuration change per e
 
 ## Which emails eco-store sends
 
-All live email originates from PocketBase. Three flows exist today (see [`POCKETBASE.md`](./POCKETBASE.md) for the full hook list):
+All live email originates from PocketBase. Four flows exist today (see [`POCKETBASE.md`](./POCKETBASE.md) for the full hook list):
 
-| Email                                   | Trigger                               | Where it's built                                                                    | SMTP transport  |
-| --------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- | --------------- |
-| **Password reset** (PRV-03)             | User requests password recovery       | [`on_password_reset.pb.js`](./pocketbase/pb_hooks/on_password_reset.pb.js) override | Settings → Mail |
-| **Email-change confirmation** (PRV-02b) | User changes their email in `/perfil` | [`on_email_change.pb.js`](./pocketbase/pb_hooks/on_email_change.pb.js) override     | Settings → Mail |
-| **Order confirmation** (NOT-01)         | New order created                     | [`on_create_order.pb.js`](./pocketbase/pb_hooks/on_create_order.pb.js) hook         | Settings → Mail |
+| Email                                   | Trigger                                | Where it's built                                                                               | SMTP transport  |
+| --------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- |
+| **Password reset** (PRV-03)             | User requests password recovery        | [`on_password_reset.pb.js`](./pocketbase/pb_hooks/on_password_reset.pb.js) override            | Settings → Mail |
+| **Email-change confirmation** (PRV-02b) | User changes their email in `/perfil`  | [`on_email_change.pb.js`](./pocketbase/pb_hooks/on_email_change.pb.js) override                | Settings → Mail |
+| **Order confirmation** (NOT-01)         | New order created                      | [`on_create_order.pb.js`](./pocketbase/pb_hooks/on_create_order.pb.js) hook                    | Settings → Mail |
+| **Login code** (eco-admin B-34)         | An administrator signs in to the panel | Native mailer: `otp.emailTemplate` of `users`, [`pb_schema.json`](./pocketbase/pb_schema.json) | Settings → Mail |
 
 > [!NOTE]
 > Both custom hooks read the sender and app URL from `e.app.settings().meta` — specifically `meta.senderAddress`, `meta.senderName`, and `meta.appURL`.
@@ -106,6 +107,10 @@ All live email originates from PocketBase. Three flows exist today (see [`POCKET
 > The password-reset email serves two frontends from one hook. Its link opens the admin panel (`eco-admin`) when the request came from the panel's origin
 > **and** the account is an administrator's; any other request gets the storefront of the user's cooperative. Each build is logged as
 > `Password reset email built` with `frontend` (`admin` or `store`) and `frontendURL` (**Logs** in the Admin UI).
+>
+> The login code is the second step of the panel's login (`mfa.rule` = `role != 'PARTNER'`, so no member of a cooperative gets one). No hook builds it:
+> the collection has one template for every account, written in Catalan and with no cooperative's name. The code has 8 digits and lasts 3 minutes.
+> PocketBase answers the request before it sends the email and deletes the code when the send fails, so the panel says «sent» either way.
 
 ---
 
@@ -255,7 +260,7 @@ and a dedicated IP / stricter DMARC may be warranted. Update this section (and t
 | Wrong language in email                            | Hook localization keys off the user/tenant                                 | See `on_password_reset.pb.js` / `on_create_order.pb.js`                      |
 | Reset link opens the storefront for an admin       | The request did not come from the panel's origin, or the role is `PARTNER` | Read `frontend` / `frontendURL` in the `Password reset email built` log line |
 | A second reset email never arrives                 | PocketBase answers 204 and sends nothing for ~2 min per account            | Wait, then ask again                                                         |
-| `550 5.7.0 Too many emails per second`             | Sandbox free plan rate limit, hit by several requests in one second        | Space the requests out                                                       |
+| `550 5.7.0 Too many emails per second`             | Sandbox free plan rate limit, hit by requests a few seconds apart          | Space the requests out. A refused login code is deleted: ask for another one |
 
 ---
 

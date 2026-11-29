@@ -836,17 +836,17 @@
       ]
     },
     "mfa": {
-      "enabled": false,
+      "enabled": true,
       "duration": 1800,
-      "rule": ""
+      "rule": "role != 'PARTNER'"
     },
     "otp": {
-      "enabled": false,
+      "enabled": true,
       "duration": 180,
       "length": 8,
       "emailTemplate": {
-        "subject": "OTP for {APP_NAME}",
-        "body": "<p>Hello,</p>\n<p>Your one-time password is: <strong>{OTP}</strong></p>\n<p><i>If you didn't ask for the one-time password, you can ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+        "subject": "El teu codi d'accés a Eco Admin",
+        "body": "<p>El teu codi és <strong>{OTP}</strong>.</p>\n<p>Caduca en 3 minuts.</p>\n<p><i>Si no has intentat entrar a Eco Admin, canvia la contrasenya.</i></p>"
       }
     },
     "authToken": {

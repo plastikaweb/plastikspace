@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { audit, expectCredentialsCanBeFilled, type KnownViolation } from './support/audit';
-import { MEMBER, MEMBER_ADDRESS } from './support/records';
+import { MEMBER, MEMBER_ADDRESS, RESET_LINK } from './support/records';
 import { expect, startSession, STORE, test } from './support/test';
 
 // Violations found when the suite was written (META-40, 2026-11-24). Each one waits for its own
@@ -80,6 +80,27 @@ test.describe('eco-store, signed out', () => {
     await expect(page.getByRole('textbox', { name: /correu/i })).toHaveAttribute(
       'autocomplete',
       'email'
+    );
+
+    await audit(page, testInfo);
+  });
+
+  test('a recovery link that no longer works', async ({ page }, testInfo) => {
+    await page.goto(`${STORE}/restablir-contrasenya`);
+    await expect(page.getByRole('heading', { name: 'Aquest enllaç ja no serveix' })).toBeVisible();
+    await expect(page.locator('[data-status="warning"]')).toContainText(/ha caducat/i);
+
+    await audit(page, testInfo);
+  });
+
+  test('the password changed with the recovery link', async ({ page }, testInfo) => {
+    await page.goto(`${STORE}/restablir-contrasenya?token=${RESET_LINK}`);
+    await page.getByLabel('Contrasenya nova', { exact: true }).fill('x'.repeat(12));
+    await page.getByLabel('Repeteix la contrasenya', { exact: true }).fill('x'.repeat(12));
+    await page.getByRole('button', { name: 'Desar la contrasenya' }).click();
+    await expect(page.getByRole('heading', { name: 'Contrasenya canviada' })).toBeVisible();
+    await expect(page.locator('[data-status="success"]')).toContainText(
+      /ja pots iniciar la sessió/i
     );
 
     await audit(page, testInfo);

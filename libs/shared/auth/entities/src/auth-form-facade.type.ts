@@ -6,6 +6,13 @@ export interface LoginData {
   password: string;
 }
 
+/**
+ * What the second step of a login asks for: the one-time code emailed to the account.
+ */
+export interface LoginCodeData {
+  code: string;
+}
+
 export interface RequestPasswordData {
   email: string;
 }

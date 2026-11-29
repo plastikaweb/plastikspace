@@ -8,7 +8,9 @@ import { mockPocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-ac
 import { FORM_TOKEN, PocketBaseUser, PocketBaseUserRoles } from '@plastik/core/entities';
 
 import {
+  ECO_ADMIN_LOGIN_CODE_RESEND_WAIT,
   ECO_ADMIN_LOGIN_ERRORS,
+  ECO_ADMIN_LOGIN_NOTICES,
   ECO_ADMIN_LOGIN_SUCCESSES,
   EcoAdminAuthLoginFacadeService,
 } from './eco-admin-auth-login-facade.service';
@@ -65,10 +67,38 @@ describe('EcoAdminAuthLoginFacadeService', () => {
     facade = TestBed.inject(EcoAdminAuthLoginFacadeService);
   }
 
+  /**
+   * Takes the facade to the code step. The password is right, the account asks for the emailed
+   * code and PocketBase takes the request for it.
+   */
+  async function reachCodeStep(): Promise<void> {
+    storeAnswers('mfa-required');
+    mockPocketBaseUserProfileStore.requestLoginCode.mockResolvedValue(true);
+
+    await facade.onSubmit(credentials);
+  }
+
+  /**
+   * Makes the store double answer the check of a code the way the real store does.
+   * @param {string} outcome What the store reports.
+   * @param {PocketBaseUserRoles | null} role The role of the user the store ends up holding.
+   */
+  function codeAnswers(outcome: string, role: PocketBaseUserRoles | null = null): void {
+    mockPocketBaseUserProfileStore.verifyLoginCode.mockImplementation(async () => {
+      mockPocketBaseUserProfileStore.user.set(
+        role === null ? null : ({ id: 'user-1', role } as PocketBaseUser)
+      );
+
+      return outcome;
+    });
+  }
+
   beforeEach(() => {
     mockPocketBaseUserProfileStore.login.mockReset();
     mockPocketBaseUserProfileStore.logout.mockReset();
     mockPocketBaseUserProfileStore.cancelLoginChallenge.mockReset();
+    mockPocketBaseUserProfileStore.requestLoginCode.mockReset();
+    mockPocketBaseUserProfileStore.verifyLoginCode.mockReset();
     mockPocketBaseUserProfileStore.user.set(null);
 
     TestBed.configureTestingModule({
@@ -85,10 +115,14 @@ describe('EcoAdminAuthLoginFacadeService', () => {
   describe('before an attempt', () => {
     beforeEach(() => create());
 
-    it('starts with nothing to report', () => {
+    it('starts with nothing to report, on the first step', () => {
       expect(facade.isLoading()).toBe(false);
       expect(facade.error()).toBeNull();
       expect(facade.success()).toBeNull();
+      expect(facade.step()).toBe('credentials');
+      expect(facade.credentials()).toBeNull();
+      expect(facade.shouldFocusEmail()).toBe(false);
+      expect(facade.canResendCode()).toBe(false);
     });
 
     it('takes its form from the route', () => {
@@ -137,7 +171,6 @@ describe('EcoAdminAuthLoginFacadeService', () => {
     it.each([
       ['failed', 'wrong'],
       ['role-rejected', 'member'],
-      ['mfa-required', 'secondStep'],
     ] as const)(
       'turns the outcome %s into the error %s, and goes nowhere',
       async (outcome, error) => {
@@ -153,18 +186,20 @@ describe('EcoAdminAuthLoginFacadeService', () => {
       }
     );
 
-    it('says a storefront account is a warning, and the rest errors', () => {
-      expect(ECO_ADMIN_LOGIN_ERRORS.member.type).toBe('warning');
-      expect(ECO_ADMIN_LOGIN_ERRORS.wrong.type).toBe('error');
-      expect(ECO_ADMIN_LOGIN_ERRORS.secondStep.type).toBe('error');
-    });
+    it('says what needs no fix from the user as a warning, and the rest as errors', () => {
+      const types = Object.fromEntries(
+        Object.entries(ECO_ADMIN_LOGIN_ERRORS).map(([name, error]) => [name, error.type])
+      );
 
-    it('drops the pending login when the account asks for a second step', async () => {
-      storeAnswers('mfa-required');
-
-      await facade.onSubmit(credentials);
-
-      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).toHaveBeenCalledTimes(1);
+      expect(types).toEqual({
+        wrong: 'error',
+        member: 'warning',
+        codeNotSent: 'error',
+        codeWrong: 'error',
+        codeUnchecked: 'error',
+        tooManyAttempts: 'warning',
+        expired: 'warning',
+      });
     });
 
     it('reports a store that throws as wrong credentials', async () => {
@@ -217,6 +252,355 @@ describe('EcoAdminAuthLoginFacadeService', () => {
 
       finish('failed');
       await attempt;
+    });
+  });
+
+  describe('an account that asks for the emailed code', () => {
+    beforeEach(() => create());
+
+    it('asks for the code and moves to the code step once PocketBase takes the request', async () => {
+      storeAnswers('mfa-required');
+
+      let take: (isRequested: boolean) => void = () => undefined;
+
+      mockPocketBaseUserProfileStore.requestLoginCode.mockReturnValue(
+        new Promise<boolean>(resolve => (take = resolve))
+      );
+
+      const attempt = facade.onSubmit({ email: ' admin@example.test ', password: 'test-password' });
+
+      await vi.waitFor(() =>
+        expect(mockPocketBaseUserProfileStore.requestLoginCode).toHaveBeenCalledTimes(1)
+      );
+      // The card stays as it is while the form is sent: there is no code to type yet.
+      expect(facade.step()).toBe('credentials');
+      expect(facade.isLoading()).toBe(true);
+      expect(facade.isSendingCode()).toBe(false);
+
+      take(true);
+      await attempt;
+
+      expect(facade.step()).toBe('code');
+      expect(facade.email()).toBe('admin@example.test');
+      expect(facade.isLoading()).toBe(false);
+      expect(facade.error()).toBeNull();
+      expect(facade.success()).toBeNull();
+      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).not.toHaveBeenCalled();
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('stays on the first step when the request for the code fails, and drops the pending login', async () => {
+      storeAnswers('mfa-required');
+      mockPocketBaseUserProfileStore.requestLoginCode.mockResolvedValue(false);
+
+      await facade.onSubmit(credentials);
+
+      expect(facade.step()).toBe('credentials');
+      expect(facade.error()).toBe(ECO_ADMIN_LOGIN_ERRORS.codeNotSent);
+      expect(facade.isLoading()).toBe(false);
+      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not open on the code step a visit that left while the code was asked for', async () => {
+      storeAnswers('mfa-required');
+
+      let take: (isRequested: boolean) => void = () => undefined;
+
+      mockPocketBaseUserProfileStore.requestLoginCode.mockReturnValue(
+        new Promise<boolean>(resolve => (take = resolve))
+      );
+
+      const attempt = facade.onSubmit(credentials);
+
+      await vi.waitFor(() =>
+        expect(mockPocketBaseUserProfileStore.requestLoginCode).toHaveBeenCalledTimes(1)
+      );
+      facade.reset();
+      take(true);
+      await attempt;
+
+      expect(facade.step()).toBe('credentials');
+      expect(facade.error()).toBeNull();
+      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('the code step', () => {
+    beforeEach(async () => {
+      vi.useFakeTimers();
+      await create();
+      await reachCodeStep();
+    });
+
+    afterEach(() => {
+      facade.reset();
+      vi.useRealTimers();
+    });
+
+    it('has a form of its own, whose field is described by the text over it', () => {
+      const [field] = facade.codeFormConfig.getConfig();
+
+      expect(field.key).toBe('code');
+      expect(field.props?.attributes?.['aria-describedby']).toBe('ecoAdminLoginCodeIntro');
+    });
+
+    it('lets another code be asked for once the wait is over, second by second', () => {
+      expect(ECO_ADMIN_LOGIN_CODE_RESEND_WAIT).toBe(30);
+      expect(facade.resendWait()).toBe(30);
+      expect(facade.canResendCode()).toBe(false);
+
+      vi.advanceTimersByTime(1000);
+      expect(facade.resendWait()).toBe(29);
+
+      vi.advanceTimersByTime(28_000);
+      expect(facade.resendWait()).toBe(1);
+      expect(facade.canResendCode()).toBe(false);
+
+      vi.advanceTimersByTime(1000);
+      expect(facade.resendWait()).toBe(0);
+      expect(facade.canResendCode()).toBe(true);
+
+      // The clock is stopped by then: the count never goes under zero.
+      vi.advanceTimersByTime(5000);
+      expect(facade.resendWait()).toBe(0);
+    });
+
+    it('asks for no other code while the wait runs', async () => {
+      await expect(facade.resendCode()).resolves.toBe(false);
+
+      expect(mockPocketBaseUserProfileStore.requestLoginCode).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends a new code: it says so, empties the field and waits again', async () => {
+      vi.advanceTimersByTime(30_000);
+
+      let take: (isRequested: boolean) => void = () => undefined;
+
+      mockPocketBaseUserProfileStore.requestLoginCode.mockReturnValue(
+        new Promise<boolean>(resolve => (take = resolve))
+      );
+
+      const request = facade.resendCode();
+
+      expect(facade.isSendingCode()).toBe(true);
+      expect(facade.isLoading()).toBe(true);
+      expect(facade.canResendCode()).toBe(false);
+
+      take(true);
+      await expect(request).resolves.toBe(true);
+
+      expect(facade.isSendingCode()).toBe(false);
+      expect(facade.isLoading()).toBe(false);
+      expect(facade.success()).toBe(ECO_ADMIN_LOGIN_NOTICES.codeResent);
+      expect(ECO_ADMIN_LOGIN_NOTICES.codeResent.type).toBe('info');
+      expect(facade.error()).toBeNull();
+      expect(facade.codeResets()).toBe(1);
+      expect(facade.resendWait()).toBe(30);
+    });
+
+    it.each([
+      ['fails', () => mockPocketBaseUserProfileStore.requestLoginCode.mockResolvedValue(false)],
+      [
+        'throws',
+        () => mockPocketBaseUserProfileStore.requestLoginCode.mockRejectedValue(new Error('x')),
+      ],
+    ])(
+      'says a request for a new code that %s, and lets it be asked for again at once',
+      async (_label, arrange) => {
+        vi.advanceTimersByTime(30_000);
+        arrange();
+
+        await expect(facade.resendCode()).resolves.toBe(false);
+
+        expect(facade.error()).toBe(ECO_ADMIN_LOGIN_ERRORS.codeNotSent);
+        expect(facade.success()).toBeNull();
+        expect(facade.step()).toBe('code');
+        // The last code still works: the field keeps it.
+        expect(facade.codeResets()).toBe(0);
+        expect(facade.resendWait()).toBe(0);
+        expect(facade.canResendCode()).toBe(true);
+      }
+    );
+
+    it('hides the notice of a new code as soon as a field is edited', async () => {
+      vi.advanceTimersByTime(30_000);
+      await facade.resendCode();
+
+      facade.clearError();
+
+      expect(facade.success()).toBeNull();
+    });
+
+    it('checks the code for administrators only', async () => {
+      codeAnswers('invalid-code');
+
+      await facade.verifyCode({ code: '12345678' });
+
+      expect(mockPocketBaseUserProfileStore.verifyLoginCode).toHaveBeenCalledWith('12345678', {
+        allowedRoles: ['TENANT_ADMIN', 'GLOBAL_ADMIN'],
+      });
+    });
+
+    it('is busy while the code is checked, and no other code can be asked for', async () => {
+      vi.advanceTimersByTime(30_000);
+
+      let answer: (outcome: string) => void = () => undefined;
+
+      mockPocketBaseUserProfileStore.verifyLoginCode.mockReturnValue(
+        new Promise<string>(resolve => (answer = resolve))
+      );
+
+      const check = facade.verifyCode({ code: '12345678' });
+
+      expect(facade.isLoading()).toBe(true);
+      expect(facade.isSendingCode()).toBe(false);
+      expect(facade.canResendCode()).toBe(false);
+      await facade.verifyCode({ code: '12345678' });
+      expect(mockPocketBaseUserProfileStore.verifyLoginCode).toHaveBeenCalledTimes(1);
+
+      answer('invalid-code');
+      await check;
+
+      expect(facade.isLoading()).toBe(false);
+      expect(facade.canResendCode()).toBe(true);
+    });
+
+    it.each([
+      ['invalid-code', 'codeWrong'],
+      ['too-many-attempts', 'tooManyAttempts'],
+      ['failed', 'codeUnchecked'],
+    ] as const)(
+      'turns the outcome %s into the error %s, and stays on the code step',
+      async (outcome, error) => {
+        codeAnswers(outcome);
+
+        await expect(facade.verifyCode({ code: '12345678' })).resolves.toBeUndefined();
+
+        expect(facade.error()).toBe(ECO_ADMIN_LOGIN_ERRORS[error]);
+        expect(facade.step()).toBe('code');
+        expect(facade.isLoading()).toBe(false);
+        expect(facade.codeResets()).toBe(0);
+        expect(navigateByUrl).not.toHaveBeenCalled();
+      }
+    );
+
+    it('reports a check that throws as one that got no answer', async () => {
+      mockPocketBaseUserProfileStore.verifyLoginCode.mockRejectedValue(new Error('network'));
+
+      await expect(facade.verifyCode({ code: '12345678' })).resolves.toBeUndefined();
+
+      expect(facade.error()).toBe(ECO_ADMIN_LOGIN_ERRORS.codeUnchecked);
+      expect(facade.isLoading()).toBe(false);
+    });
+
+    it.each([
+      ['challenge-expired', 'expired'],
+      ['role-rejected', 'member'],
+    ] as const)(
+      'goes back to the first step on %s, with the address, no password and the notice',
+      async (outcome, error) => {
+        codeAnswers(outcome);
+
+        await facade.verifyCode({ code: '12345678' });
+
+        expect(facade.step()).toBe('credentials');
+        expect(facade.error()).toBe(ECO_ADMIN_LOGIN_ERRORS[error]);
+        expect(facade.credentials()).toEqual({ email: 'admin@example.test', password: '' });
+        // The notice has the focus, not the address field.
+        expect(facade.shouldFocusEmail()).toBe(false);
+        expect(facade.resendWait()).toBe(0);
+        // The store has already dropped the pending login.
+        expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).not.toHaveBeenCalled();
+      }
+    );
+
+    it('closes a session whose role is not an administrator, and goes back to the first step', async () => {
+      codeAnswers('authenticated', 'PARTNER');
+
+      await facade.verifyCode({ code: '12345678' });
+
+      expect(mockPocketBaseUserProfileStore.logout).toHaveBeenCalledTimes(1);
+      expect(facade.error()).toBe(ECO_ADMIN_LOGIN_ERRORS.member);
+      expect(facade.step()).toBe('credentials');
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it.each<[PocketBaseUserRoles, 'tenant' | 'global', string]>([
+      ['TENANT_ADMIN', 'tenant', '/tauler'],
+      ['GLOBAL_ADMIN', 'global', '/cooperatives'],
+    ])('takes a %s home once the code is right', async (role, success, home) => {
+      codeAnswers('authenticated', role);
+
+      let arrive: (done: boolean) => void = () => undefined;
+
+      navigateByUrl.mockReturnValue(new Promise<boolean>(resolve => (arrive = resolve)));
+
+      const check = facade.verifyCode({ code: '12345678' });
+
+      await vi.waitFor(() => expect(navigateByUrl).toHaveBeenCalledWith(home));
+      expect(facade.success()).toBe(ECO_ADMIN_LOGIN_SUCCESSES[success]);
+      expect(announce).toHaveBeenCalledTimes(1);
+      // While the notice of the session shows, the wait is stopped and no code can be asked for.
+      expect(facade.resendWait()).toBe(0);
+      expect(facade.canResendCode()).toBe(false);
+      await facade.verifyCode({ code: '12345678' });
+      expect(mockPocketBaseUserProfileStore.verifyLoginCode).toHaveBeenCalledTimes(1);
+
+      arrive(true);
+      await check;
+
+      expect(facade.success()).toBeNull();
+    });
+
+    it('takes the way back: the pending login is dropped and the address field takes the focus', () => {
+      facade.backToCredentials();
+
+      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).toHaveBeenCalledTimes(1);
+      expect(facade.step()).toBe('credentials');
+      expect(facade.credentials()).toEqual({ email: 'admin@example.test', password: '' });
+      expect(facade.shouldFocusEmail()).toBe(true);
+      expect(facade.error()).toBeNull();
+      expect(facade.resendWait()).toBe(0);
+    });
+
+    it('takes the reason of a failed check away with the way back', async () => {
+      codeAnswers('invalid-code');
+      await facade.verifyCode({ code: '12345678' });
+
+      facade.backToCredentials();
+
+      expect(facade.error()).toBeNull();
+    });
+
+    it('forgets the visit when the screen goes away', () => {
+      facade.reset();
+
+      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).toHaveBeenCalledTimes(1);
+      expect(facade.step()).toBe('credentials');
+      expect(facade.email()).toBe('');
+      expect(facade.credentials()).toBeNull();
+      expect(facade.shouldFocusEmail()).toBe(false);
+      expect(facade.resendWait()).toBe(0);
+    });
+  });
+
+  describe('outside the code step', () => {
+    beforeEach(() => create());
+
+    it('checks no code, asks for none and has no way back to take', async () => {
+      await facade.verifyCode({ code: '12345678' });
+      await expect(facade.resendCode()).resolves.toBe(false);
+      facade.backToCredentials();
+
+      expect(mockPocketBaseUserProfileStore.verifyLoginCode).not.toHaveBeenCalled();
+      expect(mockPocketBaseUserProfileStore.requestLoginCode).not.toHaveBeenCalled();
+      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).not.toHaveBeenCalled();
+    });
+
+    it('drops no pending login when the screen goes away from the first step', () => {
+      facade.reset();
+
+      expect(mockPocketBaseUserProfileStore.cancelLoginChallenge).not.toHaveBeenCalled();
     });
   });
 

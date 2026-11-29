@@ -1,26 +1,82 @@
+@let isCodeStep = facade.step() === 'code';
+
 <plastik-auth-feature
-  [isLoading]="facade.isLoading?.() ?? false"
-  [error]="facade.error?.() ?? null"
-  [success]="facade.success?.() ?? null">
-  <span title>{{ 'auth.login.title' | translate }}</span>
+  [isLoading]="facade.isLoading()"
+  [error]="facade.error()"
+  [success]="facade.success()">
+  <span title>{{ (isCodeStep ? 'auth.login.code.title' : 'auth.login.title') | translate }}</span>
 
   <div content>
-    <plastik-shared-form-feature
-      [fields]="facade.formConfig.getConfig()"
-      [submitConfig]="facade.formConfig.getSubmitFormConfig?.() ?? null"
-      (pendingChangesEvent)="$event && facade.clearError?.()"
-      (changeEvent)="facade.onSubmit($event)">
-      <div class="extra-links mt-1 mb-3 flex items-center justify-center">
-        <a
+    @if (isCodeStep) {
+      <!-- The second step, on the same card and the same route: the code PocketBase emails to an
+           administrator. The text over the field describes it too. -->
+      <p
+        class="text-body-medium text-on-surface-variant m-0 text-center text-pretty wrap-anywhere"
+        [id]="codeIntroId">
+        @if (facade.isSendingCode()) {
+          {{ 'auth.login.code.sending' | translate }}
+        } @else {
+          {{ 'auth.login.code.sent' | translate: { email: facade.email() } }}
+        }
+      </p>
+
+      <plastik-shared-form-feature
+        [fields]="facade.codeFormConfig.getConfig()"
+        [submitConfig]="facade.codeFormConfig.getSubmitFormConfig?.() ?? null"
+        [autoFocus]="true"
+        [resetForm]="facade.codeResets()"
+        (pendingChangesEvent)="$event && facade.clearError()"
+        (changeEvent)="facade.verifyCode($event)">
+        <div class="extra-links mt-1 mb-3 flex items-center justify-center">
+          <!-- Off, it keeps the focus and stays in the tab order: it says when it comes back on. That
+               text has to read as well as the one over the field, so it takes its color in place of
+               the dimmed one of a disabled button, and no hover layer invites a click. -->
+          <button
+            type="button"
+            matButton
+            disabledInteractive
+            class="aria-disabled:text-on-surface-variant! text-sm! tracking-widest aria-disabled:cursor-default aria-disabled:[--mat-button-text-disabled-state-layer-color:transparent]"
+            [disabled]="!facade.canResendCode()"
+            (click)="resendCode()">
+            @if (facade.resendWait(); as seconds) {
+              {{ 'auth.login.code.resendWait' | translate: { seconds } }}
+            } @else {
+              {{ 'auth.login.code.resend' | translate }}
+            }
+          </button>
+        </div>
+      </plastik-shared-form-feature>
+
+      <div class="mt-3 flex items-center justify-center">
+        <button
+          type="button"
           matButton
-          class="text-primary-700 dark:text-primary-300 text-sm! tracking-widest"
-          routerLink="/recuperar-contrasenya">
-          {{ 'auth.login.recoverAccess' | translate }}
-          <mat-icon aria-hidden="true" iconPositionEnd class="ml-1 align-middle"
-            >lock_reset</mat-icon
-          >
-        </a>
+          class="text-sm! tracking-widest"
+          (click)="facade.backToCredentials()">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          {{ 'auth.login.code.backToLogin' | translate }}
+        </button>
       </div>
-    </plastik-shared-form-feature>
+    } @else {
+      <plastik-shared-form-feature
+        [fields]="facade.formConfig.getConfig()"
+        [submitConfig]="facade.formConfig.getSubmitFormConfig?.() ?? null"
+        [model]="facade.credentials()"
+        [autoFocus]="facade.shouldFocusEmail()"
+        (pendingChangesEvent)="$event && facade.clearError()"
+        (changeEvent)="facade.onSubmit($event)">
+        <div class="extra-links mt-1 mb-3 flex items-center justify-center">
+          <a
+            matButton
+            class="text-primary-700 dark:text-primary-300 text-sm! tracking-widest"
+            routerLink="/recuperar-contrasenya">
+            {{ 'auth.login.recoverAccess' | translate }}
+            <mat-icon aria-hidden="true" iconPositionEnd class="ml-1 align-middle"
+              >lock_reset</mat-icon
+            >
+          </a>
+        </div>
+      </plastik-shared-form-feature>
+    }
   </div>
 </plastik-auth-feature>

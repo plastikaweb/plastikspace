@@ -50,7 +50,8 @@ Specialized providers to simplify Formly configuration in standalone components 
 - **providePlainInputFormly**: Registers standard `input` and `textarea` types with their associated validation message extensions.
 - **provideFormlyAddons**: Registers the `addons` wrapper and the extension that applies it to every field with `props.addonLeft` or `props.addonRight`.
   For routes that want a leading or trailing icon, text or button without the whole Formly Material set.
-- **registerAuthValidatorsTranslateExtension**: Registers translation-based validation messages for authentication-specific fields like `password`, `passwordMatch`, and `username`.
+- **registerAuthValidatorsTranslateExtension**: Registers translation-based validation messages for authentication-specific fields like `password`, `passwordMatch`, `username`,
+  and `loginCode` (a code of a login that is too short, `auth.login.code.error.length`).
 
 ## Usage
 
