@@ -1910,6 +1910,9 @@ html {
   .flex-auto {
     flex: auto;
   }
+  .flex-none {
+    flex: none;
+  }
   .flex-shrink-0 {
     flex-shrink: 0;
   }
@@ -3233,8 +3236,14 @@ html {
   .text-balance {
     text-wrap: balance;
   }
+  .text-pretty {
+    text-wrap: pretty;
+  }
   .break-words {
     overflow-wrap: break-word;
+  }
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
   }
   .break-all {
     word-break: break-all;
@@ -4238,6 +4247,12 @@ html {
   }
   .aria-checked\:bg-blue-600[aria-checked=true] {
     background-color: var(--color-blue-600);
+  }
+  .aria-disabled\:cursor-default[aria-disabled=true] {
+    cursor: default;
+  }
+  .aria-disabled\:\[--mat-button-text-disabled-state-layer-color\:transparent\][aria-disabled=true] {
+    --mat-button-text-disabled-state-layer-color: transparent;
   }
   @media (prefers-reduced-motion: no-preference) {
     .motion-safe\:scroll-smooth {
