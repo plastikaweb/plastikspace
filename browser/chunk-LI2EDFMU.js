@@ -24,24 +24,24 @@ import {
 
 // libs/shared/notification/entities/src/notification-config.ts
 var defaultNotification = {
-  ["ERROR"]: {
-    type: "ERROR",
+  ["error"]: {
+    type: "error",
     icon: "error",
     action: "close",
     duration: 5e3
   },
-  ["WARNING"]: {
-    type: "WARNING",
+  ["warning"]: {
+    type: "warning",
     icon: "warning",
     duration: 5e3
   },
-  ["INFO"]: {
-    type: "INFO",
+  ["info"]: {
+    type: "info",
     icon: "info",
     duration: 3e3
   },
-  ["SUCCESS"]: {
-    type: "SUCCESS",
+  ["success"]: {
+    type: "success",
     icon: "check",
     action: "close",
     duration: 2e3
@@ -134,7 +134,7 @@ var NotificationConfigService = class _NotificationConfigService {
    * @returns { Notification } A notification object.
    */
   getInstance(_a = {}) {
-    var _b = _a, { type = "ERROR", message = "" } = _b, extras = __objRest(_b, ["type", "message"]);
+    var _b = _a, { type = "error", message = "" } = _b, extras = __objRest(_b, ["type", "message"]);
     this.removeInstance();
     this.#notification = __spreadProps(__spreadValues(__spreadValues({}, this.#notificationTypesConfig[type]), extras), {
       type,
@@ -169,7 +169,7 @@ var ErrorHandlerService = class _ErrorHandlerService {
       message = typeof error === "string" ? error : String(error);
     }
     store.show(this.#notificationService.getInstance({
-      type: "ERROR",
+      type: "error",
       message,
       action: "tancar"
     }));
@@ -218,4 +218,4 @@ export {
   notificationStore,
   NotificationConfigService
 };
-//# sourceMappingURL=chunk-DV6R3VQS.js.map
+//# sourceMappingURL=chunk-LI2EDFMU.js.map

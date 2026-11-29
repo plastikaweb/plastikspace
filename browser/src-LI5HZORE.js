@@ -4,7 +4,7 @@ import {
 import {
   NotificationConfigService,
   notificationStore
-} from "./chunk-DV6R3VQS.js";
+} from "./chunk-LI2EDFMU.js";
 import {
   Actions,
   BaseDataService,
@@ -1984,7 +1984,7 @@ var NasaImagesEffects = class _NasaImagesEffects {
       const message2 = error || "The request has failed. Please try it again.";
       this.#liveAnnouncer.announce(message2, "assertive", 5e3);
       this.#notificationStore.show(this.#notificationService.getInstance({
-        type: "ERROR",
+        type: "error",
         message: message2
       }));
     }));
@@ -18172,4 +18172,4 @@ export {
   NasaImagesSearchFeatureComponent,
   nasaImagesSearchFeatureRoutes
 };
-//# sourceMappingURL=src-2RCSQEHT.js.map
+//# sourceMappingURL=src-LI5HZORE.js.map

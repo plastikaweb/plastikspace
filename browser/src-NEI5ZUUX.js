@@ -178,7 +178,7 @@ var NotificationUiMatSnackbarDirective = class _NotificationUiMatSnackbarDirecti
   }
   addTypeStyling({ containerClass, type }) {
     return {
-      panelClass: [...containerClass || "", "message-box", `message-box-${type?.toLowerCase()}`]
+      panelClass: [...containerClass || "", "message-box", `message-box-${type}`]
     };
   }
   static \u0275fac = function NotificationUiMatSnackbarDirective_Factory(__ngFactoryType__) {
@@ -197,4 +197,4 @@ var NotificationUiMatSnackbarDirective = class _NotificationUiMatSnackbarDirecti
 export {
   NotificationUiMatSnackbarDirective
 };
-//# sourceMappingURL=src-CRX72MOH.js.map
+//# sourceMappingURL=src-NEI5ZUUX.js.map

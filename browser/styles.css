@@ -55,11 +55,9 @@
   --color-gray-700: oklch(37.3% 0.034 259.733);
   --color-gray-800: oklch(27.8% 0.033 256.848);
   --color-gray-900: oklch(21% 0.034 264.665);
-  --color-neutral-50: oklch(98.5% 0 0);
   --color-neutral-100: oklch(97% 0 0);
   --color-neutral-200: oklch(92.2% 0 0);
   --color-neutral-400: oklch(70.8% 0 0);
-  --color-neutral-600: oklch(43.9% 0 0);
   --color-neutral-700: oklch(37.1% 0 0);
   --color-neutral-800: oklch(26.9% 0 0);
   --color-black: #000000;
@@ -2504,6 +2502,14 @@ html {
     --tw-border-style: solid;
     border-style: solid;
   }
+  .border-current\/30 {
+    border-color: currentcolor;
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .border-current\/30 {
+      border-color: color-mix(in oklab, currentcolor 30%, transparent);
+    }
+  }
   .border-gray-10 {
     border-color: var(--color-gray-10);
   }
@@ -2599,13 +2605,8 @@ html {
   .bg-blue-600 {
     background-color: var(--color-blue-600);
   }
-  .bg-error\/10 {
-    background-color: var(--color-error);
-  }
-  @supports (color: color-mix(in lab, red, red)) {
-    .bg-error\/10 {
-      background-color: color-mix(in oklab, var(--color-error) 10%, transparent);
-    }
+  .bg-current {
+    background-color: currentcolor;
   }
   .bg-gray-10 {
     background-color: var(--color-gray-10);
@@ -5164,11 +5165,6 @@ html {
     }
   }
   @media (prefers-color-scheme: dark) {
-    .dark\:border-neutral-600 {
-      border-color: var(--color-neutral-600);
-    }
-  }
-  @media (prefers-color-scheme: dark) {
     .dark\:border-white\/10 {
       border-color: rgba(255, 255, 255, 0.1);
       border-color: color-mix(in srgb, #ffffff 10%, transparent);
@@ -5202,11 +5198,6 @@ html {
   @media (prefers-color-scheme: dark) {
     .dark\:text-gray-400 {
       color: var(--color-gray-400);
-    }
-  }
-  @media (prefers-color-scheme: dark) {
-    .dark\:text-neutral-50 {
-      color: var(--color-neutral-50);
     }
   }
   @media (prefers-color-scheme: dark) {
