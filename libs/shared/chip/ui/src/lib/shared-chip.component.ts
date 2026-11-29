@@ -7,6 +7,11 @@ import { SharedChipType } from '@plastik/shared/entities';
   imports: [MatIconModule],
   templateUrl: './shared-chip.component.html',
   styleUrl: './shared-chip.component.scss',
+  host: {
+    // The type goes out as the variant of the status binding (the application's token source),
+    // which gives the chip its fill, its text and its edge.
+    '[attr.data-status]': 'variant()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SharedChipComponent {
@@ -21,8 +26,8 @@ export class SharedChipComponent {
   readonly icon = input<string>();
 
   /**
-   * The semantic type of the chip, which determines its color scheme.
-   * Defaults to 'neutral'.
+   * The type of the chip: a status variant, or one of the three the chip adds. The host carries it
+   * in `data-status`, and the status binding gives it its colors. Defaults to 'neutral'.
    */
   readonly type = input<SharedChipType>('neutral');
 
@@ -48,30 +53,20 @@ export class SharedChipComponent {
    */
   readonly uppercase = input<boolean>(true);
 
+  /**
+   * The variant the host carries. A record whose state the code does not list (a legacy status in
+   * the backend, say) reaches the chip without a type at run time: it reads as neutral, where a
+   * chip with no variant would take the pair of whatever element around it carries one.
+   */
+  protected readonly variant = computed<SharedChipType>(() => this.type() ?? 'neutral');
+
   protected readonly computedClass = computed(() => {
     const caseClass = this.uppercase() ? 'uppercase' : 'normal-case';
-    const baseClass = `flex justify-center items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold ${caseClass} tracking-wide inset border transition-colors`;
-    const typeClasses: Record<SharedChipType, string> = {
-      primary:
-        'chip-primary bg-primary-50 text-primary-800 border-primary-400 dark:bg-primary-700 dark:text-primary-50 dark:border-primary-600',
-      success:
-        'chip-success bg-success-50 text-success-800 border-success-400 dark:bg-success-700 dark:text-success-50 dark:border-success-600',
-      warning:
-        'chip-warning bg-warning-50 text-warning-800 border-warning-400 dark:bg-warning-700 dark:text-warning-50 dark:border-warning-600',
-      // The eco admin's state families use it (DESIGN-BRIEF §3.4): a trial, a refund, a cycle in
-      // progress, an invitation not used yet.
-      // eslint-disable-next-line id-denylist -- `info` is the chip type's name in the design system
-      info: 'chip-info bg-info-50 text-info-800 border-info-400 dark:bg-info-700 dark:text-info-50 dark:border-info-600',
-      error:
-        'chip-error bg-error-50 text-error-800 border-error-400 dark:bg-error-700 dark:text-error-50 dark:border-error-600',
-      neutral:
-        'chip-neutral bg-surface-container text-on-surface border-outline bg-surface-variant dark:text-neutral-50 dark:border-neutral-600',
-      // Material roles switch with `color-scheme` (`light-dark()`), so the chip follows the system
-      // theme too, which the `dark:` variants above miss: they need the `.dark` class (A11Y-022).
-      tertiary:
-        'chip-tertiary bg-sys-tertiary-container text-sys-on-tertiary-container border-sys-tertiary',
-    };
 
-    return `${baseClass} ${typeClasses[this.type()]} ${this.customClass()}`;
+    // No color is chosen here. The three status utilities paint the fill, the text and the edge
+    // that the status binding gives the host for its type, so the chip and every other component
+    // with a state read the same pair. The edge is transparent in every type but `tertiary`; the
+    // border stays so that no chip changes size.
+    return `flex justify-center items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold ${caseClass} tracking-wide inset border border-status-edge bg-status-bg text-status-fg transition-colors ${this.customClass()}`;
   });
 }

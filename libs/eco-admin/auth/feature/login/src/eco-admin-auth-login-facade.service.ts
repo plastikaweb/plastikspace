@@ -29,7 +29,7 @@ import {
 export const ECO_ADMIN_LOGIN_ERRORS = {
   ...AUTH_LOGIN_ERRORS,
   member: {
-    type: 'WARNING',
+    type: 'warning',
     title: 'auth.login.error.member.title',
     body: 'auth.login.error.member.body',
   },
@@ -41,12 +41,12 @@ export const ECO_ADMIN_LOGIN_ERRORS = {
  */
 export const ECO_ADMIN_LOGIN_SUCCESSES = {
   global: {
-    type: 'SUCCESS',
+    type: 'success',
     title: 'auth.login.success.title',
     body: 'auth.login.success.redirectGlobal',
   },
   tenant: {
-    type: 'SUCCESS',
+    type: 'success',
     title: 'auth.login.success.title',
     body: 'auth.login.success.redirectTenant',
   },

@@ -10,10 +10,11 @@
         <!-- Visual Label (Hidden on mobile and tablet) -->
         <span
           aria-hidden="true"
-          [class]="`hidden items-center font-bold tracking-wide whitespace-nowrap uppercase lg:flex ${config.countdownSegments?.length ? 'border-tertiary-200 border-r pr-2' : ''}`">
+          [class]="`hidden items-center font-bold tracking-wide whitespace-nowrap uppercase lg:flex ${config.countdownSegments?.length ? 'border-r border-current/30 pr-2' : ''}`">
           @if (config.class === 'closing') {
+            <!-- The dot takes the text color of the chip it sits in, whatever its variant. -->
             <span
-              class="bg-warning-800 dark:bg-warning-200 mr-2 inline-block h-[12px] w-[12px] animate-pulse rounded-full"></span>
+              class="mr-2 inline-block h-[12px] w-[12px] animate-pulse rounded-full bg-current"></span>
           }
           {{ config.label | translate }}
         </span>

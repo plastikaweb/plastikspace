@@ -88,7 +88,7 @@ export class NotificationUiMatSnackbarDirective implements OnDestroy {
 
   private addTypeStyling({ containerClass, type }: Notification) {
     return {
-      panelClass: [...(containerClass || ''), 'message-box', `message-box-${type?.toLowerCase()}`],
+      panelClass: [...(containerClass || ''), 'message-box', `message-box-${type}`],
     };
   }
 }

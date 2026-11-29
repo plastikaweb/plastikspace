@@ -535,7 +535,7 @@ describe('ecoStoreCartStore', () => {
 
       expect(mockNotificationService.create).toHaveBeenCalledWith(
         'cart.productAdded',
-        'SUCCESS',
+        'success',
         { groupKey: `cart:${mockProduct.id}` },
         expect.objectContaining({ name: mockProduct.name })
       );
@@ -551,7 +551,7 @@ describe('ecoStoreCartStore', () => {
       expect(mockNotificationService.create).toHaveBeenCalledTimes(1);
       expect(mockNotificationService.create).toHaveBeenCalledWith(
         'cart.productUpdated',
-        'SUCCESS',
+        'success',
         { groupKey: `cart:${mockProduct.id}` },
         expect.objectContaining({ name: mockProduct.name })
       );
@@ -566,7 +566,7 @@ describe('ecoStoreCartStore', () => {
 
       expect(mockNotificationService.create).toHaveBeenCalledWith(
         'cart.productRemoved',
-        'SUCCESS',
+        'success',
         { groupKey: `cart:${mockProduct.id}` },
         expect.objectContaining({ name: mockProduct.name })
       );

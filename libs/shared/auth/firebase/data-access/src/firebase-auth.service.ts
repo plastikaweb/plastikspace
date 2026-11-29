@@ -107,7 +107,7 @@ export class FirebaseAuthService implements AuthFacade {
 
       this.#notificationStore.show(
         this.#notificationService.getInstance({
-          type: 'ERROR',
+          type: 'error',
           message,
           action: 'tancar',
         })
@@ -153,7 +153,7 @@ export class FirebaseAuthService implements AuthFacade {
 
       this.#notificationStore.show(
         this.#notificationService.getInstance({
-          type: 'ERROR',
+          type: 'error',
           message,
           action: 'tancar',
         })
@@ -183,7 +183,7 @@ export class FirebaseAuthService implements AuthFacade {
     } catch {
       this.#notificationStore.show(
         this.#notificationService.getInstance({
-          type: 'ERROR',
+          type: 'error',
           message: 'Error durante el tancament de la sessió. Si us plau, torna a intentar-ho.',
           action: 'tancar',
         })
@@ -213,7 +213,7 @@ export class FirebaseAuthService implements AuthFacade {
 
       this.#notificationStore.show(
         this.#notificationService.getInstance({
-          type: 'SUCCESS',
+          type: 'success',
           message:
             'Registre completat correctament<br> Revisa el teu correu per verificar el teu compte',
         })
@@ -221,7 +221,7 @@ export class FirebaseAuthService implements AuthFacade {
     } catch (error: unknown) {
       this.#notificationStore.show(
         this.#notificationService.getInstance({
-          type: 'ERROR',
+          type: 'error',
           message:
             (error as Error)?.message?.match(/"message":"(.*?)"/)?.[1] ??
             'Error enviant el correu de verificació',
@@ -254,14 +254,14 @@ export class FirebaseAuthService implements AuthFacade {
       await this.#router.navigate(['login']);
       this.#notificationStore.show(
         this.#notificationService.getInstance({
-          type: 'SUCCESS',
+          type: 'success',
           message: 'Revisa el teu correu per restablir la contrasenya',
         })
       );
     } catch (error: unknown) {
       this.#notificationStore.show(
         this.#notificationService.getInstance({
-          type: 'ERROR',
+          type: 'error',
           message:
             (error as Error)?.message?.match(/"message":"(.*?)"/)?.[1] ??
             'Petició denegada, revisa les teves dades',

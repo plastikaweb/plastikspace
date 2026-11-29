@@ -5,7 +5,7 @@
   "prefix": "eco-admin",
   "sourceRoot": "apps/eco-admin/src",
   "tags": ["scope:eco-admin", "type:app"],
-  "implicitDependencies": ["eco-styles"],
+  "implicitDependencies": ["eco-styles", "core-styles-util-tailwind4"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",

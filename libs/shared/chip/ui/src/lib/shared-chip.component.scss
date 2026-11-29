@@ -1,14 +1,6 @@
-@use '@angular/material' as mat;
-
+/* The chip names no color, its icon included: its host carries a status variant in `data-status`,
+   and the status binding (the application's token source) gives it the fill, the text and the
+   edge, and makes the icon take the text color (A11Y-022). */
 :host {
   display: inline-flex;
-
-  /* The icon takes the chip's text colour in every variant. Its own `light-dark()` colour followed
-     `color-scheme` while the text and background follow Tailwind's `.dark` class, so with the
-     system theme in dark mode a light icon sat on a light chip at 1.12:1 (A11Y-022). */
-  @include mat.icon-overrides(
-    (
-      color: currentColor,
-    )
-  );
 }

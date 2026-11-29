@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslateModule } from '@ngx-translate/core';
+import { StatusVariant } from '@plastik/core/entities';
 import { EcoStoreTenantLogisticsDeliveryTier } from '@plastik/eco-store/entities';
 
 @Component({
@@ -37,6 +38,14 @@ export class CartOrderPriceSlotsComponent {
   readonly activeTierMin = computed(() => this.currentTier()?.min);
 
   readonly isFree = computed(() => this.currentTier()?.cost === 0);
+
+  /**
+   * The status variant of the strip under the bar: `success` once the cart ships for free, `info`
+   * while it says how much is missing. The status binding gives each one its colors.
+   */
+  protected readonly shippingStatus = computed<StatusVariant>(() =>
+    this.isFree() ? 'success' : 'info'
+  );
 
   readonly maxTier = computed(() => {
     const tiers = this.sortedTiersAsc();

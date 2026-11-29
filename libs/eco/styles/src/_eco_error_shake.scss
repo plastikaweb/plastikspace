@@ -7,7 +7,10 @@
 
    The measures are those of the frozen mock «Vista Login» (Round 41 · 41A): 0.4s, 7px each way. */
 @media (prefers-reduced-motion: no-preference) {
-  .eco-shake-on-error:has(.plastik-alert--error, .plastik-alert--warning) {
+  .eco-shake-on-error:has(
+    .plastik-alert[data-status='error'],
+    .plastik-alert[data-status='warning']
+  ) {
     animation: eco-error-shake 0.4s ease both;
   }
 }

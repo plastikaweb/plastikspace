@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-11-29] - One color per state in both eco apps (AP-0 0.6e)
+
+### Added
+
+- **Status pairs of the frozen `Eco Admin DS` §06 as tokens**: `--status-<variant>-bg` and `--status-<variant>-fg` for success, info, warning, error, neutral and inverse in `libs/eco/styles`, which eco-store and eco-admin both load (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **One place binds a variant to its colors**: the vocabulary `StatusVariant` (`@plastik/core/entities`) and the status binding of `libs/eco/styles`, where `[data-status='<variant>']` gives an element `--status-bg`, `--status-fg` and `--status-edge` (`bg-status-bg text-status-fg border-status-edge`), and `--status-ink` (`text-status-ink`) for a variant shown as text with no fill under it (the text of the surface under `prefers-contrast: more`). A component carries the attribute and names no color (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **`inverse` type of `plastik-shared-chip`**, the dark neutral of a closed cycle (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **Three checks on the binding**: the rule `status-token` of `yarn eco-conventions:check`, which also reads `libs/shared` and `libs/core` (their staged files in the pre-commit too) and fails on whatever only the binding may write; a unit test of eco-admin that every type is bound once and to its own pair; and a test of the accessibility suite that every bound variant reads at 4.5:1 or more on its fill and, as text alone, on five surface roles, in light and in dark, with and without `prefers-contrast: more` (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+
+### Changed
+
+- **Every state has one color in eco-store**: the chips, the alerts, the notifications, the status filter of the orders and the step labels of the delivery form take the fill and the text of their variant from the status binding, instead of five recipes of their own, as the canvas draws them (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **A chip has a colored edge only in `tertiary`**: the other types lose theirs (the 400 step of each palette in light, the 600 in dark), since a pair of §06 is a fill and a text. The border stays, transparent, so no chip changes size. The subtitle of an alert is no longer dimmed to 85 % opacity, which lowered its contrast (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **The old price of the cart's price notice** is no longer dimmed to 70 % opacity: it read at 4.1:1, under the 4.5:1 of WCAG 1.4.3, and now reads as the rest of the notice (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **eco-store and eco-admin depend on `core-styles-util-tailwind4` in the Nx graph** (`implicitDependencies`): a change to the Tailwind theme, which names the `status-*` utilities, now rebuilds and retests both (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **`AlertType` and `NotificationType` are written in lowercase and derive from `StatusVariant`** (`'success'`, no longer `'SUCCESS'`): a state has one spelling in a chip, a banner and a notification, and nothing translates one into the other (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **The shared components carry their type in `data-status`**: the classes `chip-<type>`, `plastik-alert--<type>`, `type-<type>`, `select-type-<type>` and the form label's `valid-message`, `error-message` and `pending-message` are gone; select one with `[data-status='<type>']` (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **llecoop binds no variant**: its alerts lose the fill and the color of their type, and the count of its text areas no longer changes color near the limit; both show in the text color around them. The app is discontinued and kept as reference code, so it gets no binding of its own (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **The states that were still painted by hand take the binding too**: the shipping strip of the delivery step (`info` while an amount is missing, where it took a tint of the error palette, and `success` once shipping is free, where it took one of the brand color), the trial badge of the header (`warning`, and `error` once the trial is over, as the trial banner; it had no fill, since its two color utilities did not exist), the error box of the image cropper and the count of a text area near its limit, shown as text. The divider of the store-window chip takes the text color of the chip, at 30 % (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **An icon in an element that carries a variant takes the color of its text**: the binding says it once (`--mat-icon-color: currentColor`), and the five shared components that each repeated the rule lose it. The unit test and the accessibility test of the binding check it (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+
+### Fixed
+
+- **The error box of the image cropper** read at 2.2:1 in dark (the 500 step of the error palette on a 10 % tint of itself): on the `error` pair it reads at 7.0:1 or more in both schemes, the mark of its close button included (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **The count of a text area near its limit** read at 1.8:1 in light for the warning and at 2.2:1 in dark for the error; as the ink of its variant it reads at 5.0:1 or more (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+- **The close button of a notification** vanished on the dark fills: the library draws its mark in black at half opacity, 1.0:1 to 1.9:1 there. It is now a mask over the text color of the bar, 5.0:1 or more in both schemes, with a system color under a forced palette and a layer of the text color under the pointer. The accessibility suite checks the mark against the stylesheet of the library, so an upgrade that renames what the rule relies on fails it (AP-0 0.6e, [#123kjkdr9b8](https://app.clickup.com/t/123kjkdr9b8)).
+
 ## [2026-11-27] - One order chip per state in both eco apps (AP-0 0.6c, AREF-10)
 
 ### Changed

@@ -36,7 +36,7 @@ export const notificationStore = signalStore(
 
         // Refresh in place only when the grouped notification is already the newest AND keeps the
         // same type — a same-type refresh just swaps the rendered content, so the toast's
-        // type-driven styling/duration stay correct. A type change (e.g. SUCCESS → ERROR for the
+        // type-driven styling/duration stay correct. A type change (e.g. success → error for the
         // same groupKey) must restack with a fresh id so the UI re-shows it with the right styling.
         if (
           existingIndex !== -1 &&

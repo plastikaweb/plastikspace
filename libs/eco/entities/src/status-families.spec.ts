@@ -59,7 +59,7 @@ describe('status families', () => {
       'OPEN:storefront:success',
       'PROCESSING:autorenew:info',
       'COMPLETED:task_alt:primary',
-      'CLOSED:lock:neutral',
+      'CLOSED:lock:inverse',
     ]);
     expect(drawn(PAYMENT_STATUS_CHIPS)).toEqual([
       'UNPAID:euro:warning',

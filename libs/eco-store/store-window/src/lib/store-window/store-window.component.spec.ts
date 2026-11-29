@@ -82,11 +82,9 @@ describe('StoreWindowComponent', () => {
       fixture.componentRef.setInput('status', status);
       fixture.detectChanges();
 
-      const chip: HTMLElement = fixture.nativeElement.querySelector('plastik-shared-chip > span');
+      const chip: HTMLElement = fixture.nativeElement.querySelector('plastik-shared-chip');
 
-      expect(chip.classList).toContain('chip-tertiary');
-      expect(chip.classList).toContain('bg-sys-tertiary-container');
-      expect(chip.classList).toContain('text-sys-on-tertiary-container');
+      expect(chip.getAttribute('data-status')).toBe('tertiary');
     }
   );
 

@@ -21,11 +21,14 @@ A reusable Angular alert/banner component for displaying contextual feedback mes
 
 ## SharedAlertUiComponent (`<plastik-shared-alert>`)
 
-Renders an accessible alert banner with a left-border colour scheme driven by the `AlertType`. Supports rich content via named slots for title, subtitle, and secondary actions.
+Renders an accessible alert banner colored by its `AlertType`. Supports rich content via named slots for title, subtitle, and secondary actions.
+The banner chooses no color. Its host carries the type in `data-status`, and it paints with the fill and the text, icon included, that the status binding
+gives that variant (`--status-bg`, `--status-fg`). The application's token source holds the binding (eco: `libs/eco/styles`, «Showing a state»);
+an application that has none gets an uncolored banner. No class names the type: select an alert of one type with `plastik-shared-alert[data-status='error']`.
 
 ### Features
 
-- **Semantic Types**: `INFO`, `WARNING`, `SUCCESS`, `ERROR` — each maps to a distinct colour scheme and default icon.
+- **Semantic Types**: `info`, `warning`, `success`, `error` (`AlertType`, the status variants of `@plastik/core/entities` less `neutral`): each has its own colors and default icon.
 - **Icon Override**: Pass a custom Material icon name via the `icon` input to replace the default type icon.
 - **Named Content Slots**: Project title, subtitle, and secondary action content independently.
 - **Closable**: Optional close button that emits a `closed` event.
@@ -38,7 +41,7 @@ Renders an accessible alert banner with a left-border colour scheme driven by th
 
 | Input      | Type        | Required | Default | Description                                              |
 | :--------- | :---------- | :------- | :------ | :------------------------------------------------------- |
-| `type`     | `AlertType` | Yes      | —       | Semantic type: `INFO`, `WARNING`, `SUCCESS`, or `ERROR`. |
+| `type`     | `AlertType` | Yes      | —       | Semantic type: `info`, `warning`, `success`, or `error`. |
 | `icon`     | `string`    | No       | `''`    | Material icon name to override the default type icon.    |
 | `closable` | `boolean`   | No       | `false` | When `true`, renders a close button in the alert.        |
 
@@ -62,7 +65,7 @@ Renders an accessible alert banner with a left-border colour scheme driven by th
 ### Usage Example
 
 ```html
-<plastik-shared-alert type="WARNING" [closable]="true" (closed)="onClose()">
+<plastik-shared-alert type="warning" [closable]="true" (closed)="onClose()">
   <strong alert-title>Your trial is ending soon</strong>
   <span alert-subtitle>You have 3 days left in your trial period.</span>
   <button alert-extras mat-flat-button>Upgrade now</button>

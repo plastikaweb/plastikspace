@@ -284,7 +284,7 @@ describe('AuthFeatureComponent', () => {
 
       const alert = host.querySelector<HTMLElement>(ALERT);
 
-      expect(alert?.classList).toContain('plastik-alert--error');
+      expect(alert?.getAttribute('data-status')).toBe('error');
       expect(textOf(`${ALERT} [alert-title]`)).toBe('error.title');
       expect(textOf(`${ALERT} [alert-subtitle]`)).toBe('error.body');
       expect(document.activeElement).toBe(alert);
@@ -293,10 +293,10 @@ describe('AuthFeatureComponent', () => {
     it('should keep the kind a failure brings with it', async () => {
       const fixture = await mount(BareHostComponent);
 
-      fixture.componentInstance.error.set({ type: 'WARNING', title: 'error.title' });
+      fixture.componentInstance.error.set({ type: 'warning', title: 'error.title' });
       await fixture.whenStable();
 
-      expect(host.querySelector(ALERT)?.classList).toContain('plastik-alert--warning');
+      expect(host.querySelector(ALERT)?.getAttribute('data-status')).toBe('warning');
       expect(host.querySelector(`${ALERT} [alert-subtitle]`)).toBeNull();
     });
 
@@ -323,7 +323,7 @@ describe('AuthFeatureComponent', () => {
 
       const alert = host.querySelector(ALERT);
 
-      expect(alert?.classList).toContain('plastik-alert--success');
+      expect(alert?.getAttribute('data-status')).toBe('success');
       expect(document.activeElement).not.toBe(alert);
     });
 
@@ -382,7 +382,7 @@ describe('AuthFeatureComponent', () => {
 
   describe('where the flow of the view ended', () => {
     const end: AuthFormMessage = {
-      type: 'ERROR',
+      type: 'error',
       title: 'end.title',
       body: 'end.body',
       link: { label: 'end.next', route: '/next' },

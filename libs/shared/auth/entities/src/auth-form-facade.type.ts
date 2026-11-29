@@ -45,7 +45,7 @@ export interface AuthExtraLink {
  */
 export interface AuthFormMessage {
   /**
-   * The kind of notice. A failure is an `ERROR` unless the facade says otherwise.
+   * The kind of notice. A failure is an `error` unless the facade says otherwise.
    */
   type?: AlertType;
   title: string;
@@ -74,7 +74,7 @@ export interface AuthFormFacade<T = LoginData> {
    * and leaves the notice to say what comes next. A facade without it always shows its form.
    */
   canSubmit?: Signal<boolean>;
-  onSubmit(data: T): void | Promise<void>;
+  onSubmit(formData: T): void | Promise<void>;
   /**
    * Takes the reason of the last failed attempt away. The screen calls it when a field is edited.
    */

@@ -25,7 +25,7 @@ export class ErrorHandlerService implements ErrorHandler {
 
     store.show(
       this.#notificationService.getInstance({
-        type: 'ERROR',
+        type: 'error',
         message,
         action: 'tancar',
       })

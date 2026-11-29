@@ -2,27 +2,40 @@
 /**
  * META-15 — template and style conventions of the eco apps, as a check that fails.
  *
- * Scope: libs/eco* and apps/eco-* (specs left out). Read-only. Modelled on
- * NewWebSite scripts/check-css-conventions.cjs.
+ * Scope: libs/eco* and apps/eco-* (specs left out). One rule, status-token, also
+ * reads libs/shared and libs/core, whose components show states in the eco apps.
+ * Read-only. Modeled on NewWebSite scripts/check-css-conventions.cjs.
  *
  *   ERROR bare-form-control  An <input>, <select> or <textarea> without the
  *                            matInput or matNativeControl attribute, in an HTML
  *                            template or the `template:` literal of a .ts file.
  *                            Fields render inside mat-form-field through Formly
  *                            (.claude/CLAUDE.md, Forms).
- *   ERROR raw-hex            A hex colour in a .scss or .css file. Colours come
+ *   ERROR raw-hex            A hex color in a .scss or .css file. Colors come
  *                            from the Material roles (--mat-sys-*) and the eco
  *                            tokens. Selectors (`#id`), strings and url() are
  *                            left out.
  *   ERROR sys-redefined      A `--mat-sys-*` declared in a .scss or .css file,
  *                            interpolated names (`--mat-sys-#{$role}`) included:
  *                            the system tokens are owned by the token sources.
+ *   ERROR status-token       In a style, a template or a .ts file: a `--status-*`
+ *                            name other than the four the status binding gives
+ *                            (`--status-bg`, `--status-fg`, `--status-edge`,
+ *                            `--status-ink`), or one of those four declared. A
+ *                            variant is bound to its colors in one place, the
+ *                            binding of libs/eco/styles/src/_eco_tokens.css. A
+ *                            component carries `data-status="<variant>"` and paints
+ *                            with the four (`bg-status-bg text-status-fg
+ *                            border-status-edge`; `--status-ink` for text with no
+ *                            fill), so no two of them show one state in two colors.
  *   INFO  ng-deep            Every `::ng-deep`, listed for the reviewer to justify.
  *
  * The token sources (TOKEN_SOURCES: libs/eco/styles/src/_eco_tokens.css and the
  * eco-store `*-theme.css` files) declare the hex scales and the --mat-sys-* roles
- * by design, so raw-hex and sys-redefined skip them. Inline `styles:` of a
- * component are not read: eco components keep their styles in .scss files.
+ * by design, so raw-hex and sys-redefined skip them. status-token skips
+ * _eco_tokens.css alone, which holds the status pairs and their binding. Inline
+ * `styles:` of a component are read by status-token alone: eco components keep
+ * their styles in .scss files.
  *
  * Comments (`/* *\/` and `//` in styles and TypeScript, `<!-- -->` in
  * templates) are blanked before the analysis, keeping the line numbers. A
@@ -34,7 +47,8 @@
  *
  * Files: tracked plus untracked ones (ignores applied) from git, or the paths
  * given to --files (relative to the root), routed by path and extension: the
- * pre-commit passes the staged files and runs inside its copy of the index.
+ * pre-commit passes the staged files of the eco scope and of the shared libraries
+ * and runs inside its copy of the index.
  *
  * Usage:
  *   node tools/scripts/check-eco-conventions.cjs [--files <path>...] [--json] [--root <dir>]
@@ -48,6 +62,9 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const SCOPE = /^(apps\/eco-[^/]+|libs\/eco[^/]*)\//;
+// The libraries eco shares with the other applications. Only status-token reads them: their
+// components show states in the eco apps, and a second binding there is the drift it prevents.
+const SHARED_SCOPE = /^libs\/(shared|core)\//;
 const SKIPPED = /\.spec\.ts$/;
 const STYLE = /\.(scss|css)$/;
 const TOKEN_SOURCES = [
@@ -59,6 +76,16 @@ const MATERIAL_CONTROL = new Set(['matInput', 'matNativeControl']);
 const HEX = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
 const SYS_DECLARATION = /^\s*(--mat-sys-(?:[\w-]|#\{[^}]*\})+)\s*:/;
 const NG_DEEP = /::ng-deep/g;
+// The file that holds the status pairs and their binding: the one file status-token skips.
+const STATUS_BINDING = /^libs\/eco\/styles\/src\/_eco_tokens\.css$/;
+// What the binding gives the element that carries a variant: `--status-bg` and the other three.
+const BOUND = '(?:bg|fg|edge|ink)(?![\\w-])';
+// A `--status-*` name that is none of those four: the token of one variant
+// (`--status-success-bg`), a name put together (`--status-${variant}-bg`), a parallel one.
+const STATUS_TOKEN = new RegExp(`--status-(?!${BOUND})(?:[\\w-]|[$#]\\{[^}]*\\})*`, 'g');
+// One of the four given a value: a declaration, a style binding of a template, a key of an
+// object or the first argument of setProperty().
+const STATUS_DECLARED = new RegExp(`--status-${BOUND}(?=\\]|\\s*:|['"\`]\\s*[:,])`, 'g');
 const MARKER = /^(\/\*|<!--)\s*eco:check\s+allow\s+([a-z-]+)\s*:(.*?)(\*\/|-->)$/;
 const CLOSER = { '/*': '*/', '<!--': '-->' };
 
@@ -92,10 +119,14 @@ function parseArgs(argv) {
 /**
  * Tells whether a path is one this check reads.
  * @param {string} file Path relative to the root, with forward slashes.
- * @returns {boolean} True for an eco template, component or stylesheet.
+ * @returns {boolean} True for a template, component or stylesheet of eco or of the shared libraries.
  */
 function inScope(file) {
-  return SCOPE.test(file) && !SKIPPED.test(file) && /\.(html|ts|scss|css)$/.test(file);
+  return (
+    (SCOPE.test(file) || SHARED_SCOPE.test(file)) &&
+    !SKIPPED.test(file) &&
+    /\.(html|ts|scss|css)$/.test(file)
+  );
 }
 
 /**
@@ -119,7 +150,17 @@ function listFiles(root, given) {
   try {
     out = execFileSync(
       'git',
-      ['ls-files', '-co', '--exclude-standard', '-z', '--', 'apps/eco-*', 'libs/eco*'],
+      [
+        'ls-files',
+        '-co',
+        '--exclude-standard',
+        '-z',
+        '--',
+        'apps/eco-*',
+        'libs/eco*',
+        'libs/shared',
+        'libs/core',
+      ],
       {
         cwd: root,
         encoding: 'utf8',
@@ -252,11 +293,13 @@ function statements(text) {
 }
 
 /**
- * Finds the `template:` literals of a TypeScript file, with its comments blanked.
+ * Lexes a TypeScript file.
  * @param {string} text The .ts source.
- * @returns {{ start: number, end: number }[]} Each template's content range.
+ * @returns {{ code: string, templates: { start: number, end: number }[] }} `code` has the
+ *   comments blanked and keeps the strings; `templates` is the content range of each
+ *   `template:` literal.
  */
-function inlineTemplates(text) {
+function lexScript(text) {
   const code = text.split('');
   const templates = [];
   let i = 0;
@@ -285,7 +328,22 @@ function inlineTemplates(text) {
     } else i++;
   }
 
-  return templates;
+  return { code: code.join(''), templates };
+}
+
+/**
+ * Blanks the comments of a template.
+ * @param {string} text The .html source, or a slice of one.
+ * @returns {string} The template with its `<!-- -->` comments blanked.
+ */
+function lexTemplate(text) {
+  const chars = text.split('');
+  for (let i = text.indexOf('<!--'); i !== -1; i = text.indexOf('<!--', i + 4)) {
+    const close = text.indexOf('-->', i + 4);
+    blank(chars, i, close === -1 ? text.length : close + 3);
+  }
+
+  return chars.join('');
 }
 
 /**
@@ -319,13 +377,7 @@ function attributeNames(text, start) {
  * @returns {{ index: number, rule: string, severity: string, detail: string }[]} Its findings.
  */
 function checkTemplate(text, start, end) {
-  const chars = text.slice(start, end).split('');
-  const source = chars.join('');
-  for (let i = source.indexOf('<!--'); i !== -1; i = source.indexOf('<!--', i + 4)) {
-    const close = source.indexOf('-->', i + 4);
-    blank(chars, i, close === -1 ? source.length : close + 3);
-  }
-  const code = chars.join('');
+  const code = lexTemplate(text.slice(start, end));
   const findings = [];
   for (const match of code.matchAll(FORM_CONTROL)) {
     const names = attributeNames(code, match.index + match[0].length);
@@ -382,6 +434,33 @@ function checkStyle(text, tokenSource) {
 }
 
 /**
+ * Finds what only the status binding may write: a `--status-*` name that is not one of the four
+ * it gives, and one of those four given a value. Comments are left out.
+ * @param {string} code The file with its comments blanked.
+ * @returns {{ index: number, rule: string, severity: string, detail: string }[]} Its findings.
+ */
+function checkStatusTokens(code) {
+  const finding = (match, detail) => ({
+    index: match.index,
+    rule: 'status-token',
+    severity: 'error',
+    detail: `${match[0]}: ${detail}`,
+  });
+
+  return [
+    ...[...code.matchAll(STATUS_TOKEN)].map(match =>
+      finding(
+        match,
+        'carry data-status and paint with --status-bg, --status-fg, --status-edge or --status-ink'
+      )
+    ),
+    ...[...code.matchAll(STATUS_DECLARED)].map(match =>
+      finding(match, 'the status binding alone gives it a value; read it, do not declare it')
+    ),
+  ].sort((first, second) => first.index - second.index);
+}
+
+/**
  * Reads the allow markers on the lines right above a line.
  * @param {string[]} lines The file's lines.
  * @param {number} line The finding's line, 1-based.
@@ -411,14 +490,23 @@ function checkFile(root, file) {
   } catch (error) {
     throw new FatalError(`${file}: ${error.message}`);
   }
-  let found;
-  if (STYLE.test(file))
-    found = checkStyle(
-      text,
-      TOKEN_SOURCES.some(re => re.test(file))
-    );
-  else if (file.endsWith('.html')) found = checkTemplate(text, 0, text.length);
-  else found = inlineTemplates(text).flatMap(({ start, end }) => checkTemplate(text, start, end));
+  const isEco = SCOPE.test(file);
+  const isTokenSource = TOKEN_SOURCES.some(re => re.test(file));
+  let found = [];
+  let code;
+  if (STYLE.test(file)) {
+    if (isEco) found = checkStyle(text, isTokenSource);
+    code = lexStyle(text).code;
+  } else if (file.endsWith('.html')) {
+    if (isEco) found = checkTemplate(text, 0, text.length);
+    code = lexTemplate(text);
+  } else {
+    const script = lexScript(text);
+    if (isEco)
+      found = script.templates.flatMap(({ start, end }) => checkTemplate(text, start, end));
+    code = script.code;
+  }
+  if (!STATUS_BINDING.test(file)) found = [...found, ...checkStatusTokens(code)];
   const lines = text.split('\n');
   const lineStarts = [0];
   for (let i = 0; i < text.length; i++) if (text[i] === '\n') lineStarts.push(i + 1);
@@ -470,7 +558,7 @@ function main(argv) {
         process.stdout.write(
           `${file}:${line}  ${severity.padEnd(5)} ${rule.padEnd(17)} ${detail}\n`
         );
-      const summary = `${files.length} eco file${files.length === 1 ? '' : 's'}, errors: ${errors}, info: ${infos}`;
+      const summary = `${files.length} file${files.length === 1 ? '' : 's'}, errors: ${errors}, info: ${infos}`;
       if (errors === 0) process.stdout.write(`✓ check-eco-conventions: ${summary}\n`);
       else {
         process.stdout.write(

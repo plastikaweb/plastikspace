@@ -154,9 +154,9 @@ describe('EcoAdminAuthLoginFacadeService', () => {
     );
 
     it('says a storefront account is a warning, and the rest errors', () => {
-      expect(ECO_ADMIN_LOGIN_ERRORS.member.type).toBe('WARNING');
-      expect(ECO_ADMIN_LOGIN_ERRORS.wrong.type).toBe('ERROR');
-      expect(ECO_ADMIN_LOGIN_ERRORS.secondStep.type).toBe('ERROR');
+      expect(ECO_ADMIN_LOGIN_ERRORS.member.type).toBe('warning');
+      expect(ECO_ADMIN_LOGIN_ERRORS.wrong.type).toBe('error');
+      expect(ECO_ADMIN_LOGIN_ERRORS.secondStep.type).toBe('error');
     });
 
     it('drops the pending login when the account asks for a second step', async () => {

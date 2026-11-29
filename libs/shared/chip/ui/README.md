@@ -23,10 +23,13 @@ This component provides consistent styling for various status indicators, unit b
 ### Features
 
 - **Semantic Types**: Supports multiple visual styles based on intent.
-- **Icon Integration**: Seamlessly integrates with `MatIconModule`. The icon takes the chip's text colour, so both keep the same contrast in light and dark mode.
-- **Colours**: `tertiary` uses Material roles (`bg-sys-tertiary-container`, `text-sys-on-tertiary-container`), which follow the system theme.
-  `info`, added for the eco status families (AREF-10), uses the `--info-*` palette as `success` uses its own.
-  The other types also use palette classes with `dark:` variants, which follow only the `.dark` class (see `documentation/css-styles.md`, "Bad practices to avoid").
+- **Icon Integration**: Seamlessly integrates with `MatIconModule`. The icon takes the chip's text color, so both keep the same contrast in light and dark mode:
+  the status binding gives every icon in an element that carries a variant the color of its text.
+- **Colors**: the chip chooses none. Its host carries the type in `data-status`, and the chip paints with the fill, the text and the edge that the status binding
+  gives that variant (`bg-status-bg text-status-fg border-status-edge`). The application's token source holds the binding (eco: `libs/eco/styles`, «Showing a state»);
+  an application that has none gets uncolored chips. The types are the five status variants (`neutral`, `info`, `success`, `warning`, `error`) and three of the chip's own:
+  `primary` and `tertiary`, from Material roles, and `inverse`, the dark neutral (a closed cycle). The edge is transparent except on `tertiary`.
+  A chip that reaches the page with no type at run time (a record whose state the code does not list) carries `neutral`.
 - **Accessibility**: Built-in `role="status"` and configurable `aria-label`.
 - **Performance**: Built using Angular Signals and `OnPush` change detection.
 

@@ -123,7 +123,7 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
     expect(ok).toBe(true);
     expect(createNotification).toHaveBeenCalledWith(
       'profile.accessSecurity.success.requested',
-      'SUCCESS'
+      'success'
     );
   });
 
@@ -134,7 +134,7 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
     expect(await store.requestEmailChange('new@mail.com')).toBe(false);
     expect(createNotification).toHaveBeenCalledWith(
       'profile.accessSecurity.error.requested',
-      'ERROR'
+      'error'
     );
   });
 
@@ -148,7 +148,7 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
     expect(await store.requestEmailChange('used@mail.com')).toBe(false);
     expect(createNotification).toHaveBeenCalledWith(
       'profile.accessSecurity.error.invalidNewEmail',
-      'ERROR'
+      'error'
     );
   });
 
@@ -242,7 +242,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
     expect(store.user()?.id).toBe('u1');
     expect(createNotification).toHaveBeenCalledWith(
       'profile.accessSecurity.password.success.changed',
-      'SUCCESS'
+      'success'
     );
   });
 
@@ -257,7 +257,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
     expect(authWithPassword).not.toHaveBeenCalled();
     expect(createNotification).toHaveBeenCalledWith(
       'profile.accessSecurity.password.error.invalidOldPassword',
-      'ERROR'
+      'error'
     );
   });
 
@@ -268,7 +268,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
     expect(await store.changePassword(changeData)).toBe(false);
     expect(createNotification).toHaveBeenCalledWith(
       'profile.accessSecurity.password.error.changed',
-      'ERROR'
+      'error'
     );
   });
 });
@@ -365,7 +365,7 @@ describe('pocketBaseUserProfileStore — fiscal profile', () => {
     expect(ok).toBe(true);
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ nif: '12345678Z', user: 'u1' }));
     expect(store.fiscalProfile()).toEqual(created);
-    expect(createNotification).toHaveBeenCalledWith('profile.fiscalData.success.save', 'SUCCESS');
+    expect(createNotification).toHaveBeenCalledWith('profile.fiscalData.success.save', 'success');
   });
 
   it('saveFiscalProfile updates when a profile exists', async () => {
@@ -500,7 +500,7 @@ describe('pocketBaseUserProfileStore — login and roles', () => {
     expect(await store.login(credentials)).toBe('failed');
     expect(store.isAuthenticated()).toBe(false);
     expect(store.isLoading()).toBe(false);
-    expect(createNotification).toHaveBeenCalledWith('auth.error.login', 'ERROR');
+    expect(createNotification).toHaveBeenCalledWith('auth.error.login', 'error');
   });
 
   it('login resolves "failed" without a toast when the caller opts out of it', async () => {
@@ -590,7 +590,7 @@ describe('pocketBaseUserProfileStore — second factor', () => {
 
     expect(await store.login(credentials)).toBe('failed');
     expect(store.loginChallenge()).toBeNull();
-    expect(createNotification).toHaveBeenCalledWith('auth.error.login', 'ERROR');
+    expect(createNotification).toHaveBeenCalledWith('auth.error.login', 'error');
   });
 
   it('a new login attempt drops the previous pending login', async () => {

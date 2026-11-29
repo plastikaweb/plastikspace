@@ -228,7 +228,7 @@ export const pocketBaseUserProfileStore = signalStore(
         updateState(store, `[profile] login failed ${error}`, { isLoading: false });
 
         if (options?.notifyOnFailure !== false) {
-          store._notificationService.create('auth.error.login', 'ERROR');
+          store._notificationService.create('auth.error.login', 'error');
         }
 
         return 'failed';
@@ -329,26 +329,22 @@ export const pocketBaseUserProfileStore = signalStore(
       updateState(store, `[profile] login challenge cancelled`, { loginChallenge: null });
     },
 
-    async requestPassword(data: RequestPasswordData): Promise<void> {
+    async requestPassword(requestData: RequestPasswordData): Promise<void> {
       updateState(store, `[profile] reset password in process`, { isLoading: true });
 
       try {
-        await store._authService.requestPassword(data.email);
+        await store._authService.requestPassword(requestData.email);
         updateState(store, `[profile] reset password success`, { isLoading: false });
       } catch (error) {
         updateState(store, `[profile] reset password failed ${error}`, { isLoading: false });
       }
     },
 
-    async resetPassword(data: ResetPasswordData): Promise<boolean> {
+    async resetPassword({ token, password, confirmPassword }: ResetPasswordData): Promise<boolean> {
       updateState(store, `[profile] confirm password reset in process`, { isLoading: true });
 
       try {
-        await store._authService.confirmPasswordReset(
-          data.token,
-          data.password,
-          data.confirmPassword
-        );
+        await store._authService.confirmPasswordReset(token, password, confirmPassword);
         updateState(store, `[profile] confirm password reset success`, { isLoading: false });
 
         return true;
@@ -367,7 +363,7 @@ export const pocketBaseUserProfileStore = signalStore(
       try {
         await store._authService.requestEmailChange(newEmail);
         updateState(store, `[profile] request email change success`, { isLoading: false });
-        store._notificationService.create('profile.accessSecurity.success.requested', 'SUCCESS');
+        store._notificationService.create('profile.accessSecurity.success.requested', 'success');
 
         return true;
       } catch (error) {
@@ -382,18 +378,18 @@ export const pocketBaseUserProfileStore = signalStore(
           isInvalidNewEmail
             ? 'profile.accessSecurity.error.invalidNewEmail'
             : 'profile.accessSecurity.error.requested',
-          'ERROR'
+          'error'
         );
 
         return false;
       }
     },
 
-    async confirmEmailChange(data: ConfirmEmailChangeData): Promise<boolean> {
+    async confirmEmailChange({ token, password }: ConfirmEmailChangeData): Promise<boolean> {
       updateState(store, `[profile] confirm email change in process`, { isLoading: true });
 
       try {
-        await store._authService.confirmEmailChange(data.token, data.password);
+        await store._authService.confirmEmailChange(token, password);
         updateState(store, `[profile] confirm email change success`, { isLoading: false });
 
         return true;
@@ -404,7 +400,7 @@ export const pocketBaseUserProfileStore = signalStore(
       }
     },
 
-    async changePassword(data: ChangePasswordData): Promise<boolean> {
+    async changePassword(changeData: ChangePasswordData): Promise<boolean> {
       updateState(store, `[profile] change password in process`, { isLoading: true });
 
       try {
@@ -412,7 +408,7 @@ export const pocketBaseUserProfileStore = signalStore(
 
         if (!user?.id || !user?.email) throw new Error('User not found');
 
-        const authData = await store._authService.changePassword(user.id, user.email, data);
+        const authData = await store._authService.changePassword(user.id, user.email, changeData);
 
         updateState(store, `[profile] change password success`, {
           user: authData.record as PocketBaseUser,
@@ -422,7 +418,7 @@ export const pocketBaseUserProfileStore = signalStore(
 
         store._notificationService.create(
           'profile.accessSecurity.password.success.changed',
-          'SUCCESS'
+          'success'
         );
 
         return true;
@@ -439,7 +435,7 @@ export const pocketBaseUserProfileStore = signalStore(
           isInvalidOldPassword
             ? 'profile.accessSecurity.password.error.invalidOldPassword'
             : 'profile.accessSecurity.password.error.changed',
-          'ERROR'
+          'error'
         );
 
         return false;
@@ -461,12 +457,12 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.success.update', 'SUCCESS');
+        store._notificationService.create('profile.success.update', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] update avatar failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.error.update', 'ERROR');
+        store._notificationService.create('profile.error.update', 'error');
 
         return false;
       }
@@ -487,18 +483,18 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.success.update', 'SUCCESS');
+        store._notificationService.create('profile.success.update', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] delete avatar failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.error.update', 'ERROR');
+        store._notificationService.create('profile.error.update', 'error');
 
         return false;
       }
     },
 
-    async updateProfile(data: { name: string; phone: string }): Promise<boolean> {
+    async updateProfile(profileData: { name: string; phone: string }): Promise<boolean> {
       updateState(store, `[profile] update profile in process`, { isLoading: true });
 
       try {
@@ -506,21 +502,21 @@ export const pocketBaseUserProfileStore = signalStore(
 
         if (!id) throw new Error('User not found');
 
-        const updatedUser = await store._authService.updateProfile(id, data);
+        const updatedUser = await store._authService.updateProfile(id, profileData);
 
         updateState(store, `[profile] update profile success`, {
           user: updatedUser as PocketBaseUser,
           isLoading: false,
         });
 
-        store._notificationService.create('profile.success.update', 'SUCCESS');
+        store._notificationService.create('profile.success.update', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] update profile failed ${error}`, {
           isLoading: false,
         });
-        store._notificationService.create('profile.error.update', 'ERROR');
+        store._notificationService.create('profile.error.update', 'error');
 
         return false;
       }
@@ -562,14 +558,14 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('store.trial.snackbar.success', 'SUCCESS');
+        store._notificationService.create('store.trial.snackbar.success', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] convert trial to active failed ${error}`, {
           isLoading: false,
         });
-        store._notificationService.create('store.trial.snackbar.error', 'ERROR');
+        store._notificationService.create('store.trial.snackbar.error', 'error');
 
         return false;
       }
@@ -615,23 +611,23 @@ export const pocketBaseUserProfileStore = signalStore(
           addressesLoaded: false,
           isLoading: false,
         });
-        store._notificationService.create('auth.error.userAddresses', 'ERROR');
+        store._notificationService.create('auth.error.userAddresses', 'error');
       }
     },
 
-    async createAddress(data: UserContactForm): Promise<boolean> {
+    async createAddress(contactData: UserContactForm): Promise<boolean> {
       const userId = store.user()?.id;
 
       if (!userId) {
-        store._notificationService.create('profile.addresses.error.create', 'ERROR');
+        store._notificationService.create('profile.addresses.error.create', 'error');
 
         return false;
       }
 
       const previousAddresses = store.addresses();
-      const optimisticAddress = { ...data, user: userId } as PocketBaseUserAddress;
-      const updatedAddresses = data.default
-        ? previousAddresses.map(a => ({ ...a, default: false }))
+      const optimisticAddress = { ...contactData, user: userId } as PocketBaseUserAddress;
+      const updatedAddresses = contactData.default
+        ? previousAddresses.map(address => ({ ...address, default: false }))
         : previousAddresses;
 
       updateState(store, `[profile] create address optimistic`, {
@@ -651,7 +647,7 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.create', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.create', 'success');
 
         return true;
       } catch (error) {
@@ -659,7 +655,7 @@ export const pocketBaseUserProfileStore = signalStore(
           addresses: previousAddresses,
           isLoading: false,
         });
-        store._notificationService.create('profile.addresses.error.create', 'ERROR');
+        store._notificationService.create('profile.addresses.error.create', 'error');
 
         return false;
       }
@@ -672,31 +668,33 @@ export const pocketBaseUserProfileStore = signalStore(
         await lastValueFrom(store._userAddressService.delete(id));
 
         updateState(store, `[profile] delete address success`, {
-          addresses: store.addresses().filter(a => a.id !== id),
+          addresses: store.addresses().filter(address => address.id !== id),
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.delete', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.delete', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] delete address failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.addresses.error.delete', 'ERROR');
+        store._notificationService.create('profile.addresses.error.delete', 'error');
 
         return false;
       }
     },
 
-    async updateAddress(id: string, data: UserContactForm): Promise<boolean> {
+    async updateAddress(id: string, contactData: UserContactForm): Promise<boolean> {
       const previousAddresses = store.addresses();
 
-      const updatedAddresses = data.default
-        ? previousAddresses.map(a => ({
-            ...a,
-            default: a.id === id,
-            ...(a.id === id ? data : {}),
+      const updatedAddresses = contactData.default
+        ? previousAddresses.map(address => ({
+            ...address,
+            default: address.id === id,
+            ...(address.id === id ? contactData : {}),
           }))
-        : previousAddresses.map(a => (a.id === id ? { ...a, ...data } : a));
+        : previousAddresses.map(address =>
+            address.id === id ? { ...address, ...contactData } : address
+          );
 
       updateState(store, `[profile] update address optimistic`, {
         addresses: updatedAddresses as PocketBaseUserAddress[],
@@ -705,15 +703,15 @@ export const pocketBaseUserProfileStore = signalStore(
 
       try {
         const updated = await lastValueFrom(
-          store._userAddressService.update(id, data as Partial<PocketBaseUserAddress>)
+          store._userAddressService.update(id, contactData as Partial<PocketBaseUserAddress>)
         );
 
         updateState(store, `[profile] update address success`, {
-          addresses: store.addresses().map(a => (a.id === id ? updated : a)),
+          addresses: store.addresses().map(address => (address.id === id ? updated : address)),
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.update', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.update', 'success');
 
         return true;
       } catch (error) {
@@ -721,7 +719,7 @@ export const pocketBaseUserProfileStore = signalStore(
           addresses: previousAddresses,
           isLoading: false,
         });
-        store._notificationService.create('profile.addresses.error.update', 'ERROR');
+        store._notificationService.create('profile.addresses.error.update', 'error');
 
         return false;
       }
@@ -736,19 +734,19 @@ export const pocketBaseUserProfileStore = signalStore(
         );
 
         updateState(store, `[profile] set default address success`, {
-          addresses: store.addresses().map(a => ({
-            ...a,
-            default: a.id === id ? true : false,
+          addresses: store.addresses().map(address => ({
+            ...address,
+            default: address.id === id ? true : false,
           })),
           isLoading: false,
         });
 
-        store._notificationService.create('profile.addresses.success.setDefault', 'SUCCESS');
+        store._notificationService.create('profile.addresses.success.setDefault', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] set default address failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.addresses.error.setDefault', 'ERROR');
+        store._notificationService.create('profile.addresses.error.setDefault', 'error');
 
         return false;
       }
@@ -777,7 +775,13 @@ export const pocketBaseUserProfileStore = signalStore(
       }
     },
 
-    async saveFiscalProfile(data: UserFiscalProfileForm): Promise<boolean> {
+    async saveFiscalProfile({
+      fiscalName,
+      address,
+      city,
+      zip,
+      nif,
+    }: UserFiscalProfileForm): Promise<boolean> {
       const user = store.user();
 
       if (!user) return false;
@@ -786,11 +790,11 @@ export const pocketBaseUserProfileStore = signalStore(
       // carries an optional `id`, which must never be forwarded in a create/update
       // payload — PocketBase treats the record id as immutable.
       const payload: Partial<PocketBaseUserFiscalProfile> = {
-        fiscalName: data.fiscalName,
-        address: data.address,
-        city: data.city,
-        zip: data.zip,
-        nif: data.nif.trim().toUpperCase(),
+        fiscalName,
+        address,
+        city,
+        zip,
+        nif: nif.trim().toUpperCase(),
         user: user.id,
       };
       const current = store.fiscalProfile();
@@ -801,12 +805,12 @@ export const pocketBaseUserProfileStore = signalStore(
           : await lastValueFrom(store._userFiscalProfileService.create(payload));
 
         updateState(store, `[profile] save fiscal profile success`, { fiscalProfile: saved });
-        store._notificationService.create('profile.fiscalData.success.save', 'SUCCESS');
+        store._notificationService.create('profile.fiscalData.success.save', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] save fiscal profile failed ${error}`, {});
-        store._notificationService.create('profile.fiscalData.error.save', 'ERROR');
+        store._notificationService.create('profile.fiscalData.error.save', 'error');
 
         return false;
       }
