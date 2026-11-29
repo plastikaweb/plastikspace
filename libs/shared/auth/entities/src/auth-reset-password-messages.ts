@@ -14,13 +14,13 @@ import { AuthFormMessage } from './auth-form-facade.type';
  */
 export const AUTH_RESET_PASSWORD_MESSAGES = {
   done: {
-    type: 'SUCCESS',
+    type: 'success',
     title: 'auth.resetPassword.done.title',
     body: 'auth.resetPassword.done.description',
     link: { label: 'auth.resetPassword.done.action', route: '/accedir' },
   },
   expired: {
-    type: 'ERROR',
+    type: 'error',
     title: 'auth.resetPassword.expired.title',
     body: 'auth.resetPassword.expired.description',
     link: { label: 'auth.resetPassword.expired.action', route: '/recuperar-contrasenya' },

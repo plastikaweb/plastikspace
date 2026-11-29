@@ -45,4 +45,16 @@
     background: color-mix(in srgb, var(--mat-sys-surface-container) 50%, transparent);
     border: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 40%, transparent);
   }
+
+  /* The error box names no color: it carries the `error` variant in `data-status` and paints with
+     the pair the status binding (the application's token source) gives it, which also makes its
+     icon take the text color. The mark of its close button, an icon button with a color of its
+     own, takes it here. */
+  .img-cropper-error {
+    @include mat.icon-button-overrides(
+      (
+        icon-color: currentColor,
+      )
+    );
+  }
 }

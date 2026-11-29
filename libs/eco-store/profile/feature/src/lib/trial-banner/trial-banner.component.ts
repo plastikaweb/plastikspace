@@ -37,7 +37,7 @@ export class TrialBannerComponent {
   });
 
   protected readonly alertType = computed<AlertType>(() =>
-    this.isTrialExpired() ? 'ERROR' : 'WARNING'
+    this.isTrialExpired() ? 'error' : 'warning'
   );
 
   protected readonly alertIcon = computed(() =>

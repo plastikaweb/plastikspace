@@ -209,7 +209,7 @@ export function withFirebaseCrud<
                   error: () => {
                     store._storeNotificationService.create(
                       `No s'ha pogut obtenir el total de elements de tipus '${featureName}'`,
-                      'ERROR',
+                      'error',
                       { groupKey: `${featureName}:count` }
                     );
                     store._activityStore.setActivity(false);
@@ -263,7 +263,7 @@ export function withFirebaseCrud<
                     error: () => {
                       store._storeNotificationService.create(
                         `No s'ha pogut carregar els elements de tipus '${featureName}'`,
-                        'ERROR',
+                        'error',
                         { groupKey: `${featureName}:list` }
                       );
                       store._activityStore.setActivity(false);
@@ -303,7 +303,7 @@ export function withFirebaseCrud<
                   error: () => {
                     store._storeNotificationService.create(
                       `No s'ha pogut carregar l'element de tipus '${featureName}' amb id ${id}`,
-                      'ERROR',
+                      'error',
                       { groupKey: `${featureName}:getOne` }
                     );
                   },
@@ -330,7 +330,7 @@ export function withFirebaseCrud<
                     if (store.showNotification()) {
                       store._storeNotificationService.create(
                         item.name ? `S'ha creat" ${item.name}"` : `S'ha creat el nou element`,
-                        'SUCCESS',
+                        'success',
                         { groupKey: `${featureName}:create` }
                       );
                     }
@@ -346,7 +346,7 @@ export function withFirebaseCrud<
                       item.name
                         ? `No s'ha pogut crear" ${item.name}"`
                         : `No s'ha pogut crear el nou element`,
-                      'ERROR',
+                      'error',
                       { groupKey: `${featureName}:create` }
                     );
                   },
@@ -375,7 +375,7 @@ export function withFirebaseCrud<
                         item.name
                           ? `S'ha actualitzat "${item.name}"`
                           : `S'ha actualitzat el element`,
-                        'SUCCESS',
+                        'success',
                         { groupKey: `${featureName}:update` }
                       );
                     }
@@ -391,7 +391,7 @@ export function withFirebaseCrud<
                       item.name
                         ? `No s'ha pogut actualitzar" ${item.name}"`
                         : `No s'ha pogut actualitzar el element`,
-                      'ERROR',
+                      'error',
                       { groupKey: `${featureName}:update` }
                     );
                   },
@@ -412,7 +412,7 @@ export function withFirebaseCrud<
                     if (store.showNotification()) {
                       store._storeNotificationService.create(
                         `S'ha eliminat el element`,
-                        'SUCCESS',
+                        'success',
                         { groupKey: `${featureName}:delete` }
                       );
                     }
@@ -426,7 +426,7 @@ export function withFirebaseCrud<
                   error: () => {
                     store._storeNotificationService.create(
                       `No s'ha pogut eliminar el element`,
-                      'ERROR',
+                      'error',
                       {
                         groupKey: `${featureName}:delete`,
                       }

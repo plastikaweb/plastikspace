@@ -148,6 +148,18 @@
   --color-sys-error-container: var(--mat-sys-error-container);
   --color-sys-on-error-container: var(--mat-sys-on-error-container);
 
+  /* The status binding: an element that carries `data-status="<variant>"` paints with
+     `bg-status-bg text-status-fg border-status-edge`, the fill, the text and the edge of its
+     variant, or with `text-status-ink` where the variant shows as text with no fill under it.
+     The application's token source binds each variant to them (eco: `libs/eco/styles`); an
+     application that binds none gets no color from these four. They must stay in this inline
+     theme: the utility then reads `--status-bg` on the element that carries the variant, where a
+     plain theme variable would be resolved once, at `:root`, and stay empty. */
+  --color-status-bg: var(--status-bg);
+  --color-status-fg: var(--status-fg);
+  --color-status-edge: var(--status-edge);
+  --color-status-ink: var(--status-ink);
+
   /* Surface / Neutral Semantic Tokens */
   --color-surface: var(--mat-sys-surface);
   --color-surface-dim: var(--mat-sys-surface-dim);

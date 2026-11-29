@@ -31,7 +31,9 @@
 
       @if (isTrial() && !isTrialExpired()) {
         <div
-          class="bg-tertiary-container text-on-tertiary-container hidden items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium lg:flex"
+          class="bg-status-bg text-status-fg hidden items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium lg:flex"
+          data-test="trial-badge"
+          [attr.data-status]="trialStatus()"
           [attr.aria-label]="
             'store.trial.badge.nearlyExpired' | translate: { days: trialDaysLeft() }
           ">
@@ -42,7 +44,9 @@
         </div>
       } @else if (isTrial() && isTrialExpired()) {
         <div
-          class="bg-tertiary-container text-on-tertiary-container hidden items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium lg:flex"
+          class="bg-status-bg text-status-fg hidden items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium lg:flex"
+          data-test="trial-badge"
+          [attr.data-status]="trialStatus()"
           [attr.aria-label]="'store.trial.badge.expired' | translate">
           <mat-icon class="scale-80">timer</mat-icon>
           <span>{{ 'store.trial.badge.expired' | translate }}</span>

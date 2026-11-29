@@ -140,7 +140,9 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 1. Task-docs guard, then `tasks:check` when a task doc is staged.
 2. PocketBase schema export (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
 3. branch-lint and i18n:validate.
-4. `check-eco-conventions` (META-15) when an eco template, component or stylesheet is staged: no bare form control, no hex colour or `--mat-sys-*` declaration outside the token sources («Styling» in the root `CLAUDE.md`).
+4. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
+   in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
+   may write (`status-token`; «Styling» in the root `CLAUDE.md`).
 5. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.
 6. `lint-staged` (`lint-staged.config.mjs`): ESLint `--fix` (problem and layout fixes only), markdownlint and Prettier on the staged files.
 7. Stages the exported `pb_schema.json` when step 2 decided to.

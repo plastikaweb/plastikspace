@@ -15,15 +15,14 @@
     [maxLength]="props.maxLength"
     [minLength]="props.minLength"
     [cdkAutosizeMaxRows]="to['maxRows']"></textarea>
+  <!-- The count names no color: near the limit it carries a status variant and shows it as text
+       (`--status-ink`), which the status binding of the application's token source gives it. -->
+  @let status = counterStatus(ta.value.length);
   <mat-hint
     class="text-sm"
     aria-live="polite"
-    [class.text-warning]="
-      props.maxLength &&
-      ta.value.length >= props.maxLength * 0.9 &&
-      ta.value.length < props.maxLength
-    "
-    [class.text-error]="props.maxLength && ta.value.length >= props.maxLength"
+    [attr.data-status]="status"
+    [class.text-status-ink]="!!status"
     >{{ ta.value.length }} / {{ props.maxLength || 0 }}
     {{ 'common.form.charactersCount' | translate: { count: props.maxLength } }}</mat-hint
   >

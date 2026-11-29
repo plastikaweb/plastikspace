@@ -137,7 +137,7 @@ every input can also be set from the query string of the address.
 
 How an attempt ended is said inside the card, by the shared alert (`plastik-shared-alert`), never in a toast:
 
-- An `AuthFormMessage` carries `title`, and optionally `body`, `type` and `link`. All three texts are translation keys. Without a `type`, an error is drawn as `ERROR` and a success as `SUCCESS`.
+- An `AuthFormMessage` carries `title`, and optionally `body`, `type` and `link`. All three texts are translation keys. Without a `type`, an error is drawn as `error` and a success as `success`.
 - The alert is a live region (`role="alert"`). A failure also takes the focus, so that the keyboard goes on from it.
 - The alert stays a column at every width, with its link under its text. On its own the shared alert turns into a row from the `md` breakpoint,
   and the card is never wide enough for that: the link took the right-hand side and left the text a third of the line.

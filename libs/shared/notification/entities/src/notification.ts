@@ -1,9 +1,12 @@
 import { AriaLivePoliteness } from '@angular/cdk/a11y';
+import { StatusVariant } from '@plastik/core/entities';
 
 /**
- * The type of notification.
+ * The type of notification: a status variant, less `neutral`, which a notification has no use
+ * for. The bar that shows it carries the type in `data-status`, where the status binding of the
+ * application's token source gives it its colors.
  */
-export type NotificationType = 'ERROR' | 'WARNING' | 'INFO' | 'SUCCESS';
+export type NotificationType = Exclude<StatusVariant, 'neutral'>;
 
 /**
  * Configuration for a snackBar notification box.
@@ -14,7 +17,7 @@ export interface Notification {
    */
   message: string | undefined;
   /**
-   * The type of notification: Error | Info | Success | Warning.
+   * The type of notification: `error`, `info`, `success` or `warning`.
    */
   type: NotificationType;
   /**

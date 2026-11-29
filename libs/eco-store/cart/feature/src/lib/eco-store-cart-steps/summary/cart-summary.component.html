@@ -28,7 +28,7 @@
         </div>
       } @else {
         @if (cartStore.priceHasChanged()) {
-          <plastik-shared-alert class="mb-4" [type]="'INFO'" [closable]="true">
+          <plastik-shared-alert class="mb-4" [type]="'info'" [closable]="true">
             <div alert-title>
               {{ 'cart.summary.priceChanged' | translate }}
             </div>

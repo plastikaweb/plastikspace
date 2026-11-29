@@ -11,12 +11,12 @@ import { AuthFormMessage } from './auth-form-facade.type';
  */
 export const AUTH_LOGIN_ERRORS = {
   wrong: {
-    type: 'ERROR',
+    type: 'error',
     title: 'auth.login.error.wrong.title',
     body: 'auth.login.error.wrong.body',
   },
   secondStep: {
-    type: 'ERROR',
+    type: 'error',
     title: 'auth.login.error.secondStep.title',
     body: 'auth.login.error.secondStep.body',
   },

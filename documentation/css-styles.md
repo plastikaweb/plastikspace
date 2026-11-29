@@ -6,6 +6,7 @@
     - [Option A: Tailwind CSS v4 (Modern Apps - e.g. eco-store)](#option-a-tailwind-css-v4-modern-apps---eg-eco-store)
     - [Option B: Tailwind CSS v3 (Legacy Apps)](#option-b-tailwind-css-v3-legacy-apps)
     - [General Tailwind Best Practices](#general-tailwind-best-practices)
+    - [The color of a state (eco apps)](#the-color-of-a-state-eco-apps)
   - [Material configuration](#material-configuration)
     - [1. Create an m3 theme](#1-create-an-m3-theme)
     - [2. Configure your application theme variables](#2-configure-your-application-theme-variables)
@@ -134,9 +135,29 @@ If you are repeating styling (applying the same list of tailwindCSS classes to a
 }
 ```
 
+### The color of a state (eco apps)
+
+A component that shows a state (a chip, a banner, a notification, a label) never chooses its color.
+It takes a `StatusVariant` (`@plastik/core/entities`: `neutral`, `info`, `success`, `warning`, `error`), puts it on an element as `data-status`,
+and paints with what the status binding gives that variant:
+
+| In a template        | In a stylesheet      | What it is                                                         |
+| -------------------- | -------------------- | ------------------------------------------------------------------ |
+| `bg-status-bg`       | `var(--status-bg)`   | The fill.                                                          |
+| `text-status-fg`     | `var(--status-fg)`   | The text and the icon on that fill.                                |
+| `border-status-edge` | `var(--status-edge)` | The edge: transparent, except for `tertiary`.                      |
+| `text-status-ink`    | `var(--status-ink)`  | The variant as text alone, on a surface, with no fill of its own.  |
+
+The binding is one block of `libs/eco/styles/src/_eco_tokens.css`, the only place that names a variant next to a color;
+its [README](../libs/eco/styles/README.md#showing-a-state) has the details and the three checks that hold it.
+Do not read a `--status-<variant>-*` token, a palette step or a Material role to color a state, do not give one of the four properties a value
+(`yarn eco-conventions:check` fails on both), and do not add a class per variant: a domain state is mapped onto a variant in TypeScript,
+where the state is defined. Text that stands on a surface instead of on the fill reads the ink, not `--status-fg`.
+An icon (`mat-icon`) inside the element takes the color of that text with no rule of its own: the binding sets it.
+
 ## Material configuration
 
-The project uses Angular Material v20 which brings several improvements and changes:
+The project uses Angular Material (its version is in `package.json`), which brings several improvements and changes:
 
 - Enhanced Theming system with better CSS custom properties support
 - Improved accessibility features

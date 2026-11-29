@@ -14158,7 +14158,7 @@ El propietari tanca la ronda el mateix dia, després de la 42.4.
 ### Versions
 
 - DESIGN-REVIEWS 0.2.160 → **0.2.161** (la 42.5; capçalera: la ronda tancada i la llista de congelades).
-- TASKS 0.1.167 → **0.1.168**: la fila D.34 passa a ✅; el focus actual, la fila 0.7 i la llista de files de disseny obertes diuen que la ronda és tancada i què construeix la part 3.
+- TASKS 0.1.168 → **0.1.169**: la fila D.34 passa a ✅; el focus actual, la fila 0.7 i la llista de files de disseny obertes diuen que la ronda és tancada i què construeix la part 3.
 - DESIGN-REVIEWS 0.2.159 → **0.2.160** (la 42.4; una nota a la 42.3; capçalera).
 - TASKS 0.1.166 → **0.1.167**: la fila D.34 diu que R4 també porta caixa i que totes dues surten a eco-store (42.4).
 - DESIGN-REVIEWS 0.2.158 → **0.2.159** (la 42.3; capçalera).

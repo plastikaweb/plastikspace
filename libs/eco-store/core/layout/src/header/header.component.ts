@@ -1,11 +1,19 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { FormConfig } from '@plastik/core/entities';
+import { FormConfig, StatusVariant } from '@plastik/core/entities';
 import { EcoStoreTenant, EcoStoreTenantWindowStatus } from '@plastik/eco-store/entities';
 import { StoreWindowComponent } from '@plastik/eco-store/store-window';
 import { map } from 'rxjs';
@@ -50,6 +58,14 @@ export class EcoHeaderComponent {
   readonly isTrialExpired = input<boolean>(false);
   readonly submitEvent = output<{ query: string }>();
   readonly toggleSidenav = output<void>();
+
+  /**
+   * The status variant the trial badge carries in `data-status`, the same one the trial banner of
+   * the profile shows: a warning while the trial runs, an error once it is over.
+   */
+  protected readonly trialStatus = computed<StatusVariant>(() =>
+    this.isTrialExpired() ? 'error' : 'warning'
+  );
 
   readonly #translateService = inject(TranslateService);
   readonly #languageSwitcherService = inject(LanguageSwitcherService);

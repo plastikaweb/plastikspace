@@ -107,6 +107,117 @@
   --white: #ffffff;
 }
 
+/* ============================================
+   STATUS PAIRS (Eco Admin DS §06, «Parells d'estat de l'admin»)
+   The fill (`bg`) and the text (`fg`) of a state chip or banner, as the design system names them.
+   Material gives roles to error alone, so the pairs are steps of the palettes above, read through
+   var(): a tenant theme that redefines a palette recolors its states with it. `inverse` is the
+   dark neutral chip (a closed cycle). The canvas keeps the same names in its DS sheet.
+   ============================================ */
+:root {
+  --status-success-bg: light-dark(var(--success-100), var(--success-800));
+  --status-success-fg: light-dark(var(--success-700), var(--success-300));
+  --status-info-bg: light-dark(var(--info-100), var(--info-800));
+  --status-info-fg: light-dark(var(--info-700), var(--info-300));
+  --status-warning-bg: light-dark(var(--warning-100), var(--warning-950));
+  --status-warning-fg: light-dark(var(--warning-800), var(--warning-300));
+  --status-error-bg: light-dark(var(--error-100), var(--error-800));
+  --status-error-fg: light-dark(var(--error-600), var(--error-300));
+  --status-neutral-bg: light-dark(var(--neutral-100), var(--neutral-700));
+  --status-neutral-fg: light-dark(var(--neutral-700), var(--neutral-200));
+  --status-inverse-bg: light-dark(var(--neutral-700), var(--neutral-100));
+  --status-inverse-fg: light-dark(var(--neutral-50), var(--neutral-800));
+}
+
+/* ============================================
+   STATUS BINDING: the one place where a variant is bound to its colors.
+   An element that carries `data-status="<variant>"` gets the fill, the text and the edge of that
+   variant in `--status-bg`, `--status-fg` and `--status-edge`, and paints with them (in a
+   template, `bg-status-bg text-status-fg border-status-edge`). Where a variant shows as text
+   alone, with no fill under it, the element reads `--status-ink` (`text-status-ink`) instead.
+   An icon inside it takes the color of the text around it, with nothing to add.
+   The components set the attribute and never name a variant in their styles, so no two of them
+   can show one state in two colors.
+   The first five are `StatusVariant` (`libs/core/entities`), the base vocabulary of the
+   components with a state; `inverse`, `primary` and `tertiary` are the three the chip adds
+   (`SharedChipType`): the dark neutral of the design system and the brand emphasis of two
+   Material roles.
+   Nothing else may read a `--status-<variant>-*` token, nor give one of the four bound
+   properties a value: `yarn eco-conventions:check` fails on both.
+   ============================================ */
+[data-status] {
+  /* No variant has an edge but `tertiary`. A component keeps the border, transparent, so that
+     nothing changes size from one variant to another. */
+  --status-edge: transparent;
+
+  /* The variant as text on a plain surface, with no fill of its own under it (an option of a
+     list, a count under a field): the text of its pair, which also reads on the surfaces from
+     `surface` to `surface-container-high`. */
+  --status-ink: var(--status-fg);
+
+  /* An icon takes the color of the text it stands in, whatever color the icons have around the
+     element, so it cannot drift from the text: with a color of its own, a light icon once sat on
+     a light chip at 1.12:1 (A11Y-022). `--mat-icon-color` is the property Angular Material reads
+     for the color of a `mat-icon`; the accessibility suite fails if it stops reading it. */
+  --mat-icon-color: currentColor;
+}
+
+[data-status='neutral'] {
+  --status-bg: var(--status-neutral-bg);
+  --status-fg: var(--status-neutral-fg);
+}
+
+[data-status='info'] {
+  --status-bg: var(--status-info-bg);
+  --status-fg: var(--status-info-fg);
+}
+
+[data-status='success'] {
+  --status-bg: var(--status-success-bg);
+  --status-fg: var(--status-success-fg);
+}
+
+[data-status='warning'] {
+  --status-bg: var(--status-warning-bg);
+  --status-fg: var(--status-warning-fg);
+}
+
+[data-status='error'] {
+  --status-bg: var(--status-error-bg);
+  --status-fg: var(--status-error-fg);
+}
+
+[data-status='inverse'] {
+  --status-bg: var(--status-inverse-bg);
+  --status-fg: var(--status-inverse-fg);
+
+  /* Its text is the light one that reads on its dark fill: with no fill, it is the text of the
+     surface. */
+  --status-ink: var(--mat-sys-on-surface);
+}
+
+[data-status='primary'] {
+  --status-bg: var(--mat-sys-primary-container);
+  --status-fg: var(--mat-sys-on-primary-container);
+}
+
+[data-status='tertiary'] {
+  --status-bg: var(--mat-sys-tertiary-container);
+  --status-fg: var(--mat-sys-on-tertiary-container);
+  --status-edge: var(--mat-sys-tertiary);
+}
+
+/* When the system asks for more contrast, the Material roles change (the block at the end of this
+   file): the containers swap light for dark and the surfaces get darker, so the text of a pair
+   reads on its own fill alone. A variant shown as text then takes the text of the surface; its
+   icon and its words still say which state it is. Last in the binding, so that it also wins over
+   a variant that gets an ink of its own. */
+@media (prefers-contrast: more) {
+  [data-status] {
+    --status-ink: var(--mat-sys-on-surface);
+  }
+}
+
 html {
   color-scheme: light dark;
 }

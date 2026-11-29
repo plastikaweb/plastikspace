@@ -55,7 +55,7 @@ This is **NOT a greenfield design**. A production design system already exists �
 ```
 
 **Semantic status palettes** (50→950 tint/shade scales exist for each; 500 shown):
-`--success-500: #0dc42e` · `--info-500: #0d65c4` · `--warning-500: #ff9f0d` · `--error-500: #ba1a1a` · `--neutral-500: #636363`. Tailwind utilities exist for every step (`bg-success-100`, `text-info-700`, …) plus M3 names (`bg-primary`, `text-on-primary-container`, `bg-surface-container-high`, `border-outline-variant`).
+`--success-500: #0dc42e` · `--info-500: #0d65c4` · `--warning-500: #ff9f0d` · `--error-500: #ba1a1a` · `--neutral-500: #636363`. Tailwind utilities exist for every step (`bg-success-100`, `text-info-700`, …) plus M3 names (`bg-primary`, `text-sys-on-primary-container`, `bg-surface-container-high`, `border-outline-variant`).
 
 **Typography — Manrope everywhere:**
 

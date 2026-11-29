@@ -75,7 +75,7 @@ describe('EcoStoreAuthLoginComponent', () => {
     const alert: HTMLElement | null = fixture.nativeElement.querySelector('plastik-shared-alert');
 
     expect(alert?.getAttribute('role')).toBe('alert');
-    expect(alert?.classList).toContain('plastik-alert--error');
+    expect(alert?.getAttribute('data-status')).toBe('error');
     expect(alert?.textContent).toContain('auth.login.error.wrong.title');
     expect(alert?.textContent).toContain('auth.login.error.wrong.body');
   });

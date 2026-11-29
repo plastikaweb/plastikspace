@@ -28,13 +28,17 @@ In order to get intellisense for tailwind, we have this property in `.vscode/set
 
 ### Setup
 
-1. **Project Config**: Add the library path to `stylePreprocessorOptions` in `project.json`:
+1. **Project Config**: Add the library path to `stylePreprocessorOptions` in `project.json`, and the library to the app's `implicitDependencies`:
 
    ```json
+   "implicitDependencies": ["core-styles-util-tailwind4"],
    "stylePreprocessorOptions": {
      "includePaths": ["libs/core/styles/util/tailwind4/src"]
    }
    ```
+
+   The path is build configuration, not an import: without the dependency Nx sees no edge from the app to this library,
+   and `nx affected` would neither rebuild nor retest the app when the theme changes.
 
 2. **Global Import**: Import the base styles in your app's `styles.scss`:
 

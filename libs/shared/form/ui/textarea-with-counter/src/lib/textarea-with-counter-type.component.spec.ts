@@ -58,17 +58,26 @@ describe('TextareaWithCounterTypeComponent', () => {
     expect(hint.getAttribute('aria-live')).toBe('polite');
   });
 
-  test('should apply text-warning (not text-error) when the count reaches 90% of maxLength', () => {
+  test('should carry the warning variant, shown as text, when the count reaches 90% of maxLength', () => {
     component.formControl.setValue('a'.repeat(90));
     fixture.detectChanges();
 
     const hint = fixture.nativeElement.querySelector('mat-hint');
 
-    expect(hint.classList.contains('text-warning')).toBe(true);
-    expect(hint.classList.contains('text-error')).toBe(false);
+    expect(hint.getAttribute('data-status')).toBe('warning');
+    expect(hint.classList.contains('text-status-ink')).toBe(true);
   });
 
-  test('should apply text-error (not text-warning) when the count reaches maxLength', () => {
+  test('should carry the warning variant up to one character under maxLength', () => {
+    component.formControl.setValue('a'.repeat(99));
+    fixture.detectChanges();
+
+    const hint = fixture.nativeElement.querySelector('mat-hint');
+
+    expect(hint.getAttribute('data-status')).toBe('warning');
+  });
+
+  test('should carry the error variant, shown as text, when the count reaches maxLength', () => {
     const maxLength = 100;
 
     component.formControl.setValue('a'.repeat(maxLength));
@@ -76,17 +85,37 @@ describe('TextareaWithCounterTypeComponent', () => {
 
     const hint = fixture.nativeElement.querySelector('mat-hint');
 
-    expect(hint.classList.contains('text-error')).toBe(true);
-    expect(hint.classList.contains('text-warning')).toBe(false);
+    expect(hint.getAttribute('data-status')).toBe('error');
+    expect(hint.classList.contains('text-status-ink')).toBe(true);
   });
 
-  test('should apply neither warning nor error below 90% of maxLength', () => {
+  test('should carry no variant and keep the color of a hint below 90% of maxLength', () => {
     component.formControl.setValue('a'.repeat(89));
     fixture.detectChanges();
 
     const hint = fixture.nativeElement.querySelector('mat-hint');
 
-    expect(hint.classList.contains('text-warning')).toBe(false);
-    expect(hint.classList.contains('text-error')).toBe(false);
+    expect(hint.hasAttribute('data-status')).toBe(false);
+    expect(hint.classList.contains('text-status-ink')).toBe(false);
+  });
+
+  test('should carry no variant in a field with no limit, whatever its length', () => {
+    component.field = { ...component.field, props: { ...component.props, maxLength: undefined } };
+    component.formControl.setValue('a'.repeat(500));
+    fixture.detectChanges();
+
+    const hint = fixture.nativeElement.querySelector('mat-hint');
+
+    expect(hint.hasAttribute('data-status')).toBe(false);
+    expect(hint.classList.contains('text-status-ink')).toBe(false);
+  });
+
+  test('should name no color class of a state on the counter', () => {
+    component.formControl.setValue('a'.repeat(100));
+    fixture.detectChanges();
+
+    const hint = fixture.nativeElement.querySelector('mat-hint');
+
+    expect(hint.className).not.toMatch(/text-(warning|error)\b/);
   });
 });
