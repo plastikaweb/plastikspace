@@ -11,6 +11,9 @@ The screen of **eco-store** that says the email with the reset link is on its wa
 It shows the title and description, a note about the spam folder, and a link back to `/accedir`, inside the shared `plastik-auth-feature` screen (`@plastik/auth/feature`).
 It has no form and no facade.
 
+The note names no color: its box carries `data-status="info"` and paints with what the status binding gives that variant
+(`bg-status-bg text-status-fg border-status-edge`), like the outcome boxes of the shared screen and the same note in eco-admin.
+
 ## The route
 
 ```typescript
