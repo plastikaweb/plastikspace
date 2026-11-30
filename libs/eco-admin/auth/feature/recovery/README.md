@@ -25,7 +25,9 @@ Project `eco-admin-auth-recovery`, tags `scope:eco-admin` + `type:feature`.
 | `EcoAdminAuthResetPasswordComponent`      | `/restablir-contrasenya?token=…` | Takes the new password twice and sets it with the token of the link.                  |
 
 Each one is a thin view projected into `plastik-auth-feature` (`@plastik/auth/feature`), like the login screen. None holds state: the two with a form
-inject `AUTH_FORM_FACADE`, and the "sent" screen is text and a link back to `/accedir`.
+inject `AUTH_FORM_FACADE`, and the "sent" screen is text and a link back to `/accedir`. Its note about the spam folder names no color: the box
+carries `data-status="info"` and paints with what the status binding gives that variant (`bg-status-bg text-status-fg border-status-edge`), like
+the outcome boxes of the shared screen and the same note in eco-store.
 
 ## Routes
 

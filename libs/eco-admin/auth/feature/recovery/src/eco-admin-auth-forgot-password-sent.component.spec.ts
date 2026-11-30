@@ -50,6 +50,17 @@ describe('EcoAdminAuthForgotPasswordSentComponent', () => {
     expect(links[0].textContent).toContain('auth.forgotPasswordSent.backToLogin');
   });
 
+  it('paints the note about the spam folder as the info variant of the status binding', () => {
+    const notes = host.querySelectorAll('[content] [data-status]');
+
+    expect(notes).toHaveLength(1);
+    expect(notes[0].getAttribute('data-status')).toBe('info');
+    expect(notes[0].textContent).toContain('auth.forgotPasswordSent.checkSpam');
+    expect(Array.from(notes[0].classList)).toEqual(
+      expect.arrayContaining(['bg-status-bg', 'text-status-fg', 'border-status-edge'])
+    );
+  });
+
   it('keeps its icons away from assistive technology', () => {
     const icons = host.querySelectorAll('[content] mat-icon');
 

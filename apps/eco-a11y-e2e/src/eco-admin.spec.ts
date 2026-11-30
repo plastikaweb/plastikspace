@@ -76,6 +76,16 @@ test.describe('eco-admin', () => {
     await audit(page, testInfo);
   });
 
+  test('the recovery email sent', async ({ page }, testInfo) => {
+    await page.goto(`${ADMIN_APP}/recuperar-contrasenya-enviada`);
+    await expect(
+      page.getByRole('heading', { name: 'Correu de recuperació enviat!' })
+    ).toBeVisible();
+    await expect(page.locator('[data-status="info"]')).toContainText(/correu brossa/i);
+
+    await audit(page, testInfo);
+  });
+
   test('a recovery link that no longer works', async ({ page }, testInfo) => {
     await page.goto(`${ADMIN_APP}/restablir-contrasenya`);
     await expect(page.getByRole('heading', { name: 'Aquest enllaç ja no serveix' })).toBeVisible();
