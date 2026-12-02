@@ -43,7 +43,7 @@
   /* The label is drawn at three quarters of this once it sits on the border. */
     $label-size: 0.917rem,
   $label-weight: 500,
-  /* Left out, the leading icon keeps the colour Material gives it. */ $leading-icon-color: null
+  /* Left out, the leading icon keeps the color Material gives it. */ $leading-icon-color: null
 ) {
   $tokens: (
     container-height: $height,

@@ -251,7 +251,7 @@ i18n_on_index() {
 # --------------------------------
 
 # --- ECO CONVENTIONS (META-15) ---
-# The staged eco templates and styles: no bare <input>/<select>/<textarea>, no hex colour
+# The staged eco templates and styles: no bare <input>/<select>/<textarea>, no hex color
 # and no --mat-sys-* declaration outside the token sources (::ng-deep is listed, not
 # failed). And, in those and in the staged files of the shared libraries (libs/shared,
 # libs/core), nothing that only the status binding may write (status-token, AP-0 0.6e). The

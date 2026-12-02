@@ -50,7 +50,7 @@ describe('status families', () => {
     );
   });
 
-  it('draw each state with the icon and colour of the frozen DS §06', () => {
+  it('draw each state with the icon and color of the frozen DS §06', () => {
     const drawn = (chips: { options: { value: string; icon: string; type: string }[] }) =>
       chips.options.map(({ value, icon, type }) => `${value}:${icon}:${type}`);
 

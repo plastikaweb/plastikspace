@@ -155,7 +155,7 @@ Any action triggered by dragging must offer a single-pointer alternative (WCAG 2
 </ul>
 ```
 
-Also applies to sliders, map panning, colour pickers, and similar drag-based widgets—always provide an equivalent click/tap or keyboard path.
+Also applies to sliders, map panning, color pickers, and similar drag-based widgets—always provide an equivalent click/tap or keyboard path.
 
 ---
 

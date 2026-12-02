@@ -152,7 +152,7 @@ const CLEAN = {
   ].join('\n'),
   'apps/eco-admin/src/styles/_base.scss': [
     ':root {',
-    '  /* eco:check allow raw-hex: no Material role for this mock colour */',
+    '  /* eco:check allow raw-hex: no Material role for this mock color */',
     '  --eco-admin-page-background: light-dark(#f2f5ea, #11140e);',
     '}',
     '',
@@ -226,7 +226,7 @@ try {
   );
 
   expectFindings(
-    'a hex colour in eco styles fails (raw-hex), outside the token sources',
+    'a hex color in eco styles fails (raw-hex), outside the token sources',
     {
       [`${LIB}/a.component.scss`]: [
         '$accent: #abcdef;',

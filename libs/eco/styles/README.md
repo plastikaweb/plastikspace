@@ -8,6 +8,9 @@
   - [What the file defines](#what-the-file-defines)
   - [Showing a state](#showing-a-state)
   - [The three opt-in partials](#the-three-opt-in-partials)
+    - [`eco_form_field`](#eco_form_field)
+    - [`eco_error_shake`](#eco_error_shake)
+    - [`eco_auth_card`](#eco_auth_card)
   - [Who can consume it](#who-can-consume-it)
   - [Usage](#usage)
   - [Changing a token](#changing-a-token)
@@ -30,12 +33,12 @@ While it lived inside an application, `eco-admin` could not use it without point
 ## What the file defines
 
 - **Tonal palettes** `50`–`950` for `primary`, `secondary`, `tertiary`, `neutral`, `error`, `success`, `warning` and `info`, plus `--black`, `--white` and `--transparent`.
-- **Colour scheme switches**: `html` follows the system, `html.dark` and `html.light` force one mode.
-- **Material 3 system tokens** (`--mat-sys-*`): colour roles written with `light-dark()`, typescale, elevation, shape and state layers.
+- **Color scheme switches**: `html` follows the system, `html.dark` and `html.light` force one mode.
+- **Material 3 system tokens** (`--mat-sys-*`): color roles written with `light-dark()`, typescale, elevation, shape and state layers.
 - **Status pairs** (`--status-<variant>-bg`, `--status-<variant>-fg`) for `success`, `info`, `warning`, `error`, `neutral` and `inverse`: the fill and the text of a state,
   the «Parells d'estat» of the `Eco Admin DS` §06, with the names the canvas uses. Material has roles for error alone, so they are palette steps read through `var()`.
 - **The status binding** (AP-0 0.6e), the one place where a variant is bound to its colors: see [Showing a state](#showing-a-state).
-- **High-contrast values** for the colour roles, inside `@media (prefers-contrast: more)`.
+- **High-contrast values** for the color roles, inside `@media (prefers-contrast: more)`.
 - **Spacing scale** `--space-tiny` … `--space-xxl`.
 - **`@custom-variant dark`**, which makes Tailwind's `dark:` follow the same scheme as `light-dark()`: `html.dark`, or the OS in dark mode when `html` has no `.light` (A11Y-026).
 
@@ -134,7 +137,7 @@ It is switched off under `prefers-reduced-motion: reduce`. Both eco applications
 
 ### `eco_auth_card`
 
-The card of the auth screens (`plastik-auth-feature`, a Material card) looks the same way in both applications: a fill and a hairline edge in the palette's outline colour.
+The card of the auth screens (`plastik-auth-feature`, a Material card) looks the same way in both applications: a fill and a hairline edge in the palette's outline color.
 
 ```scss
 plastik-auth-feature .mat-mdc-card {
@@ -143,12 +146,12 @@ plastik-auth-feature .mat-mdc-card {
 }
 ```
 
-The rule is shared; the fill is not, because each application has a page of its own colour and the card has to stand apart from it.
+The rule is shared; the fill is not, because each application has a page of its own color and the card has to stand apart from it.
 Each one names its fill in `--eco-auth-card-background`, in its `_base.scss`:
 
 | Application | The page                                            | `--eco-auth-card-background`                                                                            |
 | ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `eco-admin` | `surface-container-low` in light, `-lowest` in dark | `--eco-admin-card-background`, the colour of every card of the panel.                                   |
+| `eco-admin` | `surface-container-low` in light, `-lowest` in dark | `--eco-admin-card-background`, the color of every card of the panel.                                    |
 | `eco-store` | `surface-container`, under a gradient and a grain   | A surface role at 80%, over the blur of the card: `surface-container-low` in light, `-highest` in dark. |
 
 Without the variable the card keeps the fill the shared screen gives it (`surface-container-low` at 80%).
@@ -156,10 +159,10 @@ In dark that role is darker than the storefront's page, which is why the storefr
 
 - **An outline, not a border.** The shared screen switches the border of the card off and owns its box shadow, both with `!important`.
 - **Out of every cascade layer.** The fill of the shared screen is a Tailwind utility, which lives in a layer; a rule outside the layers wins over it without `!important`.
-- **One colour function per custom property.** The build writes fallbacks for `light-dark()` and for `color-mix()`. In a custom property of a global stylesheet that uses
+- **One color function per custom property.** The build writes fallbacks for `light-dark()` and for `color-mix()`. In a custom property of a global stylesheet that uses
   both, the fallbacks overwrite each other and the fill comes out opaque. The storefront therefore says its fill in two steps, `--eco-auth-card-surface` (the role for each
   theme) and `--eco-auth-card-background` (that role at 80%). A plain property of a component stylesheet is not affected.
-  Check the computed alpha in a browser, not the numbers of the colour, after touching either.
+  Check the computed alpha in a browser, not the numbers of the color, after touching either.
 
 ## Who can consume it
 
@@ -217,5 +220,5 @@ Two things hold the rule instead:
 A change here reaches both applications, the storefront included.
 Build both (`yarn nx build eco-store`, `yarn nx build eco-admin`) and look at the storefront in light, dark and high contrast before merging.
 
-The colour roles are edited by hand. The Material schematic that generated the first version writes a new file without the hand-made parts of this one
+The color roles are edited by hand. The Material schematic that generated the first version writes a new file without the hand-made parts of this one
 (the lifted dark containers, the extra palettes, the spacing scale), so regenerating would lose them.
