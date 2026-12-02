@@ -8,7 +8,7 @@
   - [Layers](#layers)
   - [How the rail works](#how-the-rail-works)
   - [Top bar](#top-bar)
-  - [Colours](#colours)
+  - [Colors](#colors)
   - [Not built yet](#not-built-yet)
   - [Testing](#testing)
 
@@ -71,9 +71,9 @@ Until then, a top bar under 560 px wide (a phone only) closes its gaps, so the a
   The menu names the user and the role (and the tenant, for a tenant administrator) and offers «Tanca la sessió», which closes the session and goes to `/accedir`.
 - No SUPERADMIN chip: the platform rail already says «Eco Platform · Superadmin», on a fill that is dark in both themes.
 
-## Colours
+## Colors
 
-Every colour is a Material role from `eco_tokens`; none is fixed.
+Every color is a Material role from `eco_tokens`; none is fixed.
 The platform rail is dark in both themes: its fill follows the page (`neutral-variant20` in light, `surface-container-lowest` in dark),
 and its content sets `color-scheme: dark`, so every `light-dark()` role inside it takes its dark value.
 

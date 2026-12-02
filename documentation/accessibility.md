@@ -329,7 +329,10 @@ For eco-store that is little: without products the product page never leaves its
   No PocketBase runs, local or remote.
 - **Checks.** axe with every WCAG 2.2 AA rule (`wcag2a` to `wcag22aa`), after Material Symbols loads:
   until then an icon is the word of its ligature, and axe reads it as the button's text.
-  Then, in the light projects, 2.4.11: 40 presses of Tab, failing when a focused element is wholly covered by fixed or sticky content it is not part of.
+  Then the icons: a font icon whose line is taller than its box fails, since `mat-icon` hides the overflow and draws it low and cut
+  (an icon without the class of its font set, where `MAT_ICON_DEFAULT_OPTIONS` is not provided: 0.7d).
+  Then, in the light projects, 2.4.11: 40 presses of Tab, failing when a focused element is wholly covered by fixed or sticky content it is not part of;
+  each press waits for the page to stop scrolling, as eco-store scrolls smoothly.
   The sign-in screens check 3.3.8 (`autocomplete` tokens, paste allowed), and so does the code step (`one-time-code`, the numeric keyboard, paste allowed),
   which also checks that its waiting text reads like the text over the field: axe measures no contrast on a control that is off.
   The personal details form checks 1.3.5, and the delivery step 3.3.7 (home delivery offers the saved address).

@@ -1,5 +1,4 @@
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { Route } from '@angular/router';
 import { AUTH_FORM_FACADE } from '@plastik/auth/entities';
 import { FORM_TOKEN } from '@plastik/core/entities';
@@ -21,7 +20,6 @@ export const ecoStoreAuthFeatureConfirmEmailChangeRoutes: Route[] = [
       { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline' } },
       { provide: AUTH_FORM_FACADE, useClass: EcoStoreAuthConfirmEmailChangeFacadeService },
       { provide: FORM_TOKEN, useFactory: confirmEmailChangeFormConfig },
-      { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-outlined' } },
       providePlainInputFormly(),
       providePasswordWithVisibilityFormly(),
     ],

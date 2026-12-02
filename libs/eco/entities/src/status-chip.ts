@@ -1,6 +1,6 @@
 import { SharedChipType } from '@plastik/shared/entities';
 
-/** What a status chip draws for one state: its colour family and its Material Symbols icon. */
+/** What a status chip draws for one state: its color family and its Material Symbols icon. */
 export interface EcoStatusChipConfig {
   type: SharedChipType;
   icon: string;

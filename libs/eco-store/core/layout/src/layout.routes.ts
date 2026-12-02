@@ -2,7 +2,6 @@ import { DEFAULT_CURRENCY_CODE, inject, provideEnvironmentInitializer } from '@a
 import { ActivatedRouteSnapshot, Route } from '@angular/router';
 
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslateService } from '@ngx-translate/core';
 import { MatPaginatorIntlService } from '@plastik/core/paginator';
@@ -35,10 +34,6 @@ export const layoutRoutes: Route[] = [
       {
         provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
         useValue: { appearance: 'outline' },
-      },
-      {
-        provide: MAT_ICON_DEFAULT_OPTIONS,
-        useValue: { fontSet: 'material-symbols-outlined' },
       },
     ],
     children: [

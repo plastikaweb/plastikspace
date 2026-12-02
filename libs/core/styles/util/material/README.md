@@ -55,7 +55,7 @@ of `plastik-input-password-with-visibility-type` to a 44px target with an 18px i
 
 `material-form-field($height: 48px, $vertical-padding: 12px, $radius: 12px, $text-size: 0.9rem, $label-size: 0.917rem, $label-weight: 500, $leading-icon-color: null)`
 
-Every argument takes a CSS variable as well as a literal. `$leading-icon-color` left out keeps Material's colour.
+Every argument takes a CSS variable as well as a literal. `$leading-icon-color` left out keeps Material's color.
 
 **Example:**
 

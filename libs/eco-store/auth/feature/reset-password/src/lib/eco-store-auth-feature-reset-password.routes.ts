@@ -1,5 +1,4 @@
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { Route } from '@angular/router';
 import { resetPasswordFormConfig } from '@plastik/auth/config/util';
 import { AUTH_FORM_FACADE } from '@plastik/auth/entities';
@@ -28,10 +27,6 @@ export const ecoStoreAuthFeatureResetPasswordRoutes: Route[] = [
       {
         provide: FORM_TOKEN,
         useFactory: resetPasswordFormConfig,
-      },
-      {
-        provide: MAT_ICON_DEFAULT_OPTIONS,
-        useValue: { fontSet: 'material-symbols-outlined' },
       },
       providePlainInputFormly(),
       providePasswordWithVisibilityFormly(),

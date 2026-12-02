@@ -1,6 +1,7 @@
-// Measures of the frozen `00 Components/Rail`, `00 Components/Calaix mòbil` and the platform rail of
-// `10 Superadmin/Vista Superadmin` (round 40.18). The rem values resolve against the admin's 15px
-// root, as in the mocks. Every colour is a Material role from `eco_tokens`.
+/* Measures of the frozen `00 Components/Rail`, `00 Components/Calaix mòbil` and the platform rail of
+ `10 Superadmin/Vista Superadmin` (round 40.18). The rem values resolve against the admin's 15px
+ root, as in the mocks. Every color is a Material role from `eco_tokens`.
+*/
 
 :host {
   display: block;
@@ -20,7 +21,7 @@
   width: 72px;
 }
 
-// Never on load: the first width is the final one, even when this stylesheet arrives after the element.
+/* Never on load: the first width is the final one, even when this stylesheet arrives after the element. */
 :host(.is-animated) {
   transition: width 0.2s ease;
 }
@@ -67,8 +68,8 @@
   justify-content: center;
 }
 
-// The header as «menu»: a plain button reset to the header's look, with a state layer on hover and
-// the focus ring of `core_a11y`.
+/* The header as «menu»: a plain button reset to the header's look, with a state layer on hover and
+ the focus ring of `core_a11y`. */
 .nav-head.is-toggle {
   align-self: stretch;
   border: 0;
@@ -98,7 +99,7 @@
   font-size: 20px;
 }
 
-// Folded, the mark alone is the button: it shows what it does under the pointer or the focus.
+/* Folded, the mark alone is the button: it shows what it does under the pointer or the focus. */
 .nav-mark-action {
   display: none !important;
 }
@@ -160,7 +161,7 @@
   --mat-icon-button-state-layer-size: 44px;
 }
 
-// A flex column and not `display: contents`, which drops the landmark in some browsers.
+/* A flex column and not `display: contents`, which drops the landmark in some browsers. */
 nav,
 .nav-list {
   display: flex;
@@ -218,10 +219,11 @@ nav,
   padding: 0;
 }
 
-// The platform's rail is dark in both themes (Vista Superadmin). Only its fill follows the page:
-// the mock's light fill is neutral-variant 20, and in the dark theme it sits below the content. Inside,
-// `color-scheme: dark` makes every `light-dark()` role of `eco_tokens` take its dark value, which is
-// what the mock draws: on-surface, outline, on-surface-variant, primary and on-primary-container.
+/* The platform's rail is dark in both themes (Vista Superadmin). Only its fill follows the page:
+ the mock's light fill is neutral-variant 20, and in the dark theme it sits below the content. Inside,
+ `color-scheme: dark` makes every `light-dark()` role of `eco_tokens` take its dark value, which is
+ what the mock draws: on-surface, outline, on-surface-variant, primary and on-primary-container. */
+
 :host(.is-platform) {
   background: light-dark(var(--mat-sys-neutral-variant20), var(--mat-sys-surface-container-lowest));
 }

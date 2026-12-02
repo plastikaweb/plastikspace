@@ -19,8 +19,8 @@ export interface KnownViolation {
 
 /**
  * The audit every screen gets.
- * Axe with the WCAG 2.2 AA rules and, in the light projects, the 2.4.11 walk with Tab: where
- * focus lands does not depend on the colour scheme.
+ * Axe with the WCAG 2.2 AA rules, the icons drawn whole and, in the light projects, the 2.4.11
+ * walk with Tab: where focus lands does not depend on the color scheme.
  * @param { Page } page - The page, in the state the user sees it.
  * @param { TestInfo } testInfo - The running test.
  * @param { KnownViolation[] } known - The violations that may stay for now.
@@ -31,6 +31,7 @@ export async function audit(
   known: KnownViolation[] = []
 ): Promise<void> {
   await expectNoAxeViolations(page, testInfo, known);
+  await expectIconsDrawnWhole(page);
 
   if (testInfo.project.use.colorScheme !== 'dark') await expectFocusNotObscured(page);
 }
@@ -117,6 +118,35 @@ async function iconFontLoaded(page: Page): Promise<void> {
 }
 
 /**
+ * Fails when a font icon on screen has a line taller than its own box.
+ * `mat-icon` hides what overflows it, so such an icon is drawn low and cut at the foot. It happens
+ * where the icon lacks the class of its font set (`MAT_ICON_DEFAULT_OPTIONS` not provided there)
+ * and inherits the line height of the text around it (0.7d).
+ * @param { Page } page - The page, in the state the user sees it.
+ */
+async function expectIconsDrawnWhole(page: Page): Promise<void> {
+  const cut = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('mat-icon'))
+      .filter(icon => icon.getClientRects().length > 0 && !icon.querySelector('svg'))
+      .map(icon => {
+        const style = getComputedStyle(icon);
+        const fontSize = parseFloat(style.fontSize);
+        // `normal` has no pixel value: about 1.2 times the font size.
+        const lineHeight =
+          style.lineHeight === 'normal' ? fontSize * 1.2 : parseFloat(style.lineHeight);
+
+        return lineHeight > icon.clientHeight + 0.5
+          ? `«${icon.textContent?.trim()}» .${Array.from(icon.classList).join('.')}: ` +
+              `a ${lineHeight}px line in a ${icon.clientHeight}px box`
+          : '';
+      })
+      .filter(Boolean)
+  );
+
+  expect(cut, `icons drawn low and cut by their box:\n${cut.join('\n')}`).toEqual([]);
+}
+
+/**
  * Checks 2.4.11 Focus Not Obscured (Minimum) by tabbing through the page.
  * Fails when a focused element is wholly covered by fixed or sticky content it does not belong
  * to (a bar, a sheet, a toast), or ends up outside the viewport.
@@ -130,6 +160,7 @@ async function expectFocusNotObscured(page: Page, stops = 40): Promise<void> {
 
   for (let stop = 1; stop <= stops; stop++) {
     await page.keyboard.press('Tab');
+    await scrollSettled(page);
     const verdict = await page.evaluate(focusVerdict);
 
     if (verdict === 'end') break;
@@ -137,6 +168,35 @@ async function expectFocusNotObscured(page: Page, stops = 40): Promise<void> {
   }
 
   expect(hidden, `focus hidden at:\n${hidden.join('\n')}`).toEqual([]);
+}
+
+/**
+ * Waits until the page stops scrolling.
+ * The storefront scrolls smoothly, so the scroll that brings a focused element into view takes a
+ * few frames: read before it ends, an element at the far end of a long page is still outside.
+ * @param { Page } page - The page that may be scrolling.
+ */
+async function scrollSettled(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>(resolve => {
+        const STILL_FRAMES = 3;
+        const MAX_FRAMES = 120;
+        let last = window.scrollY;
+        let still = 0;
+        let frames = 0;
+        const check = (): void => {
+          still = window.scrollY === last ? still + 1 : 0;
+          last = window.scrollY;
+          frames += 1;
+
+          if (still >= STILL_FRAMES || frames >= MAX_FRAMES) resolve();
+          else requestAnimationFrame(check);
+        };
+
+        requestAnimationFrame(check);
+      })
+  );
 }
 
 /**

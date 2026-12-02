@@ -28,7 +28,7 @@ The email links to `/restablir-contrasenya?token=…`. `ecoStoreAuthFeatureReset
 
 - `AUTH_FORM_FACADE` → `EcoStoreAuthResetPasswordFacadeService`.
 - `FORM_TOKEN` → `resetPasswordFormConfig` (`@plastik/auth/config/util`): the password typed twice, 8 to 25 characters, and the check that both match. eco-admin uses the same form.
-- `MAT_FORM_FIELD_DEFAULT_OPTIONS` (`appearance: 'outline'`), `MAT_ICON_DEFAULT_OPTIONS` (`material-symbols-outlined`), `providePlainInputFormly()`,
+- `MAT_FORM_FIELD_DEFAULT_OPTIONS` (`appearance: 'outline'`), `providePlainInputFormly()`,
   `providePasswordWithVisibilityFormly()` and `provideFormlyAddons()`.
 
 ## Behavior

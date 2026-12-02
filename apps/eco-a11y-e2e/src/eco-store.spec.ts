@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { audit, expectCredentialsCanBeFilled, type KnownViolation } from './support/audit';
+import { refusePassword } from './support/pocketbase';
 import { MEMBER, MEMBER_ADDRESS, RESET_LINK } from './support/records';
 import { expect, startSession, STORE, test } from './support/test';
 
@@ -71,6 +72,20 @@ test.describe('eco-store, signed out', () => {
       page.getByRole('textbox', { name: /correu/i }),
       page.getByLabel(/contrasenya/i).first()
     );
+    await audit(page, testInfo);
+  });
+
+  test('the sign-in screen after a refused password', async ({ page }, testInfo) => {
+    await refusePassword(page.context());
+    await page.goto(`${STORE}/accedir`);
+    await page.getByRole('textbox', { name: /correu/i }).fill(MEMBER['email'] as string);
+    await page
+      .getByLabel(/contrasenya/i)
+      .first()
+      .fill('x'.repeat(12));
+    await page.getByRole('button', { name: 'Iniciar sessió' }).click();
+    await expect(page.locator('plastik-shared-alert mat-icon')).toBeVisible();
+
     await audit(page, testInfo);
   });
 

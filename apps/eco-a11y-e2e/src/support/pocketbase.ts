@@ -52,6 +52,21 @@ export async function installPocketBase(
 }
 
 /**
+ * Makes the backend refuse the password of the next sign-ins, as PocketBase does with a wrong one.
+ * Call it after `installPocketBase`: the route added last is tried first.
+ * @param { BrowserContext } context - The browser context of the test.
+ */
+export async function refusePassword(context: BrowserContext): Promise<void> {
+  await context.route(/\/auth-with-password/, route =>
+    route.fulfill({
+      status: 400,
+      headers: { 'access-control-allow-origin': '*' },
+      json: { status: 400, message: 'Failed to authenticate.' },
+    })
+  );
+}
+
+/**
  * An unsigned JWT for `user`.
  * The PocketBase SDK only reads `exp` from it and never checks the signature, so the apps take it
  * as a session that lasts until 2099.

@@ -25,7 +25,7 @@ The view projects the shared form into `plastik-auth-feature` (`@plastik/auth/fe
 
 - `AUTH_FORM_FACADE` → `EcoStoreAuthForgotPasswordFacadeService`.
 - `FORM_TOKEN` → `requestPasswordFormConfig` (`@plastik/auth/config/util`), the form eco-admin uses too.
-- `MAT_FORM_FIELD_DEFAULT_OPTIONS` (`appearance: 'outline'`), `MAT_ICON_DEFAULT_OPTIONS` (`material-symbols-outlined`), `providePlainInputFormly()` and `provideFormlyAddons()`.
+- `MAT_FORM_FIELD_DEFAULT_OPTIONS` (`appearance: 'outline'`), `providePlainInputFormly()` and `provideFormlyAddons()`.
 
 ## Behavior
 

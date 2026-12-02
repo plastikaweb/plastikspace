@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-02] - Eco Store: the icons of the auth screens are drawn whole (AP-0 0.7d)
+
+### Fixed
+
+- **The icon of the error alert on the eco-store login sat low and was cut at the foot**, and so was every other icon of the login and of the «email sent» screen. Those two routes did not provide `MAT_ICON_DEFAULT_OPTIONS`, so their icons took Material's `material-icons` class, which no stylesheet defines, and inherited a 36px line in a 24px box. The storefront now provides the Material Symbols font set once, in its application config, and the layout route and three auth routes drop their copies (AP-0 0.7d, [#123kjkdrgnn](https://app.clickup.com/t/123kjkdrgnn)).
+
+### Changed
+
+- **The accessibility suite fails on an icon cut by its box and audits a refused sign-in**: every audited screen of eco-store and eco-admin checks that no font icon has a line taller than its box, both apps get «the sign-in screen after a refused password», and the walk with Tab waits for the page to stop scrolling before it reads where focus is (AP-0 0.7d, [#123kjkdrgnn](https://app.clickup.com/t/123kjkdrgnn)).
+
 ## [2026-11-29] - Eco Admin: the emailed code of the login (AP-0 0.7, part 3)
 
 ### Added

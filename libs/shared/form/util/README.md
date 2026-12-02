@@ -114,7 +114,7 @@ providers: [providePlainInputFormly()];
 providers: [providePlainInputFormly(), provideFormlyAddons()];
 ```
 
-The measures and the colour of an addon icon are said in its `classes`. Material sizes and pads the icon of a prefix or a suffix with rules of its own,
+The measures and the color of an addon icon are said in its `classes`. Material sizes and pads the icon of a prefix or a suffix with rules of its own,
 so a Tailwind utility has to be important to win:
 
 ```typescript

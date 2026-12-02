@@ -1,5 +1,4 @@
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { Route } from '@angular/router';
 import { requestPasswordFormConfig } from '@plastik/auth/config/util';
 import { AUTH_FORM_FACADE } from '@plastik/auth/entities';
@@ -27,10 +26,6 @@ export const ecoStoreAuthForgotPasswordRoutes: Route[] = [
       {
         provide: FORM_TOKEN,
         useFactory: requestPasswordFormConfig,
-      },
-      {
-        provide: MAT_ICON_DEFAULT_OPTIONS,
-        useValue: { fontSet: 'material-symbols-outlined' },
       },
       providePlainInputFormly(),
       // The leading icon of the shared form.
