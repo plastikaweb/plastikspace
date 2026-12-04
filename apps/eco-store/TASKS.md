@@ -93,6 +93,8 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 | `on_password_reset.pb.js` | PRV-03 support |  |
 | `single_default_address.pb.js` | Enforces single default on `user_addresses` | single `default` constraint |
 | `validate_fiscal_profile.pb.js` | PRV-04d — NIF/NIE/CIF checksum on `user_fiscal_profiles` create/update |  |
+| `tenant_requests.pb.js` | B-35 — the server-owned fields of `tenant_requests` (member link by email, hidden from all but tenant admins; `processedAt`, `repliedAt`) and the AQ-12 purge cron | eco-admin `REQUIREMENTS.md` §5.6 |
+| `member_allowlist.pb.js` | B-36 — email trimmed and in lower case; `revokedAt` stamped on revoke, kept on restore | eco-admin `REQUIREMENTS.md` §5.7 |
 
 ### Hooks by task
 
@@ -102,7 +104,7 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 - **NOT-05** — Cycle closing reminder (scheduled)
 - **TRL-08** — Trial expiry reminder (scheduled)
 - **VAL-01 hook** — Recompute `products.rating` / `reviewsCount` on review write (ClickUp `86c9uq9m0`)
-- **PRV-08 hook** — Hard delete personal data + anonymize past orders (drop name/email, keep zip for stats)
+- **PRV-08 hook** — `on_delete_user.pb.js`, built by B-37 (`123kjkdrgtn`): hard delete personal data + anonymize past orders (drop name/email, keep zip for stats) + the AQ-10 masking of `tenant_requests` and `member_allowlist`
 - **PST-04 hook** — On `order_cycles.status` change, transition pending orders accordingly
 
 ---
@@ -276,9 +278,9 @@ PRV-05a is eco-admin work: AMBR-04 and AMBR-05 (rows 1.4 and 1.5) of `apps/eco-a
 | **PRV-04d** | Fiscal profile capture (NIF/NIE/CIF, server-checksummed; opt-in behind tenant flag) | — | `86c9uq8nt` | `libs/eco-store/profile/fiscal-data` + `apps/eco-store/pocketbase/pb_hooks/validate_fiscal_profile.pb.js` |
 | **PRV-05b-A** | Close `users` role/tenant privilege escalation (eco-admin gate G-01) | — | `123kjkdp1w7` | `users` rules in `pb_schema.json` |
 | **PRV-05b-B** | Scope tenant-admin `users` manage/update/delete to `PARTNER` | — | `123kjkdp22r` | `users` rules in `pb_schema.json` |
-| **PRV-05b** | Registration with pre-auth email | MUST | `86c9uq9vb` | Gated by tenant admin allow-list |
+| **PRV-05b** | Registration with pre-auth email | MUST | `86c9uq9vb` | Gated by tenant admin allow-list: `member_allowlist` (B-36, eco-admin `REQUIREMENTS.md` §5.7). The registration hook, as superuser, trims and lowercases the typed email before the lookup, refuses a revoked or used row, stamps `usedAt` and `user` in the transaction that creates the account, and never offers a public pre-check (a census oracle) |
 | **PRV-05b-C** | Stop members self-writing `membershipStatus` / `trialEndsAt` | MUST | `123kjkdp22t` | Subtask of PRV-05b. The self branch of `users.updateRule` lets a member set `membershipStatus = ACTIVE` and extend `trialEndsAt`. Allow only TRIAL → ACTIVE with `trialEndsAt` cleared (TRL-03 `convertTrialToActive()`, `pocketbase-auth.service.ts:87`); otherwise pin both with `:changed = false`. Reverses the eco-admin AMBR-03 assumption. Refs TRL-03, TRL-07, TRL-09 |
-| **PRV-08** | Self-service account deletion (RGPD) | MUST | `86c9uq8ph` | Hard delete personal fields + anonymize past orders (drop name/email, keep zip for stats) + cascade `user_addresses` + auto logout |
+| **PRV-08** | Self-service account deletion (RGPD) | MUST | `86c9uq8ph` | Hard delete personal fields + anonymize past orders (drop name/email, keep zip for stats) + cascade `user_addresses` + auto logout. In a `MEMBERSHIP` cooperative the button files the request instead: an `ACCOUNT_DELETION` row in `tenant_requests` (a membership exit, `MEMBERSHIP_TERMINATION`), created from the signed-in account with its own email and tenant, `name` required and no server-owned field (eco-admin `REQUIREMENTS.md` §5.6); the tenant admin executes it (AMBR-07). Direct self-delete only for `OPEN` tenants (AQ-10, B-26) |
 | **PRV-09** | Notification preferences panel | SHOULD | `86c9uq8p6` | 6 toggles → `users.notificationPrefs` JSON |
 | **PRV-06** | Membership request form (anonymous) | SHOULD | `86c9uq9um` | Public form. Normal priority (Carlos, 2026-11-20): nobody can answer a request before the eco-admin inbox (AP-1 1.1); until then non-members write to `tenants.email`, offered under the store login since eco-admin AP-0 0.7b |
 | **PRV-07** | Contact form (anonymous) | SHOULD | `86c9uq9v5` | Public form |
@@ -287,7 +289,8 @@ PRV-05a is eco-admin work: AMBR-04 and AMBR-05 (rows 1.4 and 1.5) of `apps/eco-a
 
 - Section "Seguretat i Accés" → "Eliminar compte"
 - Confirmation `MatDialog` with explicit consequences
-- PocketBase hook (`on_user_delete.pb.js` new):
+- `MEMBERSHIP` cooperatives file a `tenant_requests` row instead (PRV-08 row above); the hook runs when the tenant admin executes it
+- PocketBase hook (`on_delete_user.pb.js`, B-37):
   - Hard delete: `users.name`, `email`, `phone`, `avatar`
   - Cascade delete: `user_addresses` for this user
   - Anonymize past `orders`: drop `address.fullName`, `address.email`, keep `address.zip` + everything else (preserves tenant statistics)
