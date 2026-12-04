@@ -144,6 +144,8 @@ Server-side logic is implemented as standard PocketBase JavaScript hooks.
 - **[tenant_requests.pb.js](./pocketbase/pb_hooks/tenant_requests.pb.js)**: The fields of `tenant_requests` that the server owns (B-35).
   On create, the email trimmed and in lower case, status `PENDING` and the link to the member account with that email; on update, `processedAt` and `repliedAt`.
   It hides the link from everyone but the cooperative's tenant admins. Contract: eco-admin `REQUIREMENTS.md` §5.6.
+- **[member_allowlist.pb.js](./pocketbase/pb_hooks/member_allowlist.pb.js)**: Stores the email of a `member_allowlist` row trimmed and in lower case, and sets or clears `revokedAt` when `revoked` changes (B-36).
+  Contract: eco-admin `REQUIREMENTS.md` §5.7.
 
 Both mail hooks localize via the optional `users.language` field (`ca|es|en`, fallback `ca`), which the eco-store app keeps in sync with the `eco-lang` preference on login and on language switch.
 

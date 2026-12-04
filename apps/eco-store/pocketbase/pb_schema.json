@@ -3480,5 +3480,153 @@
     "createRule": "@request.body.tenant != \"\" && @request.body.status:isset = false && @request.body.user:isset = false && @request.body.processedBy:isset = false && @request.body.processedAt:isset = false && @request.body.reply:isset = false && @request.body.repliedAt:isset = false && @request.body.plannedExecutionAt:isset = false && @request.body.resolutionNote:isset = false && (@request.body.type = \"SIGNUP\" || @request.body.type = \"CONTACT\" || (@request.auth.collectionName = \"users\" && @request.auth.tenant = @request.body.tenant && @request.auth.email = @request.body.email))",
     "updateRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.tenant:isset = false && @request.body.type:isset = false && @request.body.name:isset = false && @request.body.email:isset = false && @request.body.message:isset = false && @request.body.language:isset = false && @request.body.user:isset = false && @request.body.processedAt:isset = false && @request.body.repliedAt:isset = false && (@request.body.status:isset = false || (status = \"PENDING\" && @request.body.status != \"PENDING\" && @request.body.processedBy = @request.auth.id)) && (@request.body.processedBy:isset = false || @request.body.status:isset = true) && (@request.body.resolutionNote:isset = false || @request.body.status:isset = true) && (@request.body.status:isset = false || @request.body.status != \"DISMISSED\" || type != \"ACCOUNT_DELETION\" || @request.body.resolutionNote != \"\") && (@request.body.reply:isset = false || reply = \"\" || type = \"ACCOUNT_DELETION\") && (@request.body.plannedExecutionAt:isset = false || type = \"ACCOUNT_DELETION\")",
     "deleteRule": null
+  },
+  {
+    "id": "pbc_4023966776",
+    "name": "member_allowlist",
+    "type": "base",
+    "system": false,
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text3208210256",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "pbc_2442875294",
+        "hidden": false,
+        "id": "relation1314505826",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "tenant",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "exceptDomains": null,
+        "hidden": false,
+        "id": "email3885137012",
+        "name": "email",
+        "onlyDomains": null,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "email"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text1579384326",
+        "max": 255,
+        "min": 0,
+        "name": "name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text18589324",
+        "max": 140,
+        "min": 0,
+        "name": "notes",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "date2842888290",
+        "max": "",
+        "min": "",
+        "name": "usedAt",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "_pb_users_auth_",
+        "hidden": false,
+        "id": "relation2375276105",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "user",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "hidden": false,
+        "id": "bool3181538509",
+        "name": "revoked",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "bool"
+      },
+      {
+        "hidden": false,
+        "id": "date3313754188",
+        "max": "",
+        "min": "",
+        "name": "revokedAt",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389176",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085495",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_member_allowlist_tenant_email` ON `member_allowlist` (`tenant`, `email`)",
+      "CREATE INDEX `idx_member_allowlist_tenant_usedAt` ON `member_allowlist` (`tenant`, `usedAt`)",
+      "CREATE INDEX `idx_member_allowlist_tenant_revoked` ON `member_allowlist` (`tenant`, `revoked`)"
+    ],
+    "listRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant",
+    "viewRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant",
+    "createRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.usedAt:isset = false && @request.body.user:isset = false && @request.body.revokedAt:isset = false",
+    "updateRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.tenant:isset = false && @request.body.usedAt:isset = false && @request.body.user:isset = false && @request.body.revokedAt:isset = false && (@request.body.email:isset = false || usedAt = \"\")",
+    "deleteRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && user = \"\""
   }
 ]
