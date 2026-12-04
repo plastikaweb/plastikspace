@@ -2,7 +2,7 @@
 
 > Analysis & requirements document for **eco-admin**, the internal administration app for the Eco Store multi-tenant SaaS. Companion documents: `DESIGN-BRIEF.md` (design-system extension prompt) and `TASKS.md` (live backlog) — both derive from this file.
 
-**Document version:** 0.4.57 · 2026-12-02 · **Status: RATIFIED by Carlos on 2026-11-01** — scope, role model, MoSCoW and phase order are the plan of record; the five decisions in §9 stay open, each gated by its own row
+**Document version:** 0.4.59 · 2026-12-04 · **Status: RATIFIED by Carlos on 2026-11-01** — scope, role model, MoSCoW and phase order are the plan of record; the five decisions in §9 stay open, each gated by its own row
 
 **Sources.** No admin PRD exists. This document is derived from: `apps/eco-store/pocketbase/pb_schema.json` (as of 2026-08-10), `apps/eco-store/TASKS.md` v0.42, `apps/eco-store/BACKLOG.md` v0.42, and `apps/eco-store/CLAUDE.md`. Line references (`TASKS:L###`, `BACKLOG:L###`) point at those versions, in git; the backlog left the repo on 2026-12-02 (its rows are ClickUp tickets).
 
@@ -91,8 +91,8 @@ Collection × role. The TENANT_ADMIN column reflects the **actual API rules** in
 | `user_addresses` | ✅ list/view/update/delete (via `user.tenant`) | 🔧 none (B-07) | Read-mostly in admin |
 | `user_fiscal_profiles` | ✅ list/view/update/delete (via `user.tenant`) | 🔧 none (B-07) | RGPD-sensitive; read-only in admin UI (§4.6) |
 | `product_categories_stats` (view) | ✅ read | 🔧 not exposed in GA UI | Public read today — revisit with B-03 |
-| 🆕 `member_allowlist` | admin-only ×5 rules → **TA-only** | 🔧 none (B-07) | Ships with eco-store PRV-05b (spec says "admin-only" — amend to TA-only); eco-admin builds the UI (PRV-05a) |
-| 🆕 `tenant_requests` | list/view/update (create is public) | 🔧 none (B-07) | Ships with eco-store PRV-08 (spec grants GA — amend); eco-admin builds the inbox |
+| `member_allowlist` | ✅ CRUD, TA-only ×5 rules | 🔧 none (B-07) | Shipped with B-36 (2026-12-04), contract §5.7; eco-admin builds the UI (PRV-05a), the eco-store registration (PRV-05b) reads it |
+| `tenant_requests` | ✅ list/view/update (create: public for `SIGNUP`/`CONTACT`, the member themself for the other two types) | 🔧 none (B-07) | Shipped with B-35 (2026-12-04), contract §5.6; eco-admin builds the inbox |
 | 🆕 `promo_codes`, `reviews`, `stock_alerts`, `wishlists` | per future specs | 🔧 none | Blocked on MKT-02 schema, Q-13, BOT-13a, Q-14 |
 
 **Reading:** the TA-side permission layer is essentially built — eco-admin's Layer 1 is frontend work. The GA side is the opposite: every collection currently grants `GLOBAL_ADMIN` more than the target model allows, so the Superadmin layer ships **together with** the B-07/B-08 narrowing pass, coordinated with eco-store (whose PRV-05b/PRV-08 specs still say "GLOBAL_ADMIN unchanged").
@@ -263,7 +263,7 @@ Fully in scope of this document, not buildable until their upstream dependency r
 
 - Role-aware API rules on all 14 existing collections (§3) — complete for the TA side; **broader than target** on the GA side (B-07 narrows them).
 - Hooks eco-admin **consumes**: `on_delete_user.pb.js` (409 guard + scrub; ships with PRV-08), `cycle_cron.pb.js`, `single_default_address.pb.js`, `normalize_user_name.pb.js`, and the NOT-\* email hooks as they land (admin actions are their triggers).
-- Collections `member_allowlist` and `tenant_requests` ship with eco-store PRV-05b / PRV-08 — _"no schema work left for it"_ (`TASKS:L259`).
+- Collections `tenant_requests` (B-35, §5.6) and `member_allowlist` (B-36, §5.7), in `pb_schema.json` since 2026-12-04.
 
 ### 5.2 Hard dependency — security blockers (owned by eco-store PRV-05b-A)
 
@@ -319,7 +319,7 @@ eco-admin's authorization model rests on `users.role` being trustworthy. Until t
 
 ### 5.4 Explicitly (almost) no new backend
 
-No new collections are required for Layer 1 beyond what eco-store already plans (`member_allowlist`, `tenant_requests`). eco-admin v1 requires **exactly one hook**, `on_request_reply.pb.js` (§5.6), which ships **in eco-store** (NOT-07 `123kjkdrgtu`) because it serves the public-form loop as much as the admin. Amended in v0.4.0 (was "zero hooks"): design rounds 4.1d–4.1g showed that the RGPD acknowledgment and the signup approval need a _recorded_ reply, and `mailto:` cannot record anything. Anything needing a new collection lives in Layer 3.
+No new collections are required for Layer 1 beyond `tenant_requests` and `member_allowlist`, shipped with B-35 and B-36. eco-admin v1 requires **exactly one hook**, `on_request_reply.pb.js` (§5.6), which ships **in eco-store** (NOT-07 `123kjkdrgtu`) because it serves the public-form loop as much as the admin. Amended in v0.4.0 (was "zero hooks"): design rounds 4.1d–4.1g showed that the RGPD acknowledgment and the signup approval need a _recorded_ reply, and `mailto:` cannot record anything. Anything needing a new collection lives in Layer 3.
 
 ### 5.5 Audit trail (AQ-03)
 
@@ -327,60 +327,60 @@ No new collections are required for Layer 1 beyond what eco-store already plans 
 
 ### 5.6 `tenant_requests` contract (design rounds 4.1c–4.1g)
 
-The collection does not exist yet in `pb_schema.json` — it ships with B-35 (`123kjkdrgtp`). This is the contract eco-admin builds against. Everything below is derived from the frozen 4.1g design and the PocketBase rules verified in this workspace.
+Shipped with B-35 (`123kjkdrgtp`, 2026-12-04): the collection in `pb_schema.json`, its hooks and its cron in `apps/eco-store/pocketbase/pb_hooks/tenant_requests.pb.js`. This is the contract eco-admin builds against, derived from the frozen 4.1g design. B-35 closed the holes the draft rules left, and each change below says why; the live rules are in `pb_schema.json`.
 
-**Fields** (beyond `type`, `status`, `name`, `email`, `message`, `tenant`, `processedBy`, `processedAt`, `created`):
+**Fields:** `tenant` (required) · `type` (required: `SIGNUP`, `ACCOUNT_DELETION`, `MEMBERSHIP_TERMINATION`, `CONTACT`) · `status` (`PENDING`, `PROCESSED`, `DISMISSED`; the create hook sets `PENDING`) · `name` (required, up to 255 characters) · `email` (required; the create hook stores it trimmed and in lower case) · `message` (up to 5,000) · `processedBy` · `processedAt` (written by the server when the request leaves `PENDING`) · `created` · `updated`, and:
 
 | Field | Type | Why |
 | --- | --- | --- |
-| `user` | relation → `users`, `cascadeDelete = false` | **Resolved server-side in the PRV-08 create hook** (lookup by email). Reactivation match ("coincideix amb un soci inactiu") and "orders since the request" then work without email filtering on `users` — no dependency on B-11, and the public caller learns nothing (no enumeration oracle) |
+| `user` | relation → `users`, `cascadeDelete = false` | **Resolved server-side by the create hook**: the account of the same cooperative with that email, in any case. Reactivation match ("coincideix amb un soci inactiu") and "orders since the request" then work without email filtering on `users` — no dependency on B-11. **Hidden from every response except to a tenant admin of the request's cooperative** (an `onRecordEnrich` hook): PocketBase returns the created record to the public caller, and the link would tell them whether the email is a member's (B-35's checks found it) |
 | `language` | select `ca/es/en` (like `orders.language`) | The reply hook localizes subject/footer; the dialog prefills templates in the requester's language |
-| `reply` | text | Latest reply text sent to the requester (AREQ-07). Overwritable only on `ACCOUNT_DELETION` (re-date) |
-| `repliedAt` | date | **First** reply — immutable once set; the timestamp that counts for art. 12.3 |
+| `reply` | text, up to 5,000 characters | Latest reply text sent to the requester (AREQ-07). Overwritable only on `ACCOUNT_DELETION` (re-date) |
+| `repliedAt` | date | **First** reply, written by the server with it and never again; the body cannot set it (B-35: a date the client chose could be backdated). The timestamp that counts for art. 12.3 |
 | `plannedExecutionAt` | date, nullable | `ACCOUNT_DELETION` only; interpolated into the reply and driving the AREQ-09 chip |
-| `resolutionNote` | text | Dismiss reason (mandatory on `ACCOUNT_DELETION`, optional otherwise); optional note on `MEMBERSHIP_TERMINATION` |
+| `resolutionNote` | text, up to 1,000 characters | Dismiss reason (mandatory on `ACCOUNT_DELETION`, optional otherwise); optional note on `MEMBERSHIP_TERMINATION` |
 
 **API rules** (no `GLOBAL_ADMIN` branch — B-07):
 
-- `create = ""` (public forms) **with body constraints**: `@request.body.status:isset = false && @request.body.processedBy:isset = false && @request.body.reply:isset = false && @request.body.repliedAt:isset = false && @request.body.tenant != ""`.
+- `create`: public for `SIGNUP` and `CONTACT`; **`ACCOUNT_DELETION` and `MEMBERSHIP_TERMINATION` only from the signed-in member, for their own email and cooperative** (`@request.auth.collectionName = "users" && @request.auth.tenant = @request.body.tenant && @request.auth.email = @request.body.email`). B-35: with a public create anyone could file an erasure request in a member's name, and the create hook would link it to that member's account, one click from execution; PRV-08 is a form of the signed-in account page anyway. Every create also needs `@request.body.tenant != ""` and refuses `status`, `user`, `processedBy`, `processedAt`, `reply`, `repliedAt`, `plannedExecutionAt` and `resolutionNote` in the body (the draft left `user`, `processedAt`, `plannedExecutionAt` and `resolutionNote` open).
 - `list / view`: `@request.auth.role = "TENANT_ADMIN" && tenant = @request.auth.tenant`.
-- `update`: same tenant/role, plus the guards — `(@request.body.status:isset = false || (status = "PENDING" && @request.body.processedBy = @request.auth.id))` (a request leaves PENDING once, stamped by whoever does it — AREQ-03) · `(@request.body.repliedAt:isset = false || repliedAt = "")` (first reply immutable) · `(@request.body.reply:isset = false || reply = "" || type = "ACCOUNT_DELETION")` (double reply blocked except RGPD re-date). A guard failure returns **404** — the UI treats it as a concurrency conflict (AREQ-09).
-- `delete = null` (locked): requests are never deleted — Resolts is the accountability record (DISMISSED spam is purged after 12 months: AQ-12).
+- `update`: same tenant/role, plus the guards. `(@request.body.status:isset = false || (status = "PENDING" && @request.body.status != "PENDING" && @request.body.processedBy = @request.auth.id))`: a request leaves PENDING once, stamped by whoever does it (AREQ-03). `processedBy` and `resolutionNote` travel only in that same write (B-35: otherwise a later write could re-stamp who resolved it or rewrite the reason). Dismissing an `ACCOUNT_DELETION` needs a non-empty `resolutionNote`. `(@request.body.reply:isset = false || reply = "" || type = "ACCOUNT_DELETION")`: double reply blocked except the RGPD re-date. `plannedExecutionAt` only on `ACCOUNT_DELETION`. `tenant`, `type`, `name`, `email`, `message`, `language` and `user` never change through the API, and `processedAt` and `repliedAt` belong to the server (B-35: the draft's `repliedAt = ""` guard kept the first date but let the client choose it). A guard failure returns **404** — the UI treats it as a concurrency conflict (AREQ-09); the UI never sends a refused field, so a 404 still means exactly that.
+- `delete = null` (locked): requests are never deleted through the API — Resolts is the accountability record. The AQ-12 cron `tenant_requests_purge` deletes the `CONTACT` rows dismissed more than 12 months ago, counted from `processedAt`, daily at 03:30 UTC.
 
 **Indexes** (B-09 extended): `(tenant, status, created)` for the oldest-first trays; `(tenant, email)` for search and prior-request lookups.
 
 **Hook `on_request_reply.pb.js`** (eco-store, NOT- family): `onRecordAfterUpdateSuccess("tenant_requests")` when `reply` **or** `plannedExecutionAt` changed → mail to `email` with the reply text (+ planned date), subject/footer by `language` and `type`; `From` = platform sender (one SMTP sender per PocketBase instance; the transactional provider requires a verified domain), `Reply-To` = `tenants.email` (ACFG-03) — "en nom de la cooperativa" means exactly this, not a `From` on the cooperative's domain; **no send if `email` is masked/empty**. Idempotent on repeated identical writes.
 
-**Masking on execution** (AQ-10, ruled 2026-11-11: mask): it belongs in the `on_delete_user` hook (B-37) over the deleted user's `tenant_requests` rows — server-side, same transaction — not a second write from eco-admin. Sequence in the UI: reply → execute → mask; nothing is sent after the mask.
+**Masking on execution** (AQ-10, ruled 2026-11-11: mask): it belongs in the `on_delete_user` hook (B-37) over the deleted user's `tenant_requests` rows — server-side, same transaction — not a second write from eco-admin. Sequence in the UI: reply → execute → mask; nothing is sent after the mask. PocketBase empties `user` on its own when the account is deleted (an optional relation without cascade; verified 2026-12-04), so B-37 has to find the rows before the delete goes through (in `onRecordDelete`, before `e.next()`), or by email.
 
-**Instance settings & hardening:** enable the **Batch API** (off by default) — "Anul·la la comanda i executa" is one transaction (cancel `orders` + delete `users`; a 409 from `on_delete_user` rolls the cancel back) · **rate limit** on `POST /api/collections/tenant_requests/records` (per IP) + a honeypot field in the public forms — otherwise "hundreds of messages" is literal.
+**Instance settings & hardening.** Neither travels in `pb_schema.json`, and no workflow deploys them: each instance gets them by hand (`apps/eco-store/POCKETBASE.md`, «Instance settings»). The **Batch API** (off by default) belongs to the flow that needs it, eco-admin 1.6 (AMBR-07 + AREQ-04): "Anul·la la comanda i executa" is one transaction (cancel `orders` + delete `users`; a 409 from `on_delete_user` rolls the cancel back). The **rate limit** on the create endpoint (a rule labeled `tenant_requests:create` for guests, 10 requests per hour per IP to start with) and the honeypot field of the public forms belong to PRV-06/PRV-07, before their forms go public — otherwise "hundreds of messages" is literal. Turning rate limiting on also turns on PocketBase's default rules (`*:auth` 2 per 3 s, among others), which is why the local instance keeps it off.
 
 ---
 
 ### 5.7 `member_allowlist` contract (design round 8)
 
-The collection does not exist yet in `pb_schema.json` — no migration references it. It ships with **B-36** (`123kjkdrgtq`) under the same **G-02** gate as `tenant_requests`. Without this contract the collection can ship a bare address list and the AMBR-04 states, the "Ús" column and the CSV import all collapse at build time. Unlike the members tab, this one is **not** blocked by B-11 — `member_allowlist.email` is a plain field on a base collection, not the hidden `email` of an auth collection.
+Shipped with **B-36** (`123kjkdrgtq`, 2026-12-04): the collection in `pb_schema.json` and its hook in `apps/eco-store/pocketbase/pb_hooks/member_allowlist.pb.js`, under the same **G-02** gate as `tenant_requests`. Without this contract the collection can ship a bare address list and the AMBR-04 states, the "Ús" column and the CSV import all collapse at build time. Unlike the members tab, this one is **not** blocked by B-11 — `member_allowlist.email` is a plain field on a base collection, not the hidden `email` of an auth collection.
 
 **Fields**
 
 | Field | Type | Why |
 | --- | --- | --- |
 | `tenant` | relation → `tenants`, required | Scoping. UNIQUE together with `email` |
-| `email` | email, required | The invitation itself. Registration checks it server-side — **never through a public pre-check endpoint** (that would be a census oracle) |
+| `email` | email, required | The invitation itself. Registration checks it server-side — **never through a public pre-check endpoint** (that would be a census oracle). The hook stores it trimmed and in lower case, so the UNIQUE index also catches the same address with other capitals |
 | `notes` | text, max 140 | Why this address was invited ("llista d'espera", "aval"). **Minimisation applies** — see below |
-| `usedAt` | date, nullable | Stamped by the PRV-05b registration flow when the account is created. Drives the `CONSUMED` state and the "Ús" column |
-| `user` | relation → `users`, `cascadeDelete = false` | Set in the same registration write. Expanded to render the member's `name` in the "Ús" column — readable by a TA (`users.listRule` allows same-tenant TA and `name` is not the auth-hidden `email`) |
-| `name` | text, optional | The CSV `nom` column (AMBR-05); the row exists before the account does |
+| `usedAt` | date, nullable | Stamped by the PRV-05b registration flow when the account is created, with superuser rights: the API body cannot set it. Drives the `CONSUMED` state and the "Ús" column |
+| `user` | relation → `users`, `cascadeDelete = false` | Set in the same registration write; the API body cannot set it either. Expanded to render the member's `name` in the "Ús" column — readable by a TA (`users.listRule` allows same-tenant TA and `name` is not the auth-hidden `email`) |
+| `name` | text, optional, up to 255 characters | The CSV `nom` column (AMBR-05); the row exists before the account does |
 | `revoked` | bool, default false | Drives the `REVOKED` state. Blocks future registration without touching existing accounts and without losing the trace |
-| `revokedAt` | date, nullable | Round 8.1: with a boolean alone a restored row is indistinguishable from one never revoked, and the delete dialog's «sense perdre l'historial» would be untrue. Set on revoke, cleared on restore; add `revokedBy` only if AQ-03 lands an audit model |
+| `revokedAt` | date, nullable | Round 8.1: with a boolean alone a restored row is indistinguishable from one never revoked, and the delete dialog's «sense perdre l'historial» would be untrue. Written by the hook: set when `revoked` turns true, cleared when it turns false; the API body cannot set it. Add `revokedBy` only if AQ-03 lands an audit model |
 
 **The three UI states are derived, never stored** (AMBR-04): `PENDING` = neither `usedAt` nor `revoked` · `CONSUMED` = `usedAt` set · `REVOKED` = `revoked` set. No status enum — the builder must not add one.
 
-**API rules** (no `GLOBAL_ADMIN` branch — B-07): `list / view / create / update / delete` all `@request.auth.role = "TENANT_ADMIN" && tenant = @request.auth.tenant`. **No public rule of any kind**: the registration check runs inside the PRV-05b hook with superuser context, so a prospective member can never probe whether an address is on the list.
+**API rules** (no `GLOBAL_ADMIN` branch — B-07): `list / view / create / update / delete` all `@request.auth.role = "TENANT_ADMIN" && tenant = @request.auth.tenant`, and B-36 adds: create and update refuse `usedAt`, `user` and `revokedAt` in the body; update refuses `tenant`, and `email` once `usedAt` is set; delete needs `user = ""`, the server side of the rule below that a `CONSUMED` row linked to an account cannot be deleted. **No public rule of any kind**: the registration check runs inside the PRV-05b hook with superuser context, so a prospective member can never probe whether an address is on the list.
 
 **Deletion semantics.** `revoke` and `delete` are different actions and both need the §3.6 confirm: revoke keeps the row and is reversible; delete destroys the trace and lets the address be re-invited from scratch. A `CONSUMED` row cannot be deleted from the UI while `user` still points at an account.
 
-**Erasure (PRV-08), ruled with AQ-10 on 2026-11-11.** AMBR-07 lists the post-delete consequences (`orders` scrubbed, addresses and fiscal profile cascade) and says nothing about this collection. Because `email` is a field of its own, executing an RGPD deletion today would leave the erased person's address — plus a free-text note and, through the relation, their name — in the cooperative's allowlist indefinitely. **The `on_delete_user` hook (B-37) does it here in the same transaction: mask `email`, null `user`, keep `usedAt` as the trace.** Cascade-deleting the row would silently re-open registration for that address.
+**Erasure (PRV-08), ruled with AQ-10 on 2026-11-11.** AMBR-07 lists the post-delete consequences (`orders` scrubbed, addresses and fiscal profile cascade) and says nothing about this collection. Because `email` is a field of its own, executing an RGPD deletion today would leave the erased person's address — plus a free-text note and, through the relation, their name — in the cooperative's allowlist indefinitely. **The `on_delete_user` hook (B-37) does it here in the same transaction: mask `email`, null `user`, keep `usedAt` as the trace.** Cascade-deleting the row would silently re-open registration for that address. PocketBase empties `user` on its own when the account is deleted and keeps `usedAt` (verified 2026-12-04), so B-37 has to mask `email`, with a value unique per row: UNIQUE `(tenant, email)` refuses two equal masks in one cooperative.
 
 **`notes` minimisation.** The field routinely holds personal data about **third parties** — the design fixture alone carries "veïna de Marta Puig", "germana de Guillem Font", "aval: Núria Solé". Cap it at 140 characters, put a helper under the input saying what not to write (no health, financial or family details about anyone), and purge it with the row on erasure. No round has raised this before design round 8.
 
@@ -545,6 +545,8 @@ MoSCoW is embedded per requirement (§4). The phase order is ratified (2026-11-0
 
 | Version | Date | Changes |
 | --- | --- | --- |
+| 0.4.59 | 2026-12-04 | **B-36 done.** Facts only — scope, MoSCoW and phase order are untouched, and the document stays ratified. §5.7: `member_allowlist` is in `pb_schema.json` with `pb_hooks/member_allowlist.pb.js` (the email stored in lower case, `revokedAt` written by the server). The rules keep `usedAt`, `user` and `revokedAt` out of the body, freeze `tenant`, and `email` once used, and refuse to delete a row linked to an account; B-37 learns that PocketBase empties `user` and that its masks must be unique per row. §3, §5.1 and §5.4 updated. |
+| 0.4.58 | 2026-12-04 | **B-35 done.** Facts only — scope, MoSCoW and phase order are untouched, and the document stays ratified. §5.6: `tenant_requests` is in `pb_schema.json` with `pb_hooks/tenant_requests.pb.js` (create hook, server-written `processedAt` and `repliedAt`, the link to the member hidden from everyone but the cooperative's tenant admins, the AQ-12 purge cron). The rules close the draft's holes: erasure and termination requests only from the signed-in member, every server-owned field out of the create body, the request's own fields immutable, `processedBy` and `resolutionNote` only with the status change, a reason required to dismiss an RGPD request. The Batch API moves to 1.6 and the rate limit to PRV-06/PRV-07, both instance settings; B-37 learns that PocketBase empties `user` on the account's deletion. §3 row updated. |
 | 0.4.57 | 2026-12-02 | **Rulings of 2026-11-11 recorded** (until now only in the task-homes notes): AQ-03, AQ-08, AQ-10, AQ-12 and AQ-21 move to §9.1, which leaves five open; §5.5, §5.6, §5.7, AREQ-07, AREQ-10 and AMBR-03 say them; `member_allowlist` gains `name`; B-13, B-20 and B-21 carry theirs. §5.2: gate G-02 gates AP-1, not a shared deploy. Every B row carries its ClickUp ID, and the citations of the eco-store backlog point at git or at a ticket (META-06). |
 | 0.4.56 | 2026-11-29 | **B-34 done.** Facts only — scope, MoSCoW and phase order are untouched, and the document stays ratified. §5.3 B-34: `otp` and `mfa` are on in `users` with `mfa.rule` = `role != 'PARTNER'`, shipped with the code step of AP-0 0.7 part 3; the row records the email template and what was checked against the local PocketBase. TASKS.md 0.1.170 cites this version. |
 | 0.4.55 | 2026-11-28 | **B-34: its precondition is met and its place is fixed.** Facts only — scope, MoSCoW and phase order are untouched, and the document stays ratified. §5.3 B-34: the storefront login has handled `'mfa-required'` since AP-0 0.7b (merged 2026-11-20), and the flags ship with the code screen of AP-0 0.7 part 3, in the same PR, as DESIGN-REVIEWS Round 42 records; the row no longer places B-34 «before AP-0 0.7». |
