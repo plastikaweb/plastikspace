@@ -3244,5 +3244,241 @@
     "createRule": "user = @request.auth.id",
     "updateRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)",
     "deleteRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)"
+  },
+  {
+    "id": "pbc_879712564",
+    "name": "tenant_requests",
+    "type": "base",
+    "system": false,
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text3208210256",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "pbc_2442875294",
+        "hidden": false,
+        "id": "relation1314505826",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "tenant",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "hidden": false,
+        "id": "select2363381545",
+        "maxSelect": 1,
+        "name": "type",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "select",
+        "values": [
+          "SIGNUP",
+          "ACCOUNT_DELETION",
+          "MEMBERSHIP_TERMINATION",
+          "CONTACT"
+        ]
+      },
+      {
+        "hidden": false,
+        "id": "select2063623452",
+        "maxSelect": 1,
+        "name": "status",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "select",
+        "values": [
+          "PENDING",
+          "PROCESSED",
+          "DISMISSED"
+        ]
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text1579384326",
+        "max": 255,
+        "min": 0,
+        "name": "name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": true,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "exceptDomains": null,
+        "hidden": false,
+        "id": "email3885137012",
+        "name": "email",
+        "onlyDomains": null,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "email"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text3065852031",
+        "max": 5000,
+        "min": 0,
+        "name": "message",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "select3571151285",
+        "maxSelect": 1,
+        "name": "language",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "select",
+        "values": [
+          "ca",
+          "es",
+          "en"
+        ]
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "_pb_users_auth_",
+        "hidden": false,
+        "id": "relation2375276105",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "user",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "_pb_users_auth_",
+        "hidden": false,
+        "id": "relation4166867319",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "processedBy",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "hidden": false,
+        "id": "date2915137033",
+        "max": "",
+        "min": "",
+        "name": "processedAt",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text4255696608",
+        "max": 5000,
+        "min": 0,
+        "name": "reply",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "date1510470840",
+        "max": "",
+        "min": "",
+        "name": "repliedAt",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "hidden": false,
+        "id": "date552779074",
+        "max": "",
+        "min": "",
+        "name": "plannedExecutionAt",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text2402180149",
+        "max": 1000,
+        "min": 0,
+        "name": "resolutionNote",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389176",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085495",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX `idx_tenant_requests_tenant_status_created` ON `tenant_requests` (`tenant`, `status`, `created`)",
+      "CREATE INDEX `idx_tenant_requests_tenant_email` ON `tenant_requests` (`tenant`, `email`)"
+    ],
+    "listRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant",
+    "viewRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant",
+    "createRule": "@request.body.tenant != \"\" && @request.body.status:isset = false && @request.body.user:isset = false && @request.body.processedBy:isset = false && @request.body.processedAt:isset = false && @request.body.reply:isset = false && @request.body.repliedAt:isset = false && @request.body.plannedExecutionAt:isset = false && @request.body.resolutionNote:isset = false && (@request.body.type = \"SIGNUP\" || @request.body.type = \"CONTACT\" || (@request.auth.collectionName = \"users\" && @request.auth.tenant = @request.body.tenant && @request.auth.email = @request.body.email))",
+    "updateRule": "@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.tenant:isset = false && @request.body.type:isset = false && @request.body.name:isset = false && @request.body.email:isset = false && @request.body.message:isset = false && @request.body.language:isset = false && @request.body.user:isset = false && @request.body.processedAt:isset = false && @request.body.repliedAt:isset = false && (@request.body.status:isset = false || (status = \"PENDING\" && @request.body.status != \"PENDING\" && @request.body.processedBy = @request.auth.id)) && (@request.body.processedBy:isset = false || @request.body.status:isset = true) && (@request.body.resolutionNote:isset = false || @request.body.status:isset = true) && (@request.body.status:isset = false || @request.body.status != \"DISMISSED\" || type != \"ACCOUNT_DELETION\" || @request.body.resolutionNote != \"\") && (@request.body.reply:isset = false || reply = \"\" || type = \"ACCOUNT_DELETION\") && (@request.body.plannedExecutionAt:isset = false || type = \"ACCOUNT_DELETION\")",
+    "deleteRule": null
   }
 ]
