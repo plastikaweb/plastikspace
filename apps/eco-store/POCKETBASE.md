@@ -144,8 +144,8 @@ Server-side logic is implemented as standard PocketBase JavaScript hooks.
 - **[tenant_requests.pb.js](./pocketbase/pb_hooks/tenant_requests.pb.js)**: The fields of `tenant_requests` that the server owns (B-35).
   On create, the email trimmed and in lower case, status `PENDING` and the link to the member account with that email; on update, `processedAt` and `repliedAt`.
   It hides the link from everyone but the cooperative's tenant admins. Contract: eco-admin `REQUIREMENTS.md` §5.6.
-- **[member_allowlist.pb.js](./pocketbase/pb_hooks/member_allowlist.pb.js)**: Stores the email of a `member_allowlist` row trimmed and in lower case, and sets or clears `revokedAt` when `revoked` changes (B-36).
-  Contract: eco-admin `REQUIREMENTS.md` §5.7.
+- **[member_allowlist.pb.js](./pocketbase/pb_hooks/member_allowlist.pb.js)**: Stores the email of a `member_allowlist` row trimmed and in lower case (B-36).
+  It stamps `revokedAt` each time `revoked` turns true and keeps it on restore. Contract: eco-admin `REQUIREMENTS.md` §5.7.
 
 Both mail hooks localize via the optional `users.language` field (`ca|es|en`, fallback `ca`), which the eco-store app keeps in sync with the `eco-lang` preference on login and on language switch.
 
@@ -157,7 +157,7 @@ Both mail hooks localize via the optional `users.language` field (`ca|es|en`, fa
 ### Cron Jobs
 
 - **[cycle_cron.pb.js](./pocketbase/pb_hooks/cycle_cron.pb.js)**: Initializes weekly order cycles and manages status transitions.
-- **`tenant_requests_purge`** in [tenant_requests.pb.js](./pocketbase/pb_hooks/tenant_requests.pb.js): Deletes the `CONTACT` messages dismissed more than 12 months ago (AQ-12), daily at 03:30 UTC.
+- **`tenant_requests_purge`** in [tenant_requests.pb.js](./pocketbase/pb_hooks/tenant_requests.pb.js): Deletes the `CONTACT` messages dismissed without a reply more than 12 months ago (AQ-12), daily at 03:30 UTC.
 
 A superuser can run a job at once from the Dashboard (Settings → Crons) or with `POST /api/crons/<job id>`. The call returns before the job ends.
 
@@ -176,6 +176,9 @@ A superuser can run a job at once from the Dashboard (Settings → Crons) or wit
 The rate-limit rule to add, to start with: label `tenant_requests:create`, audience `@guest`, 10 requests per 3,600 s.
 Turning rate limits on also applies PocketBase's default rules (`*:auth` 2 per 3 s, `*:create` 20 per 5 s, `/api/batch` 3 per 1 s, `/api/` 300 per 10 s).
 That is why the local instance keeps them off: sign-ins in development and in the e2e suites would be throttled.
+`*:create` also throttles the eco-admin CSV import of the allowlist, one create per row (eco-admin `REQUIREMENTS.md` §5.7).
+Before turning rate limits on behind a proxy, set the trusted client-IP header (Settings → «User IP proxy headers») and check the address PocketBase logs:
+without it, every visitor shares the proxy's address and one bucket.
 
 ---
 

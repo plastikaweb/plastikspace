@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`tenant_requests`, the collection behind the eco-admin requests inbox**: signup requests and messages from anyone, erasure and membership-termination requests only from the signed-in member. The server writes the status, the link to the member account (which only the cooperative's tenant admins see), and the times a request was resolved and first answered; the API rules keep each of them out of the request body. A dismissed contact message is deleted 12 months after its dismissal (AQ-12) (B-35, [#123kjkdrgtp](https://app.clickup.com/t/123kjkdrgtp)).
+- **`tenant_requests`, the collection behind the eco-admin requests inbox**: signup requests and messages from anyone, erasure and membership-termination requests only from the signed-in member. The server writes the status, the link to the member account (which only the cooperative's tenant admins see), and the times a request was resolved and first answered; the API rules keep each of them out of the request body. A contact message dismissed without a reply is deleted 12 months after its dismissal (AQ-12) (B-35, [#123kjkdrgtp](https://app.clickup.com/t/123kjkdrgtp)).
 - **`member_allowlist`, the addresses a cooperative invites to register**: only its tenant admins read and write it. One row per address in any case; the server writes when an invitation was revoked, the API cannot write the fields of the registration that used it, and a row linked to an account cannot be deleted (B-36, [#123kjkdrgtq](https://app.clickup.com/t/123kjkdrgtq)).
 
 ## [2026-12-02] - Task state in ClickUp, specifications in the repo (META-06)
