@@ -137,7 +137,7 @@ A re-run of an older run stops once the pull request's head has moved on (push, 
 
 Checks the **staged** content only; nothing unstaged enters the commit. Runs in order:
 
-1. Task-docs guard, then `tasks:check` when a task doc is staged.
+1. Task-docs guard, then `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task).
 2. PocketBase schema export (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
 3. branch-lint and i18n:validate.
 4. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:

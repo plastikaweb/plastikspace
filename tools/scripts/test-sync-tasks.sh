@@ -1,15 +1,15 @@
 #!/bin/bash
 
 ###############################################################################
-# TASKS.md ↔ ClickUp Sync Test Suite
+# Task docs ↔ ClickUp Test Suite
 #
 # Tests tools/scripts/sync-eco-store-tasks.cjs against small fixture docs in a
-# temp directory: the task-ID grammar, the five subject shapes (table rows, ID
-# headings, bullets, status lists, pair lines), skipped sections, merging,
-# referrals, cross-home checks, --ref, fixture-backed ClickUp matching and the
-# CLI exit codes. It also checks that every doc in tools/scripts/task-homes.json
-# is registered in .prettierrc, .markdownlint-cli2.yaml and the TASK_DOCS regex
-# in .husky/pre-commit.
+# temp directory: the task-ID grammar, the shapes that define a task (table
+# rows, ID headings, bullets, pair lines), skipped sections, the tickets each
+# one needs, cross-home checks, --ref, fixture-backed ClickUp matching and the
+# CLI exit codes. It also checks that every TASKS doc in
+# tools/scripts/task-homes.json is registered in .prettierrc,
+# .markdownlint-cli2.yaml and the TASK_DOCS regex in .husky/pre-commit.
 #
 # Never calls the ClickUp API: every run uses --offline or --clickup-fixture.
 #
@@ -25,16 +25,16 @@
 #
 # WHAT IT TESTS:
 #   ✓ ID grammar: slash lists, ranges, suffixes, noise
-#   ✓ Table rows, headings, bullets, status lists and pair lines
-#   ✓ Skipped sections, blockquotes and BACKLOG companions yield no subjects
-#   ✓ Status from Status cells, emojis and inherited headings
-#   ✓ Merging, conflicting and cross-home duplicates
-#   ✓ Referrals: valid, dangling, CU mismatch, missing target
-#   ✓ --ref, missing docs, fixture-backed ClickUp matching
+#   ✓ Table rows, headings, bullets and pair lines
+#   ✓ Skipped sections and blockquotes define nothing
+#   ✓ no-ticket: rows, headings, bullets, decision rows, requirements
+#   ✓ Cross-home duplicates and unknown ID families
+#   ✓ --ref, missing docs, homes without a TASKS doc
+#   ✓ With ClickUp: unknown tickets and open tickets no doc names
 #   ✓ Exit codes for a missing token and bad arguments
 #   ✓ Registrations of every configured doc
 #   ✓ task.cjs: definitions, mentions, suggestions and exit codes
-#   ✓ check-task-docs.cjs: table rules, blank rows, versions, exit codes
+#   ✓ check-task-docs.cjs: table rules, blank rows, workflow state, exit codes
 #
 # EXIT CODES:
 #   0 = All tests passed
@@ -139,15 +139,12 @@ setup_fixtures() {
 const fs = require('fs');
 const [file, expr] = process.argv.slice(2);
 const r = JSON.parse(fs.readFileSync(file, 'utf8'));
-const home = key => r.homes.find(h => h.key === key);
-const subjects = key => home(key).subjects;
-const subj = (key, id) => subjects(key).find(s => s.taskIds.includes(id));
-const ids = key => subjects(key).flatMap(s => s.taskIds).sort();
-const cons = type => r.consistency.filter(c => c.type === type);
-const notice = type => r.notices.filter(n => n.type === type);
+const entries = id => r.entries.filter(e => e.taskIds.includes(id));
+const entry = id => entries(id)[0];
+const ids = () => [...new Set(r.entries.flatMap(e => e.taskIds))].sort();
+const problems = type => r.problems.filter(p => p.type === type);
+const noTicket = () => problems('no-ticket').map(p => p.ids);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const config = JSON.parse(fs.readFileSync(require('path').join(require('path').dirname(file), 'task-homes.json'), 'utf8'));
-const configuredDocs = config.homes.flatMap(h => [h.tasks, ...h.companions]).sort();
 let ok = false;
 try {
   ok = eval(expr);
@@ -165,7 +162,7 @@ EOF
 # Tests
 ###############################################################################
 
-print_header "TASKS.md ↔ ClickUp Sync Test Suite"
+print_header "Task docs ↔ ClickUp Test Suite"
 setup_fixtures
 
 # ─── 1. Grammar ──────────────────────────────────────────────────────────────
@@ -192,338 +189,314 @@ else
   test_fail "extractPrdIds returned unexpected IDs"
 fi
 
-# ─── 2. Both ClickUp ID formats, two in one row ──────────────────────────────
+# ─── 2. Both ClickUp ID formats, two in one row ──────────────────────────────────
 print_test "Both ClickUp ID formats, two tickets in one row"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 1
 
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| BOT-01 | Old format | High | 📋 | `86c8cjggk` |
-| BOT-02 | New format | High | 📋 | `123kjkdp1wa` |
-| BOT-03 | Split ticket | High | 📋 | `86c8aaaaa` + `123kjkdpbbb` |
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| BOT-01 | Old format | `86c8cjggk` |
+| BOT-02 | New format | `123kjkdp1wa` |
+| BOT-03 | Split ticket | `86c8aaaaa` + `123kjkdpbbb` |
 EOF
-run_sync --all --offline --json
-if check 'same(subj("eco-store","BOT-01").cuIds, ["86c8cjggk"])' \
-  && check 'same(subj("eco-store","BOT-02").cuIds, ["123kjkdp1wa"])' \
-  && check 'same(subj("eco-store","BOT-03").cuIds, ["86c8aaaaa","123kjkdpbbb"])'; then
+run_sync --offline --json
+if check 'same(entry("BOT-01").cuIds, ["86c8cjggk"])' \
+  && check 'same(entry("BOT-02").cuIds, ["123kjkdp1wa"])' \
+  && check 'same(entry("BOT-03").cuIds, ["86c8aaaaa","123kjkdpbbb"])' \
+  && [ "$EXIT" = 0 ]; then
   test_pass
 else
   test_fail "ClickUp IDs not read from the ClickUp column"
 fi
 
-# ─── 3. Admin AP table with segment rows ─────────────────────────────────────
-print_test "Admin phase table: # label, segments, CU-only rows"
+# ─── 3. Admin AP table with segment rows ─────────────────────────────────────────
+print_test "Admin phase table: # label, segments, rows with a ticket and no ID"
 reset_docs
 put apps/eco-admin/TASKS.md << 'EOF'
 ## AP-0 — Foundation
 
 | # | Task | MoSCoW | Est. | CU | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 0.1 ✅ | Scaffold the app (deploy deferred) | MUST | 1d | `123kjkdp4kk` | — |
+| 0.1 | Scaffold the app (deploy deferred) | MUST | 1d | `123kjkdp4kk` | — |
 | 1.1 | AREQ-01/02/03 request inbox | MUST | 2d | `123kjkdp4a1` | — |
 | 4.1 | ACFG-01 settings shell · ADSH-06 banner | MUST | 1d | `123kjkdp4a2` | Needs (APRD-04) |
 EOF
-run_sync --all --offline --json
-if check 'subjects("eco-admin").length === 3' \
-  && check 'subjects("eco-admin")[0].bucket === "closed" && subjects("eco-admin")[0].taskIds.length === 0' \
-  && check 'same(subj("eco-admin","AREQ-02").taskIds, ["AREQ-01","AREQ-02","AREQ-03"])' \
-  && check 'subj("eco-admin","AREQ-01").bucket === "open" && subj("eco-admin","AREQ-01").label === "1.1"' \
-  && check 'same(subj("eco-admin","ACFG-01").taskIds, ["ACFG-01","ADSH-06"])' \
-  && check '!ids("eco-admin").includes("APRD-04")'; then
+run_sync --offline --json
+if check 'r.entries.length === 3 && r.entries[0].taskIds.length === 0' \
+  && check 'same(entry("AREQ-02").taskIds, ["AREQ-01","AREQ-02","AREQ-03"])' \
+  && check 'entry("AREQ-01").label === "1.1"' \
+  && check 'same(entry("ACFG-01").taskIds, ["ACFG-01","ADSH-06"])' \
+  && check '!ids().includes("APRD-04")' \
+  && [ "$EXIT" = 0 ]; then
   test_pass
 else
   test_fail "admin phase rows parsed wrong"
 fi
 
-# ─── 4. Gate table ───────────────────────────────────────────────────────────
-print_test "Gate table yields no subjects"
+# ─── 4. Gate table ───────────────────────────────────────────────────────────────
+print_test "Gate table defines no task"
 reset_docs
 put apps/eco-admin/TASKS.md << 'EOF'
 ## Gates
 
-| Gate | What | Status |
-| --- | --- | --- |
-| G-01 | PRV-05b-A lands first | ✅ |
-| G-02 | tenant_requests collection | 📋 |
+| Gate | What |
+| --- | --- |
+| G-01 | PRV-05b-A lands first |
+| G-02 | tenant_requests collection |
 EOF
-run_sync --all --offline --json
-if check 'subjects("eco-admin").length === 0' && check 'cons("unrecognized-family").length === 0'; then
+run_sync --offline --json
+if check 'r.entries.length === 0 && r.problems.length === 0'; then
   test_pass
 else
-  test_fail "gate rows became subjects"
+  test_fail "gate rows became tasks"
 fi
 
-# ─── 5. AQ pair line ─────────────────────────────────────────────────────────
+# ─── 5. Pair line ────────────────────────────────────────────────────────────────
 print_test "Pair line: two or more ID + ticket pairs"
 reset_docs
 put apps/eco-admin/TASKS.md << 'EOF'
-## Open questions 📋
+## Open questions
 
 Tickets: AQ-01 `123kjkdp4q1`, AQ-02 `123kjkdp4q2`.
 EOF
-run_sync --all --offline --json
-if check 'subj("eco-admin","AQ-01").cuIds[0] === "123kjkdp4q1"' \
-  && check 'subj("eco-admin","AQ-02").cuIds[0] === "123kjkdp4q2"' \
-  && check 'subj("eco-admin","AQ-02").bucket === "open"'; then
+run_sync --offline --json
+if check 'entry("AQ-01").cuIds[0] === "123kjkdp4q1"' \
+  && check 'entry("AQ-02").cuIds[0] === "123kjkdp4q2"'; then
   test_pass
 else
-  test_fail "pair line not split into subjects"
+  test_fail "pair line not split"
 fi
 
-# ─── 6. Skipped sections, Module column ──────────────────────────────────────
-print_test "Skipped Schema/Hooks sections; Module is not a key next to ID"
+# ─── 6. Skipped sections ─────────────────────────────────────────────────────────
+print_test "Schema and changelog sections define nothing; their tickets are mentions"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Schema changes pending
 
-| Collection | Field / Change | Type | For task | Notes |
-| --- | --- | --- | --- | --- |
-| orders | tax max | number | BUG-010 | `86c9aaaab` |
+| ID | Collection | Field / Change |
+| --- | --- | --- |
+| BUG-010 | orders | tax max `86c9aaaab` |
 
-## Current focus
+## Phase 1
 
-| Task | Module | Priority | Status | One-line summary |
-| --- | --- | --- | --- | --- |
-| **PRV-05b-A** | PRV | **Urgent** | ✅ | Rules |
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| PRV-05b-A | Rules | `123kjkdp22r` |
 EOF
-run_sync --all --offline --json
-if check 'same(ids("eco-store"), ["PRV-05b-A"])' && check 'subj("eco-store","PRV-05b-A").bucket === "closed"'; then
+run_sync --offline --json
+if check 'same(ids(), ["PRV-05b-A"])' \
+  && check 'r.problems.length === 0'; then
   test_pass
 else
-  test_fail "skipped section or Task/Module key handled wrong"
+  test_fail "skipped section defined a task"
 fi
 
-# ─── 7. Heading + row merged ─────────────────────────────────────────────────
-print_test "ID heading and table row with the same ID merge; inline ✅ wins"
+# ─── 7. A heading covers its row ─────────────────────────────────────────────────
+print_test "A task needs its ticket once: a heading with it covers the row without"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 2
 
-| ID | Description | Priority | Status |
-| --- | --- | --- | --- |
-| SRC-04 | Filters | High | ✅ |
+| ID | Description |
+| --- | --- |
+| SRC-04 | Filters |
 
 ### SRC-04 Filters `86c9srcf4`
 
 Details live here.
 EOF
-run_sync --all --offline --json
-if check 'subjects("eco-store").length === 1' \
-  && check 'subj("eco-store","SRC-04").bucket === "closed"' \
-  && check 'same(subj("eco-store","SRC-04").cuIds, ["86c9srcf4"])' \
-  && check 'cons("conflicting-duplicate").length === 0'; then
+run_sync --offline --json
+if check 'entries("SRC-04").length === 2' \
+  && check 'r.problems.length === 0'; then
   test_pass
 else
-  test_fail "heading and row did not merge"
+  test_fail "the ticket of the heading was not used"
 fi
 
-# ─── 8. Status-list prose ────────────────────────────────────────────────────
-print_test "Status-list prose under a status heading"
-reset_docs
-put apps/eco-store/TASKS.md << 'EOF'
-## Done ✅
-
-BOT-01, BOT-02 (partial) and BOT-03.
-
-This sentence mentions BOT-09 in passing.
-EOF
-run_sync --all --offline --json
-if check 'same(ids("eco-store"), ["BOT-01","BOT-02","BOT-03"])' \
-  && check 'subjects("eco-store").every(s => s.bucket === "closed" && s.source === "section")'; then
-  test_pass
-else
-  test_fail "status list parsed wrong"
-fi
-
-# ─── 9. Done table, tickets in Where ─────────────────────────────────────────
-print_test "Done table with two tickets in the Where cell"
-reset_docs
-put apps/eco-store/TASKS.md << 'EOF'
-## Done ✅
-
-| ID | Description | Where |
-| --- | --- | --- |
-| OPS-02 | Staging deploy | PR #1200, CU `86c9ops2a` + `86c9ops2b` |
-EOF
-run_sync --all --offline --json
-if check 'subj("eco-store","OPS-02").bucket === "closed"' \
-  && check 'same(subj("eco-store","OPS-02").cuIds, ["86c9ops2a","86c9ops2b"])'; then
-  test_pass
-else
-  test_fail "Done table row parsed wrong"
-fi
-
-# ─── 10. Bullet variants ─────────────────────────────────────────────────────
-print_test "Bullets: emoji after ID, trailing [status], earliest emoji"
-reset_docs
-put apps/eco-store/TASKS.md << 'EOF'
-## Backlog
-
-- **MKT-01** ✅ Promotions `86c9mkt01`
-- **MKT-02** _(new)_ 🔄 Coupons
-- **MKT-03** Loyalty points [⏸ deferred]
-- **MKT-04** Referrals, see ✅ MKT-01
-- **AUTH-01** is not a task
-EOF
-run_sync --all --offline --json
-if check 'subj("eco-store","MKT-01").bucket === "closed" && subj("eco-store","MKT-01").cuIds[0] === "86c9mkt01"' \
-  && check 'subj("eco-store","MKT-02").bucket === "open" && subj("eco-store","MKT-02").source === "inline"' \
-  && check 'subj("eco-store","MKT-03").bucket === "open" && subj("eco-store","MKT-03").source === "inline"' \
-  && check 'subj("eco-store","MKT-04").bucket === "closed"' \
-  && check 'same(ids("eco-store"), ["MKT-01","MKT-02","MKT-03","MKT-04"])'; then
-  test_pass
-else
-  test_fail "bullet status parsed wrong"
-fi
-
-# ─── 11. Blockquote ──────────────────────────────────────────────────────────
-print_test "Blockquote with ✅ and a range yields no subjects"
+# ─── 8. no-ticket ────────────────────────────────────────────────────────────────
+print_test "A row, a heading and a bullet without a ticket are problems"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 3
 
-> ✅ SRC-01..09 shipped together `86c9blk01`.
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| BOT-01 | Catalogue | `86c9bot01` |
+| BOT-02 | Search | — |
 
-- **SRC-10** 📋 Saved searches
+### BOT-03 Sorting
+
+- **MKT-01** Promotions `86c9mkt01`
+- **MKT-02** Coupons
+- **AUTH-01** is not a task
 EOF
-run_sync --all --offline --json
-if check 'same(ids("eco-store"), ["SRC-10"])' \
-  && check 'notice("cu-only-in-mentions").some(n => n.ids === "86c9blk01")'; then
+run_sync --offline --json
+if check 'same(noTicket(), ["BOT-02","BOT-03","MKT-02"])' \
+  && check 'problems("no-ticket")[0].detail === "apps/eco-store/TASKS.md:6"' \
+  && [ "$EXIT" = 1 ]; then
   test_pass
 else
-  test_fail "blockquote leaked subjects"
+  test_fail "missing tickets not reported"
 fi
 
-# ─── 12. Escaped pipe ────────────────────────────────────────────────────────
+# ─── 9. Decision rows ────────────────────────────────────────────────────────────
+print_test "A table with a ClickUp column needs a ticket in every row, excluded families too"
+reset_docs
+put apps/eco-store/TASKS.md << 'EOF'
+## Open decisions
+
+| ID | Question | ClickUp |
+| --- | --- | --- |
+| Q-13 | Who pays shipping? | — |
+| Q-15 | Tax rounding | `86c8cjgj6` |
+EOF
+run_sync --offline --json
+if check 'same(noTicket(), ["Q-13"])' \
+  && check 'problems("unrecognized-family").length === 0'; then
+  test_pass
+else
+  test_fail "decision row without a ticket accepted"
+fi
+
+# ─── 10. Requirements ────────────────────────────────────────────────────────────
+print_test "A requirement needs a row or a ticket, unless it is resolved or a WON'T"
+reset_docs
+put apps/eco-admin/REQUIREMENTS.md << 'EOF'
+## 4. Requirements
+
+| ID | Requirement | MoSCoW | Notes |
+| --- | --- | --- | --- |
+| AREQ-01 | Inbox | MUST | — |
+| AREQ-02 | Reply | MUST | — |
+| AREQ-03 | Export | COULD | — |
+| AREQ-04 | Archive | COULD | Ticket `123kjkdp4a4` |
+| ATNT-05 | Tenant delete | WON'T v1 | Console only |
+
+### 9.1 Resolved decisions
+
+| ID | Decision |
+| --- | --- |
+| AQ-03 | Ruled |
+EOF
+put apps/eco-admin/TASKS.md << 'EOF'
+## AP-1
+
+| # | Task | MoSCoW | Est. | CU | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | AREQ-01 inbox (with AREQ-02) | MUST | 1d | `123kjkdp4a1` | — |
+EOF
+run_sync --offline --json
+if check 'same(noTicket(), ["AREQ-03"])' \
+  && [ "$EXIT" = 1 ]; then
+  test_pass
+else
+  test_fail "requirement coverage wrong"
+fi
+
+# ─── 11. Blockquote ──────────────────────────────────────────────────────────────
+print_test "A blockquote defines nothing"
+reset_docs
+put apps/eco-store/TASKS.md << 'EOF'
+## Phase 3
+
+> SRC-01..09 shipped together `86c9blk01`.
+
+- **SRC-10** Saved searches `86c9src10`
+EOF
+run_sync --offline --json
+if check 'same(ids(), ["SRC-10"])'; then
+  test_pass
+else
+  test_fail "blockquote defined tasks"
+fi
+
+# ─── 12. Escaped pipe ────────────────────────────────────────────────────────────
 print_test "Escaped \\| inside a cell does not shift columns"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 4
 
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| TRL-01 | Type `string \| LocalizedField` | High | ✅ | `86c9trl01` |
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| TRL-01 | Type `string \| LocalizedField` | `86c9trl01` |
 EOF
-run_sync --all --offline --json
-if check 'subj("eco-store","TRL-01").bucket === "closed"' \
-  && check 'same(subj("eco-store","TRL-01").cuIds, ["86c9trl01"])'; then
+run_sync --offline --json
+if check 'same(entry("TRL-01").cuIds, ["86c9trl01"])'; then
   test_pass
 else
   test_fail "escaped pipe split the row"
 fi
 
-# ─── 13. Referrals ───────────────────────────────────────────────────────────
-print_test "Referrals: valid, dangling, CU mismatch, missing target, wrong doc, unknown home"
-reset_docs
-put apps/eco-admin/TASKS.md << 'EOF'
-## Moved
-
-→ **B-07** · `123kjkdp4mu` · Eco Shared (libs/eco/TASKS.md)
-→ **B-08** · `123kjkdp4mv` · Eco Shared (libs/eco/TASKS.md)
-→ **B-02/03** · `123kjkdp9zz` · Eco Shared (libs/eco/TASKS.md)
-→ **BUG-010** · `123kjkdp1wa` · Plastikspace (TASKS.md)
-→ **B-11** · `123kjkdp4m1` · Eco Shared (apps/eco-store/TASKS.md)
-→ **B-12** · `123kjkdp4m2` · Nowhere (TASKS.md)
-EOF
-put libs/eco/TASKS.md << 'EOF'
-## Shared
-
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| B-07 | Rules | High | 📋 | `123kjkdp4mu` |
-| B-02/03 | Days | High | 📋 | `123kjkdp4mw` |
-EOF
-run_sync --all --offline --json
-if check 'subjects("eco-admin").length === 0' \
-  && check '!r.consistency.some(c => c.ids === "B-07")' \
-  && check 'cons("dangling-referral").some(c => c.ids === "B-08")' \
-  && check 'cons("referral-cu-mismatch").some(c => c.ids === "B-02/03" && c.detail.includes("123kjkdp4mw"))' \
-  && check 'cons("referral-missing-doc").some(c => c.ids === "BUG-010")' \
-  && check 'cons("referral-wrong-doc").some(c => c.ids === "B-11")' \
-  && check 'cons("referral-unknown-home").some(c => c.ids === "B-12")' \
-  && check 'r.drift === true && '"$EXIT"' === 1'; then
-  test_pass
-else
-  test_fail "referral checks wrong"
-fi
-
-# ─── 14. Conflicting duplicate ───────────────────────────────────────────────
-print_test "Same ID closed in one row and open in another is a conflict"
-reset_docs
-put apps/eco-store/TASKS.md << 'EOF'
-## Current focus
-
-| Task | Module | Priority | Status | One-line summary |
-| --- | --- | --- | --- | --- |
-| **PRV-05b-B** | PRV | High | 🔄 | Rules |
-
-## Phase 5
-
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| PRV-05b-B | Rules | High | ✅ | `123kjkdp22r` |
-EOF
-run_sync --all --offline --json
-if check 'cons("conflicting-duplicate").some(c => c.ids === "PRV-05b-B")' \
-  && check 'subjects("eco-store").length === 1' \
-  && check "$EXIT === 1"; then
-  test_pass
-else
-  test_fail "conflict not reported"
-fi
-
-# ─── 15. Cross-home duplicate ────────────────────────────────────────────────
-print_test "Same ID in two homes is a cross-home duplicate"
+# ─── 13. Cross-home duplicate ────────────────────────────────────────────────────
+print_test "Same ID in the TASKS docs of two homes is a problem"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Bugs
 
-| ID | Title | Priority | Status | ClickUp | Notes |
-| --- | --- | --- | --- | --- | --- |
-| BUG-010 | orders.tax max | Urgent | 📋 | `123kjkdp1wa` | — |
+| ID | Title | ClickUp |
+| --- | --- | --- |
+| BUG-010 | orders.tax max | `123kjkdp1wa` |
 EOF
-put libs/eco/TASKS.md << 'EOF'
+put TASKS.md << 'EOF'
 ## Shared
 
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| BUG-010 | orders.tax max | Urgent | 📋 | `123kjkdp1wa` |
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| BUG-010 | orders.tax max | `123kjkdp1wa` |
 EOF
-run_sync --all --offline --json
-if check 'cons("cross-home-duplicate").some(c => same([...c.homes].sort(), ["eco-shared","eco-store"]))'; then
+run_sync --offline --json
+if check 'problems("cross-home-duplicate").some(p => p.ids === "BUG-010" && p.detail.includes("apps/eco-store/TASKS.md:5"))' \
+  && [ "$EXIT" = 1 ]; then
   test_pass
 else
   test_fail "cross-home duplicate not reported"
 fi
 
-# ─── 16. Missing doc tolerated ───────────────────────────────────────────────
-print_test "Missing docs are notices, not drift"
+# ─── 14. Unknown family ──────────────────────────────────────────────────────────
+print_test "An ID family that is not configured is a problem"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 1
 
-- **BOT-01** ✅ Catalogue
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| ZZZ-01 | Who knows | `86c9zzz01` |
 EOF
-run_sync --all --offline --json
-if check 'same(notice("missing-doc").map(n => n.ids).sort(), configuredDocs.filter(d => d !== "apps/eco-store/TASKS.md"))' \
-  && check 'home("eco-shared").docFound === false' \
-  && check 'r.drift === false' \
-  && check "$EXIT === 0"; then
+run_sync --offline --json
+if check 'problems("unrecognized-family").length === 1' \
+  && [ "$EXIT" = 1 ]; then
+  test_pass
+else
+  test_fail "unknown family accepted"
+fi
+
+# ─── 15. Missing doc tolerated ───────────────────────────────────────────────────
+print_test "Missing docs are named, and a home without a TASKS doc is fine"
+reset_docs
+put apps/eco-store/TASKS.md << 'EOF'
+## Phase 1
+
+- **BOT-01** Catalogue `86c9bot01`
+EOF
+run_sync --offline --json
+if check 'same(r.missing, ["apps/eco-admin/TASKS.md","apps/eco-admin/REQUIREMENTS.md","TASKS.md"])' \
+  && check 'r.problems.length === 0' \
+  && [ "$EXIT" = 0 ]; then
   test_pass
 else
   test_fail "missing doc not tolerated"
 fi
 
-# ─── 17. --ref ───────────────────────────────────────────────────────────────
+# ─── 16. --ref ───────────────────────────────────────────────────────────────────
 print_test "--ref reads committed docs, not the working tree"
 reset_docs
 rm -rf "$TEST_DIR/.git"
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 1
 
-- **BOT-01** ✅ Catalogue
+- **BOT-01** Catalogue `86c9bot01`
 EOF
 git -C "$TEST_DIR" init -q
 git -C "$TEST_DIR" -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=test -c user.email=test@example.com \
@@ -533,14 +506,14 @@ git -C "$TEST_DIR" -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.n
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 1
 
-- **BOT-02** 📋 Uncommitted
+- **BOT-02** Uncommitted
 EOF
-run_sync --all --offline --json --ref HEAD
+run_sync --offline --json --ref HEAD
 REF_OK=0
-if check 'same(ids("eco-store"), ["BOT-01"])' && check 'r.source === "git ref HEAD"'; then
+if check 'same(ids(), ["BOT-01"])' && check 'r.source === "git ref HEAD"'; then
   REF_OK=1
 fi
-run_sync --all --offline --json --ref no-such-ref
+run_sync --offline --json --ref no-such-ref
 if [ "$REF_OK" = 1 ] && [ "$EXIT" = 2 ]; then
   test_pass
 else
@@ -548,19 +521,16 @@ else
 fi
 rm -rf "$TEST_DIR/.git"
 
-# ─── 18. Fixture run ─────────────────────────────────────────────────────────
-print_test "Fixture run: only-in-TASKS, only-in-ClickUp, mismatch, wrong list, name match"
+# ─── 17. Fixture run ─────────────────────────────────────────────────────────────
+print_test "With ClickUp: unknown tickets fail, open tickets no doc names are listed"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 1
 
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| BOT-01 | Catalogue | High | 📋 | `86c9bot01` |
-| BOT-02 | Search | High | ✅ | `86c9bot02` |
-| BOT-03 | Filters | High | 📋 | `123kjkdp4a9` |
-| BOT-04 | Sorting | High | 📋 | — |
-| BOT-05 | Paging | High | 📋 | — |
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| BOT-01 | Catalogue | `86c9bot01` |
+| BOT-02 | Search | `86c9gone2` |
 
 The carrier decision is tracked in `86c9qst15`.
 EOF
@@ -575,31 +545,26 @@ put clickup.json << 'EOF'
 {
   "100": [
     { "id": "86c9bot01", "name": "BOT-01 Catalogue", "status": { "status": "to do", "type": "open" } },
-    { "id": "86c9bot02", "name": "BOT-02 Search", "status": { "status": "in progress", "type": "custom" } },
-    { "id": "86c9bot04", "name": "BOT-04 Sorting", "status": { "status": "to do", "type": "open" } },
+    { "id": "86c9bot1b", "name": "BOT-01: second half", "status": { "status": "to do", "type": "open" } },
     { "id": "86c9orph1", "name": "Orphan ticket", "status": { "status": "to do", "type": "open" } },
+    { "id": "86c9done1", "name": "Closed orphan", "status": { "status": "complete", "type": "closed" } },
     { "id": "86c9qst15", "name": "Q-15 Pick a carrier", "status": { "status": "to do", "type": "open" } }
   ],
-  "200": [{ "id": "123kjkdp4a9", "name": "AREF-01 move", "status": { "status": "to do", "type": "open" } }],
-  "300": []
+  "200": [{ "id": "123kjkdp4a9", "name": "AREF-01 move", "status": { "status": "done", "type": "done" } }]
 }
 EOF
-run_sync --all --json --clickup-fixture "$TEST_DIR/clickup.json"
-if check 'home("eco-store").statusMismatches.some(m => m.ids === "BOT-02" && m.tasks === "closed" && m.clickup === "open")' \
-  && check 'home("eco-store").linkProblems.some(p => p.ids === "BOT-03")' \
-  && check 'home("eco-store").onlyInTasks.some(t => t.ids === "BOT-05")' \
-  && check '!home("eco-store").onlyInTasks.some(t => t.ids === "BOT-04")' \
-  && check 'same(home("eco-store").onlyInClickUp.map(t => t.id), ["86c9orph1"])' \
-  && check 'notice("cu-only-in-mentions").some(n => n.ids === "86c9qst15")' \
-  && check 'notice("no-list").some(n => n.homes[0] === "plastikspace")' \
-  && check "$EXIT === 1"; then
+run_sync --json --clickup-fixture "$TEST_DIR/clickup.json"
+if check 'problems("unknown-ticket").length === 1 && problems("unknown-ticket")[0].ids === "BOT-02"' \
+  && check 'same(r.openWithoutDoc.map(t => t.id), ["86c9orph1"])' \
+  && check 'r.counts.tickets === 6 && r.counts.open === 4' \
+  && [ "$EXIT" = 1 ]; then
   test_pass
 else
   test_fail "fixture matching wrong"
 fi
 
-# ─── 19. Registrations ───────────────────────────────────────────────────────
-print_test "Every configured doc is registered in .prettierrc, markdownlint and the hook"
+# ─── 18. Registrations ───────────────────────────────────────────────────────────
+print_test "Every TASKS doc is registered in .prettierrc, markdownlint and the hook"
 if node -e '
   const fs = require("fs");
   const path = require("path");
@@ -616,7 +581,7 @@ if node -e '
     else if (inIgnores && /^\s+- /.test(line)) ignores.push(line.replace(/^\s+- /, "").trim().replace(/^["\x27]|["\x27]$/g, ""));
   }
   const config = JSON.parse(fs.readFileSync(path.join(root, "tools/scripts/task-homes.json"), "utf8"));
-  const docs = config.homes.flatMap(home => [home.tasks, ...home.companions]);
+  const docs = config.homes.map(home => home.tasks).filter(Boolean);
   (async () => {
     const bad = [];
     for (const doc of docs) {
@@ -637,7 +602,7 @@ if node -e '
   HOOK_RE=$(sed -nE "s/^ *TASK_DOCS=.*grep -E '([^']+)'.*/\1/p" "$REPO_ROOT/.husky/pre-commit")
   DOCS=$(node -e '
     const config = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-    console.log(config.homes.flatMap(home => [home.tasks, ...home.companions]).join("\n"));
+    console.log(config.homes.map(home => home.tasks).filter(Boolean).join("\n"));
   ' "$REPO_ROOT/tools/scripts/task-homes.json")
   UNMATCHED=$(printf '%s\n' "$DOCS" | /usr/bin/grep -vE "${HOOK_RE:-^$}" || true)
   NEGATIVE=$(printf '%s\n' docs/TASKS.md apps/eco-admin/REQUIREMENTS.md | /usr/bin/grep -cE "${HOOK_RE:-^$}" || true)
@@ -650,32 +615,30 @@ else
   test_fail "a configured doc is not registered"
 fi
 
-# ─── 20. Exit codes ──────────────────────────────────────────────────────────
-print_test "Exit 2 for a missing token, bad arguments and a directory as --tasks-path"
+# ─── 19. Exit codes ──────────────────────────────────────────────────────────────
+print_test "Exit 2 for a missing token, bad arguments and an unreadable config"
 reset_docs
 CODES=""
 EXIT=0
-env -u CLICKUP_API_TOKEN node "$SYNC" --root "$TEST_DIR" --config "$TEST_DIR/task-homes.json" --all \
+env -u CLICKUP_API_TOKEN node "$SYNC" --root "$TEST_DIR" --config "$TEST_DIR/task-homes.json" \
   > /dev/null 2>&1 || EXIT=$?
-CODES="$CODES$EXIT "
-run_sync --all --home eco-store --offline
 CODES="$CODES$EXIT "
 run_sync --bogus --offline
 CODES="$CODES$EXIT "
-run_sync --home nowhere --offline
+run_sync --offline --ref
 CODES="$CODES$EXIT "
 run_sync --offline --clickup-fixture "$TEST_DIR/clickup.json"
 CODES="$CODES$EXIT "
-run_sync --offline --tasks-path "$TEST_DIR"
+run_sync --offline --config "$TEST_DIR/nowhere.json"
 CODES="$CODES$EXIT"
-if [ "$CODES" = "2 2 2 2 2 2" ]; then
+if [ "$CODES" = "2 2 2 2 2" ]; then
   test_pass
 else
-  test_fail "exit codes were '$CODES', want '2 2 2 2 2 2'"
+  test_fail "exit codes were '$CODES', want '2 2 2 2 2'"
 fi
 
-# ─── 21. Design row ──────────────────────────────────────────────────────────
-print_test "Design row naming ACAT-02 in prose does not merge with the open row"
+# ─── 20. Key column only ─────────────────────────────────────────────────────────
+print_test "A row defines the IDs that open its key cell, not those of its prose"
 reset_docs
 put apps/eco-admin/TASKS.md << 'EOF'
 ## AP-3
@@ -683,155 +646,72 @@ put apps/eco-admin/TASKS.md << 'EOF'
 | # | Task | MoSCoW | Est. | CU | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 3.1 | ACAT-01/02 catalogue list | MUST | 2d | `123kjkdp4c1` | — |
-| D.8 ✅ | ADES-08 design for ACAT-02 and ACAT-03 filters | SHOULD | 1d | `123kjkdp4d8` | — |
+| D.8 | ADES-08 design for ACAT-02 and ACAT-03 filters | SHOULD | 1d | `123kjkdp4d8` | — |
 EOF
-run_sync --all --offline --json
-if check 'subjects("eco-admin").length === 2' \
-  && check 'subj("eco-admin","ACAT-02").bucket === "open"' \
-  && check 'same(subj("eco-admin","ADES-08").taskIds, ["ADES-08"]) && subj("eco-admin","ADES-08").bucket === "closed"' \
-  && check 'cons("conflicting-duplicate").length === 0'; then
+run_sync --offline --json
+if check 'r.entries.length === 2' \
+  && check 'same(entry("ADES-08").taskIds, ["ADES-08"])' \
+  && check 'entries("ACAT-02").length === 1 && !ids().includes("ACAT-03")'; then
   test_pass
 else
-  test_fail "design row merged with the open row"
+  test_fail "prose IDs became tasks"
 fi
 
-# ─── 22. Deferred table ──────────────────────────────────────────────────────
-print_test "Deferred table: Module key with only a CU is a subject"
+# ─── 21. Module key ──────────────────────────────────────────────────────────────
+print_test "Module key column with only a ticket is an entry"
 reset_docs
 put apps/eco-admin/TASKS.md << 'EOF'
-## Deferred ⏸
+## Deferred
 
 | Module | Blocked on | CU |
 | --- | --- | --- |
 | AMKT promotions | eco-store MKT-01/02 schema, Q-11 | `123kjkdp4q0` |
 EOF
-run_sync --all --offline --json
-if check 'subjects("eco-admin").length === 1' \
-  && check 'same(subjects("eco-admin")[0].cuIds, ["123kjkdp4q0"]) && subjects("eco-admin")[0].taskIds.length === 0' \
-  && check 'subjects("eco-admin")[0].bucket === "open"'; then
+run_sync --offline --json
+if check 'r.entries.length === 1 && same(r.entries[0].cuIds, ["123kjkdp4q0"]) && r.entries[0].taskIds.length === 0' \
+  && check 'r.problems.length === 0'; then
   test_pass
 else
   test_fail "deferred row parsed wrong"
 fi
 
-# ─── 23. Q table ─────────────────────────────────────────────────────────────
-print_test "Open-questions table with excluded Q IDs yields no subjects"
-reset_docs
-put apps/eco-store/TASKS.md << 'EOF'
-## Open questions
-
-| ID | Question | Status |
-| --- | --- | --- |
-| Q-13 | Who pays shipping? | ❓ |
-| Q-15 | Tax rounding `86c8cjgj6` | ✅ |
-EOF
-run_sync --all --offline --json
-if check 'subjects("eco-store").length === 0' \
-  && check 'cons("unrecognized-family").length === 0' \
-  && check 'notice("cu-only-in-mentions").some(n => n.ids === "86c8cjgj6")'; then
-  test_pass
-else
-  test_fail "Q rows became subjects or warnings"
-fi
-
-# ─── 24. Research table ──────────────────────────────────────────────────────
-print_test "Table without a ClickUp column reads the ticket from Notes"
+# ─── 22. Ticket in Notes ─────────────────────────────────────────────────────────
+print_test "A table without a ClickUp column reads the ticket from any cell"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Research
 
-| ID | Description | Priority | Notes |
-| --- | --- | --- | --- |
-| MKT-research-01 | Competitor scan | Low | ClickUp `86c90qt5e` |
+| ID | Description | Notes |
+| --- | --- | --- |
+| MKT-research-01 | Competitor scan | ClickUp `86c90qt5e` |
 EOF
-run_sync --all --offline --json
-if check 'same(subj("eco-store","MKT-research-01").cuIds, ["86c90qt5e"])'; then
+run_sync --offline --json
+if check 'same(entry("MKT-research-01").cuIds, ["86c90qt5e"])'; then
   test_pass
 else
   test_fail "ticket in Notes not picked up"
 fi
 
-# ─── 25. Sub-table without a key column ──────────────────────────────────────
+# ─── 23. Sub-table without a key column ──────────────────────────────────────────
 print_test "Sub-table without a key column under an ID heading adds nothing"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
 ## Phase 6
 
-### PST-04 Draft cycles 📋
+### PST-04 Draft cycles `86c9pst04`
 
-| File | Purpose | Status |
-| --- | --- | --- |
-| on_cycle_draft.pb.js | Draft transitions, see VAL-01 | ✅ |
+| File | Purpose |
+| --- | --- |
+| on_cycle_draft.pb.js | Draft transitions, see VAL-01 |
 EOF
-run_sync --all --offline --json
-if check 'same(ids("eco-store"), ["PST-04"])' && check 'subj("eco-store","PST-04").bucket === "open"'; then
+run_sync --offline --json
+if check 'same(ids(), ["PST-04"])'; then
   test_pass
 else
-  test_fail "sub-table leaked subjects or status"
+  test_fail "sub-table defined tasks"
 fi
 
-# ─── 26. Status cells ────────────────────────────────────────────────────────
-print_test "Status cells with a dash note, parentheses and leading words"
-reset_docs
-put apps/eco-store/TASKS.md << 'EOF'
-## Phase 7
-
-| ID | Description | Priority | Status |
-| --- | --- | --- | --- |
-| VAL-01 | Validation | High | 🔄 — needs ✅ Q-13 |
-| VAL-02 | Fiscal profile | High | Done (was 🔄) |
-| VAL-03 | Addresses | High | Pending — Done soon |
-| VAL-04 | Emails | High | — |
-EOF
-run_sync --all --offline --json
-if check 'subj("eco-store","VAL-01").bucket === "open"' \
-  && check 'subj("eco-store","VAL-02").bucket === "closed"' \
-  && check 'subj("eco-store","VAL-03").bucket === "open"' \
-  && check 'subj("eco-store","VAL-04").bucket === "open" && subj("eco-store","VAL-04").source === "default"'; then
-  test_pass
-else
-  test_fail "status cell parsed wrong"
-fi
-
-# ─── 27. BACKLOG companion ───────────────────────────────────────────────────
-print_test "BACKLOG companion: no subjects, referrals still validated"
-reset_docs
-put apps/eco-store/TASKS.md << 'EOF'
-## Phase 2
-
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| BOT-02b | Text search | High | 📋 | `86c8cjggk` |
-EOF
-put apps/eco-store/BACKLOG.md << 'EOF'
-## Phase 2 — Search
-
-| # | Task | Priority | Est | Depends on | Notes |
-| --- | --- | --- | --- | --- | --- |
-| 2.1 | **BOT-02b** Text search input | MUST | 1.5d | — | CU `86c8cjggk` |
-| 2.2 | **BOT-07** Facets | MUST | 1d | — | CU `86c9bot07` |
-
-## Phase 12 — eco-admin needs
-
-→ **B-16** · `123kjkdp4b6` · Eco Shared (libs/eco/TASKS.md)
-EOF
-put libs/eco/TASKS.md << 'EOF'
-## Shared
-
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| B-16 | Hidden categories | High | 📋 | `123kjkdp4b6` |
-EOF
-run_sync --all --offline --json
-if check 'same(ids("eco-store"), ["BOT-02b"])' \
-  && check 'r.consistency.length === 0' \
-  && check 'notice("cu-only-in-mentions").some(n => n.ids === "86c9bot07")'; then
-  test_pass
-else
-  test_fail "companion doc handled wrong"
-fi
-
-# ─── 28. "PRD ID" key column ─────────────────────────────────────────────────
+# ─── 24. PRD ID key column ───────────────────────────────────────────────────────
 print_test "\"PRD ID\" key column wins over Task"
 reset_docs
 put apps/eco-store/TASKS.md << 'EOF'
@@ -839,71 +719,28 @@ put apps/eco-store/TASKS.md << 'EOF'
 
 | Task | PRD ID | Reason |
 | --- | --- | --- |
-| Loyalty programme | EST-03 | Out of scope until phase 9 |
+| Loyalty programme | EST-03 | Out of scope until phase 9 `86c9est03` |
 EOF
-run_sync --all --offline --json
-if check 'same(ids("eco-store"), ["EST-03"])'; then
+run_sync --offline --json
+if check 'same(ids(), ["EST-03"])'; then
   test_pass
 else
   test_fail "PRD ID column not used as key"
 fi
 
-# ─── 29. Task-key status ─────────────────────────────────────────────────────
-print_test "Task key column: an emoji after the first segment does not set the status"
-reset_docs
-put apps/eco-admin/TASKS.md << 'EOF'
-## Phase AP-1 — Requests
-
-| # | Task | MoSCoW | Est. | CU | Notes |
-| --- | --- | --- | --- | --- | --- |
-| 1.1 | AREQ-01 inbox — blocked until ✅ G-01 lands | MUST | 1 | `123kjkdp4a1` | |
-| 1.2 | AREQ-02 ✅ reply — sent | MUST | 1 | `123kjkdp4a2` | |
-EOF
-run_sync --all --offline --json
-if check 'subj("eco-admin", "AREQ-01").bucket === "open"' \
-  && check 'subj("eco-admin", "AREQ-02").bucket === "closed"'; then
-  test_pass
-else
-  test_fail "status read from Task prose"
-fi
-
-# ─── 30. ClickUp ID lengths ──────────────────────────────────────────────────
+# ─── 25. ClickUp ID lengths ──────────────────────────────────────────────────────
 print_test "Git SHAs that start like a ClickUp ID are not ClickUp IDs"
 reset_docs
 put apps/eco-admin/TASKS.md << 'EOF'
 ## Notes
 
-Fixed in `123d67c8ed10` and `86c8cjggk1`; the ticket is `86c8cjggk`.
+- **B-01** Fixed in `123d67c8ed10` and `86c8cjggk1`; the ticket is `86c8cjggk`.
 EOF
-run_sync --all --offline --json
-if check 'same(notice("cu-only-in-mentions").map(n => n.ids), ["86c8cjggk"])'; then
+run_sync --offline --json
+if check 'same(entry("B-01").cuIds, ["86c8cjggk"])'; then
   test_pass
 else
   test_fail "SHA-shaped token read as a ClickUp ID"
-fi
-
-# ─── 31. Referral to an ID list ──────────────────────────────────────────────
-print_test "A referral to B-02/03 needs a row for each ID"
-reset_docs
-put apps/eco-admin/TASKS.md << 'EOF'
-## Moved
-
-→ **B-02/03** · `123kjkdp4n0` · Eco Shared (libs/eco/TASKS.md)
-EOF
-put libs/eco/TASKS.md << 'EOF'
-## Shared
-
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| B-02 | Days | High | 📋 | `123kjkdp4n0` |
-EOF
-run_sync --all --offline --json
-if check 'cons("dangling-referral").length === 1' \
-  && check 'cons("dangling-referral")[0].detail.startsWith("no B-03 row")' \
-  && check "$EXIT === 1"; then
-  test_pass
-else
-  test_fail "half-matched referral accepted"
 fi
 
 ###############################################################################
@@ -924,7 +761,7 @@ has() {
   /usr/bin/grep -qF -- "$1" "$TEST_DIR/out.txt"
 }
 
-# ─── 32. A non-key cell is a mention, never a definition ────────────────────
+# ─── 26. A non-key cell is a mention, never a definition ────────────────────
 print_test "task.cjs: an ID only in a non-key cell exits 2 and shows the mention"
 reset_docs
 put apps/eco-admin/TASKS.md << 'EOF'
@@ -949,10 +786,10 @@ task_fixtures() {
 
 ## Privacy
 
-| ID | Description | Priority | Status | ClickUp |
-| --- | --- | --- | --- | --- |
-| PRV-08 | Cookie banner | High | 📋 | `86c1234ab` |
-| PRV-09 | Data export | Low | 📋 | `86c1234ac` |
+| ID | Description | MoSCoW | ClickUp |
+| --- | --- | --- | --- |
+| PRV-08 | Cookie banner | MUST | `86c1234ab` |
+| PRV-09 | Data export | COULD | `86c1234ac` |
 
 ### PRV-08 — Cookie banner
 
@@ -974,11 +811,8 @@ Export as JSON.
   - Seen on the cart page.
   - Blocks PRV-09.
 - **BUG-08** Unrelated
-EOF
-  put apps/eco-store/BACKLOG.md << 'EOF'
-## Later
 
-- PRV-08 follow-up: per-tenant texts.
+PRV-08 follow-up: per-tenant texts.
 EOF
   put apps/eco-admin/TASKS.md << 'EOF'
 ## AP-0 — Foundation
@@ -1003,7 +837,7 @@ EOF
   ' "$TEST_DIR/apps/eco-admin/TASKS.md"
 }
 
-# ─── 33. Heading block ───────────────────────────────────────────────────────
+# ─── 27. Heading block ───────────────────────────────────────────────────────
 print_test "task.cjs: a heading block keeps its sub-headings and stops at the next sibling"
 task_fixtures
 run_task prv-08 --home eco-store
@@ -1011,23 +845,23 @@ if [ "$EXIT" = 0 ] \
   && has "PRV-08 · apps/eco-store/TASKS.md:10-16 (heading, 7 lines)" \
   && has "Reject is as easy as accept." \
   && ! has "Export as JSON." \
-  && has "apps/eco-store/BACKLOG.md:3: - PRV-08 follow-up"; then
+  && has "apps/eco-store/TASKS.md:31: PRV-08 follow-up"; then
   test_pass
 else
   test_fail "exit $EXIT; output: $(head -c 600 "$TEST_DIR/out.txt" "$TEST_DIR/err.txt")"
 fi
 
-# ─── 34. Key-column row as a card ────────────────────────────────────────────
+# ─── 28. Key-column row as a card ────────────────────────────────────────────
 print_test "task.cjs: a key-column row prints as a column : value card"
 if has "PRV-08 · apps/eco-store/TASKS.md:7 (table, 1 line)" \
-  && /usr/bin/grep -qE '^Status +: 📋$' "$TEST_DIR/out.txt" \
+  && /usr/bin/grep -qE '^MoSCoW +: MUST$' "$TEST_DIR/out.txt" \
   && /usr/bin/grep -qE '^ClickUp +: `86c1234ab`$' "$TEST_DIR/out.txt"; then
   test_pass
 else
   test_fail "no card; output: $(head -c 600 "$TEST_DIR/out.txt")"
 fi
 
-# ─── 35. ClickUp ID lookup ───────────────────────────────────────────────────
+# ─── 29. ClickUp ID lookup ───────────────────────────────────────────────────
 print_test "task.cjs: a ClickUp ID finds its row"
 task_fixtures
 run_task 123kjkdp4kw
@@ -1038,7 +872,7 @@ else
   test_fail "exit $EXIT; output: $(head -c 600 "$TEST_DIR/out.txt" "$TEST_DIR/err.txt")"
 fi
 
-# ─── 36. Row label needs --home ──────────────────────────────────────────────
+# ─── 30. Row label needs --home ──────────────────────────────────────────────
 print_test "task.cjs: a row label needs --home and then finds the row"
 task_fixtures
 run_task 0.7
@@ -1050,7 +884,7 @@ else
   test_fail "exit without --home $FIRST, with $EXIT; output: $(head -c 400 "$TEST_DIR/out.txt")"
 fi
 
-# ─── 37. Long cells clip unless --full ───────────────────────────────────────
+# ─── 31. Long cells clip unless --full ───────────────────────────────────────
 print_test "task.cjs: a long cell is clipped with a --full hint, and --full prints it whole"
 task_fixtures
 run_task 123kjkdp4kx
@@ -1063,7 +897,7 @@ else
   test_fail "clip not applied or --full ignored; output: $(head -c 300 "$TEST_DIR/out.txt")"
 fi
 
-# ─── 38. Specs hold definitions ──────────────────────────────────────────────
+# ─── 32. Specs hold definitions ──────────────────────────────────────────────
 print_test "task.cjs: a key-column row in REQUIREMENTS is a definition; a Notes cell is a mention"
 task_fixtures
 run_task AREF-04
@@ -1075,7 +909,7 @@ else
   test_fail "exit $EXIT; output: $(head -c 600 "$TEST_DIR/out.txt" "$TEST_DIR/err.txt")"
 fi
 
-# ─── 39. Bullet definition ───────────────────────────────────────────────────
+# ─── 33. Bullet definition ───────────────────────────────────────────────────
 print_test "task.cjs: a bullet definition runs over its indented children only"
 task_fixtures
 run_task BUG-07
@@ -1086,7 +920,7 @@ else
   test_fail "exit $EXIT; output: $(head -c 600 "$TEST_DIR/out.txt" "$TEST_DIR/err.txt")"
 fi
 
-# ─── 40. Unknown ID ──────────────────────────────────────────────────────────
+# ─── 34. Unknown ID ──────────────────────────────────────────────────────────
 print_test "task.cjs: an unknown ID exits 2 and suggests similar IDs"
 task_fixtures
 run_task PRV-80
@@ -1096,7 +930,7 @@ else
   test_fail "exit $EXIT; output: $(head -c 400 "$TEST_DIR/out.txt" "$TEST_DIR/err.txt")"
 fi
 
-# ─── 41. Missing docs are named ──────────────────────────────────────────────
+# ─── 35. Missing docs are named ──────────────────────────────────────────────
 print_test "task.cjs: docs that do not exist are listed as skipped"
 task_fixtures
 run_task META-99 --home plastikspace
@@ -1106,7 +940,7 @@ else
   test_fail "exit $EXIT; output: $(head -c 400 "$TEST_DIR/out.txt" "$TEST_DIR/err.txt")"
 fi
 
-# ─── 42. Usage errors ────────────────────────────────────────────────────────
+# ─── 36. Usage errors ────────────────────────────────────────────────────────
 print_test "task.cjs: unknown options, unknown homes and missing IDs exit 1"
 task_fixtures
 CODES=""
@@ -1120,7 +954,7 @@ else
 fi
 
 ###############################################################################
-# check-task-docs.cjs — table and version lint (yarn tasks:check)
+# check-task-docs.cjs — table and state lint (yarn tasks:check)
 ###############################################################################
 
 CHECK_DOCS="$REPO_ROOT/tools/scripts/check-task-docs.cjs"
@@ -1132,47 +966,43 @@ run_check() {
     > "$TEST_DIR/out.txt" 2> "$TEST_DIR/err.txt" || EXIT=$?
 }
 
-# A clean eco-store home: TASKS and BACKLOG on the same version, one table.
+# A clean eco-store home: two tables, a fence and prose with a mark in it.
 check_fixtures() {
   reset_docs
   put apps/eco-store/TASKS.md << 'EOF'
 # Tasks
 
-**Document version:** 0.54 · **Last updated:** 2026-11-07
+The mark of a wrong state was ✅, long ago.
 
-| ID | Description | Status |
+| ID | Description | ClickUp |
 | --- | --- | --- |
-| PRV-08 | Pipe in code `a \| b` | ✅ |
-| PRV-09 | Second row | 🔄 |
+| PRV-08 | Pipe in code `a \| b` | `86c1234ab` |
+| PRV-09 | Second row | `86c1234ac` |
 
-| ID | Other table | Status |
+| ID | Other table | ClickUp |
 | --- | --- | --- |
-| BOT-01 | Its own header | ⬜ |
+| BOT-01 | Its own header | `86c1234ad` |
 
 ```text
 | a fence |
 
 | is never a table |
+✅ nor a state
 ```
-EOF
-  put apps/eco-store/BACKLOG.md << 'EOF'
-# Backlog
-
-**Document version:** 0.54 · **Last updated:** 2026-11-07
 EOF
 }
 
-# ─── 43. Clean docs pass ─────────────────────────────────────────────────────
+# ─── 37. Clean docs pass ─────────────────────────────────────────────────────
 print_test "check-task-docs: clean docs, a second table and a fence exit 0"
 check_fixtures
 run_check
-if [ "$EXIT" = 0 ] && has "task doc(s) clean" && has "libs/eco/TASKS.md: not found, skipped"; then
+if [ "$EXIT" = 0 ] && has "task doc(s) clean" && has "apps/eco-admin/TASKS.md: not found, skipped"; then
   test_pass
 else
   test_fail "exit $EXIT; $(cat "$TEST_DIR/out.txt" "$TEST_DIR/err.txt" | head -c 400)"
 fi
 
-# ─── 44. Unescaped pipe ──────────────────────────────────────────────────────
+# ─── 38. Unescaped pipe ──────────────────────────────────────────────────────
 print_test "check-task-docs: an unescaped | in a cell exits 1 (MD056)"
 check_fixtures
 sed -i.bak 's/`a \\| b`/`a | b`/' "$TEST_DIR/apps/eco-store/TASKS.md"
@@ -1183,7 +1013,7 @@ else
   test_fail "exit $EXIT; $(head -c 400 "$TEST_DIR/out.txt")"
 fi
 
-# ─── 45. Blank line between rows ─────────────────────────────────────────────
+# ─── 39. Blank line between rows ─────────────────────────────────────────────
 print_test "check-task-docs: a blank line between two rows exits 1 (blank-row)"
 check_fixtures
 awk '/^\| PRV-09/ { print "" } { print }' "$TEST_DIR/apps/eco-store/TASKS.md" > "$TEST_DIR/split.md"
@@ -1195,25 +1025,48 @@ else
   test_fail "exit $EXIT; $(head -c 400 "$TEST_DIR/out.txt")"
 fi
 
-# ─── 46. Version mismatch ────────────────────────────────────────────────────
-print_test "check-task-docs: BACKLOG on another version than TASKS exits 1"
+# ─── 40. Workflow state ──────────────────────────────────────────────────────
+print_test "check-task-docs: marks, state sections, columns and versions exit 1 (state)"
 check_fixtures
-sed -i.bak 's/0\.54/0.55/' "$TEST_DIR/apps/eco-store/BACKLOG.md"
+cat >> "$TEST_DIR/apps/eco-store/TASKS.md" << 'EOF'
+
+**Document version:** 0.54
+
+## 🎯 Current focus
+
+| ID | Status | Priority |
+| --- | --- | --- |
+| BOT-02 | ✅ Done | High |
+
+### ⏸️ BOT-03
+
+- **🔄 BOT-04** half done
+EOF
 run_check
-if [ "$EXIT" = 1 ] && has "apps/eco-store/BACKLOG.md:3  version-mismatch  Document version 0.55, but apps/eco-store/TASKS.md says 0.54"; then
+if [ "$EXIT" = 1 ] \
+  && has "apps/eco-store/TASKS.md:21  state  document version" \
+  && has "apps/eco-store/TASKS.md:23  state  section" \
+  && has "apps/eco-store/TASKS.md:25  state  status or priority column" \
+  && has "apps/eco-store/TASKS.md:27  state  status mark ✅" \
+  && has "apps/eco-store/TASKS.md:29  state  status mark ⏸" \
+  && has "apps/eco-store/TASKS.md:31  state  status mark 🔄" \
+  && has "✗ 6 error(s)"; then
   test_pass
 else
-  test_fail "exit $EXIT; $(head -c 400 "$TEST_DIR/out.txt")"
+  test_fail "exit $EXIT; $(head -c 800 "$TEST_DIR/out.txt")"
 fi
 
-# ─── 47. Specs keep their own version ────────────────────────────────────────
-print_test "check-task-docs: a spec on another version than its TASKS passes"
+# ─── 41. Specs keep their changelog ──────────────────────────────────────────
+print_test "check-task-docs: a spec may declare a version, a changelog and a status"
 check_fixtures
-put apps/eco-admin/TASKS.md << 'EOF'
-**Document version:** 0.1.148 · 2026-11-11
-EOF
 put apps/eco-admin/REQUIREMENTS.md << 'EOF'
 **Document version:** 0.4.49 · 2026-11-11
+
+## Changelog
+
+| Version | Status |
+| --- | --- |
+| 0.4.49 | ✅ |
 EOF
 run_check
 if [ "$EXIT" = 0 ]; then
@@ -1222,7 +1075,7 @@ else
   test_fail "exit $EXIT; $(head -c 400 "$TEST_DIR/out.txt")"
 fi
 
-# ─── 48. Usage errors ────────────────────────────────────────────────────────
+# ─── 42. Usage errors ────────────────────────────────────────────────────────
 print_test "check-task-docs: unknown options and an unreadable config exit 2"
 check_fixtures
 CODES=""

@@ -22,20 +22,20 @@ It complements the root `CLAUDE.md` and does not repeat it: read that one first.
 When working here, these are authoritative — consult them before assuming:
 
 - **PRD v1.8**, the master for functional requirements: `/Volumes/Feina/Projects-modeling/eco/eco-store/ecostoreprdv1_8ca.pdf` (outside the repo, binary, slow-changing)
-- **TASKS** (`apps/eco-store/TASKS.md`): live backlog with verified status per PRD ID
-- **BACKLOG** (`apps/eco-store/BACKLOG.md`): phased, dependency-aware sprint plan with time estimates
+- **ClickUp**, for the work itself: which tasks exist, their status, priority, order and blocks (list «Eco Store» `901521018763`, «Eco Shared» `1200240000011187`). No doc repeats any of it (META-06)
+- **TASKS** (`apps/eco-store/TASKS.md`): what each task specifies or found, per PRD ID, with its ClickUp ID
 - **PocketBase** (`apps/eco-store/POCKETBASE.md`): schema, hooks, cron, scripts
 - **Email and SMTP** (`apps/eco-store/MAILTRAP.md`): transactional email and the Mailtrap SMTP setup (dev, staging)
 - **Loading strategies** (`apps/eco-store/LOADING_STRATEGIES.md`) and **SSR** (`apps/eco-store/SSR.md`)
 - **Accessibility statement**: the published one (Feb 22, 2025) claims full WCAG 2.1 AA conformance, which the META-39 audit disproves. A draft of 2026-11-24, partially conformant with WCAG 2.2 AA, waits for the owner to publish it (kept outside the repo); its known limitations follow the open A11Y tasks
 
-Read one task with `yarn task <ID>` (`tools/scripts/task.cjs`: task ID, ClickUp ID, or a row label with `--home`), never the whole TASKS.md or BACKLOG.md. It prints the definition plus every other line that names the ID, so a status that differs between places shows up. Exit 2 means no definition was found.
+Read one task with `yarn task <ID>` (`tools/scripts/task.cjs`: task ID, ClickUp ID, or a row label with `--home`), never the whole TASKS.md. It prints the definition plus every other line that names the ID. Exit 2 means no definition was found. The status is in the ClickUp ticket.
 
-After editing a task doc, run `yarn tasks:check`; the pre-commit runs it when a TASKS, BACKLOG or REQUIREMENTS doc changes, and CI on every push. Escape `|` in a cell as `\|`, even inside backticks, and keep TASKS.md and BACKLOG.md on the same `Document version`.
+After editing a task doc, run `yarn tasks:check`; the pre-commit runs it when a TASKS or REQUIREMENTS doc changes, and CI on every push. It fails on a task or requirement without a ticket and on any state in a TASKS doc (status marks, a status or priority column, «Current focus», a changelog). Escape `|` in a cell as `\|`, even inside backticks.
 
 ### Referencing task identifiers (MANDATORY)
 
-Every change in `apps/eco-store/` or `libs/eco-store/*` must reference its **PRD/TASKS ID** (`INI-01`, `BOT-05`, `TRL-03`, `BUG-NNN`, `META-NN`, `OPS-NN`, `TECH-NN`, `SEO-NN`, `MKT-research-NN`, etc.) — they map 1:1 to PRD sections and to entries in `apps/eco-store/TASKS.md` (see source-of-truth table above).
+Every change in `apps/eco-store/` or `libs/eco-store/*` must reference its **PRD/TASKS ID** (`INI-01`, `BOT-05`, `TRL-03`, `BUG-NNN`, `META-NN`, `OPS-NN`, `TECH-NN`, `SEO-NN`, `MKT-research-NN`, etc.) — they open the names of the ClickUp tickets, and the entries of `apps/eco-store/TASKS.md` carry them.
 
 This is **in addition to** the ClickUp `#<task>` ID the `commitizen-git-flow` skill extracts from the branch name. Both must appear where applicable:
 
@@ -46,20 +46,20 @@ This is **in addition to** the ClickUp `#<task>` ID the `commitizen-git-flow` sk
 - **CHANGELOG.md** — include the PRD ID in the bullet, before or alongside the ClickUp link, e.g. `Added dynamic add-to-cart button (BOT-04, [#86c9uq646](…))`.
 - **PR titles & descriptions** — same rule.
 
-If you can't find a matching ID in TASKS.md, **stop and ask** rather than inventing one. New cross-cutting work without a PRD section should be filed under the appropriate non-PRD family (`BUG-`, `META-`, `OPS-`, `TECH-`, `SEO-`, `MKT-research-`) — propose the ID before committing.
+If you can't find a matching ID in ClickUp or TASKS.md, **stop and ask** rather than inventing one. New cross-cutting work without a PRD section should be filed under the appropriate non-PRD family (`BUG-`, `META-`, `OPS-`, `TECH-`, `SEO-`, `MKT-research-`) — propose the ID before committing.
 
-### Adding new tasks to `TASKS.md` / `BACKLOG.md` (MANDATORY)
+### Adding new tasks (MANDATORY)
 
-When you add a brand-new task entry to `apps/eco-store/TASKS.md` or `apps/eco-store/BACKLOG.md`, you **must also create the corresponding ClickUp ticket** via the ClickUp MCP in the same change. The TASKS.md row should then carry the new ClickUp ID. Don't leave entries with `—` or `_pending_` in the ClickUp column: that is how drift starts.
+A task starts as a ClickUp ticket, created via the ClickUp MCP. It gets a row in `apps/eco-store/TASKS.md` only when there is something to specify, and the row carries the ticket's ID: never `—` or `_pending_`. A new ID takes the next free number of its family among the ticket names and the docs.
 
-Before creating the ClickUp task: inspect a same-family analog already in the board (e.g. another `BOT-` or `OPS-` task) to pick the right list, tags, and assignee defaults. The ClickUp ID is the bridge for status sync.
+Before creating the ClickUp task: inspect a same-family analog already in the board (e.g. another `BOT-` or `OPS-` task) to pick the right list, tags, and assignee defaults. Blocks are ClickUp dependencies, never text in a row.
 
-### Committing changes to `TASKS.md` / `BACKLOG.md` only
+### Committing changes to `TASKS.md` only
 
-They are planning docs, not release artifacts:
+It is a planning doc, not a release artifact:
 
-- They go in their own commit, never with code (the pre-commit rejects the mix). The code commit carries the CHANGELOG bullet, which describes the work with its PRD and ClickUp IDs; the task-doc commit gets none.
-- A grooming pass with no code (audits, ID corrections, version bumps, queued tasks) is a `docs(eco-store):` commit in the next feature branch, or in a META-08 docs PR.
+- It goes in its own commit, never with code (the pre-commit rejects the mix). The code commit carries the CHANGELOG bullet, which describes the work with its PRD and ClickUp IDs; the task-doc commit gets none.
+- A grooming pass with no code (audits, ID corrections) is a `docs(eco-store):` commit in the next feature branch, or in a META-08 docs PR.
 - Deleting an obsolete document (META-01) or a similar one-off cleanup is a deliverable: it gets a CHANGELOG bullet and a PR.
 
 ---
@@ -289,4 +289,4 @@ All in `localStorage`:
 
 ## When you're stuck
 
-Read the PRD section and the task (`yarn task <ID>`), then BACKLOG for its phase and dependencies; look at a sibling feature in the same domain (`profile/addresses` for `profile/basic`), the cart store for Signal Store patterns, and `POCKETBASE.md` for backend work. Then ask Carlos.
+Read the PRD section and the task (`yarn task <ID>`), then its ClickUp ticket for status, priority and dependencies; look at a sibling feature in the same domain (`profile/addresses` for `profile/basic`), the cart store for Signal Store patterns, and `POCKETBASE.md` for backend work. Then ask Carlos.

@@ -240,7 +240,7 @@ PocketBase logs (`pb_data` logs, or the Admin UI **Logs** view) record send atte
 Production will use the **same Email Sending product as staging** (verified `plastikaweb.com`),
 just configured in the production PocketBase instance with its own credentials, real `meta.appURL`, and `no-reply@plastikaweb.com` sender.
 The main differences to plan for: the free tier's **4,000 emails/month** and **3-day log retention** may be too small at production volume (upgrade the Sending plan if so),
-and a dedicated IP / stricter DMARC may be warranted. Update this section (and the TASKS/BACKLOG entry that introduces prod email) when production goes live.
+and a dedicated IP / stricter DMARC may be warranted. Update this section (and the TASKS entry that introduces prod email) when production goes live.
 
 ---
 

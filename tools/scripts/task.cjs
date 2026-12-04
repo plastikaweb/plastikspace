@@ -6,9 +6,10 @@
  * Read-only. A definition is a level 2–4 heading that opens with the ID (the
  * block runs to the next heading of the same or higher level), a "- **ID**"
  * bullet (with its indented children) or a table row with the ID in its key
- * column. Companion docs never define. Every other line that names the task
- * is a mention. Docs come from tools/scripts/task-homes.json: each home's
- * tasks doc, its companions and its specs. Missing docs are skipped and named.
+ * column. Every other line that names the task is a mention. Docs come from
+ * tools/scripts/task-homes.json: each home's tasks doc, if it has one, and its
+ * specs. Missing docs are skipped and named. The docs hold no state: status,
+ * priority and blocks are in the ClickUp ticket.
  *
  * Usage:
  *   node tools/scripts/task.cjs AREF-04
@@ -29,6 +30,7 @@ const {
   splitRow,
   readDoc,
   loadConfig,
+  listDocs,
 } = require('./sync-eco-store-tasks.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -99,18 +101,10 @@ function collectDocs(config, args) {
   if (!homes.length) throw new UsageError(`unknown home ${args.home}`);
   const docs = [];
   const missing = [];
-  const seen = new Set();
-  const push = (home, rel, role) => {
-    if (seen.has(rel)) return;
-    seen.add(rel);
-    const text = readDoc(args.root, args.ref, rel);
-    if (text === null) missing.push(rel);
-    else docs.push({ home: home.key, rel, role, text, lines: text.split(/\r?\n/) });
-  };
-  for (const home of homes) {
-    push(home, home.tasks, 'tasks');
-    (home.companions ?? []).forEach(rel => push(home, rel, 'companion'));
-    (home.specs ?? []).forEach(rel => push(home, rel, 'spec'));
+  for (const doc of listDocs({ homes })) {
+    const text = readDoc(args.root, args.ref, doc.rel);
+    if (text === null) missing.push(doc.rel);
+    else docs.push({ ...doc, text, lines: text.split(/\r?\n/) });
   }
 
   return { docs, missing };
@@ -168,7 +162,6 @@ function tableHeader(lines, line) {
 function findDefinitions(docs, target, grammar, config) {
   const definitions = [];
   for (const doc of docs) {
-    if (doc.role === 'companion') continue;
     const parsed = parseTasksText(doc.text, {
       grammar,
       home: doc.home,

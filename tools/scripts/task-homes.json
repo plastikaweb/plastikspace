@@ -1,34 +1,29 @@
 {
-  "$comment": "Task homes: each pairs one ClickUp list with one TASKS doc (companions may only hold referrals). Read by tools/scripts/sync-eco-store-tasks.cjs and tools/scripts/task.cjs (specs: read-only by task.cjs, never synced). A new tasks or companion doc here also needs .prettierrc, .markdownlint-cli2.yaml and the TASK_DOCS regex in .husky/pre-commit; tools/scripts/test-sync-tasks.sh checks all three.",
+  "$comment": "Task homes: each pairs one ClickUp list with the docs that specify its tasks (a TASKS doc, which a home may lack, and specs). Workflow state lives only in ClickUp (META-06). Read by tools/scripts/sync-eco-store-tasks.cjs, check-task-docs.cjs, task.cjs and check-commit-refs.cjs. A new tasks doc here also needs .prettierrc, .markdownlint-cli2.yaml and the TASK_DOCS regex in .husky/pre-commit; tools/scripts/test-sync-tasks.sh checks all three.",
   "homes": [
     {
       "key": "eco-store",
       "name": "Eco Store",
       "listId": "901521018763",
-      "tasks": "apps/eco-store/TASKS.md",
-      "companions": ["apps/eco-store/BACKLOG.md"]
+      "tasks": "apps/eco-store/TASKS.md"
     },
     {
       "key": "eco-admin",
       "name": "Eco Admin",
       "listId": "901521507572",
       "tasks": "apps/eco-admin/TASKS.md",
-      "companions": [],
       "specs": ["apps/eco-admin/REQUIREMENTS.md"]
     },
     {
       "key": "eco-shared",
       "name": "Eco Shared",
-      "listId": "1200240000011187",
-      "tasks": "libs/eco/TASKS.md",
-      "companions": []
+      "listId": "1200240000011187"
     },
     {
       "key": "plastikspace",
       "name": "Plastikspace",
       "listId": "1200240000011497",
-      "tasks": "TASKS.md",
-      "companions": []
+      "tasks": "TASKS.md"
     }
   ],
   "idFamilies": [

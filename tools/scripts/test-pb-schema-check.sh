@@ -71,7 +71,7 @@ s = clone(); s[0].fields.push({ id: "f_slash", name: "x\\|y", type: "text" }, { 
 
 printf '%s\n' apps/eco-store/pocketbase/pb_schema.json libs/eco-store/profile/basic/src/index.ts > "$WORK/changed-eco.txt"
 printf '%s\n' apps/eco-store/pocketbase/pb_schema.json .husky/pre-commit > "$WORK/changed-schema-only.txt"
-printf '%s\n' apps/eco-store/pocketbase/pb_schema.json apps/eco-store/CLAUDE.md libs/eco/TASKS.md .husky/pre-commit > "$WORK/changed-docs.txt"
+printf '%s\n' apps/eco-store/pocketbase/pb_schema.json apps/eco-store/CLAUDE.md TASKS.md .husky/pre-commit > "$WORK/changed-docs.txt"
 
 # expect <name> <expected exit> <grep pattern or ""> -- <args...>
 expect() {

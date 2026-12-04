@@ -4,107 +4,69 @@
 >
 > - Home `plastikspace` in `tools/scripts/task-homes.json`; ClickUp list `1200240000011497`.
 > - Read one task with `yarn task <ID>`; check the docs with `yarn tasks:check`.
-> - The ClickUp ticket holds the full scope of each task. This file holds the row, the status and the order.
-
-**Document version:** 1.25 · **Last updated:** 2026-11-27
+> - ClickUp alone says which tasks exist, their status, priority, order and blocks. This file holds what each task specifies or found, with its ClickUp ID.
 
 ---
 
 ## How to use this document
 
-- One row per task. The status symbol goes in the ID cell; the ClickUp ID goes in its own column.
-- Phase 3 of META-06 adds the rows that move here from the eco docs (29 in `tmp/meta07/disposition.md`). Until then, this file holds only the META family.
+- One row per task, with its ClickUp ID. No state: no status mark, no list of what is next, no version history (`yarn tasks:check` fails on them).
 - Escape `|` inside cells as `\|`, even inside backticks, and never leave a blank line between table rows.
-
-### Status legend
-
-| Symbol | Meaning                                        |
-| ------ | ---------------------------------------------- |
-| ✅     | Done — implemented and merged                  |
-| 🔄     | In progress — actively being worked            |
-| 📋     | Ready — spec'd, unblocked, can be picked up    |
-| 🧪     | Discovery — needs spec/UX/decision before code |
-| ⛔     | Blocked — waiting on dependency or decision    |
-
----
 
 ## Tasks
 
 ### Meta / tooling
 
-| ID | Description | Priority | ClickUp |
-| --- | --- | --- | --- |
-| **META-06** 🔄 | Task homes: one ClickUp list and one TASKS doc row per task | Low | `123kjkdpqjq` |
-| **META-07** ✅ | Generalize the TASKS doc ↔ ClickUp sync across the four task homes | Low | `123kjkdpqjp` |
-| **META-08** 📋 | Standing ticket for task-doc maintenance PRs | Low | `123kjkdpqjr` |
-| **META-09** ✅ | Claude Code context and guards: trim CLAUDE.md, PreToolUse guards, skill overrides | Low | `123kjkdqcgt` |
-| **META-10** ✅ | `task.cjs`: single-task reader for the eco task docs | Low | `123kjkdqcmy` |
-| **META-11** ✅ | `tasks:check`: lint and consistency gate for the task docs | Low | `123kjkdqcqu` |
-| **META-12** ✅ | Fast git hooks: lint-staged in pre-commit, no duplicate lint in pre-push | Normal | `123kjkdqv31` |
-| **META-13** ✅ | ESLint: keep the type-aware rules out of the hooks | Normal | `123kjkdqv32` |
-| **META-14** ✅ | Claude Code Stop hook: feedback loop before the agent says "done" | Low | `123kjkdqv33` |
-| **META-15** ✅ | `check-eco-conventions.cjs`: template and style rules for eco | Low | `123kjkdqv34` |
-| **META-16** ✅ | `check-nx-tags`: every lib carries a `scope:*` and a `type:*` tag | Low | `123kjkdqv35` |
-| **META-17** ✅ | ESLint: Angular rules that `.claude/CLAUDE.md` asks for in prose become errors | Low | `123kjkdqv36` |
-| **META-18** ✅ | `lint-delta`: ESLint warnings may not grow on touched files | Low | `123kjkdqv37` |
-| **META-19** ✅ | eco-lib Nx generator: the shortest path is the correct one | Low | `123kjkdqv38` |
-| **META-20** ✅ | Feature map for the eco apps + skill to open the app signed in | Low | `123kjkdqv3a` |
-| **META-21** ✅ | Prune Claude memory: workarounds become fixes, stale entries go | Low | `123kjkdqv3b` |
-| **META-22** ✅ | Skill evals: measure that the daily skills are actually followed | Low | `123kjkdqv3d` |
-| **META-23** ✅ | `task-audit` skill: pre-PR review of feature-sized branches | Low | `123kjkdqv3e` |
-| **META-24** ✅ | Portable setup playbook: config, security and automation, first applied to NewWebSite | Low | `123kjkdqv3f` |
-| **META-25** ✅ | ESLint 10 with flat config, on the current Nx 22.7 | Normal | `123kjkdqv9f` |
-| **META-26** ✅ | Nx 22.7 → 23 → 24.0.x with `nx migrate`, plus the legacy `nx.json` cleanup | Normal | `123kjkdqv9g` |
-| **META-27** ✅ | Remove Verdaccio: the root `local-registry` target, its config and the dependency | Low | `123kjkdqwqp` |
-| **META-28** ✅ | Root the Vite cache and coverage paths of the three eco-store orders feature libs | Normal | `123kjkdqwrm` |
-| **META-29** ✅ | ESLint: make the private-fields rule fire (`ClassProperty` → `PropertyDefinition`) | Low | `123kjkdqzv8` |
-| **META-30** ✅ | Delete the 18 dead `jest.config.cts` files | Low | `123kjkdqzv9` |
-| **META-31** ✅ | `documentation/code-style.md`: match the ESLint rule list to `eslint.config.mjs` | Low | `123kjkdqzvb` |
-| **META-32** ✅ | `guard.sh`: commit message limits, temp paths, piped git and quoted PocketBase words checked before they bite | Low | `123kjkdr15p` |
-| **META-33** ✅ | Claude Code settings: the Nx env for worktrees and a sandbox exclusion list | Low | `123kjkdr15q` |
-| **META-34** ✅ | Worktree bootstrap and per-worktree hooks | Low | `123kjkdr15t` |
-| **META-35** ✅ | Long runs survive: SSH keepalive, no idle sleep, no forwarded `--cache` in pre-push | Low | `123kjkdr15u` |
-| **META-36** ✅ | `eco-admin:watch-scss`: the dev server picks up changed SCSS partials | Low | `123kjkdr15v` |
-| **META-37** ✅ | `eco-store:pb:sync` refuses to run without `POCKETBASE_ENV` | Normal | `123kjkdr15w` |
-| **META-38** ✅ | Trim root and eco-store `CLAUDE.md`: reference detail moves to the docs it belongs to | Low | `123kjkdr15x` |
-| **META-39** ✅ | WCAG 2.2 AA in practice: Pa11y checks `target-size`, audit of the new criteria, a new eco-store statement | Normal | `123kjkdr177` |
-| **META-40** ✅ | Per-screen a11y suite in Playwright with axe (WCAG 2.2), replacing Pa11y in eco-store and eco-admin | Low | `123kjkdr20r` |
-| **META-41** ✅ | `plastikaweb:a11y` points to a `.pa11yci.json` that does not exist | Low | `123kjkdr4vz` |
-
-### Order and dependencies
-
-| Step | Tasks | Why this order |
+| ID | Description | ClickUp |
 | --- | --- | --- |
-| 1 | META-12 | Every other check runs inside the hooks; they must be fast first |
-| 2 | META-25, then META-26 | ESLint 8 and every 9.x are out of support, and Nx 23.1 drops ESLint 8; the ESLint rules and the lint split build on the final config |
-| 3 | META-13 | Splits the lint on the final ESLint config and the inferred Nx lint tasks, and measures from there |
-| 4 | META-14 | The feedback loop needs the fast lint of META-13 |
-| 5 | META-15, META-16, META-17, META-18, META-19 | Rules move from prose to scripts, ESLint and a generator |
-| 6 | META-20 | Lets an agent reproduce a reported bug on its own |
-| 7 | META-21, META-38, then META-22 | Prune the instructions before measuring them; META-38 is the `CLAUDE.md` half of the pruning |
-| 8 | META-23 | Needs META-15, META-16 and META-18 |
-| 9 | META-24 | Packages what steps 1-8 proved |
-| Any | META-27 | No blocker, and it blocks none of the others |
-| First | META-28 | The test job of every CI run that tests all projects can fail without it, #1570's twice |
-| Any | META-32, META-33, META-34, META-35, META-36, META-37 | No blocker: each turns a workaround Claude keeps in memory into a fix, and its memory entries go once it merges. META-35's SSH setting can live in META-34's setup script |
-| Any | META-39 | No blocker. Measure the new Pa11y config before it reaches the eco-store pre-push, the only a11y gate |
-| After META-39 | META-40 | Its assertions encode what META-39's manual audit finds checkable; its prototype measures before Pa11y goes |
-| Any | META-41 | No blocker: META-40 found it, and no hook or CI job runs the script |
-| Any | META-29, META-30, META-31 | No blocker: three cleanups META-13 found. META-29 and META-31 both edit `documentation/code-style.md` |
+| **META-06** | Task state in ClickUp, specifications in the repo | `123kjkdpqjq` |
+| **META-07** | Generalize the TASKS doc ↔ ClickUp sync across the four task homes | `123kjkdpqjp` |
+| **META-08** | Standing ticket for task-doc maintenance PRs | `123kjkdpqjr` |
+| **META-09** | Claude Code context and guards: trim CLAUDE.md, PreToolUse guards, skill overrides | `123kjkdqcgt` |
+| **META-10** | `task.cjs`: single-task reader for the eco task docs | `123kjkdqcmy` |
+| **META-11** | `tasks:check`: lint and consistency gate for the task docs | `123kjkdqcqu` |
+| **META-12** | Fast git hooks: lint-staged in pre-commit, no duplicate lint in pre-push | `123kjkdqv31` |
+| **META-13** | ESLint: keep the type-aware rules out of the hooks | `123kjkdqv32` |
+| **META-14** | Claude Code Stop hook: feedback loop before the agent says "done" | `123kjkdqv33` |
+| **META-15** | `check-eco-conventions.cjs`: template and style rules for eco | `123kjkdqv34` |
+| **META-16** | `check-nx-tags`: every lib carries a `scope:*` and a `type:*` tag | `123kjkdqv35` |
+| **META-17** | ESLint: Angular rules that `.claude/CLAUDE.md` asks for in prose become errors | `123kjkdqv36` |
+| **META-18** | `lint-delta`: ESLint warnings may not grow on touched files | `123kjkdqv37` |
+| **META-19** | eco-lib Nx generator: the shortest path is the correct one | `123kjkdqv38` |
+| **META-20** | Feature map for the eco apps + skill to open the app signed in | `123kjkdqv3a` |
+| **META-21** | Prune Claude memory: workarounds become fixes, stale entries go | `123kjkdqv3b` |
+| **META-22** | Skill evals: measure that the daily skills are actually followed | `123kjkdqv3d` |
+| **META-23** | `task-audit` skill: pre-PR review of feature-sized branches | `123kjkdqv3e` |
+| **META-24** | Portable setup playbook: config, security and automation, first applied to NewWebSite | `123kjkdqv3f` |
+| **META-25** | ESLint 10 with flat config, on the current Nx 22.7 | `123kjkdqv9f` |
+| **META-26** | Nx 22.7 → 23 → 24.0.x with `nx migrate`, plus the legacy `nx.json` cleanup | `123kjkdqv9g` |
+| **META-27** | Remove Verdaccio: the root `local-registry` target, its config and the dependency | `123kjkdqwqp` |
+| **META-28** | Root the Vite cache and coverage paths of the three eco-store orders feature libs | `123kjkdqwrm` |
+| **META-29** | ESLint: make the private-fields rule fire (`ClassProperty` → `PropertyDefinition`) | `123kjkdqzv8` |
+| **META-30** | Delete the 18 dead `jest.config.cts` files | `123kjkdqzv9` |
+| **META-31** | `documentation/code-style.md`: match the ESLint rule list to `eslint.config.mjs` | `123kjkdqzvb` |
+| **META-32** | `guard.sh`: commit message limits, temp paths, piped git and quoted PocketBase words checked before they bite | `123kjkdr15p` |
+| **META-33** | Claude Code settings: the Nx env for worktrees and a sandbox exclusion list | `123kjkdr15q` |
+| **META-34** | Worktree bootstrap and per-worktree hooks | `123kjkdr15t` |
+| **META-35** | Long runs survive: SSH keepalive, no idle sleep, no forwarded `--cache` in pre-push | `123kjkdr15u` |
+| **META-36** | `eco-admin:watch-scss`: the dev server picks up changed SCSS partials | `123kjkdr15v` |
+| **META-37** | `eco-store:pb:sync` refuses to run without `POCKETBASE_ENV` | `123kjkdr15w` |
+| **META-38** | Trim root and eco-store `CLAUDE.md`: reference detail moves to the docs it belongs to | `123kjkdr15x` |
+| **META-39** | WCAG 2.2 AA in practice: Pa11y checks `target-size`, audit of the new criteria, a new eco-store statement | `123kjkdr177` |
+| **META-40** | Per-screen a11y suite in Playwright with axe (WCAG 2.2), replacing Pa11y in eco-store and eco-admin | `123kjkdr20r` |
+| **META-41** | `plastikaweb:a11y` points to a `.pa11yci.json` that does not exist | `123kjkdr4vz` |
 
----
+### META-06 — Task state in ClickUp, specifications in the repo
 
-### META-06 — Task homes: one ClickUp list and one TASKS doc row per task
-
-ClickUp `123kjkdpqjq`. Phase 2 table written 2026-11-11 (`tmp/meta07/disposition.md`); refreshed 2026-11-27 (`tmp/meta07/refresh-2026-11-27.md`): 36 creates and 38 moves still apply, about 200 of the 216 doc fixes, all to be placed by content since every line moved. Owner rulings 2026-11-27: llecoop no longer counts as a non-eco consumer (llecoop-only tickets close instead of moving), and BUG-016's server-side limit splits into its own Eco Shared ticket. Phase 3 (creates, the docs PR, the moves) under way.
+ClickUp `123kjkdpqjq`. The first plan (one ClickUp list and one `TASKS.md` per task home, in step by hand) was replaced by the owner on 2026-12-02: keeping the state twice is what drifted. Measured that day: 34 tasks only in the docs, 12 open only in ClickUp, 15 rows blocked in ClickUp and unmarked in the docs. Since then ClickUp alone holds which tasks exist, their status, priority, order and blocks; the repo holds requirements, contracts, design decisions and measured causes, each with its ClickUp ID. `apps/eco-store/BACKLOG.md` went (its rows are tickets), the `TASKS.md` files lost their state, and `yarn tasks:check` fails on a state mark and on a task named in the repo without a ticket. The four homes stay as ClickUp lists (`tools/scripts/task-homes.json`); there is no `libs/eco/TASKS.md`: an Eco Shared task is specified where its requirement lives.
 
 ### META-08 — Standing ticket for task-doc maintenance PRs
 
-ClickUp `123kjkdpqjr`. Doc-only PRs that fix rows, statuses or ClickUp IDs reuse this ticket. Version 0.1 of this file was created under it.
+ClickUp `123kjkdpqjr`. Doc-only PRs that fix rows or ClickUp IDs reuse this ticket. Version 0.1 of this file was created under it.
 
 ### META-11 — `tasks:check`
 
-ClickUp `123kjkdqcqu`. Merged 2026-11-20 (PR #1562, `b15d12fa`). The pre-commit runs it when a TASKS, BACKLOG or REQUIREMENTS doc changes; CI runs it in the lint step. It takes 4-6 s with yarn startup. Since META-12 the pre-commit runs its two scripts with node directly, 1.4–1.7 s (measured 2026-11-21), on a copy of the index: a Markdown-only commit that stages a task doc took 8 s instead of 4 s.
+ClickUp `123kjkdqcqu`. Merged 2026-11-20 (PR #1562, `b15d12fa`). The pre-commit runs it when a TASKS or REQUIREMENTS doc changes; CI runs it in the lint step. It takes 4-6 s with yarn startup. Since META-12 the pre-commit runs its two scripts with node directly, 1.4–1.7 s (measured 2026-11-21), on a copy of the index: a Markdown-only commit that stages a task doc took 8 s instead of 4 s.
 
 ### META-12 — Fast git hooks
 
@@ -236,50 +198,8 @@ PR 2 had Cypress leave both eco apps, but `eco-admin-e2e` holds more than the ge
 
 The owner then changed §6 (eco-admin REQUIREMENTS 0.4.51, TASKS 0.1.155). PR 3 moves `eco-admin-e2e` to Playwright: `cy.loginAs` becomes the `signedInAs` option, still bound to the local PocketBase, and the target is not cached. Its only spec had failed since AP-0 0.7b removed the login field ids it looked for; it now finds them by name. No eco app uses Cypress. PR 3 merged (#1626, `0c263362`); META-40 done on 2026-11-24.
 
-Its findings are eco-store tasks A11Y-026 to A11Y-029 (BACKLOG 7.58 to 7.61), and each known violation in the spec names its task. The first `eco-a11y.yml` run failed before the suite started: the eco-store production build timed out prerendering `/recuperar-contrasenya`, as `ci.yml` had on `/accedir` the day before; the next run passed in 3m20s.
+Its findings are eco-store tasks A11Y-026 to A11Y-029, and each known violation in the spec names its task. The first `eco-a11y.yml` run failed before the suite started: the eco-store production build timed out prerendering `/recuperar-contrasenya`, as `ci.yml` had on `/accedir` the day before; the next run passed in 3m20s.
 
 ### META-41 — `plastikaweb:a11y` has no config
 
 ClickUp `123kjkdr4vz`. Found during META-40: `yarn plastikaweb:a11y` runs Pa11y with `apps/plastikaweb/.pa11yci.json`, which does not exist, so it fails before checking anything. Write the config, move plastikaweb to a Playwright and axe check, or remove the script; the docs follow. Merged 2026-11-27 (PR #1634): the owner chose removal; `plastikaweb:http-server` stays.
-
----
-
-## 📝 Changelog
-
-| Version | Date | Notes |
-| --- | --- | --- |
-| 1.25 | 2026-11-27 | **META-08** (`123kjkdpqjr`) — META-32 ✅ (#1633), META-33 ✅ (#1635), META-36 ✅ (#1632), META-41 ✅ (#1634). META-24 ✅ redefined as a portable setup playbook and delivered to NewWebSite. META-06: Phase 2 table refreshed, two owner rulings. |
-| 1.24 | 2026-11-25 | **META-08** (`123kjkdpqjr`) — META-40 ✅ (PRs #1624, #1625, #1626); its findings filed as eco-store A11Y-026 to A11Y-029. New **META-41** (`123kjkdr4vz`): `plastikaweb:a11y` has no config. |
-| 1.23 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-40 🔄: PRs 1 and 2 merged; PR 3 moves eco-admin's e2e from Cypress to Playwright after the owner changed eco-admin REQUIREMENTS §6. |
-| 1.22 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-40 🔄: PR 1 adds the Playwright and axe suite of the eco apps next to Pa11y; its findings and the change to PR 2 (eco-admin keeps Cypress) are in its section. |
-| 1.21 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-39 ✅: the manual audit of WCAG 2.2's new AA criteria found three failures, fixed by A11Y-023 (PR #1620), A11Y-024 with A11Y-016 (PR #1621) and A11Y-025 (PR #1622); the points it left open are listed in its section. |
-| 1.20 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-35 ✅ (PR #1614, `7c510653`): SSH keepalive, `caffeinate` while a session runs, no forwarded `--cache` in the pre-push. META-39 🔄 (PR #1616, `64b27e76`): Pa11y checks `target-size`. META-40 📋 joins: a per-screen Playwright suite to replace Pa11y in the eco apps. |
-| 1.19 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-34 ✅ (PR #1611, `72d34a3b`, and PR #1613, `f44ac365`): every checkout runs its own git hooks, and a new worktree is ready to commit with one command. META-35 🔄 (PR #1614). |
-| 1.18 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-23 ✅ (PR #1610, `4176c74a`): the `task-audit` skill, which found three of the five issues of the PR #1558 replay. META-24 goes from ⛔ to 📋, its last blocker merged. META-34 🔄 (PR #1611). |
-| 1.17 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-22 ✅ (PR #1608, `38b05d14`): a commit-msg check for the ClickUp ID, the task ID and the CHANGELOG bullet, and a form-field eval that passed 5/5 on a case it cannot fail. META-23 🔄. |
-| 1.16 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-37 ✅ (PR #1605, `45932c0e`): `pb:sync` needs `POCKETBASE_ENV`. META-38 ✅ (PR #1606, `01e83b2d`): the two `CLAUDE.md` files trimmed. META-22 🔄, unblocked. |
-| 1.15 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-21 ✅ (PR #1602, `1d6e56b3`, and PR #1603, `04b9efc8`): memory pruned, the Claude docs' errors fixed, WCAG 2.2 AA as the target. Seven tickets from its inventory join as META-32…38 (A11Y-022 went to the eco-store docs), and META-39 makes Pa11y and an audit follow the 2.2 target. META-22 now waits on META-38, the `CLAUDE.md` trims. |
-| 1.14 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-20 ✅ (PR #1599, `bfcb7fbc`, and PR #1600, `9721cac1`): the generated feature map with its CI check, and the `eco-page-check` skill with headless Playwright and its acceptance run; META-22 stays ⛔ on META-21. |
-| 1.13 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-19 ✅ (PR #1597, `ef076441`): the `eco-lib` generator with the eco-admin naming scheme, its acceptance run and tests; META-24 stays ⛔, now on META-23 alone. |
-| 1.12 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-15 ✅ (PR #1595, `8ab386de`): `check-eco-conventions` in the pre-commit and as a failing CI check, with its tests, and allow markers on the four eco-admin hex; META-23 goes from ⛔ to 📋, its three blockers merged. |
-| 1.11 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-18 ✅ (PR #1593, `2aca478a`): `lint-delta` in the pre-push and as a failing CI check, with its tests and measurements. |
-| 1.10 | 2026-11-24 | **META-08** (`123kjkdpqjr`) — META-17 ✅ (PR #1591, `86654500`): the Angular rules at error with their sweep, NG1053 at lint time, the `*.html` block without class rules; META-18 records the owner's choice to keep the naming warnings as warnings. |
-| 1.9 | 2026-11-23 | **META-08** (`123kjkdpqjr`) — META-16 ✅ (PR #1589, `a3eebc0b`): `check-nx-tags` in the pre-push and CI, its tests, and the four libs that failed fixed; it went from 📋 to ✅ without an in-progress row. |
-| 1.8 | 2026-11-23 | **META-08** (`123kjkdpqjr`) — META-31 ✅ (PR #1587, `edc1c5cf`): `code-style.md` points to the `CLAUDE.md` rule list, now checked against the config; META-17 gains the 9 Angular class rules that never run. |
-| 1.7 | 2026-11-23 | **META-08** (`123kjkdpqjr`) — META-29 ✅ (PR #1585, `483c622c`), with the selector fix, its scope (class fields only) and the `lint:profiles` check. |
-| 1.6 | 2026-11-23 | **META-08** (`123kjkdpqjr`) — META-30 ✅ (PR #1583, `590ede94`), with its before/after checks; it went from 📋 to ✅ without an in-progress row, because #1582 held the previous version while it ran. |
-| 1.5 | 2026-11-23 | **META-08** (`123kjkdpqjr`) — META-14 ✅ (PR #1581, `332d794f`), with the time the hook adds to a turn and the live trial; META-24 no longer lists META-14 among its blockers. |
-| 1.4 | 2026-11-23 | **META-14** (`123kjkdqv33`) — META-14 🔄: work started on `chore/123kjkdqv33-meta-14-stop-hook`. |
-| 1.3 | 2026-11-23 | **META-08** (`123kjkdpqjr`) — META-29 (private-fields rule selector), META-30 (dead `jest.config.cts` files) and META-31 (ESLint rule list in `code-style.md`) added as 📋, three cleanups META-13 found; the order table lists them as free of blockers. |
-| 1.2 | 2026-11-23 | **META-08** (`123kjkdpqjr`) — META-13 ✅ (PR #1578, `6d06d675`), with its before/after lint times; META-14 📋, its only blocker done; META-24 no longer lists META-13 among its blockers. |
-| 1.1 | 2026-11-22 | **META-13** (`123kjkdqv32`) — META-13 🔄: work started on `chore/123kjkdqv32-meta-13-eslint-without-types-in-hooks`. |
-| 1.0 | 2026-11-22 | **META-08** (`123kjkdpqjr`) — META-26 ✅ (PR #1574, `2f2306b1`, and PR #1575, `6a8a5019`); META-13 📋, its last blocker done, with the lint task time after Nx 24. |
-| 0.9 | 2026-11-22 | **META-26** (`123kjkdqv9g`) — META-26 🔄: work started on `chore/123kjkdqv9g-meta-26-nx-23`, the branch of its first PR (Nx 23). |
-| 0.8 | 2026-11-22 | **META-08** (`123kjkdpqjr`) — META-25 ✅ (PR #1570, `95c51bf8`), META-27 ✅ (PR #1572, `e981d4c5`) and META-28 ✅ (PR #1571, `d6f42b64`); META-26 📋, its only blocker done; META-13 names `eslint.config.mjs` and only META-26 as its blocker; the META-27 block says the executor restores the configs from its exit and signal handlers. |
-| 0.7 | 2026-11-22 | **META-27** (`123kjkdqwqp`) — META-27 (remove Verdaccio) added as 🔄, with work started on `chore/123kjkdqwqp-meta-27-remove-verdaccio`; the order table lists it as independent of the other tasks. |
-| 0.6 | 2026-11-22 | **META-25** (`123kjkdqv9f`) — META-25 🔄: work started on `chore/123kjkdqv9f-meta-25-eslint-10-flat-config`. |
-| 0.5 | 2026-11-22 | **META-28** (`123kjkdqwrm`) — META-28 (cache and coverage paths of the orders feature libs) added as 🔄, with work started on `fix/123kjkdqwrm-meta-28-orders-vite-paths`; the order table puts it first, since CI test jobs that test all projects need it. |
-| 0.4 | 2026-11-21 | **META-08** (`123kjkdpqjr`) — META-12 ✅ (PR #1568, `2ab4b20b`), with its before/after commit times; META-25 📋, its only blocker done; META-14 and META-24 no longer list META-12 among their blockers. The META-11 note gives the pre-commit's cost of `tasks:check`. |
-| 0.3 | 2026-11-20 | **META-08** (`123kjkdpqjr`) — META-25 (`123kjkdqv9f`, ESLint 10 with flat config) and META-26 (`123kjkdqv9g`, Nx 22.7 → 24.0.x) added between META-12 and META-13, which is now ⛔. The legacy `nx.json` cleanup moves from META-12 to META-26; META-12 gains the PocketBase schema safeguards. |
-| 0.2 | 2026-11-20 | **META-08** (`123kjkdpqjr`) — META-11 ✅ (PR #1562, `b15d12fa`); META-12 🔄. The header no longer says `tasks:check` is pending. |
-| 0.1 | 2026-11-20 | **META-08** (`123kjkdpqjr`) — file created for the Plastikspace home with the META family only: META-06…11 (already in ClickUp) and META-12…24 (created today from the 2026-11-20 review of hook timing and of the "feedback loop, evals, guardrails" approach). META-06 Phase 3 adds the moved rows later. |

@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 /**
  * META-11 — lint gate for the eco task docs. `yarn tasks:check` runs it
- * together with `sync-eco-store-tasks.cjs --all --offline`, which reports
- * the same task carrying different statuses in two places.
+ * together with `sync-eco-store-tasks.cjs --offline`, which reports the tasks
+ * without a ClickUp ticket.
  *
  * Read-only. The docs come from tools/scripts/task-homes.json: each home's
- * tasks doc, its companions and its specs. Errors:
+ * tasks doc, if it has one, and its specs. Errors:
  *   - table rules MD055, MD056 and MD058 (an unescaped `|` changes the
  *     column count, so MD056 catches it). The repo-wide markdownlint config
  *     ignores these docs, so the library runs here with only these rules;
  *   - blank-row: a blank line between two rows of one table, which splits it
  *     and turns the rest into a paragraph no table rule looks at;
- *   - version-mismatch: inside one home, the tasks doc and its companions
- *     that declare a "**Document version:**" must declare the same one.
- *     Specs keep their own version.
+ *   - state (TASKS docs only): workflow state lives only in ClickUp (META-06),
+ *     so no status mark opens a table cell, a heading, a bullet or a bold
+ *     text, no table has a status or priority column, and no "Current focus" or
+ *     "Changelog" section or "Document version" line exists.
  * A configured doc that does not exist is a notice, not an error.
  *
  * Usage:
@@ -25,11 +26,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const { listDocs, loadConfig, splitRow } = require('./sync-eco-store-tasks.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_CONFIG_PATH = path.join(__dirname, 'task-homes.json');
 const TABLE_RULES = { default: false, MD055: true, MD056: true, MD058: true };
-const VERSION_RE = /^\*\*Document version:\*\*\s*([0-9][0-9.]*[0-9])/;
+const STATE_MARK_RE = /^(?:[✅❌🔄📋🧪⛔⏸❓🚧]\uFE0F?)/u;
+const STATE_SECTION_RE = /^#{1,6}\s+[^A-Za-z]*(current focus|changelog|status legend)\b/i;
+const STATE_COLUMN_RE = /^(status|priority)$/i;
+const VERSION_RE = /^\**Document version:/i;
 const ROW_RE = /^\s*\|/;
 const SEPARATOR_RE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 const FENCE_RE = /^\s*(```|~~~)/;
@@ -61,33 +66,9 @@ function printHelp() {
   --root <dir>     Repository root (default: this repo).
   --config <file>  task-homes.json to use.
 
-Checks every doc in task-homes.json: table rules MD055/MD056/MD058, blank
-lines between table rows, and one "Document version" per home (tasks doc and
-companions). Exit codes: 0 clean; 1 errors; 2 usage or IO error.`);
-}
-
-/**
- * Lists every configured doc once, with its home and role.
- * @param {object} config Parsed task-homes.json.
- * @returns {{home: string, rel: string, role: string}[]} The docs, tasks doc first in each home.
- */
-function listDocs(config) {
-  const seen = new Set();
-  const docs = [];
-  for (const home of config.homes) {
-    const entries = [
-      [home.tasks, 'tasks'],
-      ...(home.companions ?? []).map(rel => [rel, 'companion']),
-      ...(home.specs ?? []).map(rel => [rel, 'spec']),
-    ];
-    for (const [rel, role] of entries) {
-      if (seen.has(rel)) continue;
-      seen.add(rel);
-      docs.push({ home: home.key, rel, role });
-    }
-  }
-
-  return docs;
+Checks every doc in task-homes.json: table rules MD055/MD056/MD058 and blank
+lines between table rows; in the TASKS docs, no workflow state.
+Exit codes: 0 clean; 1 errors; 2 usage or IO error.`);
 }
 
 /**
@@ -121,48 +102,37 @@ function findBlankRows(lines) {
 }
 
 /**
- * Reads the "**Document version:**" a doc declares, if any.
+ * Finds workflow state in a TASKS doc. Anything inside a code fence is skipped.
  * @param {string[]} lines The doc's lines.
- * @returns {{version: string, line: number} | null} The version and its 1-based line.
+ * @returns {{line: number, detail: string}[]} One entry per line with state.
  */
-function readVersion(lines) {
-  for (let i = 0; i < lines.length; i++) {
-    const match = VERSION_RE.exec(lines[i]);
-    if (match) return { version: match[1], line: i + 1 };
-  }
+function findState(lines) {
+  const found = [];
+  let inFence = false;
+  lines.forEach((raw, index) => {
+    if (FENCE_RE.test(raw)) {
+      inFence = !inFence;
 
-  return null;
-}
-
-/**
- * Compares the declared versions of the tasks doc and companions of each home.
- * @param {object[]} docs Read docs ({home, rel, role, lines}).
- * @returns {object[]} One version-mismatch error per doc that differs from its home's tasks doc.
- */
-function checkVersions(docs) {
-  const errors = [];
-  const byHome = new Map();
-  for (const doc of docs) {
-    if (doc.role === 'spec') continue;
-    const declared = readVersion(doc.lines);
-    if (!declared) continue;
-    if (!byHome.has(doc.home)) byHome.set(doc.home, []);
-    byHome.get(doc.home).push({ doc, ...declared });
-  }
-  for (const entries of byHome.values()) {
-    const reference = entries.find(entry => entry.doc.role === 'tasks') ?? entries[0];
-    for (const entry of entries) {
-      if (entry.version === reference.version) continue;
-      errors.push({
-        rel: entry.doc.rel,
-        line: entry.line,
-        rule: 'version-mismatch',
-        detail: `Document version ${entry.version}, but ${reference.doc.rel} says ${reference.version}; bump both together`,
-      });
+      return;
     }
-  }
+    if (inFence) return;
+    const text = raw.trim();
+    const isRow = ROW_RE.test(raw);
+    const pieces = isRow ? splitRow(text) : [text.replace(/^(#{1,6}|[-*+]|\d+\.|>)\s+/, '')];
+    const isHeader = isRow && SEPARATOR_RE.test(lines[index + 1] ?? '');
+    const mark = pieces
+      .map(piece => piece.replace(/^[*_~`[(\s]+/, '').match(STATE_MARK_RE)?.[0])
+      .find(Boolean);
+    let detail = null;
+    if (mark) detail = `status mark ${mark}`;
+    else if (STATE_SECTION_RE.test(text)) detail = `section "${text.replace(/^#+\s*/, '')}"`;
+    else if (VERSION_RE.test(text)) detail = 'document version';
+    else if (isHeader && pieces.some(cell => STATE_COLUMN_RE.test(cell)))
+      detail = 'status or priority column';
+    if (detail) found.push({ line: index + 1, detail: `${detail}; state lives only in ClickUp` });
+  });
 
-  return errors;
+  return found;
 }
 
 async function lintTables(root, docs) {
@@ -189,11 +159,10 @@ async function lintTables(root, docs) {
 async function run(args) {
   let config;
   try {
-    config = JSON.parse(fs.readFileSync(args.config, 'utf8'));
+    config = loadConfig(args.config);
   } catch (err) {
     throw new UsageError(`config ${args.config}: ${err.message}`);
   }
-  if (!Array.isArray(config.homes)) throw new UsageError(`config ${args.config}: homes[] missing`);
   const docs = [];
   const missing = [];
   for (const doc of listDocs(config)) {
@@ -209,7 +178,11 @@ async function run(args) {
     ...docs.flatMap(doc =>
       findBlankRows(doc.lines).map(found => ({ rel: doc.rel, rule: 'blank-row', ...found }))
     ),
-    ...checkVersions(docs),
+    ...docs
+      .filter(doc => doc.role === 'tasks')
+      .flatMap(doc =>
+        findState(doc.lines).map(found => ({ rel: doc.rel, rule: 'state', ...found }))
+      ),
   ].sort((a, b) => a.rel.localeCompare(b.rel) || a.line - b.line);
 
   return { errors, missing, checked: docs.length };
@@ -244,4 +217,4 @@ async function main() {
 
 if (require.main === module) main().then(code => (process.exitCode = code));
 
-module.exports = { run, parseArgs, listDocs, findBlankRows, readVersion, checkVersions };
+module.exports = { run, parseArgs, findBlankRows, findState };
