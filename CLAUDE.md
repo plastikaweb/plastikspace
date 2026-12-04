@@ -73,7 +73,7 @@ POCKETBASE_ENV=development yarn eco-store:pb:sync   # push pb_schema.json to the
 - **plastikaweb** (Angular 21, GraphQL with Apollo): personal portfolio, a static site.
 - **llecoop** (Angular 21, Firebase), with **llecoop-firebase** and **llecoop-triggers** (Firebase Functions): discontinued, kept only as Firebase reference code. Keep it compiling and green, with no visual checks.
 
-Read one task from the eco task docs (eco-store, eco-admin TASKS and REQUIREMENTS, `libs/eco`) with `yarn task <ID>`, never the whole file: eco-admin TASKS is over 200 KB.
+Which tasks exist, their status, priority, order and blocks live only in ClickUp; the TASKS docs and eco-admin REQUIREMENTS hold what each task specifies, with its ClickUp ID, and `yarn tasks:check` fails on state in a TASKS doc (META-06). Read one task with `yarn task <ID>`, never the whole file: eco-admin TASKS is 150 KB.
 
 ## Library Architecture
 

@@ -176,6 +176,6 @@ Keep them in the shell or in `apps/eco-admin-e2e/.env`, which git ignores and th
 ## Documentation
 
 - [REQUIREMENTS.md](./REQUIREMENTS.md): what the panel must do, and the decisions behind it.
-- [TASKS.md](./TASKS.md): the build order and the state of each row.
+- [TASKS.md](./TASKS.md): what each row builds, with its ClickUp ticket; status and order live only in ClickUp.
 - [DESIGN-BRIEF.md](./DESIGN-BRIEF.md): the design contract.
 - [DESIGN-REVIEWS.md](./DESIGN-REVIEWS.md): the record of the design rounds.

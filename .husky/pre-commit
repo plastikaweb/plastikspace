@@ -144,15 +144,15 @@ if [ -z "$STAGED" ]; then
 fi
 
 # --- TASK DOCS / CODE SEPARATION GUARD ---
-# The task docs of every task home (tools/scripts/task-homes.json) are living
-# planning docs and must be committed on their own — mixing them with source code
+# The TASKS docs of the task homes (tools/scripts/task-homes.json) are task
+# specifications and must be committed on their own — mixing them with source code
 # pollutes feature-commit history (see apps/eco-store/CLAUDE.md, "Committing
-# changes to TASKS.md / BACKLOG.md only"). A new home's doc is added to the regex
+# changes to TASKS.md only"). A new home's doc is added to the regex
 # below; `yarn tasks:test` fails until it is.
 # Legitimate one-off cleanups (e.g. deleting an obsolete doc together with code)
-# can bypass:  ALLOW_BACKLOG_MIX=1 git commit ...
-if [ -z "$ALLOW_BACKLOG_MIX" ]; then
-  TASK_DOCS=$(printf '%s\n' "$STAGED" | grep -E '^(apps/eco-store/(TASKS|BACKLOG)|apps/eco-admin/TASKS|libs/eco/TASKS|TASKS)\.md$' || true)
+# can bypass:  ALLOW_TASK_DOC_MIX=1 git commit ...
+if [ -z "$ALLOW_TASK_DOC_MIX" ]; then
+  TASK_DOCS=$(printf '%s\n' "$STAGED" | grep -E '^(apps/eco-store/TASKS|apps/eco-admin/TASKS|TASKS)\.md$' || true)
   if [ -n "$TASK_DOCS" ]; then
     NON_DOC=$(printf '%s\n' "$STAGED" | grep -vE '\.md$' || true)
     if [ -n "$NON_DOC" ]; then
@@ -165,9 +165,9 @@ if [ -z "$ALLOW_BACKLOG_MIX" ]; then
       echo "     git restore --staged $DOC_ARGS"
       echo "     git commit                       # the code change"
       echo "     git add $DOC_ARGS"
-      echo "     git commit -m 'docs(<scope>): #<task> <ID> flip status'"
+      echo "     git commit -m 'docs(<scope>): #<task> <ID> update the spec'"
       echo ""
-      echo "   One-off cleanup that genuinely needs both? ALLOW_BACKLOG_MIX=1 git commit ..."
+      echo "   One-off cleanup that genuinely needs both? ALLOW_TASK_DOC_MIX=1 git commit ..."
       exit 1
     fi
   fi
@@ -335,10 +335,10 @@ untracked_notice() {
 # --------------------------------
 
 # --- TASK DOCS LINT (META-11) ---
-# A staged TASKS, BACKLOG or REQUIREMENTS doc runs the tasks:check commands on the
-# staged docs (about 1 s): table rules, blank lines between rows, one Document version
-# per home, and a task with two different statuses. Matching by name also covers new homes.
-if printf '%s\n' "$STAGED" | grep -qE '(^|/)(TASKS|BACKLOG|REQUIREMENTS)\.md$'; then
+# A staged TASKS or REQUIREMENTS doc runs the tasks:check commands on the staged docs
+# (about 1 s): table rules, blank lines between rows, no workflow state, and a ClickUp
+# ticket for each task. Matching by name also covers new homes.
+if printf '%s\n' "$STAGED" | grep -qE '(^|/)(TASKS|REQUIREMENTS)\.md$'; then
   if [ ! -f tools/scripts/check-task-docs.cjs ]; then
     echo "❌ A task doc is staged, but this branch has no tools/scripts/check-task-docs.cjs"
     echo "   (it predates META-11). Merge develop into it, then commit again."
@@ -347,7 +347,7 @@ if printf '%s\n' "$STAGED" | grep -qE '(^|/)(TASKS|BACKLOG|REQUIREMENTS)\.md$'; 
   snapshot
   TASK_HOMES="$SNAPSHOT/tools/scripts/task-homes.json"
   if ! (node tools/scripts/check-task-docs.cjs --root "$SNAPSHOT" --config "$TASK_HOMES" \
-    && node tools/scripts/sync-eco-store-tasks.cjs --all --offline --root "$SNAPSHOT" --config "$TASK_HOMES"); then
+    && node tools/scripts/sync-eco-store-tasks.cjs --offline --root "$SNAPSHOT" --config "$TASK_HOMES"); then
     echo "❌ tasks:check failed on the staged docs! Fix the task docs above. Commit aborted!"
     exit 1
   fi

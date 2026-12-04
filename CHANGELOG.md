@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-02] - Task state in ClickUp, specifications in the repo (META-06)
+
+### Changed
+
+- **ClickUp alone holds which tasks exist, their status, priority, order and blocks**: the three `TASKS.md` lost their status marks, priorities, «Current focus», changelogs and versions, and keep what each task specifies or found, with its ClickUp ID (META-06, [#123kjkdpqjq](https://app.clickup.com/t/123kjkdpqjq)).
+- **`yarn tasks:check` compares tasks with tickets**: it fails on a task, a decision or a requirement without a ClickUp ticket, and on any state in a TASKS doc. With ClickUp data, `sync-eco-store-tasks.cjs` also fails on a cited ticket that is in no list, and lists the open tickets no doc names; it no longer compares statuses (META-06, [#123kjkdpqjq](https://app.clickup.com/t/123kjkdpqjq)).
+- **The rulings of 2026-11-11 are in eco-admin `REQUIREMENTS.md`** (AQ-03, AQ-08, AQ-10, AQ-12, AQ-21), and each server gap of §5.3 names its ticket (META-06, [#123kjkdpqjq](https://app.clickup.com/t/123kjkdpqjq)).
+
+### Removed
+
+- **`apps/eco-store/BACKLOG.md`**: its rows are ClickUp tickets, and what only it said moved to `apps/eco-store/TASKS.md` (META-06, [#123kjkdpqjq](https://app.clickup.com/t/123kjkdpqjq)).
+
 ## [2026-12-02] - Eco Store: the icons of the auth screens are drawn whole (AP-0 0.7d)
 
 ### Fixed
