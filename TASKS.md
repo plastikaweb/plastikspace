@@ -55,6 +55,7 @@
 | **META-39** | WCAG 2.2 AA in practice: Pa11y checks `target-size`, audit of the new criteria, a new eco-store statement | `123kjkdr177` |
 | **META-40** | Per-screen a11y suite in Playwright with axe (WCAG 2.2), replacing Pa11y in eco-store and eco-admin | `123kjkdr20r` |
 | **META-41** | `plastikaweb:a11y` points to a `.pa11yci.json` that does not exist | `123kjkdr4vz` |
+| **META-42** | Move the eco PocketBase backend out of `apps/eco-store` | `123kjkdrpu6` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -203,3 +204,7 @@ Its findings are eco-store tasks A11Y-026 to A11Y-029, and each known violation 
 ### META-41 — `plastikaweb:a11y` has no config
 
 ClickUp `123kjkdr4vz`. Found during META-40: `yarn plastikaweb:a11y` runs Pa11y with `apps/plastikaweb/.pa11yci.json`, which does not exist, so it fails before checking anything. Write the config, move plastikaweb to a Playwright and axe check, or remove the script; the docs follow. Merged 2026-11-27 (PR #1634): the owner chose removal; `plastikaweb:http-server` stays.
+
+### META-42 — The eco PocketBase backend out of `apps/eco-store`
+
+ClickUp `123kjkdrpu6`. The backend (binary, `pb_schema.json`, `pb_hooks/`, migrations), its scripts in `apps/eco-store/scripts/` and its two docs (`POCKETBASE.md`, `MAILTRAP.md`) live inside eco-store, but eco-admin uses the same instance, the same `users` collection and the same mail. Proposal: a neutral home such as `apps/eco-pocketbase/`, with the docs and scripts, in one PR of its own; moving only the two docs would part them from the code they describe. On 2026-12-05, 34 tracked files named `apps/eco-store/pocketbase`: seven scripts in `tools/scripts`, `pocketbase-schema.yml` and `pb-schema-guard.yml`, the Husky hooks, `package.json`, `.gitignore`, `.prettierignore`, `cspell.json`, `.markdownlint-cli2.yaml` and the guidance docs. The owner edits `.claude/hooks/guard.sh`, `.claude/settings.json` and `.claude/skills` by hand. `pocketbase-schema.yml` deploys hooks and schema to the instance production also uses, and every checkout keeps a gitignored `pb_data/` and binary at the old path, so the move needs a step for them. Not moving it is a valid outcome: eco-admin's `README.md` then gets a "Backend" section that points to the two docs.
