@@ -90,7 +90,7 @@ So pointing eco-store's email at Mailtrap is a single configuration change per e
 
 ## Which emails eco-store sends
 
-All live email originates from PocketBase. Four flows exist today (see [`POCKETBASE.md`](./POCKETBASE.md) for the full hook list):
+All live email originates from PocketBase. Five flows exist today (see [`POCKETBASE.md`](./POCKETBASE.md) for the full hook list):
 
 | Email                                   | Trigger                                | Where it's built                                                                               | SMTP transport  |
 | --------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- |
@@ -98,6 +98,7 @@ All live email originates from PocketBase. Four flows exist today (see [`POCKETB
 | **Email-change confirmation** (PRV-02b) | User changes their email in `/perfil`  | [`on_email_change.pb.js`](./pocketbase/pb_hooks/on_email_change.pb.js) override                | Settings → Mail |
 | **Order confirmation** (NOT-01)         | New order created                      | [`on_create_order.pb.js`](./pocketbase/pb_hooks/on_create_order.pb.js) hook                    | Settings → Mail |
 | **Login code** (eco-admin B-34)         | An administrator signs in to the panel | Native mailer: `otp.emailTemplate` of `users`, [`pb_schema.json`](./pocketbase/pb_schema.json) | Settings → Mail |
+| **Reply to a request** (NOT-07)         | An administrator replies to a request  | [`on_request_reply.pb.js`](./pocketbase/pb_hooks/on_request_reply.pb.js) hook                  | Settings → Mail |
 
 > [!NOTE]
 > Both custom hooks read the sender and app URL from `e.app.settings().meta` — specifically `meta.senderAddress`, `meta.senderName`, and `meta.appURL`.
@@ -110,6 +111,14 @@ All live email originates from PocketBase. Four flows exist today (see [`POCKETB
 >
 > The login code is the second step of the panel's login (`mfa.rule` = `role != 'PARTNER'`, so no member of a cooperative gets one). No hook builds it:
 > the collection has one template for every account, written in Catalan and with no cooperative's name. The code has 8 digits and lasts 3 minutes.
+>
+> The reply to a request (NOT-07) is the one email a write waits for. It goes out when an administrator writes the `reply` of a `tenant_requests` row,
+> or a new `plannedExecutionAt` alone on a pending account deletion. `on_request_reply.pb.js` sends it before the row is saved, and when the transport
+> does not accept the message the write is refused with a 503, so a stored `reply` is a reply that was mailed.
+> `From` is `meta.senderAddress` under the cooperative's name (without commas, quotes or angle brackets, which would break the header),
+> and `Reply-To` is the cooperative's own address (`tenants.email`): the sender stays on the verified domain and an answer reaches the cooperative.
+> The mail carries the administrator's text and nothing the requester typed.
+> Its log lines start with `NOT-07` and hold ids, never an address (**Logs** in the Admin UI).
 > PocketBase answers the request before it sends the email and deletes the code when the send fails, so the panel says «sent» either way.
 
 ---
@@ -187,6 +196,8 @@ Configure it in the **PocketHost** instance's own Admin UI (not local) — SMTP 
 
 > [!CAUTION]
 > Before sending anything from staging: confirm **every recipient in the staging DB is a test account**. `yarn eco-store:pb:seed` clones real records — a stray real address means a real person receives a test email.
+> That includes the `email` of every `tenant_requests` row: replying to a request in eco-admin mails it (NOT-07), and the public forms accept any address.
+> A reply to a member's account deletion or exit goes to the account's current address instead.
 
 #### 1. Get the Email Sending SMTP credentials
 
@@ -220,7 +231,7 @@ Free Email Sending = **4,000 emails / month**, 1 domain, **3 days** of email log
 
 ## Verifying it works
 
-Trigger any of the three flows, then check the right place per environment:
+Trigger any of the flows above, then check the right place per environment:
 
 - **Development (Sandbox):** open the Mailtrap **Email Testing** inbox → the message appears (captured, never delivered). The **Monthly emails** counter (e.g. `2 / 50`) ticks up.
 - **Staging (Email Sending):** the email arrives in the **real test inbox**; Mailtrap **Email Sending → Logs** records the send (free tier keeps 3 days of logs).
@@ -230,6 +241,7 @@ Per email, verify:
 - **HTML preview** renders correctly (localized — `ca` / `es` / `en`).
 - **Links** point at the right `appURL` (reset / confirm-email-change tokens resolve to the app routes).
 - **From** shows the configured `senderName <senderAddress>` (on staging it must be `…@plastikaweb.com`).
+- On a **reply to a request**, **From** shows the cooperative's name over that same address, and **Reply-To** is the cooperative's address (`tenants.email`).
 
 PocketBase logs (`pb_data` logs, or the Admin UI **Logs** view) record send attempts and SMTP errors.
 
@@ -261,6 +273,10 @@ and a dedicated IP / stricter DMARC may be warranted. Update this section (and t
 | Reset link opens the storefront for an admin       | The request did not come from the panel's origin, or the role is `PARTNER` | Read `frontend` / `frontendURL` in the `Password reset email built` log line |
 | A second reset email never arrives                 | PocketBase answers 204 and sends nothing for ~2 min per account            | Wait, then ask again                                                         |
 | `550 5.7.0 Too many emails per second`             | Sandbox free plan rate limit, hit by requests a few seconds apart          | Space the requests out. A refused login code is deleted: ask for another one |
+| Replying to a request fails with a 503             | The transport refused the mail (`not07_mail_failed`), or SMTP is off       | Nothing was saved. Fix Settings → Mail and reply again; **Logs**: `NOT-07`   |
+| Replying to a request fails with a 429             | The cooperative sent 30 replies within the hour (`not07_too_many`)         | Nothing was saved. Wait; the count is in memory and a restart resets it      |
+| A reply was mailed but the panel shows a conflict  | The request changed during the send (`not07_changed_after_send`, 404)      | Nothing was saved. Reload before answering again: a retry mails twice        |
+| Dev: every reply to a request fails mid-month      | Sandbox free quota (~50/month) reached: each reply is one email            | Wait for reset, use a second inbox, or upgrade the plan                      |
 
 ---
 

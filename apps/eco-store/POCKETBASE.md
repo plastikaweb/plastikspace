@@ -144,10 +144,25 @@ Server-side logic is implemented as standard PocketBase JavaScript hooks.
 - **[tenant_requests.pb.js](./pocketbase/pb_hooks/tenant_requests.pb.js)**: The fields of `tenant_requests` that the server owns (B-35).
   On create, the email trimmed and in lower case, status `PENDING` and the link to the member account with that email; on update, `processedAt` and `repliedAt`.
   It hides the link from everyone but the cooperative's tenant admins. Contract: eco-admin `REQUIREMENTS.md` §5.6.
+- **[on_request_reply.pb.js](./pocketbase/pb_hooks/on_request_reply.pb.js)**: Mails the reply an administrator writes on a `tenant_requests` row to whoever filed the request (NOT-07).
+  The mail goes out before the row is written: when the SMTP server does not accept it, the write is refused (503) and the request stays as it was, so a stored `reply` is a reply that was mailed.
+  An account deletion or an exit linked to an account goes to the account's current address; a signup or a message, to the address it was sent with.
+  A new planned date written alone on a pending account deletion is mailed as a short notice. `From` is the instance's sender under the cooperative's name, and `Reply-To` is `tenants.email`.
+  Any update sends, an edit of `reply` or `plannedExecutionAt` in the Dashboard included; a record created with a reply sends nothing.
+  It refuses a reply with SMTP off on the instance (503) and inside a Batch API request or a transaction (400): a mail cannot be rolled back.
+  A dismissed account deletion needs its reason as a new reply (400), unless its address is masked.
+  While a mail is on its way, any other write on that request outside a transaction gets 409, and a cooperative sends at most 30 of these mails an hour (429).
+  A restart interrupts a send in progress, a deploy of `pb_hooks` included: the log keeps `NOT-07 sending` without its `NOT-07 mail sent`, and the mail may have gone.
+  `From` carries the cooperative's name without the characters RFC 5322 reserves: PocketBase does not quote it, and a comma would add a second sender.
+  Code that saves the same record object twice must read it again first, or the hook takes the second save for a conflict (404). Contract: eco-admin `REQUIREMENTS.md` §5.6.
 - **[member_allowlist.pb.js](./pocketbase/pb_hooks/member_allowlist.pb.js)**: Stores the email of a `member_allowlist` row trimmed and in lower case (B-36).
   It stamps `revokedAt` each time `revoked` turns true and keeps it on restore. Contract: eco-admin `REQUIREMENTS.md` §5.7.
 
-Both mail hooks localize via the optional `users.language` field (`ca|es|en`, fallback `ca`), which the eco-store app keeps in sync with the `eco-lang` preference on login and on language switch.
+The password-reset and email-change hooks localize via the optional `users.language` field (`ca|es|en`, fallback `ca`),
+which the eco-store app keeps in sync with the `eco-lang` preference on login and on language switch.
+`on_request_reply.pb.js` reads `tenant_requests.language` instead, since a request can come from someone with no account.
+With none it writes in Catalan when the cooperative offers it, and in the cooperative's first language otherwise.
+Its dates are days in the cooperative's time zone (`tenants.timezone`, else `Europe/Madrid`), read with Go's time zones: the hooks' JavaScript engine has no `Intl`.
 
 > [!NOTE]
 > Hooks build email **content**; the SMTP **transport** is configured separately in `Settings → Mail`.
@@ -175,6 +190,9 @@ A superuser can run a job at once from the Dashboard (Settings → Crons) or wit
 
 Production has no instance of its own yet: `environment.ts` and `environment.staging.ts` both point to the staging instance on PocketHost.
 A new instance needs every setting of this table by hand.
+
+Mail is the one setting a write depends on: with SMTP off, or with a transport that refuses the message, `on_request_reply.pb.js` refuses every reply to a request (NOT-07).
+With the Batch API on, a `reply` or a `plannedExecutionAt` still cannot go in a batch: that hook refuses both inside a transaction.
 
 The rate-limit rule added for `tenant_requests`: label `tenant_requests:create`, audience `@guest`, 10 requests per 3,600 s.
 Turning rate limits on also applies PocketBase's default rules (`*:auth` 2 per 3 s, `*:create` 20 per 5 s, `/api/batch` 3 per 1 s, `/api/` 300 per 10 s).

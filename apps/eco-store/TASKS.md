@@ -95,6 +95,7 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 | `validate_fiscal_profile.pb.js` | PRV-04d — NIF/NIE/CIF checksum on `user_fiscal_profiles` create/update |  |
 | `tenant_requests.pb.js` | B-35 — the server-owned fields of `tenant_requests` (member link by email, hidden from all but tenant admins; `processedAt`, `repliedAt`) and the AQ-12 purge cron | eco-admin `REQUIREMENTS.md` §5.6 |
 | `member_allowlist.pb.js` | B-36 — email trimmed and in lower case; `revokedAt` stamped on revoke, kept on restore | eco-admin `REQUIREMENTS.md` §5.7 |
+| `on_request_reply.pb.js` | NOT-07 — mails the reply written on a `tenant_requests` row (or a new planned date alone on a pending account deletion) before the row is saved, and refuses the write when the mail is not accepted | eco-admin `REQUIREMENTS.md` §5.6 |
 
 ### Hooks by task
 
@@ -392,6 +393,7 @@ Schema ready. ClickUp has both cycle and 24/7 mode tasks.
 | **NOT-04** | Cycle opened email | SHOULD | `86c9uq9md` |  |
 | **NOT-05** | Cycle closing reminder | SHOULD | `86c9uq9mu` |  |
 | **NOT-06** | Channel preferences | COULD | `86c9uq9z2` | Q-07; superseded by PRV-09 for email |
+| **NOT-07** | Request reply email (`on_request_reply.pb.js`) | MUST | `123kjkdrgtu` | Not in the PRD: the one hook eco-admin v1 needs. Contract in eco-admin `REQUIREMENTS.md` §5.6 (AREQ-07, AREQ-09). The reply to a request is no optional notification, so PRV-09 does not apply to it |
 
 ---
 
