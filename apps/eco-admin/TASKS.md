@@ -44,7 +44,7 @@ Target UI frozen at design round 4.1g (`DESIGN-REVIEWS.md` 0.2.7), re-opened at 
 | # | Task | MoSCoW | Est. | CU | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1.1 | AREQ-01/02/03 requests inbox + RGPD clock + resolve flow | MUST | 2d | `123kjkdp4ky` | Statutory deadline (art. 12.3); chip always on RGPD rows; guards §5.6 → 404 handled as conflict; **design round 30**: object tabs + Pendents/Resolts segment, pending never paginated, type chips only on Sol·licituds › Resolts (D.28 Part B) |
-| 1.1b | AREQ-07 in-app reply dialog (templates by `language`, planned date interpolation, mailto alternative, deferred send for undo) + AREQ-08 Missatges answer/discard | MUST | 1d | `123kjkdp4kz` | Consumes eco-store hook `on_request_reply` (G-02); no mailto as primary path |
+| 1.1b | AREQ-07 in-app reply dialog (templates by `language`, planned date interpolation, deferred send for undo) + AREQ-08 Missatges answer/discard | MUST | 1d | `123kjkdp4kz` | Consumes eco-store hook `on_request_reply` (G-02); no mailto as primary path |
 | 1.1c | AREQ-09 derived RGPD lifecycle chips + AREQ-10 Resolts tray (all types, sort, filters, search) + empty/undo/conflict states | MUST | 0.5d | `123kjkdp4m0` | No status enum added — derived labels only (DESIGN-BRIEF §3.4–3.5) |
 | 1.2 | AMBR-01/02 member list + detail | MUST | 1.5d | `123kjkdp4m1` | TRL-09 filters |
 | 1.3 | AMBR-03 membership transitions (TRL-07) + trial extension | MUST | 1d | `123kjkdp4m2` | Confirm + reason |

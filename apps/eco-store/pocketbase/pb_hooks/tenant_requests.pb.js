@@ -13,13 +13,22 @@
 // Create: store the email trimmed and in lower case, start the request as PENDING, and link
 // the account that has that email in the same cooperative, if there is one. Only a tenant
 // admin can read the link (viewRule), so the public forms tell their caller nothing about
-// who is a member.
+// who is a member. The API never creates a resolved or answered request; a superuser can
+// (Admin UI, imports), and then the server writes the dates the client left empty.
 onRecordCreate((e) => {
   const email = e.record.getString('email').trim().toLowerCase();
   e.record.set('email', email);
 
   if (!e.record.getString('status')) {
     e.record.set('status', 'PENDING');
+  }
+
+  if (e.record.getString('status') !== 'PENDING' && e.record.getDateTime('processedAt').isZero()) {
+    e.record.set('processedAt', new DateTime());
+  }
+
+  if (e.record.getString('reply') && e.record.getDateTime('repliedAt').isZero()) {
+    e.record.set('repliedAt', new DateTime());
   }
 
   const accounts = e.app.findRecordsByFilter(
@@ -55,7 +64,9 @@ onRecordEnrich((e) => {
 
 // Update: the server writes both times, so no client can backdate them. processedAt when the
 // request leaves PENDING; repliedAt with the first reply and never again, because it is the
-// date that counts for RGPD art. 12.3.
+// date that counts for RGPD art. 12.3. Only a write that changes the reply stamps it: other
+// saves (PocketBase emptying `user` when the account is deleted, the erasure masking of B-37)
+// must not.
 onRecordUpdate((e) => {
   const before = e.record.original();
 
@@ -63,21 +74,22 @@ onRecordUpdate((e) => {
     e.record.set('processedAt', new DateTime());
   }
 
-  if (e.record.getString('reply') && before.getDateTime('repliedAt').isZero()) {
+  const reply = e.record.getString('reply');
+  if (reply && reply !== before.getString('reply') && before.getDateTime('repliedAt').isZero()) {
     e.record.set('repliedAt', new DateTime());
   }
 
   e.next();
 }, 'tenant_requests');
 
-// AQ-12: a dismissed CONTACT message is deleted 12 months after it was dismissed. Answered
-// messages and the other request types stay: they record what the cooperative resolved.
-// Every day at 03:30 UTC.
+// AQ-12: a dismissed CONTACT message with no reply is deleted 12 months after it was dismissed.
+// Answered messages, dismissed or not, and the other request types stay: they record what the
+// cooperative resolved and said. Every day at 03:30 UTC.
 cronAdd('tenant_requests_purge', '30 3 * * *', () => {
   const cutoff = new DateTime().addDate(-1, 0, 0);
   const expired = $app.findRecordsByFilter(
     'tenant_requests',
-    "type = 'CONTACT' && status = 'DISMISSED' && processedAt != '' && processedAt < {:cutoff}",
+    "type = 'CONTACT' && status = 'DISMISSED' && reply = '' && processedAt != '' && processedAt < {:cutoff}",
     '',
     0,
     0,
