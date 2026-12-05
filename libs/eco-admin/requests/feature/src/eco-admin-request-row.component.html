@@ -1,0 +1,55 @@
+@let item = request();
+@let title = titleKey() | translate: { name: item.name };
+@let orders = inFlightOrders();
+@let resolver = item.expand?.processedBy?.name;
+@let ordersText =
+  orders === null || !item.user
+    ? ''
+    : ('requests.row.inFlightOrders' | translate: { count: orders });
+@let excerptText = item.type === 'CONTACT' && excerpt() ? '«' + excerpt() + '»' : '';
+@let resolvedText =
+  isPending()
+    ? ''
+    : resolver
+      ? ('requests.row.resolvedBy'
+        | translate: { name: resolver, date: (resolvedAt() | date: 'd MMM y') })
+      : (resolvedAt() | date: 'd MMM y') || '';
+@let meta = joinMeta([item.email, ordersText, excerptText, resolvedText]);
+
+<span aria-hidden="true" class="row-marker">
+  <mat-icon>{{ marker() }}</mat-icon>
+</span>
+
+<div class="row-main">
+  <a
+    class="row-link"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="title + ' — ' + meta + '. ' + ('requests.row.open' | translate)"
+    [routerLink]="[item.id]">
+    {{ title }}
+  </a>
+  <p class="row-meta">{{ meta }}</p>
+</div>
+
+<div class="row-end">
+  @if (clockChip(); as chip) {
+    <plastik-shared-chip
+      [icon]="chip.icon"
+      [label]="chip.labelKey | translate: chip.params"
+      [type]="chip.type"
+      [uppercase]="false" />
+  } @else if (statusChip(); as chip) {
+    <plastik-shared-chip
+      [icon]="chip.icon"
+      [label]="chip.labelKey | translate"
+      [type]="chip.type"
+      [uppercase]="false" />
+  } @else {
+    @let itemAge = age();
+    <span class="row-age">{{
+      'requests.age.' + itemAge.unit | translate: { count: itemAge.count }
+    }}</span>
+  }
+</div>
+
+<mat-icon aria-hidden="true" class="row-chevron">chevron_right</mat-icon>

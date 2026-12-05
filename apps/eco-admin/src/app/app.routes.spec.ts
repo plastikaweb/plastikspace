@@ -8,6 +8,8 @@ import { mockPocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-ac
 import { PocketBaseUser, PocketBaseUserRoles } from '@plastik/core/entities';
 import { POCKETBASE_WITH_TRANSLATION_ENVIRONMENT } from '@plastik/core/environments';
 import { ECO_ADMIN_PLATFORM_NAV, ECO_ADMIN_TENANT_NAV } from '@plastik/eco-admin/layout-config';
+import { ecoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access';
+import { mockEcoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access/testing';
 import { ecoAdminTenantContextStore } from '@plastik/eco-admin/tenant-context';
 import { mockEcoAdminTenantContextStore } from '@plastik/eco-admin/tenant-context/testing';
 import { of } from 'rxjs';
@@ -47,6 +49,7 @@ describe('appRoutes', () => {
           useValue: { ...mockPocketBaseUserProfileStore, updateLanguage: vi.fn() },
         },
         { provide: ecoAdminTenantContextStore, useValue: mockEcoAdminTenantContextStore },
+        { provide: ecoAdminRequestsStore, useValue: mockEcoAdminRequestsStore() },
         {
           provide: BreakpointObserver,
           useValue: { observe: () => of({ matches: true, breakpoints: {} }) },
@@ -89,7 +92,15 @@ describe('appRoutes', () => {
     expect(await landOn('/no-existeix')).toBe('/tauler');
   });
 
-  it.each(ECO_ADMIN_TENANT_NAV.map(entry => [entry.path, entry.labelKey]))(
+  // Sections whose own view has landed; the others still load the provisional one.
+  const BUILT_SECTIONS: Record<string, string> = { 'sol-licituds': 'eco-admin-requests-inbox' };
+
+  it.each(
+    ECO_ADMIN_TENANT_NAV.filter(entry => !(entry.path in BUILT_SECTIONS)).map(entry => [
+      entry.path,
+      entry.labelKey,
+    ])
+  )(
     'opens /%s for a tenant administrator, inside the shell, on the provisional view',
     async (path, labelKey) => {
       signIn('TENANT_ADMIN');
@@ -102,6 +113,16 @@ describe('appRoutes', () => {
       expect(shell?.querySelector('main eco-admin-provisional-view h1')?.textContent).toContain(
         labelKey
       );
+    }
+  );
+
+  it.each(Object.entries(BUILT_SECTIONS))(
+    'opens /%s for a tenant administrator, inside the shell, on its own view',
+    async (path, selector) => {
+      signIn('TENANT_ADMIN');
+
+      expect(await landOn(`/${path}`)).toBe(`/${path}`);
+      expect(harness.routeNativeElement?.querySelector(`main ${selector}`)).not.toBeNull();
     }
   );
 

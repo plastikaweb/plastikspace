@@ -33,7 +33,11 @@ function placeholders(tree: TranslationTree): Record<string, string[]> {
   function walk(branch: TranslationTree, prefix: string): void {
     for (const [key, value] of Object.entries(branch)) {
       if (typeof value === 'string') {
-        flat[`${prefix}${key}`] = [...value.matchAll(/\{(\w+)/g)].map(match => match[1]).sort();
+        // An argument is a name followed by `,` (plural, select) or `}`; the text of a plural
+        // branch («{fa # dies}») is not one.
+        flat[`${prefix}${key}`] = [...value.matchAll(/\{\s*(\w+)\s*(?=[,}])/g)]
+          .map(match => match[1])
+          .sort();
       } else {
         walk(value, `${prefix}${key}.`);
       }

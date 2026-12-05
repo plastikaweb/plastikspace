@@ -6,3 +6,4 @@ export * from './productCategory';
 export * from './status-chip';
 export * from './status-families';
 export * from './tenant';
+export * from './tenant-request';

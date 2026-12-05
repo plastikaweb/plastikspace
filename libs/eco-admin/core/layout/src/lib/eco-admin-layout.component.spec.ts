@@ -10,6 +10,8 @@ import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access
 import { mockPocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access/testing';
 import { PocketBaseUser } from '@plastik/core/entities';
 import { POCKETBASE_WITH_TRANSLATION_ENVIRONMENT } from '@plastik/core/environments';
+import { ecoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access';
+import { mockEcoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access/testing';
 import { ecoAdminTenantContextStore } from '@plastik/eco-admin/tenant-context';
 import { mockEcoAdminTenantContextStore } from '@plastik/eco-admin/tenant-context/testing';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
@@ -75,6 +77,7 @@ describe('EcoAdminLayoutComponent', () => {
           useValue: { ...mockPocketBaseUserProfileStore, updateLanguage: vi.fn() },
         },
         { provide: ecoAdminTenantContextStore, useValue: mockEcoAdminTenantContextStore },
+        { provide: ecoAdminRequestsStore, useValue: mockEcoAdminRequestsStore() },
         { provide: BreakpointObserver, useValue: { observe: () => ample$.asObservable() } },
       ],
     }).compileComponents();

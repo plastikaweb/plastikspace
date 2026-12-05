@@ -121,6 +121,59 @@ describe('EcoAdminNavPanelComponent', () => {
     expect(links()).toHaveLength(ECO_ADMIN_PLATFORM_NAV.length);
   });
 
+  describe('badges', () => {
+    const badge = (count: number, hasDot: boolean) => ({
+      'sol-licituds': {
+        count,
+        countKey: 'shell.nav.awaitingReply',
+        hasDot,
+        dotKey: 'shell.nav.pendingMessages',
+      },
+    });
+    const requestsLink = () => links().find(link => link.getAttribute('href') === '/sol-licituds');
+
+    it('draws the count in a pill and the quiet dot, and says both after the label', async () => {
+      fixture.componentRef.setInput('badges', badge(5, true));
+      await render();
+
+      const link = requestsLink();
+
+      expect(link?.querySelector('.nav-badge')?.textContent?.trim()).toBe('5');
+      expect(link?.querySelector('.nav-dot')).not.toBeNull();
+      expect(link?.querySelector('.nav-marks')?.getAttribute('aria-hidden')).toBe('true');
+      // The words after the label, spoken: the marks themselves are hidden.
+      expect(
+        Array.from(link?.querySelectorAll('.sr-only') ?? []).map(span => span.textContent)
+      ).toEqual([' · shell.nav.awaitingReply', ' · shell.nav.pendingMessages']);
+    });
+
+    it('draws nothing for a count of zero and no dot', async () => {
+      fixture.componentRef.setInput('badges', badge(0, false));
+      await render();
+
+      expect(requestsLink()?.querySelector('.nav-marks, .nav-badge-dot')).toBeNull();
+      expect(requestsLink()?.querySelectorAll('.sr-only')).toHaveLength(0);
+    });
+
+    it('folded, turns the count into a dot on the icon', async () => {
+      fixture.componentRef.setInput('badges', badge(3, true));
+      await render('rail');
+
+      expect(requestsLink()?.querySelector('.nav-badge')).toBeNull();
+      expect(requestsLink()?.querySelector('.nav-badge-dot')).not.toBeNull();
+    });
+
+    it.each<EcoAdminNavLayer>(['full', 'rail', 'drawer'])(
+      'has no accessibility violations with a badge (%s)',
+      async layer => {
+        fixture.componentRef.setInput('badges', badge(5, true));
+        await render(layer);
+
+        expect(await axe(host)).toHaveNoViolations();
+      }
+    );
+  });
+
   it.each<EcoAdminNavLayer>(['full', 'rail', 'drawer'])(
     'has no accessibility violations (%s)',
     async layer => {

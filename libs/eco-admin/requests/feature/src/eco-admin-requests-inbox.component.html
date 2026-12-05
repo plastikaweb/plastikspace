@@ -1,0 +1,215 @@
+@let isMessages = tray() === 'messages';
+@let isPendingSegment = segment() === 'pending';
+@let isLoadingPending = store.pendingStatus() === 'loading' && store.pending().length === 0;
+@let hasPendingError = store.pendingStatus() === 'error' && store.pending().length === 0;
+
+<mat-sidenav-container class="inbox-container">
+  <mat-sidenav
+    class="inbox-sheet"
+    fixedInViewport
+    mode="over"
+    position="end"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="sheetTitleId"
+    [opened]="isDetailOpen()"
+    (closedStart)="onSheetClosed()"
+    (openedChange)="onSheetToggled($event)">
+    <router-outlet (activate)="isDetailOpen.set(true)" (deactivate)="isDetailOpen.set(false)" />
+  </mat-sidenav>
+
+  <mat-sidenav-content class="inbox-content">
+    <header class="inbox-head">
+      <mat-icon aria-hidden="true">mail</mat-icon>
+      <h1 #inboxHeading tabindex="-1">{{ 'requests.inbox.title' | translate }}</h1>
+    </header>
+
+    <nav
+      mat-tab-nav-bar
+      [attr.aria-label]="'requests.inbox.trays' | translate"
+      [tabPanel]="trayPanel">
+      <a
+        class="inbox-tab"
+        mat-tab-link
+        queryParamsHandling="merge"
+        [active]="!isMessages"
+        [queryParams]="trayParams('requests')"
+        [routerLink]="[]">
+        {{ 'requests.inbox.requestsTab' | translate: { count: store.pendingRequests().length } }}
+      </a>
+      <a
+        class="inbox-tab"
+        mat-tab-link
+        queryParamsHandling="merge"
+        [active]="isMessages"
+        [queryParams]="trayParams('messages')"
+        [routerLink]="[]">
+        {{ 'requests.inbox.messagesTab' | translate: { count: store.pendingMessages().length } }}
+      </a>
+    </nav>
+
+    <mat-tab-nav-panel #trayPanel class="inbox-panel">
+      <div class="inbox-bar">
+        <mat-button-toggle-group
+          class="inbox-segment"
+          hideSingleSelectionIndicator
+          [attr.aria-label]="'requests.inbox.segment' | translate"
+          [value]="segment()"
+          (change)="selectSegment($event.value)">
+          <mat-button-toggle value="pending">
+            {{ 'requests.inbox.pending' | translate: { count: pendingCount() } }}
+          </mat-button-toggle>
+          <mat-button-toggle value="resolved">
+            @if (resolvedCount() === null) {
+              {{ 'requests.inbox.resolvedUncounted' | translate }}
+            } @else {
+              {{ 'requests.inbox.resolved' | translate: { count: resolvedCount() } }}
+            }
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <plastik-shared-form-feature
+          class="inbox-search"
+          [fields]="searchForm.getConfig()"
+          [resetForm]="searchResets()"
+          [submitConfig]="searchForm.getSubmitFormConfig?.() ?? null"
+          (changeEvent)="onSearch($event)" />
+      </div>
+
+      @if (isPendingSegment) {
+        @if (isLoadingPending) {
+          <p class="inbox-state" role="status">{{ 'requests.inbox.loading' | translate }}</p>
+        } @else if (hasPendingError) {
+          <div class="inbox-state" role="alert">
+            <p>{{ 'requests.inbox.loadError' | translate }}</p>
+            <button matButton="outlined" type="button" (click)="store.refresh()">
+              {{ 'requests.inbox.retry' | translate }}
+            </button>
+          </div>
+        } @else if (!isMessages) {
+          @if (rgpdRequests().length === 0 && membershipRequests().length === 0) {
+            <div class="inbox-empty">
+              @if (isSearching()) {
+                <h2>{{ 'requests.empty.filteredTitle' | translate }}</h2>
+                <p>{{ 'requests.empty.filteredBody' | translate }}</p>
+              } @else {
+                <mat-icon aria-hidden="true">task_alt</mat-icon>
+                <h2>{{ 'requests.empty.requestsTitle' | translate }}</h2>
+                <p>{{ 'requests.empty.requestsBody' | translate }}</p>
+              }
+            </div>
+          }
+          @if (rgpdRequests().length > 0) {
+            <section class="inbox-section" aria-labelledby="eco-admin-requests-rgpd">
+              <h2 class="inbox-section-head" id="eco-admin-requests-rgpd">
+                {{ 'requests.inbox.rgpdSection' | translate: { count: rgpdRequests().length } }}
+              </h2>
+              <ul class="inbox-list" role="list">
+                @for (request of rgpdRequests(); track request.id) {
+                  <li>
+                    <eco-admin-request-row
+                      [inFlightOrders]="ordersOf(request)"
+                      [now]="now()"
+                      [request]="request" />
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+          @if (membershipRequests().length > 0) {
+            <section class="inbox-section" aria-labelledby="eco-admin-requests-membership">
+              <h2 class="inbox-section-head" id="eco-admin-requests-membership">
+                {{
+                  'requests.inbox.membershipSection'
+                    | translate: { count: membershipRequests().length }
+                }}
+              </h2>
+              <ul class="inbox-list" role="list">
+                @for (request of membershipRequests(); track request.id) {
+                  <li>
+                    <eco-admin-request-row
+                      [inFlightOrders]="
+                        request.type === 'MEMBERSHIP_TERMINATION' ? ordersOf(request) : null
+                      "
+                      [now]="now()"
+                      [request]="request" />
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        } @else {
+          @if (matchingMessages().length === 0) {
+            <div class="inbox-empty">
+              @if (isSearching()) {
+                <h2>{{ 'requests.empty.filteredTitle' | translate }}</h2>
+                <p>{{ 'requests.empty.filteredBody' | translate }}</p>
+              } @else {
+                <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+                <h2>{{ 'requests.empty.messagesTitle' | translate }}</h2>
+                <p>{{ 'requests.empty.messagesBody' | translate }}</p>
+              }
+            </div>
+          } @else {
+            <ul class="inbox-list" role="list">
+              @for (request of shownMessages(); track request.id) {
+                <li>
+                  <eco-admin-request-row [now]="now()" [request]="request" />
+                </li>
+              }
+            </ul>
+            @if (shownMessages().length < matchingMessages().length) {
+              <div class="inbox-more">
+                <button matButton="outlined" type="button" (click)="loadMoreMessages()">
+                  {{
+                    'requests.inbox.loadMore'
+                      | translate
+                        : { shown: shownMessages().length, total: matchingMessages().length }
+                  }}
+                </button>
+              </div>
+            }
+          }
+        }
+      } @else {
+        @if (store.resolvedStatus() === 'error') {
+          <div class="inbox-state" role="alert">
+            <p>{{ 'requests.inbox.loadError' | translate }}</p>
+          </div>
+        } @else if (store.resolvedStatus() === 'loaded' && store.resolved().length === 0) {
+          <div class="inbox-empty">
+            @if (isSearching()) {
+              <h2>{{ 'requests.empty.filteredTitle' | translate }}</h2>
+              <p>{{ 'requests.empty.filteredBody' | translate }}</p>
+            } @else if (isMessages) {
+              <h2>{{ 'requests.empty.resolvedMessagesTitle' | translate }}</h2>
+              <p>{{ 'requests.empty.resolvedMessagesBody' | translate }}</p>
+            } @else {
+              <h2>{{ 'requests.empty.resolvedRequestsTitle' | translate }}</h2>
+              <p>{{ 'requests.empty.resolvedRequestsBody' | translate }}</p>
+            }
+          </div>
+        } @else {
+          <ul
+            class="inbox-list"
+            role="list"
+            [attr.aria-busy]="store.resolvedStatus() === 'loading'">
+            @for (request of store.resolved(); track request.id) {
+              <li>
+                <eco-admin-request-row [now]="now()" [request]="request" />
+              </li>
+            }
+          </ul>
+          @if (store.resolvedTotal() > 0) {
+            <plastik-pagination
+              plastikPocketbasePaginationNavigation
+              [count]="store.resolvedTotal()"
+              [pageIndex]="page() - 1"
+              [pageSize]="perPage()"
+              [pageSizeOptions]="pageSizes" />
+          }
+        }
+      }
+    </mat-tab-nav-panel>
+  </mat-sidenav-content>
+</mat-sidenav-container>

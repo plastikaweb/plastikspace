@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-05] - Eco Admin: the requests inbox (AP-1 1.1)
+
+### Added
+
+- **Sol·licituds, the requests inbox of eco-admin**: the pending requests in two sections, account deletions first and then signups and exits, and the contact messages in batches of 25; the resolved ones, paged; one request in a side sheet over the list. An account deletion always shows its legal deadline, one calendar month from the day it arrived, which turns amber at 14 days and red at 21 (AREQ-01, AREQ-02, [#123kjkdp4ky](https://app.clickup.com/t/123kjkdp4ky)).
+- **Dismissing a request, with «Desfés»**: a signup or an exit through a dialog with an optional reason, which can also be recorded as the reply to the person; an account deletion only with a reason, always recorded as the reply. No email goes out yet: the NOT-07 hook that mails a reply does not exist. Nothing is written until the notice closes, and a request someone else resolved first says who did (AREQ-03, [#123kjkdp4ky](https://app.clickup.com/t/123kjkdp4ky)).
+- **The side navigation counts the requests that wait for a reply**, and a dot tells when contact messages are pending (AREQ-01, [#123kjkdp4ky](https://app.clickup.com/t/123kjkdp4ky)).
+
 ## [2026-12-04] - Eco PocketBase: the collections of the requests inbox and the member allowlist (B-35, B-36)
 
 ### Added

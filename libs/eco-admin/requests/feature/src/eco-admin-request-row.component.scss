@@ -1,0 +1,109 @@
+/* A card of the queue (`Vista Sol·licituds`): marker, title and meta, the chip or the age, and a
+ passive chevron. The whole card is the title's link, through its stretched pseudo-element; the
+ card itself is no link and has no role (round 27.1). */
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 64px;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-lowest);
+  color: var(--mat-sys-on-surface);
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  &:has(.row-link:focus-visible) {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.row-marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-link {
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.row-meta {
+  margin: 0.125rem 0 0;
+  overflow: hidden;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.row-age {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.row-chevron {
+  flex: none;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (max-width: 599px) {
+  :host {
+    flex-wrap: wrap;
+  }
+
+  .row-main {
+    flex-basis: calc(100% - 3.5rem);
+  }
+
+  .row-end {
+    margin-left: 3.125rem;
+  }
+
+  .row-chevron {
+    display: none;
+  }
+}

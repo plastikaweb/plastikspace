@@ -13,6 +13,21 @@ import { EcoAdminNavItem, EcoAdminNavVariant } from '@plastik/eco-admin/layout-c
 export type EcoAdminNavLayer = 'full' | 'rail' | 'drawer';
 
 /**
+ * What an entry carries besides its label (frozen `00 Components/Rail`): a count in a tertiary pill,
+ * and a quiet dot for what is new but does not count. Folded, the count becomes a dot.
+ */
+export interface EcoAdminNavBadge {
+  /** The count in the pill; 0 draws none. */
+  readonly count: number;
+  /** The i18n key that says the count in the link's name, with `count` as its parameter. */
+  readonly countKey: string;
+  /** Whether the quiet dot is drawn. */
+  readonly hasDot: boolean;
+  /** The i18n key of what the dot means, said in the link's name and its tooltip. */
+  readonly dotKey: string;
+}
+
+/**
  * The side navigation of the frozen `00 Components/Rail` and `00 Components/Calaix mòbil`: a header
  * with the mark and who the panel belongs to, then one link per entry. Folded, the labels leave the
  * screen but not the accessibility tree, and a tooltip says them.
@@ -36,6 +51,9 @@ export type EcoAdminNavLayer = 'full' | 'rail' | 'drawer';
 export class EcoAdminNavPanelComponent {
   /** The entries, already filtered for the role and the tenant. */
   readonly items = input.required<readonly EcoAdminNavItem[]>();
+
+  /** The badges of the entries that have one, by path. */
+  readonly badges = input<Readonly<Record<string, EcoAdminNavBadge>>>({});
 
   /** The tenant's rail, or the platform's dark one. */
   readonly variant = input<EcoAdminNavVariant>('tenant');

@@ -1,0 +1,156 @@
+@if (request(); as item) {
+  <header class="sheet-head">
+    <span aria-hidden="true" class="sheet-marker">
+      <mat-icon>{{ marker() }}</mat-icon>
+    </span>
+    <h2 class="sheet-title" [id]="titleId">{{ titleKey() | translate: { name: item.name } }}</h2>
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="'requests.sheet.close' | translate"
+      (click)="close()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="sheet-body">
+    @if (chip(); as headChip) {
+      <plastik-shared-chip
+        class="sheet-chip"
+        [icon]="headChip.icon"
+        [label]="headChip.labelKey | translate: headChip.params"
+        [type]="headChip.type"
+        [uppercase]="false" />
+    }
+
+    <dl class="sheet-facts">
+      <div>
+        <dt>{{ 'requests.sheet.type' | translate }}</dt>
+        <dd>{{ typeKey() | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'requests.sheet.received' | translate }}</dt>
+        <dd>{{ dateOf(item.created) | date: 'd MMM y, HH:mm' }}</dd>
+      </div>
+      @if (clock(); as itemClock) {
+        <div>
+          <dt>{{ 'requests.sheet.deadline' | translate }}</dt>
+          <dd>
+            @if (item.repliedAt) {
+              {{
+                'requests.sheet.deadlineMet'
+                  | translate: { date: (dateOf(item.repliedAt) | date: 'd MMM y') }
+              }}
+            } @else {
+              {{
+                'requests.sheet.deadlineDue'
+                  | translate: { date: (itemClock.deadline | date: 'd MMM y' : 'UTC') }
+              }}
+            }
+          </dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'requests.sheet.email' | translate }}</dt>
+        <dd class="sheet-wrap">{{ item.email }}</dd>
+      </div>
+      @if (item.language) {
+        <div>
+          <dt>{{ 'requests.sheet.language' | translate }}</dt>
+          <dd>{{ 'requests.language.' + item.language | translate }}</dd>
+        </div>
+      }
+      @if (item.type !== 'CONTACT') {
+        <div>
+          <dt>{{ 'requests.sheet.account' | translate }}</dt>
+          <dd>
+            {{
+              (item.user ? 'requests.sheet.accountLinked' : 'requests.sheet.accountNone')
+                | translate
+            }}
+          </dd>
+        </div>
+      }
+      @if (inFlightOrders() !== null && isPending()) {
+        <div>
+          <dt>{{ 'requests.sheet.orders' | translate }}</dt>
+          <dd>{{ 'requests.row.inFlightOrders' | translate: { count: inFlightOrders() } }}</dd>
+        </div>
+      }
+      @if (!isPending()) {
+        <div>
+          <dt>{{ 'requests.sheet.resolved' | translate }}</dt>
+          <dd>
+            @if (item.expand?.processedBy?.name; as resolver) {
+              {{
+                'requests.row.resolvedBy'
+                  | translate
+                    : { name: resolver, date: (dateOf(item.processedAt) | date: 'd MMM y') }
+              }}
+            } @else {
+              {{ dateOf(item.processedAt) | date: 'd MMM y' }}
+            }
+          </dd>
+        </div>
+        @if (item.resolutionNote) {
+          <div>
+            <dt>{{ 'requests.sheet.reason' | translate }}</dt>
+            <dd class="sheet-text">{{ item.resolutionNote }}</dd>
+          </div>
+        }
+        @if (item.reply) {
+          <div>
+            <dt>{{ 'requests.sheet.reply' | translate }}</dt>
+            <dd class="sheet-text">{{ item.reply }}</dd>
+          </div>
+        }
+      }
+    </dl>
+
+    @if (item.message) {
+      <section class="sheet-message" aria-labelledby="eco-admin-request-sheet-message">
+        <h3 id="eco-admin-request-sheet-message">{{ 'requests.sheet.message' | translate }}</h3>
+        <p class="sheet-text">{{ item.message }}</p>
+      </section>
+    }
+
+    @if (canDismiss() && isRgpd()) {
+      <section class="sheet-reason" aria-labelledby="eco-admin-request-sheet-dismiss">
+        <h3 id="eco-admin-request-sheet-dismiss">
+          {{ 'requests.dismiss.rgpdHeading' | translate }}
+        </h3>
+        <plastik-shared-form-feature
+          [fields]="reasonForm.getConfig()"
+          [submitConfig]="reasonForm.getSubmitFormConfig?.() ?? null"
+          (temporaryChangeEvent)="onReasonChange($event)" />
+      </section>
+    }
+  </div>
+
+  @if (canDismiss()) {
+    <footer class="sheet-actions">
+      <button
+        disabledInteractive
+        matButton="outlined"
+        type="button"
+        [disabled]="isDismissDisabled()"
+        (click)="dismiss()">
+        {{ 'requests.dismiss.confirm' | translate }}
+      </button>
+    </footer>
+  }
+} @else if (isLoading()) {
+  <p class="sheet-state" role="status">{{ 'requests.sheet.loading' | translate }}</p>
+} @else {
+  <header class="sheet-head">
+    <h2 class="sheet-title" [id]="titleId">{{ 'requests.sheet.notFoundTitle' | translate }}</h2>
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="'requests.sheet.close' | translate"
+      (click)="close()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+  <p class="sheet-state">{{ 'requests.sheet.notFound' | translate }}</p>
+}

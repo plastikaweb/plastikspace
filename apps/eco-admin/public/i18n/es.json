@@ -18,6 +18,15 @@
         "minLength": "El campo debe tener al menos {value} caracteres",
         "maxLength": "El campo no puede tener más de {value} caracteres"
       }
+    },
+    "paginator": {
+      "firstPage": "Primera página",
+      "itemsPerPage": "Elementos por página",
+      "lastPage": "Última página",
+      "nextPage": "Página siguiente",
+      "noItems": "{length} elementos",
+      "previousPage": "Página anterior",
+      "range": "{start} - {end} de {total}"
     }
   },
   "auth": {
@@ -148,7 +157,9 @@
       "estadistiques": "Estadísticas",
       "cooperatives": "Cooperativas",
       "catalegs": "Catálogos globales",
-      "idiomes": "Idiomas"
+      "idiomes": "Idiomas",
+      "awaitingReply": "{count, plural, one {# pendiente de respuesta} other {# pendientes de respuesta}}",
+      "pendingMessages": "Mensajes de contacto — no cuentan como pendientes"
     }
   },
   "shared": {
@@ -186,6 +197,114 @@
       "pending": "Pendiente",
       "processed": "Procesada",
       "dismissed": "Descartada"
+    },
+    "title": {
+      "accountDeletion": "Supresión de cuenta — {name}",
+      "signup": "Solicitud de alta — {name}",
+      "membershipTermination": "Baja voluntaria — {name}",
+      "contact": "{name}"
+    },
+    "type": {
+      "accountDeletion": "Supresión de cuenta (RGPD)",
+      "signup": "Alta",
+      "membershipTermination": "Baja voluntaria",
+      "contact": "Mensaje de contacto"
+    },
+    "chip": {
+      "remaining": "{count, plural, one {Queda # día} other {Quedan # días}}",
+      "dueToday": "Vence hoy",
+      "overdue": "Plazo superado",
+      "replied": "Respuesta enviada"
+    },
+    "age": {
+      "minutes": "{count, plural, =0 {ahora mismo} one {hace # minuto} other {hace # minutos}}",
+      "hours": "{count, plural, one {hace # hora} other {hace # horas}}",
+      "days": "{count, plural, one {hace # día} other {hace # días}}"
+    },
+    "row": {
+      "open": "Abre el detalle",
+      "inFlightOrders": "{count, plural, =0 {ningún pedido en curso} one {# pedido en curso} other {# pedidos en curso}}",
+      "resolvedBy": "por {name}, {date}"
+    },
+    "inbox": {
+      "title": "Solicitudes",
+      "trays": "Bandejas",
+      "requestsTab": "Solicitudes · {count}",
+      "messagesTab": "Mensajes · {count}",
+      "segment": "Pendientes o resueltas",
+      "pending": "Pendientes · {count}",
+      "resolved": "Resueltas · {count}",
+      "resolvedUncounted": "Resueltas",
+      "searchLabel": "Busca por nombre o correo",
+      "searchPlaceholder": "Busca nombre o correo",
+      "rgpdSection": "Supresiones RGPD · {count}",
+      "membershipSection": "Altas y bajas · {count}",
+      "loadMore": "Carga más · {shown} de {total}",
+      "loading": "Cargando las solicitudes…",
+      "loadError": "No se han podido cargar las solicitudes.",
+      "retry": "Vuelve a intentarlo"
+    },
+    "empty": {
+      "requestsTitle": "¡Todo al día!",
+      "requestsBody": "Ninguna solicitud pendiente. Las nuevas aparecerán aquí.",
+      "messagesTitle": "¡Bandeja limpia!",
+      "messagesBody": "Ningún mensaje por responder del formulario público.",
+      "resolvedRequestsTitle": "Ninguna solicitud resuelta",
+      "resolvedRequestsBody": "Las solicitudes resueltas aparecen aquí con la resolución, quién la hizo y cuándo.",
+      "resolvedMessagesTitle": "Ningún mensaje resuelto",
+      "resolvedMessagesBody": "Los mensajes respondidos o descartados aparecen aquí con quién lo hizo y cuándo.",
+      "filteredTitle": "Ningún resultado con esta búsqueda",
+      "filteredBody": "Prueba a cambiar la búsqueda."
+    },
+    "sheet": {
+      "close": "Cierra el detalle",
+      "type": "Tipo",
+      "received": "Recibida",
+      "deadline": "Plazo",
+      "deadlineDue": "Respuesta hasta el {date} (un mes, art. 12.3 RGPD)",
+      "deadlineMet": "Cumplido: respuesta del {date}",
+      "email": "Correo",
+      "language": "Idioma",
+      "account": "Cuenta",
+      "accountLinked": "Tiene cuenta en la tienda",
+      "accountNone": "Sin cuenta en la tienda",
+      "orders": "Pedidos",
+      "resolved": "Resuelta",
+      "reason": "Motivo",
+      "reply": "Respuesta enviada",
+      "message": "Mensaje",
+      "loading": "Cargando la solicitud…",
+      "notFoundTitle": "Solicitud no encontrada",
+      "notFound": "Esta solicitud no existe o no es de tu cooperativa."
+    },
+    "language": {
+      "ca": "Catalán",
+      "es": "Castellano",
+      "en": "Inglés"
+    },
+    "dismiss": {
+      "rgpdHeading": "Descartar la solicitud",
+      "reasonRequired": "Motivo (obligatorio — respuesta legal)",
+      "reasonRequiredHint": "Al descartar, el motivo se envía como respuesta desde la app, dentro del plazo.",
+      "reasonOptional": "Motivo (opcional)",
+      "sendReply": "Envía el motivo como respuesta a la persona (desde la app)",
+      "dialogTitle": "¿Descartar «{title}»?",
+      "dialogBody": "La solicitud pasa a «Resueltas» como descartada; el motivo queda registrado.",
+      "cancel": "Cancela",
+      "confirm": "Descarta la solicitud"
+    },
+    "snackbar": {
+      "dismissed": "Solicitud descartada",
+      "dismissedWithReply": "Solicitud descartada — la respuesta se envía al cerrar el aviso",
+      "dismissedRgpd": "Solicitud descartada — el motivo se envía como respuesta al cerrar el aviso",
+      "undo": "Deshacer",
+      "failed": "No se ha podido descartar la solicitud. Vuelve a intentarlo."
+    },
+    "conflict": {
+      "title": "Alguien se te ha adelantado",
+      "bodyNamed": "{name} acaba de resolver esta solicitud. La lista se ha actualizado y la encontrarás en «Resueltas» con su resolución; no se ha enviado nada por duplicado.",
+      "body": "Otra persona acaba de resolver esta solicitud. La lista se ha actualizado y la encontrarás en «Resueltas» con su resolución; no se ha enviado nada por duplicado.",
+      "ok": "Entendido"
     }
   },
   "allowlist": {
