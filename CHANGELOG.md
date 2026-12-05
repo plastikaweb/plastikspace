@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-05] - Eco PocketBase: the reply to a request is mailed (NOT-07)
+
+### Added
+
+- **The reply an administrator writes on a request reaches the person by email**: in the cooperative's name and with the cooperative's address to answer to, in the language of the request, under a line that says what is being answered. A dismissed account deletion also says where to complain (RGPD art. 12.4). The email carries the administrator's text and nothing the person typed in the form (NOT-07, [#123kjkdrgtu](https://app.clickup.com/t/123kjkdrgtu)).
+- **A reply is saved only once the mail server accepts it**: the email goes out before the request is written, and a send that fails leaves the request as it was and tells the panel, so «Resposta enviada» means an email went out. While the mail server is down, no reply can be recorded. The same reply written twice is mailed once, and two administrators answering one request at the same time send one email; while that email is on its way, any other change to the request waits. A refused account deletion needs its reason as a new reply, so the email never shows an earlier acknowledgment as the reason, and a member's deletion or exit is answered at the account's current address (NOT-07, [#123kjkdrgtu](https://app.clickup.com/t/123kjkdrgtu)).
+- **A cooperative sends at most 30 of these emails an hour**, so one administrator's account cannot mail any text to any address without limit from the platform's address. The cooperative's name goes into the sender field without commas or angle brackets, which would add a second sender (NOT-07, [#123kjkdrgtu](https://app.clickup.com/t/123kjkdrgtu)).
+- **A new planned date on a pending account deletion is mailed as a short notice** when it is written without a reply and falls on another day (NOT-07, AREQ-09, [#123kjkdrgtu](https://app.clickup.com/t/123kjkdrgtu)).
+
 ## [2026-12-05] - Eco Admin: the requests inbox (AP-1 1.1)
 
 ### Added
