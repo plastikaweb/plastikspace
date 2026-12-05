@@ -18,6 +18,15 @@
         "minLength": "El camp ha de tenir almenys {value} caràcters",
         "maxLength": "El camp no pot tenir més de {value} caràcters"
       }
+    },
+    "paginator": {
+      "firstPage": "Primera pàgina",
+      "itemsPerPage": "Elements per pàgina",
+      "lastPage": "Última pàgina",
+      "nextPage": "Pàgina següent",
+      "noItems": "{length} elements",
+      "previousPage": "Pàgina anterior",
+      "range": "{start} - {end} de {total}"
     }
   },
   "auth": {
@@ -148,7 +157,9 @@
       "estadistiques": "Estadístiques",
       "cooperatives": "Cooperatives",
       "catalegs": "Catàlegs globals",
-      "idiomes": "Idiomes"
+      "idiomes": "Idiomes",
+      "awaitingReply": "{count, plural, one {# pendent de resposta} other {# pendents de resposta}}",
+      "pendingMessages": "Missatges de contacte — no compten com a pendents"
     }
   },
   "shared": {
@@ -186,6 +197,114 @@
       "pending": "Pendent",
       "processed": "Processada",
       "dismissed": "Descartada"
+    },
+    "title": {
+      "accountDeletion": "Supressió de compte — {name}",
+      "signup": "Sol·licitud d'alta — {name}",
+      "membershipTermination": "Baixa voluntària — {name}",
+      "contact": "{name}"
+    },
+    "type": {
+      "accountDeletion": "Supressió de compte (RGPD)",
+      "signup": "Alta",
+      "membershipTermination": "Baixa voluntària",
+      "contact": "Missatge de contacte"
+    },
+    "chip": {
+      "remaining": "{count, plural, one {Queda # dia} other {Queden # dies}}",
+      "dueToday": "Venç avui",
+      "overdue": "Termini superat",
+      "replied": "Resposta enviada"
+    },
+    "age": {
+      "minutes": "{count, plural, =0 {ara mateix} one {fa # minut} other {fa # minuts}}",
+      "hours": "{count, plural, one {fa # hora} other {fa # hores}}",
+      "days": "{count, plural, one {fa # dia} other {fa # dies}}"
+    },
+    "row": {
+      "open": "Obre el detall",
+      "inFlightOrders": "{count, plural, =0 {cap comanda en curs} one {# comanda en curs} other {# comandes en curs}}",
+      "resolvedBy": "per {name}, {date}"
+    },
+    "inbox": {
+      "title": "Sol·licituds",
+      "trays": "Safates",
+      "requestsTab": "Sol·licituds · {count}",
+      "messagesTab": "Missatges · {count}",
+      "segment": "Pendents o resolts",
+      "pending": "Pendents · {count}",
+      "resolved": "Resolts · {count}",
+      "resolvedUncounted": "Resolts",
+      "searchLabel": "Cerca per nom o correu",
+      "searchPlaceholder": "Cerca nom o correu",
+      "rgpdSection": "Supressions RGPD · {count}",
+      "membershipSection": "Altes i baixes · {count}",
+      "loadMore": "Carrega'n més · {shown} de {total}",
+      "loading": "S'estan carregant les sol·licituds…",
+      "loadError": "No s'han pogut carregar les sol·licituds.",
+      "retry": "Torna-ho a provar"
+    },
+    "empty": {
+      "requestsTitle": "Tot al dia!",
+      "requestsBody": "Cap sol·licitud pendent. Les noves hi apareixeran.",
+      "messagesTitle": "Safata neta!",
+      "messagesBody": "Cap missatge per respondre del formulari públic.",
+      "resolvedRequestsTitle": "Cap sol·licitud resolta",
+      "resolvedRequestsBody": "Les sol·licituds resoltes hi apareixen amb la resolució, qui la va fer i quan.",
+      "resolvedMessagesTitle": "Cap missatge resolt",
+      "resolvedMessagesBody": "Els missatges respostos o descartats hi apareixen amb qui ho va fer i quan.",
+      "filteredTitle": "Cap resultat amb aquesta cerca",
+      "filteredBody": "Prova de canviar la cerca."
+    },
+    "sheet": {
+      "close": "Tanca el detall",
+      "type": "Tipus",
+      "received": "Rebuda",
+      "deadline": "Termini",
+      "deadlineDue": "Resposta fins al {date} (un mes, art. 12.3 RGPD)",
+      "deadlineMet": "Complert: resposta del {date}",
+      "email": "Correu",
+      "language": "Idioma",
+      "account": "Compte",
+      "accountLinked": "Té compte a la botiga",
+      "accountNone": "Sense compte a la botiga",
+      "orders": "Comandes",
+      "resolved": "Resolta",
+      "reason": "Motiu",
+      "reply": "Resposta enviada",
+      "message": "Missatge",
+      "loading": "S'està carregant la sol·licitud…",
+      "notFoundTitle": "Sol·licitud no trobada",
+      "notFound": "Aquesta sol·licitud no existeix o no és de la teva cooperativa."
+    },
+    "language": {
+      "ca": "Català",
+      "es": "Castellà",
+      "en": "Anglès"
+    },
+    "dismiss": {
+      "rgpdHeading": "Descartar la sol·licitud",
+      "reasonRequired": "Motiu (obligatori — resposta legal)",
+      "reasonRequiredHint": "En descartar, el motiu s'envia com a resposta des de l'app, dins el termini.",
+      "reasonOptional": "Motiu (opcional)",
+      "sendReply": "Envia el motiu com a resposta a la persona (des de l'app)",
+      "dialogTitle": "Descartar «{title}»?",
+      "dialogBody": "La sol·licitud passa a «Resolts» com a descartada; el motiu hi queda registrat.",
+      "cancel": "Cancel·la",
+      "confirm": "Descarta la sol·licitud"
+    },
+    "snackbar": {
+      "dismissed": "Sol·licitud descartada",
+      "dismissedWithReply": "Sol·licitud descartada — la resposta s'envia en tancar l'avís",
+      "dismissedRgpd": "Sol·licitud descartada — el motiu s'envia com a resposta en tancar l'avís",
+      "undo": "Desfés",
+      "failed": "No s'ha pogut descartar la sol·licitud. Torna-ho a provar."
+    },
+    "conflict": {
+      "title": "Algú s'hi ha avançat",
+      "bodyNamed": "{name} acaba de resoldre aquesta sol·licitud. La llista s'ha actualitzat i la trobaràs a «Resolts» amb la seva resolució; no s'ha enviat res per duplicat.",
+      "body": "Una altra persona acaba de resoldre aquesta sol·licitud. La llista s'ha actualitzat i la trobaràs a «Resolts» amb la seva resolució; no s'ha enviat res per duplicat.",
+      "ok": "Entesos"
     }
   },
   "allowlist": {

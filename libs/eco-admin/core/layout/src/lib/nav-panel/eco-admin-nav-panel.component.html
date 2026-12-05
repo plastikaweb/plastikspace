@@ -58,6 +58,9 @@
     <ul class="nav-list" role="list">
       @for (item of items(); track item.path) {
         @let label = item.labelKey | translate;
+        @let badge = badges()[item.path];
+        @let count = badge?.count ?? 0;
+        @let hasDot = badge?.hasDot ?? false;
         <li>
           <a
             ariaCurrentWhenActive="page"
@@ -69,6 +72,27 @@
             [routerLink]="['/', item.path]">
             <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
             <span class="nav-label" [class.sr-only]="isRail">{{ label }}</span>
+            <!-- The name starts with the label on screen (WCAG 2.5.3); the count and the dot are
+                 said after it, never by the marks themselves. -->
+            @if (count > 0) {
+              <span class="sr-only">&ngsp;· {{ badge!.countKey | translate: { count } }}</span>
+            }
+            @if (hasDot) {
+              <span class="sr-only">&ngsp;· {{ badge!.dotKey | translate }}</span>
+            }
+            @if (!isRail && (count > 0 || hasDot)) {
+              <span aria-hidden="true" class="nav-marks">
+                @if (hasDot) {
+                  <span class="nav-dot" [title]="badge!.dotKey | translate"></span>
+                }
+                @if (count > 0) {
+                  <span class="nav-badge">{{ count }}</span>
+                }
+              </span>
+            }
+            @if (isRail && count > 0) {
+              <span aria-hidden="true" class="nav-badge-dot"></span>
+            }
           </a>
         </li>
       }

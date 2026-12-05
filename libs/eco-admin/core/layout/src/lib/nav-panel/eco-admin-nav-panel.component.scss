@@ -214,9 +214,53 @@ nav,
 }
 
 :host(.is-rail) .nav-item {
+  position: relative;
   justify-content: center;
   width: 40px;
   padding: 0;
+}
+
+/* The marks of `00 Components/Rail`: a tertiary pill with the count, a ring for what does not
+ count, and, folded, a tertiary dot on the corner of the icon. */
+.nav-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--mat-sys-tertiary);
+  color: var(--mat-sys-on-tertiary);
+  font-size: 0.688rem;
+  font-weight: 500;
+}
+
+.nav-dot {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--mat-sys-outline);
+  border-radius: 9999px;
+}
+
+.nav-badge-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--mat-sys-tertiary);
+  outline: 2px solid var(--mat-sys-surface-container-low);
 }
 
 /* The platform's rail is dark in both themes (Vista Superadmin). Only its fill follows the page:

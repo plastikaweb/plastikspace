@@ -556,14 +556,43 @@
             "ecoAdminTenantContextGuard",
             "ecoAdminTenantRoleGuard"
           ],
-          "project": "eco-admin",
-          "component": "EcoAdminProvisionalViewComponent",
-          "file": "apps/eco-admin/src/app/provisional-view/eco-admin-provisional-view.component.ts",
+          "project": "eco-admin-requests-feature",
+          "component": "EcoAdminRequestsInboxComponent",
+          "file": "libs/eco-admin/requests/feature/src/eco-admin-requests-inbox.component.ts",
           "specs": [
-            "apps/eco-admin/src/app/provisional-view/eco-admin-provisional-view.component.spec.ts"
+            "libs/eco-admin/requests/feature/src/eco-admin-requests-inbox.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-dismiss.service.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-row.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-sheet.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-view.spec.ts"
           ],
-          "routes": "apps/eco-admin/src/app/app.routes.ts",
+          "routes": "libs/eco-admin/requests/feature/src/eco-admin-requests.routes.ts",
           "layout": ["EcoAdminLayoutComponent"],
+          "outlets": {}
+        },
+        {
+          "path": "/sol-licituds/:id",
+          "title": "shell.nav.solLicituds",
+          "access": "signed-in",
+          "roles": ["TENANT_ADMIN"],
+          "needs": [],
+          "guards": [
+            "ecoAdminSessionGuard",
+            "ecoAdminTenantContextGuard",
+            "ecoAdminTenantRoleGuard"
+          ],
+          "project": "eco-admin-requests-feature",
+          "component": "EcoAdminRequestSheetComponent",
+          "file": "libs/eco-admin/requests/feature/src/eco-admin-request-sheet.component.ts",
+          "specs": [
+            "libs/eco-admin/requests/feature/src/eco-admin-request-sheet.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-dismiss.service.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-row.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-view.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-requests-inbox.component.spec.ts"
+          ],
+          "routes": "libs/eco-admin/requests/feature/src/eco-admin-requests.routes.ts",
+          "layout": ["EcoAdminLayoutComponent", "EcoAdminRequestsInboxComponent"],
           "outlets": {}
         },
         {

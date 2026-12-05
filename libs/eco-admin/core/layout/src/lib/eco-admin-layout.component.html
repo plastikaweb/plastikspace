@@ -19,6 +19,7 @@
     <eco-admin-nav-panel
       layer="drawer"
       [heading]="heading()"
+      [badges]="badges()"
       [items]="navigation.items()"
       [subheading]="subheading"
       [variant]="navigation.variant()"
@@ -32,6 +33,7 @@
       [attr.id]="railId"
       [animated]="shell.railAnimated()"
       [heading]="heading()"
+      [badges]="badges()"
       [items]="navigation.items()"
       [layer]="shell.rail() ? 'rail' : 'full'"
       [menuControls]="menuControls()"

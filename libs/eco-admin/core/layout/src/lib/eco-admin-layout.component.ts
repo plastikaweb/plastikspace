@@ -5,12 +5,16 @@ import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@an
 import { TranslatePipe } from '@ngx-translate/core';
 import { ECO_ADMIN_APP_NAME, ECO_ADMIN_PLATFORM_NAME } from '@plastik/eco-admin/entities';
 import { EcoAdminNavigation } from '@plastik/eco-admin/layout-config';
+import { ecoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access';
 import { ecoAdminTenantContextStore } from '@plastik/eco-admin/tenant-context';
 import { SwipeToCloseDirective } from '@plastik/shared/util/swipe-to-close';
 import { filter, map } from 'rxjs';
 
 import { EcoAdminShellState } from './eco-admin-shell-state';
-import { EcoAdminNavPanelComponent } from './nav-panel/eco-admin-nav-panel.component';
+import {
+  EcoAdminNavBadge,
+  EcoAdminNavPanelComponent,
+} from './nav-panel/eco-admin-nav-panel.component';
 import { EcoAdminTopBarComponent } from './top-bar/eco-admin-top-bar.component';
 
 /** The ids of the rail and of the drawer: what the rail's header, the «menu» button, controls. */
@@ -71,6 +75,27 @@ export class EcoAdminLayoutComponent {
   readonly #router = inject(Router);
 
   protected readonly isPlatform = computed(() => this.navigation.variant() === 'platform');
+
+  readonly #requests = inject(ecoAdminRequestsStore);
+
+  /**
+   * The badge of Sol·licituds: the requests still waiting for a reply (ADSH-02), and a quiet dot
+   * while contact messages wait, which never count (AREQ-01). The platform's rail has none.
+   */
+  protected readonly badges = computed(() => {
+    const badges: Record<string, EcoAdminNavBadge> = {};
+
+    if (!this.isPlatform()) {
+      badges['sol-licituds'] = {
+        count: this.#requests.awaitingReplyCount(),
+        countKey: 'shell.nav.awaitingReply',
+        hasDot: this.#requests.hasPendingMessages(),
+        dotKey: 'shell.nav.pendingMessages',
+      };
+    }
+
+    return badges;
+  });
 
   /** The first line of the rail header: the tenant's name, or the platform's. */
   protected readonly heading = computed(() =>

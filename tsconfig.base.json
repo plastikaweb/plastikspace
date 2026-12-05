@@ -316,7 +316,14 @@
       "@plastik/eco-admin/auth/recovery": ["libs/eco-admin/auth/feature/recovery/src/index.ts"],
       "@plastik/eco-admin/layout": ["libs/eco-admin/core/layout/src/index.ts"],
       "@plastik/shared/util/swipe-to-close": ["libs/shared/util/swipe-to-close/src/index.ts"],
-      "@plastik/eco/util": ["libs/eco/util/src/index.ts"]
+      "@plastik/eco/util": ["libs/eco/util/src/index.ts"],
+      "@plastik/eco-admin/requests/data-access": [
+        "libs/eco-admin/requests/data-access/src/index.ts"
+      ],
+      "@plastik/eco-admin/requests/data-access/testing": [
+        "libs/eco-admin/requests/data-access/src/eco-admin-requests.store.mock.ts"
+      ],
+      "@plastik/eco-admin/requests/feature": ["libs/eco-admin/requests/feature/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
