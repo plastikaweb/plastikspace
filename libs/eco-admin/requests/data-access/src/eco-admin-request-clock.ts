@@ -47,6 +47,28 @@ export function ecoAdminCalendarDay(
 }
 
 /**
+ * The value `plannedExecutionAt` takes for a chosen day.
+ * It is that day at 12:00 UTC, which is the same day in UTC and in the cooperative's time zone,
+ * where NOT-07 reads it (REQUIREMENTS §5.6).
+ * @param {string} day The day, as `YYYY-MM-DD`.
+ * @returns {string} The date as PocketBase stores it.
+ */
+export function ecoAdminPlannedDate(day: string): string {
+  return `${day} 12:00:00.000Z`;
+}
+
+/**
+ * The day a stored `plannedExecutionAt` means, in the cooperatives' time zone.
+ * @param {string} value The stored date, or an empty string.
+ * @returns {string | null} The day as `YYYY-MM-DD`, or null when unset.
+ */
+export function ecoAdminPlannedDay(value: string): string | null {
+  return value
+    ? new Date(ecoAdminCalendarDay(ecoAdminPbDate(value)) * DAY_MS).toISOString().slice(0, 10)
+    : null;
+}
+
+/**
  * The same day of the next month; a day that month lacks becomes its last (31 January → 28 February).
  * @param {number} day A day number.
  * @returns {number} The day number one calendar month later.

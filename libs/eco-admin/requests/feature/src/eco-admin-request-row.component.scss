@@ -85,11 +85,21 @@
   white-space: nowrap;
 }
 
+/* Above the stretched link, which would otherwise take its clicks. */
+.row-discard {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .row-chevron {
   flex: none;
   color: var(--mat-sys-on-surface-variant);
 }
 
+/* Narrow: marker and text on the first line; the chip or the age under the text, with «×» at the
+ end of that second line. The age may wrap, so it never runs under «×» at 320 px. */
 @media (max-width: 599px) {
   :host {
     flex-wrap: wrap;
@@ -100,7 +110,13 @@
   }
 
   .row-end {
-    margin-left: 3.125rem;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 3.125rem;
+  }
+
+  .row-age {
+    white-space: normal;
   }
 
   .row-chevron {

@@ -12,12 +12,26 @@
       "password": "Contrasenya",
       "showPassword": "Mostra la contrasenya",
       "hidePassword": "Amaga la contrasenya",
+      "charactersCount": "{count, plural, one {caràcter} other {caràcters}}",
       "error": {
         "required": "Aquest camp és obligatori",
         "email": "El format de l''adreça electrònica no és correcte",
         "minLength": "El camp ha de tenir almenys {value} caràcters",
         "maxLength": "El camp no pot tenir més de {value} caràcters"
       }
+    },
+    "datepicker": {
+      "calendar": "Calendari",
+      "open": "Obre el calendari",
+      "close": "Tanca el calendari",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes següent",
+      "previousYear": "Any anterior",
+      "nextYear": "Any següent",
+      "previousYears": "24 anys anteriors",
+      "nextYears": "24 anys següents",
+      "chooseDate": "Tria el dia",
+      "chooseMonthAndYear": "Tria el mes i l'any"
     },
     "paginator": {
       "firstPage": "Primera pàgina",
@@ -271,8 +285,10 @@
       "orders": "Comandes",
       "resolved": "Resolta",
       "reason": "Motiu",
+      "planned": "Data prevista",
       "reply": "Resposta enviada",
       "message": "Missatge",
+      "busy": "Aquesta sol·licitud té un canvi a punt d'enviar-se. Espera que es tanqui l'avís.",
       "loading": "S'està carregant la sol·licitud…",
       "notFoundTitle": "Sol·licitud no trobada",
       "notFound": "Aquesta sol·licitud no existeix o no és de la teva cooperativa."
@@ -293,17 +309,73 @@
       "cancel": "Cancel·la",
       "confirm": "Descarta la sol·licitud"
     },
+    "reply": {
+      "action": "Respon",
+      "actionMember": "Respon al soci",
+      "actionNewDate": "Respon amb una nova data",
+      "title": "Respon a {name}",
+      "newDateTitle": "Nova data per a {name}",
+      "toEmail": "S'envia a {email}.",
+      "toAccount": "S'envia a l'adreça actual del seu compte a la botiga.",
+      "languageNote": "Aquesta persona fa servir la botiga en {language}. El correu li arriba en aquest idioma: escriu-hi també la resposta.",
+      "theirMessage": "El seu missatge",
+      "mailNote": "El correu ja diu quina cooperativa respon i a què. Escriu-hi només la resposta.",
+      "dateLabel": "Data prevista de la supressió (opcional)",
+      "newDateLabel": "Nova data prevista de la supressió",
+      "dateHint": "El correu la indica també en una línia a part.",
+      "dateInvalid": "Escriu la data com a dia/mes/any, o tria-la al calendari",
+      "datePast": "La data no pot ser anterior a avui",
+      "textLabel": "Resposta",
+      "dayNotInText": "El text no esmenta aquesta data. El correu la indica igualment en una línia a part.",
+      "cancel": "Cancel·la",
+      "send": "Envia la resposta"
+    },
+    "message": {
+      "discard": "Descarta",
+      "discardNamed": "Descarta el missatge de {name}",
+      "discardTitle": "Descartar el missatge de {name}?",
+      "discardBody": "Passa a «Resolts» com a descartat. Tindràs uns segons per desfer-ho.",
+      "cancel": "Cancel·la"
+    },
     "snackbar": {
       "dismissed": "Sol·licitud descartada",
       "dismissedWithReply": "Sol·licitud descartada — la resposta s'envia en tancar l'avís",
       "dismissedRgpd": "Sol·licitud descartada — el motiu s'envia com a resposta en tancar l'avís",
+      "replySaved": "Resposta desada — s'envia en tancar aquest avís",
+      "messageDismissed": "Missatge descartat",
       "undo": "Desfés",
-      "failed": "No s'ha pogut descartar la sol·licitud. Torna-ho a provar."
+      "undoShortcut": "Per desfer-ho, prem Control+Z.",
+      "undoShortcutMac": "Per desfer-ho, prem Ordre+Z."
     },
     "conflict": {
       "title": "Algú s'hi ha avançat",
       "bodyNamed": "{name} acaba de resoldre aquesta sol·licitud. La llista s'ha actualitzat i la trobaràs a «Resolts» amb la seva resolució; no s'ha enviat res per duplicat.",
       "body": "Una altra persona acaba de resoldre aquesta sol·licitud. La llista s'ha actualitzat i la trobaràs a «Resolts» amb la seva resolució; no s'ha enviat res per duplicat.",
+      "ok": "Entesos"
+    },
+    "failure": {
+      "title": {
+        "reply": "No s'ha enviat la resposta",
+        "dismiss": "No s'ha descartat la sol·licitud",
+        "sentNotSaved": "Resposta enviada, però no desada",
+        "unconfirmed": "No sabem si s'ha desat"
+      },
+      "body": {
+        "sentNotSaved": "El correu ha sortit, però la sol·licitud ha canviat mentrestant i la resposta no hi ha quedat desada. La llista s'ha tornat a carregar. No la tornis a enviar: la persona ja l'ha rebuda.",
+        "needsReason": "Aquesta sol·licitud ja té una resposta enviada. Per descartar-la cal un motiu nou, diferent d'aquella resposta. No s'ha desat res.",
+        "noAddress": "Aquesta sol·licitud no té cap adreça on respondre. No s'ha desat res.",
+        "inFlight": "Ja s'està enviant un correu d'aquesta sol·licitud. Espera un minut i torna-ho a provar. No s'ha desat res.",
+        "tooMany": "La cooperativa ha arribat al màxim de correus de resposta per hora. No s'ha desat res: torna-ho a provar més tard.",
+        "mailDown": "El correu no s'ha pogut enviar. No s'ha desat res: torna-ho a provar d'aquí a una estona.",
+        "unconfirmed": "No hem rebut cap confirmació i no sabem si s'ha desat. Pot ser que encara estigui en curs: espera un minut, obre la sol·licitud i mira què hi consta abans de tornar-ho a provar.",
+        "error": "No s'ha desat res. Torna-ho a provar."
+      },
+      "kept": "El que has escrit es conserva mentre no tanquis ni recarreguis el panell.",
+      "back": {
+        "reply": "Torna a la resposta",
+        "dismiss": "Torna a la sol·licitud"
+      },
+      "close": "Tanca",
       "ok": "Entesos"
     }
   },

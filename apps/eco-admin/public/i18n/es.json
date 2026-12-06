@@ -12,12 +12,26 @@
       "password": "Contraseña",
       "showPassword": "Mostrar la contraseña",
       "hidePassword": "Ocultar la contraseña",
+      "charactersCount": "{count, plural, one {carácter} other {caracteres}}",
       "error": {
         "required": "Este campo es obligatorio",
         "email": "El formato del correo electrónico no es correcto",
         "minLength": "El campo debe tener al menos {value} caracteres",
         "maxLength": "El campo no puede tener más de {value} caracteres"
       }
+    },
+    "datepicker": {
+      "calendar": "Calendario",
+      "open": "Abre el calendario",
+      "close": "Cierra el calendario",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "previousYear": "Año anterior",
+      "nextYear": "Año siguiente",
+      "previousYears": "24 años anteriores",
+      "nextYears": "24 años siguientes",
+      "chooseDate": "Elige el día",
+      "chooseMonthAndYear": "Elige el mes y el año"
     },
     "paginator": {
       "firstPage": "Primera página",
@@ -271,8 +285,10 @@
       "orders": "Pedidos",
       "resolved": "Resuelta",
       "reason": "Motivo",
+      "planned": "Fecha prevista",
       "reply": "Respuesta enviada",
       "message": "Mensaje",
+      "busy": "Esta solicitud tiene un cambio a punto de enviarse. Espera a que se cierre el aviso.",
       "loading": "Cargando la solicitud…",
       "notFoundTitle": "Solicitud no encontrada",
       "notFound": "Esta solicitud no existe o no es de tu cooperativa."
@@ -293,17 +309,73 @@
       "cancel": "Cancela",
       "confirm": "Descarta la solicitud"
     },
+    "reply": {
+      "action": "Responde",
+      "actionMember": "Responde al socio",
+      "actionNewDate": "Responde con una nueva fecha",
+      "title": "Responde a {name}",
+      "newDateTitle": "Nueva fecha para {name}",
+      "toEmail": "Se envía a {email}.",
+      "toAccount": "Se envía a la dirección actual de su cuenta en la tienda.",
+      "languageNote": "Esta persona usa la tienda en {language}. El correo le llega en ese idioma: escribe también en él la respuesta.",
+      "theirMessage": "Su mensaje",
+      "mailNote": "El correo ya dice qué cooperativa responde y a qué. Escribe solo la respuesta.",
+      "dateLabel": "Fecha prevista de la supresión (opcional)",
+      "newDateLabel": "Nueva fecha prevista de la supresión",
+      "dateHint": "El correo la indica también en una línea aparte.",
+      "dateInvalid": "Escribe la fecha como día/mes/año, o elígela en el calendario",
+      "datePast": "La fecha no puede ser anterior a hoy",
+      "textLabel": "Respuesta",
+      "dayNotInText": "El texto no menciona esta fecha. El correo la indica igualmente en una línea aparte.",
+      "cancel": "Cancela",
+      "send": "Envía la respuesta"
+    },
+    "message": {
+      "discard": "Descarta",
+      "discardNamed": "Descarta el mensaje de {name}",
+      "discardTitle": "¿Descartar el mensaje de {name}?",
+      "discardBody": "Pasa a «Resueltas» como descartado. Tendrás unos segundos para deshacerlo.",
+      "cancel": "Cancela"
+    },
     "snackbar": {
       "dismissed": "Solicitud descartada",
       "dismissedWithReply": "Solicitud descartada — la respuesta se envía al cerrar el aviso",
       "dismissedRgpd": "Solicitud descartada — el motivo se envía como respuesta al cerrar el aviso",
+      "replySaved": "Respuesta guardada — se envía al cerrar este aviso",
+      "messageDismissed": "Mensaje descartado",
       "undo": "Deshacer",
-      "failed": "No se ha podido descartar la solicitud. Vuelve a intentarlo."
+      "undoShortcut": "Para deshacerlo, pulsa Control+Z.",
+      "undoShortcutMac": "Para deshacerlo, pulsa Comando+Z."
     },
     "conflict": {
       "title": "Alguien se te ha adelantado",
       "bodyNamed": "{name} acaba de resolver esta solicitud. La lista se ha actualizado y la encontrarás en «Resueltas» con su resolución; no se ha enviado nada por duplicado.",
       "body": "Otra persona acaba de resolver esta solicitud. La lista se ha actualizado y la encontrarás en «Resueltas» con su resolución; no se ha enviado nada por duplicado.",
+      "ok": "Entendido"
+    },
+    "failure": {
+      "title": {
+        "reply": "No se ha enviado la respuesta",
+        "dismiss": "No se ha descartado la solicitud",
+        "sentNotSaved": "Respuesta enviada, pero no guardada",
+        "unconfirmed": "No sabemos si se ha guardado"
+      },
+      "body": {
+        "sentNotSaved": "El correo ha salido, pero la solicitud ha cambiado entretanto y la respuesta no ha quedado guardada en ella. La lista se ha vuelto a cargar. No la envíes otra vez: la persona ya la ha recibido.",
+        "needsReason": "Esta solicitud ya tiene una respuesta enviada. Para descartarla hace falta un motivo nuevo, distinto de aquella respuesta. No se ha guardado nada.",
+        "noAddress": "Esta solicitud no tiene ninguna dirección a la que responder. No se ha guardado nada.",
+        "inFlight": "Ya se está enviando un correo de esta solicitud. Espera un minuto y vuelve a intentarlo. No se ha guardado nada.",
+        "tooMany": "La cooperativa ha llegado al máximo de correos de respuesta por hora. No se ha guardado nada: vuelve a intentarlo más tarde.",
+        "mailDown": "El correo no se ha podido enviar. No se ha guardado nada: vuelve a intentarlo dentro de un rato.",
+        "unconfirmed": "No hemos recibido ninguna confirmación y no sabemos si se ha guardado. Puede que siga en curso: espera un minuto, abre la solicitud y mira qué consta en ella antes de volver a intentarlo.",
+        "error": "No se ha guardado nada. Vuelve a intentarlo."
+      },
+      "kept": "Lo que has escrito se conserva mientras no cierres ni recargues el panel.",
+      "back": {
+        "reply": "Vuelve a la respuesta",
+        "dismiss": "Vuelve a la solicitud"
+      },
+      "close": "Cierra",
       "ok": "Entendido"
     }
   },

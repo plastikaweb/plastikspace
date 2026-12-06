@@ -1,7 +1,9 @@
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
+import { By } from '@angular/platform-browser';
 import { provideTranslateService } from '@ngx-translate/core';
 import { FormlyModule } from '@ngx-formly/core';
 
@@ -117,5 +119,31 @@ describe('TextareaWithCounterTypeComponent', () => {
     const hint = fixture.nativeElement.querySelector('mat-hint');
 
     expect(hint.className).not.toMatch(/text-(warning|error)\b/);
+  });
+
+  describe('the rows it shows', () => {
+    const autosizeOf = (
+      rendered: ComponentFixture<TextareaWithCounterTypeComponent>
+    ): CdkTextareaAutosize =>
+      rendered.debugElement
+        .query(By.directive(CdkTextareaAutosize))
+        .injector.get(CdkTextareaAutosize);
+
+    test('should start at one row when the field asks for none', () => {
+      expect(autosizeOf(fixture).minRows).toBe(1);
+    });
+
+    test('should start at the rows of `minRows` and stop growing at `maxRows`', () => {
+      const sized = TestBed.createComponent(TextareaWithCounterTypeComponent);
+
+      sized.componentInstance.field = {
+        ...component.field,
+        props: { ...component.props, minRows: 4, maxRows: 12 },
+      };
+      sized.detectChanges();
+
+      expect(autosizeOf(sized).minRows).toBe(4);
+      expect(autosizeOf(sized).maxRows).toBe(12);
+    });
   });
 });

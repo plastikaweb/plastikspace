@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-06] - Eco Admin: answering requests and messages (AP-1 1.1b)
+
+### Added
+
+- **A reply written in the panel**: «Respon» on a contact message, which resolves it, and «Respon al soci» on an account deletion, an acknowledgment that can carry the planned date and leaves the request pending; once answered, the button reads «Respon amb una nova data» and asks for the day. The dialog starts from a text in the language the person wrote in (Catalan, Spanish or English), writes the chosen day into it, quotes the message it answers and says which address the email goes to (AREQ-07, AREQ-04, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **A reply goes out when the «Desfés» notice closes**: for six seconds, undoing writes nothing, and the text is there the next time the dialog opens. Closing or reloading the tab in those seconds sends what was held, a dismissal included, and closing the session does not stop it: it goes out signed by whoever confirmed it. The notice never announces a send that is then lost (AREQ-07, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **A write that fails says why and gives the text back**: an alert tells apart an email that could not be sent, a request with no address to answer, the cooperative's hourly cap, a send already on its way and a refusal that needs a new reason, and goes back to the reply or to the request with what was written. When the email went out and the request changed meanwhile, the alert says so and offers no second send. A write that got no answer is read again, and when the request reads as it was the panel says that it does not know, never that nothing was saved: the email may still be on its way (AREQ-07, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **Discarding a contact message**: «Descarta» in the side sheet and a «×» on each pending message row, behind a short confirm with no reason field, and with «Desfés» (AREQ-08, AREQ-03, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+
+### Changed
+
+- **«Desfés» no longer needs a pointer or a race**: Control+Z, or Command+Z on a Mac, undoes from anywhere but a field being typed in, a screen reader hears the shortcut with the notice, and the six seconds stop while the notice has the pointer or the focus. It applies to the dismissals of the inbox too (AREQ-03, AREQ-07, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **The side sheet of a pending account deletion shows the reply already sent and its planned date**: the reply appeared only once the request was resolved, and the date nowhere (AREQ-04, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **The shared `textarea-with-counter` field takes `minRows`**, the rows it shows while empty; without it, it stays at one ([#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+
+### Fixed
+
+- **«Algú s'hi ha avançat» no longer answers every 404**: it said that nothing had been mailed even when the email had gone out and only the write was refused (AREQ-03, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **A dismissed request no longer comes back as pending** when the list could not be read again after the write (AREQ-03, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **A dismissal that fails keeps its reason**: the notice named no cause and the reason had to be written again. The reason written in the side sheet now belongs to the request it was written for, and another request opens with the field empty. What one administrator wrote is never offered to another who signs in in the same tab (AREQ-03, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+- **A request card fits a 320 px screen**: a long email or message excerpt widened the card past the screen, and the «×» of a message went out of reach with it. The age and the «×» now share the line under the text (AREQ-01, AREQ-08, [#123kjkdp4kz](https://app.clickup.com/t/123kjkdp4kz)).
+
 ## [2026-12-05] - Eco PocketBase: the reply to a request is mailed (NOT-07)
 
 ### Added

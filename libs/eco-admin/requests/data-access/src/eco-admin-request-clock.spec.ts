@@ -1,5 +1,7 @@
 import {
   ecoAdminCalendarDay,
+  ecoAdminPlannedDate,
+  ecoAdminPlannedDay,
   ecoAdminRequestAge,
   ecoAdminRgpdChip,
   ecoAdminRgpdClock,
@@ -22,6 +24,23 @@ describe('ecoAdminCalendarDay', () => {
     expect(ecoAdminCalendarDay(at('2026-06-30T22:30:00Z'))).toBe(
       ecoAdminCalendarDay(at('2026-07-01T10:00:00Z'))
     );
+  });
+});
+
+describe('the planned day of an account deletion', () => {
+  it('is stored at noon UTC, the same day in UTC and in Madrid', () => {
+    expect(ecoAdminPlannedDate('2027-01-15')).toBe('2027-01-15 12:00:00.000Z');
+    expect(ecoAdminPlannedDay(ecoAdminPlannedDate('2027-01-15'))).toBe('2027-01-15');
+    expect(ecoAdminPlannedDay(ecoAdminPlannedDate('2027-07-01'))).toBe('2027-07-01');
+  });
+
+  it('reads a date stored at another hour as its day in Madrid', () => {
+    expect(ecoAdminPlannedDay('2026-12-20 00:00:00.000Z')).toBe('2026-12-20');
+    expect(ecoAdminPlannedDay('2026-12-20 23:30:00.000Z')).toBe('2026-12-21');
+  });
+
+  it('has no day when unset', () => {
+    expect(ecoAdminPlannedDay('')).toBeNull();
   });
 });
 

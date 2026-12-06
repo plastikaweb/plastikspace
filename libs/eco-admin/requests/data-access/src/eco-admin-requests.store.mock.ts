@@ -22,6 +22,7 @@ export function mockEcoAdminRequestsStore() {
     pendingStatus: signal<EcoAdminRequestsLoadStatus>('loaded'),
     loadedAt: signal(Date.now()),
     heldIds: signal<string[]>([]),
+    replyingIds: signal<string[]>([]),
     inFlightOrders: signal<Partial<Record<string, number>> | null>({}),
     resolvedTotals: signal<Record<EcoAdminRequestsTray, number | null>>({
       requests: 0,
@@ -47,8 +48,10 @@ export function mockEcoAdminRequestsStore() {
     loadResolvedTotals: vi.fn().mockResolvedValue(undefined),
     loadResolved: vi.fn().mockResolvedValue(undefined),
     hold: vi.fn(),
+    holdInPlace: vi.fn(),
     release: vi.fn(),
     dismiss: vi.fn().mockResolvedValue('done'),
+    reply: vi.fn().mockResolvedValue('done'),
     resolverName: vi.fn().mockResolvedValue(null),
     fetchOne: vi.fn().mockResolvedValue(null),
   };

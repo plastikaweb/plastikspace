@@ -36,6 +36,20 @@ function requestOf(id: string, overrides: Partial<EcoTenantRequest> = {}): EcoTe
   };
 }
 
+/**
+ * Builds the error PocketBase answers a refusal of the reply hook with.
+ * @param {number} status The HTTP status.
+ * @param {string} code The code of the hook.
+ * @returns {object} The error as the SDK throws it.
+ */
+function refusal(status: number, code: string) {
+  const response: Record<string, unknown> = {};
+
+  response['data'] = { reply: { code } };
+
+  return { status, response };
+}
+
 describe('ecoAdminRequestsStore', () => {
   const tenantId = signal<string | null>('t1');
   const getFullList = vi.fn();
@@ -43,8 +57,11 @@ describe('ecoAdminRequestsStore', () => {
   const getOne = vi.fn();
   const update = vi.fn();
   const collection = vi.fn();
+  const user = signal<{ id: string } | null>({ id: 'admin-1' });
   const pb = {
     collection,
+    // Empty by default, so a write carries no header of its own; the session tests set it.
+    authStore: { token: '' },
     filter: (expression: string, params: Record<string, unknown>) =>
       expression.replace(/\{:(\w+)\}/g, (_, key: string) => JSON.stringify(params[key])),
   };
@@ -77,6 +94,8 @@ describe('ecoAdminRequestsStore', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-05T10:00:00Z'));
     tenantId.set('t1');
+    user.set({ id: 'admin-1' });
+    pb.authStore.token = '';
     getFullList.mockReset();
     getList.mockReset();
     getOne.mockReset();
@@ -92,7 +111,7 @@ describe('ecoAdminRequestsStore', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: POCKETBASE_INSTANCE, useValue: pb },
-        { provide: pocketBaseUserProfileStore, useValue: { user: signal({ id: 'admin-1' }) } },
+        { provide: pocketBaseUserProfileStore, useValue: { user } },
         { provide: ecoAdminTenantContextStore, useValue: { tenantId } },
       ],
     });
@@ -237,6 +256,25 @@ describe('ecoAdminRequestsStore', () => {
     expect(store().awaitingReplyCount()).toBe(3);
   });
 
+  it('keeps a request held in place in its list, marked, until it is released', async () => {
+    store();
+    await settle();
+    store().holdInPlace('rgpd-late');
+    store().holdInPlace('rgpd-late');
+
+    expect(store().replyingIds()).toEqual(['rgpd-late']);
+    expect(
+      store()
+        .rgpdRequests()
+        .map(request => request.id)
+    ).toEqual(['rgpd-late', 'rgpd-replied']);
+    expect(store().awaitingReplyCount()).toBe(3);
+
+    store().release('rgpd-late');
+
+    expect(store().replyingIds()).toEqual([]);
+  });
+
   describe('dismiss', () => {
     beforeEach(async () => {
       store();
@@ -299,12 +337,152 @@ describe('ecoAdminRequestsStore', () => {
       ).resolves.toBe('conflict');
     });
 
-    it('reports any other failure as an error', async () => {
-      update.mockRejectedValue({ status: 0 });
+    it('tells the refusals of the reply hook apart', async () => {
+      update.mockRejectedValue(refusal(400, 'not07_refusal_needs_reason'));
+
+      await expect(
+        store().dismiss(pending[3], { reason: 'Same as before', shouldSendReply: true })
+      ).resolves.toBe('needsReason');
+
+      update.mockRejectedValue(refusal(404, 'not07_changed_after_send'));
+
+      await expect(
+        store().dismiss(pending[1], { reason: 'Not a member', shouldSendReply: true })
+      ).resolves.toBe('sentNotSaved');
+    });
+
+    it('reports a refusal the server answered as an error, without reading again', async () => {
+      update.mockRejectedValue({ status: 400 });
 
       await expect(
         store().dismiss(pending[0], { reason: '', shouldSendReply: false })
       ).resolves.toBe('error');
+      expect(getOne).not.toHaveBeenCalled();
+    });
+
+    describe('with no answer', () => {
+      beforeEach(() => {
+        update.mockRejectedValue({ status: 0 });
+      });
+
+      it('reads the request again and calls it done when the dismissal is there', async () => {
+        getOne.mockResolvedValue(
+          requestOf('signup-old', { status: 'DISMISSED', processedBy: 'admin-1' })
+        );
+
+        await expect(
+          store().dismiss(pending[0], { reason: '', shouldSendReply: false })
+        ).resolves.toBe('done');
+        expect(getOne).toHaveBeenCalledWith('signup-old', { requestKey: null });
+      });
+
+      it('calls it a conflict when someone else resolved it', async () => {
+        getOne.mockResolvedValue(
+          requestOf('signup-old', { status: 'DISMISSED', processedBy: 'admin-2' })
+        );
+
+        await expect(
+          store().dismiss(pending[0], { reason: '', shouldSendReply: false })
+        ).resolves.toBe('conflict');
+      });
+
+      // NOT-07 mails before it saves: an unchanged request may still be on its way.
+      it('leaves it unconfirmed when the request is as it was', async () => {
+        getOne.mockResolvedValue(pending[0]);
+
+        await expect(
+          store().dismiss(pending[0], { reason: '', shouldSendReply: false })
+        ).resolves.toBe('unconfirmed');
+      });
+
+      it('leaves it unconfirmed when the request cannot be read either', async () => {
+        getOne.mockRejectedValue({ status: 0 });
+
+        await expect(
+          store().dismiss(pending[0], { reason: '', shouldSendReply: false })
+        ).resolves.toBe('unconfirmed');
+      });
+    });
+
+    it('lets the write outlive the page when asked to', async () => {
+      await store().dismiss(pending[0], { reason: '', shouldSendReply: false }, true);
+
+      expect(update).toHaveBeenLastCalledWith(
+        'signup-old',
+        { status: 'DISMISSED', processedBy: 'admin-1' },
+        { requestKey: null, keepalive: true }
+      );
+    });
+
+    it('goes out as the session that held it, even once that session is closed', async () => {
+      pb.authStore.token = 'token-1';
+      store().hold('signup-old');
+      pb.authStore.token = '';
+      user.set(null);
+      update.mockRejectedValue({ status: 0 });
+      getOne.mockResolvedValue(
+        requestOf('signup-old', { status: 'DISMISSED', processedBy: 'admin-1' })
+      );
+
+      await expect(
+        store().dismiss(pending[0], { reason: '', shouldSendReply: false })
+      ).resolves.toBe('done');
+
+      const asAdmin = { requestKey: null, headers: { Authorization: 'token-1' } };
+
+      expect(update).toHaveBeenLastCalledWith(
+        'signup-old',
+        { status: 'DISMISSED', processedBy: 'admin-1' },
+        asAdmin
+      );
+      expect(getOne).toHaveBeenCalledWith('signup-old', asAdmin);
+    });
+
+    it('forgets the session of a request that was released', async () => {
+      pb.authStore.token = 'token-1';
+      store().hold('signup-old');
+      store().release('signup-old');
+      pb.authStore.token = 'token-2';
+      user.set({ id: 'admin-2' });
+
+      await store().dismiss(pending[0], { reason: '', shouldSendReply: false });
+
+      expect(update).toHaveBeenLastCalledWith(
+        'signup-old',
+        { status: 'DISMISSED', processedBy: 'admin-2' },
+        { requestKey: null, headers: { Authorization: 'token-2' } }
+      );
+    });
+
+    it('takes the dismissed request out of the queue even when the queue cannot be read again', async () => {
+      await settle();
+      store().hold('signup-old');
+      getFullList.mockRejectedValue({ status: 0 });
+
+      await store().dismiss(pending[0], { reason: '', shouldSendReply: false });
+
+      expect(store().pendingStatus()).toBe('error');
+      expect(store().heldIds()).toEqual([]);
+      expect(
+        store()
+          .pending()
+          .map(request => request.id)
+      ).not.toContain('signup-old');
+    });
+
+    it('puts the request back when the dismissal failed and the queue cannot be read again', async () => {
+      await settle();
+      store().hold('signup-old');
+      update.mockRejectedValue(refusal(503, 'not07_mail_failed'));
+      getFullList.mockRejectedValue({ status: 0 });
+
+      await store().dismiss(pending[0], { reason: 'Duplicada', shouldSendReply: true });
+
+      expect(
+        store()
+          .membershipRequests()
+          .map(request => request.id)
+      ).toContain('signup-old');
     });
 
     it('reads the queue again before releasing the held row', async () => {
@@ -320,6 +498,173 @@ describe('ecoAdminRequestsStore', () => {
           .map(request => request.id)
       ).toEqual(['exit']);
       expect(store().resolvedTotals()).toEqual({ requests: 3, messages: 3 });
+    });
+  });
+
+  describe('reply', () => {
+    beforeEach(async () => {
+      store();
+      await settle();
+      update.mockResolvedValue({});
+    });
+
+    it('resolves a message with its answer, signed by the administrator', async () => {
+      const result = await store().reply(pending[2], {
+        text: '  Open on Fridays  ',
+        plannedDay: null,
+      });
+
+      expect(result).toBe('done');
+      expect(update).toHaveBeenCalledWith(
+        'message',
+        { reply: 'Open on Fridays', status: 'PROCESSED', processedBy: 'admin-1' },
+        { requestKey: null }
+      );
+    });
+
+    it('leaves an account deletion pending and stores the planned day at noon UTC', async () => {
+      await store().reply(pending[1], { text: 'Received.', plannedDay: '2027-01-15' });
+
+      expect(update).toHaveBeenLastCalledWith(
+        'rgpd-late',
+        { reply: 'Received.', plannedExecutionAt: '2027-01-15 12:00:00.000Z' },
+        { requestKey: null }
+      );
+    });
+
+    it('writes no planned date when no day was chosen, nor on a message', async () => {
+      await store().reply(pending[1], { text: 'Received.', plannedDay: null });
+
+      expect(update).toHaveBeenLastCalledWith(
+        'rgpd-late',
+        { reply: 'Received.' },
+        {
+          requestKey: null,
+        }
+      );
+
+      await store().reply(pending[2], { text: 'Hello', plannedDay: '2027-01-15' });
+
+      expect(update.mock.lastCall?.[1]).not.toHaveProperty('plannedExecutionAt');
+    });
+
+    it('releases the request once the lists are read again, and it is still in its list', async () => {
+      store().holdInPlace('rgpd-late');
+      getFullList.mockResolvedValue(
+        pending.map(request =>
+          request.id === 'rgpd-late'
+            ? { ...request, reply: 'Received.', repliedAt: '2026-12-05 10:00:00.000Z' }
+            : request
+        )
+      );
+
+      await store().reply(pending[1], { text: 'Received.', plannedDay: null });
+
+      expect(store().replyingIds()).toEqual([]);
+      expect(
+        store()
+          .rgpdRequests()
+          .map(request => request.id)
+      ).toContain('rgpd-late');
+      expect(store().awaitingReplyCount()).toBe(2);
+    });
+
+    it('signs a message held by a session with that session, and keeps a replied deletion in the queue', async () => {
+      await settle();
+      pb.authStore.token = 'token-1';
+      store().hold('message');
+      store().holdInPlace('rgpd-late');
+      pb.authStore.token = '';
+      user.set(null);
+      getFullList.mockRejectedValue({ status: 0 });
+
+      await store().reply(pending[2], { text: 'Hello', plannedDay: null });
+
+      expect(update).toHaveBeenLastCalledWith(
+        'message',
+        { reply: 'Hello', status: 'PROCESSED', processedBy: 'admin-1' },
+        { requestKey: null, headers: { Authorization: 'token-1' } }
+      );
+      expect(
+        store()
+          .pending()
+          .map(request => request.id)
+      ).not.toContain('message');
+
+      await store().reply(pending[1], { text: 'Received.', plannedDay: null });
+
+      // Its reply leaves it pending: with the queue unread, it stays where it was.
+      expect(store().replyingIds()).toEqual([]);
+      expect(
+        store()
+          .pending()
+          .map(request => request.id)
+      ).toContain('rgpd-late');
+    });
+
+    it('says that the mail went out when the hook could not save after it', async () => {
+      update.mockRejectedValue(refusal(404, 'not07_changed_after_send'));
+
+      await expect(store().reply(pending[2], { text: 'Hello', plannedDay: null })).resolves.toBe(
+        'sentNotSaved'
+      );
+    });
+
+    it.each([
+      [409, 'not07_in_flight', 'inFlight'],
+      [429, 'not07_too_many', 'tooMany'],
+      [503, 'not07_mail_failed', 'mailDown'],
+      [400, 'not07_no_address', 'noAddress'],
+    ])('reads %i %s as %s and leaves Resolts alone', async (status, code, expected) => {
+      update.mockRejectedValue(refusal(status, code));
+      getList.mockClear();
+
+      await expect(store().reply(pending[2], { text: 'Hello', plannedDay: null })).resolves.toBe(
+        expected
+      );
+      expect(getList).not.toHaveBeenCalled();
+    });
+
+    describe('with no answer', () => {
+      beforeEach(() => {
+        update.mockRejectedValue({ status: 0 });
+      });
+
+      it('calls it done when the stored request carries the reply and the day', async () => {
+        getOne.mockResolvedValue(
+          requestOf('rgpd-late', {
+            type: 'ACCOUNT_DELETION',
+            reply: 'Received.',
+            plannedExecutionAt: '2027-01-15 12:00:00.000Z',
+          })
+        );
+
+        await expect(
+          store().reply(pending[1], { text: 'Received.', plannedDay: '2027-01-15' })
+        ).resolves.toBe('done');
+      });
+
+      it('leaves it unconfirmed when the stored day is still the old one', async () => {
+        getOne.mockResolvedValue(
+          requestOf('rgpd-replied', {
+            type: 'ACCOUNT_DELETION',
+            reply: 'Received.',
+            plannedExecutionAt: '2026-12-20 12:00:00.000Z',
+          })
+        );
+
+        await expect(
+          store().reply(pending[3], { text: 'Received.', plannedDay: '2027-01-15' })
+        ).resolves.toBe('unconfirmed');
+      });
+
+      it('calls it a conflict when the message was resolved without this answer', async () => {
+        getOne.mockResolvedValue(requestOf('message', { type: 'CONTACT', status: 'DISMISSED' }));
+
+        await expect(store().reply(pending[2], { text: 'Hello', plannedDay: null })).resolves.toBe(
+          'conflict'
+        );
+      });
     });
   });
 

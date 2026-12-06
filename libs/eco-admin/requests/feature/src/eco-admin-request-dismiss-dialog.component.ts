@@ -38,6 +38,7 @@ import {
       <p class="mt-0">{{ 'requests.dismiss.dialogBody' | translate }}</p>
       <plastik-shared-form-feature
         [fields]="form.getConfig()"
+        [model]="initial()"
         [submitConfig]="form.getSubmitFormConfig?.() ?? null"
         (changeEvent)="model.set($event)" />
     </mat-dialog-content>
@@ -55,6 +56,8 @@ import {
 export class EcoAdminRequestDismissDialogComponent {
   /** The title of the request being dismissed, already translated; set by whoever opens it. */
   readonly title = input('');
+  /** What was written in a dismissal of this request that was undone or failed. */
+  readonly initial = input<EcoAdminRequestDismissModel | null>(null);
   protected readonly form = ecoAdminRequestDismissFormConfig(false);
   protected readonly model = signal<EcoAdminRequestDismissModel>({});
 
@@ -65,7 +68,8 @@ export class EcoAdminRequestDismissDialogComponent {
 
   /** Closes with what was written. */
   protected confirm(): void {
-    const { reason = '', shouldSendReply = false } = this.model();
+    // The form speaks only when it changes: untouched, what it started from still stands.
+    const { reason = '', shouldSendReply = false } = { ...this.initial(), ...this.model() };
 
     this.#dialogRef.close({ reason, shouldSendReply });
   }

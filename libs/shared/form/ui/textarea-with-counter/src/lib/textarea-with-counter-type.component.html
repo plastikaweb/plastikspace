@@ -7,14 +7,14 @@
     #autosize="cdkTextareaAutosize"
     matInput
     cdkTextareaAutosize
-    cdkAutosizeMinRows="1"
     class="w-full leading-6"
     [required]="props.required || false"
     [formControl]="formControl"
     [formlyAttributes]="field"
     [maxLength]="props.maxLength"
     [minLength]="props.minLength"
-    [cdkAutosizeMaxRows]="to['maxRows']"></textarea>
+    [cdkAutosizeMaxRows]="to['maxRows']"
+    [cdkAutosizeMinRows]="to['minRows'] ?? 1"></textarea>
   <!-- The count names no color: near the limit it carries a status variant and shows it as text
        (`--status-ink`), which the status binding of the application's token source gives it. -->
   @let status = counterStatus(ta.value.length);

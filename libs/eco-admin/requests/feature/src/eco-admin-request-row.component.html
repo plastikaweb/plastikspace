@@ -52,4 +52,15 @@
   }
 </div>
 
+@if (canDiscard()) {
+  <button
+    class="row-discard"
+    matIconButton
+    type="button"
+    [attr.aria-label]="'requests.message.discardNamed' | translate: { name: item.name }"
+    (click)="discard.emit(item)">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+}
+
 <mat-icon aria-hidden="true" class="row-chevron">chevron_right</mat-icon>

@@ -1,0 +1,37 @@
+/* The reply dialog: who it goes to and what the mail already says, in quiet lines; the message
+ being answered, quoted and scrolling on its own; then the form. */
+.reply-note {
+  margin: 0 0 0.5rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.reply-message {
+  margin: 0.75rem 0 1rem;
+
+  h3 {
+    margin: 0 0 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  p {
+    max-height: 9rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    overflow-y: auto;
+    border-left: 3px solid var(--mat-sys-outline-variant);
+    background: var(--mat-sys-surface-container-low);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: 2px;
+    }
+  }
+}
