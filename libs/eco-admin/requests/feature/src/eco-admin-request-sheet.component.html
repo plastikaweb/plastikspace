@@ -98,19 +98,25 @@
             <dd class="sheet-text">{{ item.resolutionNote }}</dd>
           </div>
         }
-        @if (item.reply) {
-          <div>
-            <dt>{{ 'requests.sheet.reply' | translate }}</dt>
-            <dd class="sheet-text">{{ item.reply }}</dd>
-          </div>
-        }
+      }
+      @if (item.plannedExecutionAt) {
+        <div>
+          <dt>{{ 'requests.sheet.planned' | translate }}</dt>
+          <dd>{{ dateOf(item.plannedExecutionAt) | date: 'd MMM y' }}</dd>
+        </div>
+      }
+      @if (item.reply) {
+        <div>
+          <dt>{{ 'requests.sheet.reply' | translate }}</dt>
+          <dd class="sheet-text">{{ item.reply }}</dd>
+        </div>
       }
     </dl>
 
     @if (item.message) {
       <section class="sheet-message" aria-labelledby="eco-admin-request-sheet-message">
         <h3 id="eco-admin-request-sheet-message">{{ 'requests.sheet.message' | translate }}</h3>
-        <p class="sheet-text">{{ item.message }}</p>
+        <p class="sheet-text" [attr.lang]="item.language || null">{{ item.message }}</p>
       </section>
     }
 
@@ -121,6 +127,7 @@
         </h3>
         <plastik-shared-form-feature
           [fields]="reasonForm.getConfig()"
+          [model]="reasonModel()"
           [submitConfig]="reasonForm.getSubmitFormConfig?.() ?? null"
           (temporaryChangeEvent)="onReasonChange($event)" />
       </section>
@@ -129,14 +136,31 @@
 
   @if (canDismiss()) {
     <footer class="sheet-actions">
+      <!-- Always there, and filled later: a region born with its text is often not announced. -->
+      <p class="sheet-busy" role="status">
+        @if (isBusy()) {
+          {{ 'requests.sheet.busy' | translate }}
+        }
+      </p>
       <button
         disabledInteractive
         matButton="outlined"
         type="button"
         [disabled]="isDismissDisabled()"
         (click)="dismiss()">
-        {{ 'requests.dismiss.confirm' | translate }}
+        {{ dismissKey() | translate }}
       </button>
+      @if (canReply()) {
+        <button
+          disabledInteractive
+          matButton="filled"
+          type="button"
+          [disabled]="isBusy()"
+          (click)="reply()">
+          <mat-icon aria-hidden="true">reply</mat-icon>
+          {{ replyKey() | translate }}
+        </button>
+      }
     </footer>
   }
 } @else if (isLoading()) {

@@ -154,7 +154,10 @@
             <ul class="inbox-list" role="list">
               @for (request of shownMessages(); track request.id) {
                 <li>
-                  <eco-admin-request-row [now]="now()" [request]="request" />
+                  <eco-admin-request-row
+                    [now]="now()"
+                    [request]="request"
+                    (discard)="onDiscard($event)" />
                 </li>
               }
             </ul>

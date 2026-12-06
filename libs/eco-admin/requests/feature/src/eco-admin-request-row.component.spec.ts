@@ -120,6 +120,35 @@ describe('EcoAdminRequestRowComponent', () => {
     );
   });
 
+  it('gives a pending message a «×» of its own that asks to discard it', async () => {
+    const discarded = vi.fn();
+
+    fixture.componentInstance.discard.subscribe(discarded);
+    await render(requestOf({ type: 'CONTACT', message: 'Hola.' }));
+
+    const button = host.querySelector<HTMLButtonElement>('button.row-discard');
+
+    expect(button?.getAttribute('type')).toBe('button');
+    expect(button?.getAttribute('aria-label')).toBe('requests.message.discardNamed');
+    expect(button?.querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
+
+    button?.click();
+
+    expect(discarded).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1' }));
+  });
+
+  it('gives no «×» to a request, nor to a message already resolved', async () => {
+    await render(requestOf());
+
+    expect(host.querySelector('.row-discard')).toBeNull();
+
+    await render(
+      requestOf({ type: 'CONTACT', status: 'DISMISSED', processedAt: '2026-12-04 10:00:00.000Z' })
+    );
+
+    expect(host.querySelector('.row-discard')).toBeNull();
+  });
+
   it('keeps the marker and the chevron away from assistive technology', async () => {
     await render(requestOf());
 
@@ -129,6 +158,10 @@ describe('EcoAdminRequestRowComponent', () => {
 
   it('has no accessibility violations', async () => {
     await render(requestOf({ type: 'ACCOUNT_DELETION' }));
+
+    expect(await axe(host)).toHaveNoViolations();
+
+    await render(requestOf({ type: 'CONTACT', message: 'Hola.' }));
 
     expect(await axe(host)).toHaveNoViolations();
   });

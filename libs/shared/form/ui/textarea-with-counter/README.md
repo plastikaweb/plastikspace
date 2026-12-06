@@ -82,6 +82,17 @@ interface TextareaWithCounterProps extends FormlyFieldProps {
   maxLength: number;
 
   /**
+   * Rows the textarea shows while empty; it grows with the text up to `maxRows`
+   * @default 1
+   */
+  minRows?: number;
+
+  /**
+   * Rows after which the textarea scrolls instead of growing
+   */
+  maxRows?: number;
+
+  /**
    * Placeholder text for the textarea
    * @default ""
    */

@@ -11,16 +11,21 @@ import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { EcoTenantRequest } from '@plastik/eco/entities';
 import { ecoAdminTenantContextStore } from '@plastik/eco-admin/tenant-context';
 
-import { ecoAdminRgpdSortKey } from './eco-admin-request-clock';
+import {
+  ecoAdminPlannedDate,
+  ecoAdminPlannedDay,
+  ecoAdminRgpdSortKey,
+} from './eco-admin-request-clock';
+import {
+  ecoAdminRequestWriteFailure,
+  EcoAdminRequestWriteResult,
+} from './eco-admin-request-outcome';
 
 /** The two trays of the inbox (design round 30: the tab is the object). */
 export type EcoAdminRequestsTray = 'requests' | 'messages';
 
 /** Where a load stands. */
 export type EcoAdminRequestsLoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
-
-/** How a dismissal ended: written, refused because someone resolved it first, or failed. */
-export type EcoAdminRequestDismissResult = 'done' | 'conflict' | 'error';
 
 /** What the administrator wrote when dismissing a request. */
 export interface EcoAdminRequestDismissal {
@@ -30,12 +35,30 @@ export interface EcoAdminRequestDismissal {
   readonly shouldSendReply: boolean;
 }
 
+/** What the administrator answers a request with (AREQ-07). */
+export interface EcoAdminRequestReply {
+  /** The text that goes to the requester. */
+  readonly text: string;
+  /** The planned day of an account deletion, as `YYYY-MM-DD`; null when none was chosen. */
+  readonly plannedDay: string | null;
+}
+
 /** One page of the Resolts segment of a tray. */
 export interface EcoAdminResolvedQuery {
   readonly tray: EcoAdminRequestsTray;
   readonly page: number;
   readonly perPage: number;
   readonly search: string;
+}
+
+/**
+ * Who confirmed a write that waits for its snackbar, and the token of that session.
+ * The write is theirs: it goes out with this token and this signature even when the session was
+ * closed, or another one opened, while the snackbar was on screen.
+ */
+interface EcoAdminHeldSession {
+  readonly token: string;
+  readonly userId: string;
 }
 
 /** The statuses of an order that is no longer in progress (REQUIREMENTS §4.7: `PAID` still counts). */
@@ -47,8 +70,13 @@ export interface EcoAdminRequestsState {
   pendingStatus: EcoAdminRequestsLoadStatus;
   /** When the pending list was read: the «now» its clocks and sort keys are computed against. */
   loadedAt: number;
-  /** Requests whose dismissal waits for its snackbar to close: out of every list and count. */
+  /** Requests whose write waits for its snackbar to close and that leave: out of every list and count. */
   heldIds: string[];
+  /**
+   * Account deletions whose reply waits for its snackbar to close. They stay pending after it, so
+   * they stay in their list, with their actions off.
+   */
+  replyingIds: string[];
   /**
    * In-progress orders per linked account, for the meta line of a row.
    * An account with none has no key; null when the lookup failed, so no row claims zero.
@@ -68,6 +96,7 @@ const initialState: EcoAdminRequestsState = {
   pendingStatus: 'idle',
   loadedAt: 0,
   heldIds: [],
+  replyingIds: [],
   inFlightOrders: null,
   resolvedTotals: { requests: null, messages: null },
   resolved: [],
@@ -75,17 +104,6 @@ const initialState: EcoAdminRequestsState = {
   resolvedQuery: null,
   resolvedStatus: 'idle',
 };
-
-/**
- * Whether a PocketBase error is the 404 a refused `updateRule` answers with.
- * On `tenant_requests` that means someone resolved the request first (REQUIREMENTS §5.6), since the
- * client never sends a field the rule refuses.
- * @param {unknown} error The error the SDK threw.
- * @returns {boolean} True for a 404.
- */
-function isNotFound(error: unknown): boolean {
-  return (error as { status?: number } | null)?.status === 404;
-}
 
 /**
  * The requests inbox of a tenant administrator (eco-admin AP-1 1.1, AREQ-01..03).
@@ -157,6 +175,22 @@ export const ecoAdminRequestsStore = signalStore(
     let writes = 0;
     /** The pending read in flight, joined by a second caller instead of read twice. */
     let pendingLoad: { tenant: string; writes: number; done: Promise<void> } | null = null;
+    /** The session each held request was confirmed in, until the request is released. */
+    const sessions = new Map<string, EcoAdminHeldSession>();
+
+    const currentSession = (): EcoAdminHeldSession => ({
+      token: store._pb.authStore.token,
+      userId: untracked(store._profile.user)?.id ?? '',
+    });
+
+    /**
+     * The options of a request made for a held write: on its own, and as whoever confirmed it.
+     * @param {string} token The token of the session that confirmed the write; empty to send the
+     * current one.
+     * @returns {{ requestKey: null; headers?: Record<string, string> }} The options for the SDK.
+     */
+    const asSession = (token: string): { requestKey: null; headers?: Record<string, string> } =>
+      token ? { requestKey: null, headers: { Authorization: token } } : { requestKey: null };
 
     const tenantFilter = (tenant: string, rest: string, params: Record<string, unknown> = {}) =>
       store._pb.filter(`tenant = {:tenant} && ${rest}`, { tenant, ...params });
@@ -376,54 +410,172 @@ export const ecoAdminRequestsStore = signalStore(
     };
 
     /**
-     * Puts a held request back: its dismissal was undone, or it was written and the lists reloaded.
+     * Stops holding a request: its write was undone, or it was sent and the lists reloaded.
+     * A request its write resolved also leaves the pending queue here, in the same step. The reload
+     * has normally taken it out already; when the reload failed, or a newer one was still running,
+     * releasing it alone would show a resolved request as pending again.
      * @param {string} id The request.
+     * @param {boolean} hasLeftPending Whether its write took it out of `PENDING`.
      * @returns {void}
      */
-    const release = (id: string): void => {
+    const free = (id: string, hasLeftPending: boolean): void => {
+      sessions.delete(id);
       updateState(store, '[requests] release', state => ({
         heldIds: state.heldIds.filter(heldId => heldId !== id),
+        replyingIds: state.replyingIds.filter(replyingId => replyingId !== id),
+        pending: hasLeftPending
+          ? state.pending.filter(request => request.id !== id)
+          : state.pending,
       }));
+    };
+
+    /**
+     * Settles a write that got no answer by reading the request again.
+     * @param {string} id The request.
+     * @param {(stored: EcoTenantRequest) => boolean} hasLanded Whether the stored request shows the write.
+     * @param {string} token The token of the session that confirmed the write.
+     * @returns {Promise<EcoAdminRequestWriteResult>} `done` when it landed, `conflict` when someone
+     * else resolved it, `unconfirmed` when it cannot be read or is as it was: the write may still be
+     * on its way, since NOT-07 mails before it saves, so an unchanged request does not prove that
+     * nothing was saved.
+     */
+    const settleUnanswered = async (
+      id: string,
+      hasLanded: (stored: EcoTenantRequest) => boolean,
+      token: string
+    ): Promise<EcoAdminRequestWriteResult> => {
+      let stored: EcoTenantRequest;
+
+      try {
+        stored = await store._pb
+          .collection('tenant_requests')
+          .getOne<EcoTenantRequest>(id, asSession(token));
+      } catch {
+        return 'unconfirmed';
+      }
+
+      if (hasLanded(stored)) {
+        return 'done';
+      }
+
+      return stored.status === 'PENDING' ? 'unconfirmed' : 'conflict';
+    };
+
+    /**
+     * Sends one write to a request and says how it ended.
+     * It goes on its own, never in a batch: NOT-07 refuses a reply inside a transaction. Whatever
+     * the end, the lists are read again before the request is released, so a held row never
+     * flashes back.
+     * @param {string} id The request.
+     * @param {Record<string, string>} body The fields to write; with a `status`, it resolves the request.
+     * @param {(stored: EcoTenantRequest) => boolean} hasLanded Whether a stored request shows this write.
+     * @param {boolean} shouldOutlivePage Whether the request must go on after the page is closed.
+     * @param {string} token The token of the session that confirmed the write.
+     * @returns {Promise<EcoAdminRequestWriteResult>} How it ended.
+     */
+    const write = async (
+      id: string,
+      body: Record<string, string>,
+      hasLanded: (stored: EcoTenantRequest) => boolean,
+      shouldOutlivePage: boolean,
+      token: string
+    ): Promise<EcoAdminRequestWriteResult> => {
+      let result: EcoAdminRequestWriteResult = 'done';
+
+      try {
+        await store._pb
+          .collection('tenant_requests')
+          .update(
+            id,
+            body,
+            shouldOutlivePage ? { ...asSession(token), keepalive: true } : asSession(token)
+          );
+      } catch (error) {
+        const failure = ecoAdminRequestWriteFailure(error);
+
+        result = failure === 'unanswered' ? await settleUnanswered(id, hasLanded, token) : failure;
+      }
+
+      // Settled: from here on, no read started before it may answer for the list.
+      writes += 1;
+
+      // Only these three ends can have moved a request to Resolts.
+      const hasMoved = result === 'done' || result === 'conflict' || result === 'sentNotSaved';
+      const resolvedQuery = untracked(store.resolvedQuery);
+
+      await Promise.all([
+        refresh(),
+        hasMoved ? loadResolvedTotals() : Promise.resolve(),
+        resolvedQuery && hasMoved ? loadResolved(resolvedQuery) : Promise.resolve(),
+      ]);
+      free(id, result === 'done' && 'status' in body);
+
+      return result;
     };
 
     return {
       refresh,
       loadResolvedTotals,
       loadResolved,
-      release,
 
       /**
-       * Takes a request out of every list and count while its dismissal waits for the snackbar.
+       * Puts a held request back in its lists: its write was undone.
+       * @param {string} id The request.
+       * @returns {void}
+       */
+      release(id: string): void {
+        free(id, false);
+      },
+
+      /**
+       * Takes a request out of every list and count.
+       * It stays out while the write that resolves it waits for the snackbar. The write will go out
+       * as the session that holds it here.
        * @param {string} id The request.
        * @returns {void}
        */
       hold(id: string): void {
+        sessions.set(id, currentSession());
         updateState(store, '[requests] hold', state => ({
           heldIds: state.heldIds.includes(id) ? state.heldIds : [...state.heldIds, id],
         }));
       },
 
       /**
+       * Marks an account deletion whose reply waits for the snackbar. The reply leaves it pending,
+       * so it keeps its place in the list; the mark turns its actions off meanwhile. The write will
+       * go out as the session that holds it here.
+       * @param {string} id The request.
+       * @returns {void}
+       */
+      holdInPlace(id: string): void {
+        sessions.set(id, currentSession());
+        updateState(store, '[requests] hold in place', state => ({
+          replyingIds: state.replyingIds.includes(id)
+            ? state.replyingIds
+            : [...state.replyingIds, id],
+        }));
+      },
+
+      /**
        * Writes a dismissal, signed by the administrator.
        * The request leaves `PENDING` for `DISMISSED` with the reason as its resolution note and,
-       * when it goes to the requester, as the reply. The server stamps `processedAt`, and
-       * `repliedAt` with the reply.
-       * A refused write (404) means someone resolved it first. Either way the lists are read again
-       * before the held row is released, so it never flashes back.
+       * when it goes to the requester, as the reply, which NOT-07 mails before the write. The
+       * server stamps `processedAt`, and `repliedAt` with the reply.
        * @param {EcoTenantRequest} request The request.
        * @param {EcoAdminRequestDismissal} dismissal The reason and whether it is sent.
-       * @returns {Promise<EcoAdminRequestDismissResult>} How it ended.
+       * @param {boolean} shouldOutlivePage Whether the write must go on after the page is closed.
+       * @returns {Promise<EcoAdminRequestWriteResult>} How it ended.
        */
-      async dismiss(
+      dismiss(
         request: EcoTenantRequest,
-        dismissal: EcoAdminRequestDismissal
-      ): Promise<EcoAdminRequestDismissResult> {
+        dismissal: EcoAdminRequestDismissal,
+        shouldOutlivePage = false
+      ): Promise<EcoAdminRequestWriteResult> {
         const reason = dismissal.reason.trim();
         const shouldSendReply = request.type === 'ACCOUNT_DELETION' || dismissal.shouldSendReply;
-        const body: Record<string, string> = {
-          status: 'DISMISSED',
-          processedBy: untracked(store._profile.user)?.id ?? '',
-        };
+        const { token, userId: processedBy } = sessions.get(request.id) ?? currentSession();
+        const body: Record<string, string> = { status: 'DISMISSED', processedBy };
 
         if (reason) {
           body['resolutionNote'] = reason;
@@ -433,29 +585,55 @@ export const ecoAdminRequestsStore = signalStore(
           body['reply'] = reason;
         }
 
-        let result: EcoAdminRequestDismissResult = 'done';
+        return write(
+          request.id,
+          body,
+          stored => stored.status === 'DISMISSED' && stored.processedBy === processedBy,
+          shouldOutlivePage,
+          token
+        );
+      },
 
-        try {
-          await store._pb
-            .collection('tenant_requests')
-            .update(request.id, body, { requestKey: null });
-        } catch (error) {
-          result = isNotFound(error) ? 'conflict' : 'error';
+      /**
+       * Writes a reply, which NOT-07 mails before the write (AREQ-07).
+       * A message is resolved by its answer: it leaves `PENDING` for `PROCESSED`, signed by the
+       * administrator (AREQ-08). An account deletion stays pending, with the planned day when one
+       * was chosen, stored at 12:00 UTC; a day left unset keeps the stored one.
+       * @param {EcoTenantRequest} request The request.
+       * @param {EcoAdminRequestReply} reply The text and the planned day.
+       * @param {boolean} shouldOutlivePage Whether the write must go on after the page is closed.
+       * @returns {Promise<EcoAdminRequestWriteResult>} How it ended.
+       */
+      reply(
+        request: EcoTenantRequest,
+        reply: EcoAdminRequestReply,
+        shouldOutlivePage = false
+      ): Promise<EcoAdminRequestWriteResult> {
+        const text = reply.text.trim();
+        const isMessage = request.type === 'CONTACT';
+        const plannedDay = request.type === 'ACCOUNT_DELETION' ? reply.plannedDay : null;
+        const { token, userId } = sessions.get(request.id) ?? currentSession();
+        const body: Record<string, string> = { reply: text };
+
+        if (isMessage) {
+          body['status'] = 'PROCESSED';
+          body['processedBy'] = userId;
         }
 
-        // Settled: from here on, no read started before it may answer for the list.
-        writes += 1;
+        if (plannedDay) {
+          body['plannedExecutionAt'] = ecoAdminPlannedDate(plannedDay);
+        }
 
-        const resolvedQuery = untracked(store.resolvedQuery);
-
-        await Promise.all([
-          refresh(),
-          result === 'error' ? Promise.resolve() : loadResolvedTotals(),
-          resolvedQuery && result !== 'error' ? loadResolved(resolvedQuery) : Promise.resolve(),
-        ]);
-        release(request.id);
-
-        return result;
+        return write(
+          request.id,
+          body,
+          stored =>
+            stored.reply === text &&
+            (!isMessage || stored.status === 'PROCESSED') &&
+            (!plannedDay || ecoAdminPlannedDay(stored.plannedExecutionAt) === plannedDay),
+          shouldOutlivePage,
+          token
+        );
       },
 
       /**

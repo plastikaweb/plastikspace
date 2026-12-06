@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -24,10 +25,13 @@ import {
  *
  * The end of the row carries one thing: the deadline chip on an account deletion (AREQ-02, always
  * there), the age on any other pending request, the resolution on a resolved one.
+ *
+ * A pending message also carries a «×» of its own, above the stretched link, that asks to discard
+ * it without opening it (AREQ-08: spam from the public form must be quick to remove).
  */
 @Component({
   selector: 'eco-admin-request-row',
-  imports: [DatePipe, MatIcon, RouterLink, SharedChipComponent, TranslatePipe],
+  imports: [DatePipe, MatIcon, MatIconButton, RouterLink, SharedChipComponent, TranslatePipe],
   templateUrl: './eco-admin-request-row.component.html',
   styleUrl: './eco-admin-request-row.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,9 +46,15 @@ export class EcoAdminRequestRowComponent {
   /** The instant its clock and age are computed against. */
   readonly now = input.required<Date>();
 
+  /** The «×» of a pending message was pressed. */
+  readonly discard = output<EcoTenantRequest>();
+
   protected readonly marker = computed(() => ECO_ADMIN_REQUEST_MARKERS[this.request().type]);
   protected readonly titleKey = computed(() => ECO_ADMIN_REQUEST_TITLE_KEYS[this.request().type]);
   protected readonly isPending = computed(() => this.request().status === 'PENDING');
+  protected readonly canDiscard = computed(
+    () => this.isPending() && this.request().type === 'CONTACT'
+  );
   protected readonly excerpt = computed(() => ecoAdminRequestExcerpt(this.request().message));
   protected readonly resolvedAt = computed(() => {
     const processedAt = this.request().processedAt;

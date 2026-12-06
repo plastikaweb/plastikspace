@@ -561,10 +561,17 @@
           "file": "libs/eco-admin/requests/feature/src/eco-admin-requests-inbox.component.ts",
           "specs": [
             "libs/eco-admin/requests/feature/src/eco-admin-requests-inbox.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-deferred-writes.service.spec.ts",
             "libs/eco-admin/requests/feature/src/eco-admin-request-dismiss.service.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-drafts.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-failure-dialog.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-reply-dialog.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-reply-templates.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-reply.service.spec.ts",
             "libs/eco-admin/requests/feature/src/eco-admin-request-row.component.spec.ts",
             "libs/eco-admin/requests/feature/src/eco-admin-request-sheet.component.spec.ts",
-            "libs/eco-admin/requests/feature/src/eco-admin-request-view.spec.ts"
+            "libs/eco-admin/requests/feature/src/eco-admin-request-view.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-undo-snack-bar.component.spec.ts"
           ],
           "routes": "libs/eco-admin/requests/feature/src/eco-admin-requests.routes.ts",
           "layout": ["EcoAdminLayoutComponent"],
@@ -586,10 +593,17 @@
           "file": "libs/eco-admin/requests/feature/src/eco-admin-request-sheet.component.ts",
           "specs": [
             "libs/eco-admin/requests/feature/src/eco-admin-request-sheet.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-deferred-writes.service.spec.ts",
             "libs/eco-admin/requests/feature/src/eco-admin-request-dismiss.service.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-drafts.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-failure-dialog.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-reply-dialog.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-reply-templates.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-request-reply.service.spec.ts",
             "libs/eco-admin/requests/feature/src/eco-admin-request-row.component.spec.ts",
             "libs/eco-admin/requests/feature/src/eco-admin-request-view.spec.ts",
-            "libs/eco-admin/requests/feature/src/eco-admin-requests-inbox.component.spec.ts"
+            "libs/eco-admin/requests/feature/src/eco-admin-requests-inbox.component.spec.ts",
+            "libs/eco-admin/requests/feature/src/eco-admin-undo-snack-bar.component.spec.ts"
           ],
           "routes": "libs/eco-admin/requests/feature/src/eco-admin-requests.routes.ts",
           "layout": ["EcoAdminLayoutComponent", "EcoAdminRequestsInboxComponent"],

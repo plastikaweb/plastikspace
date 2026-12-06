@@ -27,6 +27,7 @@ import { PaginationComponent } from '@plastik/pagination/ui';
 import { PocketbasePaginationNavigationDirective } from '@plastik/pagination/util';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
 
+import { EcoAdminRequestDismissService } from './eco-admin-request-dismiss.service';
 import { EcoAdminRequestRowComponent } from './eco-admin-request-row.component';
 import { ECO_ADMIN_REQUEST_SHEET_TITLE_ID } from './eco-admin-request-sheet.component';
 import {
@@ -97,6 +98,7 @@ export class EcoAdminRequestsInboxComponent {
   private readonly sheet = viewChild.required(MatSidenav, { read: ElementRef });
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
+  readonly #dismissal = inject(EcoAdminRequestDismissService);
   readonly #params = toSignal(this.#route.queryParamMap, {
     initialValue: this.#route.snapshot.queryParamMap,
   });
@@ -252,6 +254,21 @@ export class EcoAdminRequestsInboxComponent {
     const counts = this.store.inFlightOrders();
 
     return request.user && counts ? (counts[request.user] ?? 0) : null;
+  }
+
+  /**
+   * Discards a message from its row, after the light confirm (AREQ-08).
+   * The confirm gives the focus back to the «×» that opened it, and that row then leaves the list:
+   * the focus goes to the inbox's heading instead of falling to the document (WCAG 2.4.3).
+   * @param {EcoTenantRequest} request The message.
+   * @returns {void}
+   */
+  protected onDiscard(request: EcoTenantRequest): void {
+    this.#dismissal.dismissMessage(request).subscribe(isConfirmed => {
+      if (isConfirmed) {
+        this.heading().nativeElement.focus();
+      }
+    });
   }
 
   /** Shows the next batch of messages. */

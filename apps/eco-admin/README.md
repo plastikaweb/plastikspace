@@ -26,7 +26,7 @@
 It is a client-rendered single-page application (no SSR, no service worker) built with **Angular 21** (zoneless, signals, standalone) on the **PocketBase** instance it shares with [eco-store](../eco-store/README.md).
 It is served from its own origin, and it takes the cooperative from the signed-in account, never from the domain.
 
-The application is being built row by row (`TASKS.md`, phases AP-0 and AP-1). Today it has the login and password-recovery screens, the application shell (the side navigation and the top bar), and the requests inbox of Sol·licituds (AP-1 1.1). Every other section shows a provisional view until its own lands.
+The application is being built row by row (`TASKS.md`, phases AP-0 and AP-1). Today it has the login and password-recovery screens, the application shell (the side navigation and the top bar), and the requests inbox of Sol·licituds, with its replies (AP-1 1.1 and 1.1b). Every other section shows a provisional view until its own lands.
 
 ## Quick Start
 
@@ -58,16 +58,16 @@ The accessibility suite and the `serve-static` target serve the **production** b
 
 ## Routes
 
-| Path                                                        | Guards                                                                    | What it shows                                                                                          |
-| :---------------------------------------------------------- | :------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------- |
-| `/accedir`                                                  | `ecoAdminAnonymousGuard`                                                  | The login screen, with its code step.                                                                  |
-| `/recuperar-contrasenya`, `/recuperar-contrasenya-enviada`  | `ecoAdminAnonymousGuard`                                                  | Asking for a password reset, and the notice that it was sent.                                          |
-| `/restablir-contrasenya`                                    | `ecoAdminAnonymousGuard`                                                  | The new password, from the link in the mail.                                                           |
-| `/sol-licituds`, `/sol-licituds/:id`                        | `ecoAdminSessionGuard`, `ecoAdminTenantContextGuard`, `TENANT_ADMIN` only | The requests inbox: pending requests and messages, the resolved ones, and one request in a side sheet. |
-| `/tauler`, `/socis`, `/comandes`, `/lliuraments`, `/cicles` | the same                                                                  | The shell, with a provisional view titled with the section.                                            |
-| `/productes`, `/categories`, `/botiga`, `/estadistiques`    | the same                                                                  | the same                                                                                               |
-| `/cooperatives`, `/catalegs`, `/idiomes`                    | `ecoAdminSessionGuard`, `ecoAdminTenantContextGuard`, `GLOBAL_ADMIN` only | the same, with the platform's dark rail                                                                |
-| `/` and any unknown path                                    | —                                                                         | Redirect to the home of the role, or to `/accedir`.                                                    |
+| Path                                                        | Guards                                                                    | What it shows                                                                                                                             |
+| :---------------------------------------------------------- | :------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `/accedir`                                                  | `ecoAdminAnonymousGuard`                                                  | The login screen, with its code step.                                                                                                     |
+| `/recuperar-contrasenya`, `/recuperar-contrasenya-enviada`  | `ecoAdminAnonymousGuard`                                                  | Asking for a password reset, and the notice that it was sent.                                                                             |
+| `/restablir-contrasenya`                                    | `ecoAdminAnonymousGuard`                                                  | The new password, from the link in the mail.                                                                                              |
+| `/sol-licituds`, `/sol-licituds/:id`                        | `ecoAdminSessionGuard`, `ecoAdminTenantContextGuard`, `TENANT_ADMIN` only | The requests inbox: pending requests and messages, the resolved ones, and one request in a side sheet, where it is dismissed or answered. |
+| `/tauler`, `/socis`, `/comandes`, `/lliuraments`, `/cicles` | the same                                                                  | The shell, with a provisional view titled with the section.                                                                               |
+| `/productes`, `/categories`, `/botiga`, `/estadistiques`    | the same                                                                  | the same                                                                                                                                  |
+| `/cooperatives`, `/catalegs`, `/idiomes`                    | `ecoAdminSessionGuard`, `ecoAdminTenantContextGuard`, `GLOBAL_ADMIN` only | the same, with the platform's dark rail                                                                                                   |
+| `/` and any unknown path                                    | —                                                                         | Redirect to the home of the role, or to `/accedir`.                                                                                       |
 
 Every screen is lazy-loaded. The routes under the shell are written out in `app.routes.ts`, one per entry of the two rails in `@plastik/eco-admin/layout-config`, so `tools/feature-map.cjs` can read them; `app.routes.spec.ts` fails when a rail entry and its route drift apart.
 A role that opens the other role's section is sent to its own home. A deep link opened without a session keeps its path in `returnUrl` through the login.

@@ -10,8 +10,10 @@ import { provideTranslateService } from '@ngx-translate/core';
 import type { EcoTenantRequest } from '@plastik/eco/entities';
 import { ecoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access';
 import { mockEcoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access/testing';
+import { of } from 'rxjs';
 import { axe } from 'vitest-axe';
 
+import { EcoAdminRequestDismissService } from './eco-admin-request-dismiss.service';
 import { EcoAdminRequestsInboxComponent } from './eco-admin-requests-inbox.component';
 import { provideEcoAdminRequestsFormly } from './eco-admin-requests-formly.providers';
 
@@ -55,6 +57,7 @@ function requestOf(overrides: Partial<EcoTenantRequest> = {}): EcoTenantRequest 
 describe('EcoAdminRequestsInboxComponent', () => {
   let store: ReturnType<typeof mockEcoAdminRequestsStore>;
   let harness: RouterTestingHarness;
+  const dismissMessage = vi.fn();
 
   const host = () => harness.routeNativeElement as HTMLElement;
   const rows = () => host().querySelectorAll('eco-admin-request-row');
@@ -77,6 +80,7 @@ describe('EcoAdminRequestsInboxComponent', () => {
 
   beforeEach(async () => {
     store = mockEcoAdminRequestsStore();
+    dismissMessage.mockReset().mockReturnValue(of(true));
 
     TestBed.configureTestingModule({
       providers: [
@@ -91,6 +95,7 @@ describe('EcoAdminRequestsInboxComponent', () => {
         provideTranslateService(),
         { provide: LOCALE_ID, useValue: 'ca' },
         { provide: ecoAdminRequestsStore, useValue: store },
+        { provide: EcoAdminRequestDismissService, useValue: { dismissMessage } },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -237,9 +242,42 @@ describe('EcoAdminRequestsInboxComponent', () => {
     expect(document.activeElement).toBe(rowLink);
   });
 
+  it('discards a message from its row and keeps the focus on the page', async () => {
+    const message = requestOf({ type: 'CONTACT', message: 'Hola.' });
+
+    store.pending.set([message, requestOf({ type: 'CONTACT' })]);
+    await open('/?safata=missatges');
+
+    const discard = host().querySelector<HTMLButtonElement>('button.row-discard');
+
+    discard?.focus();
+    discard?.click();
+
+    expect(dismissMessage).toHaveBeenCalledWith(message);
+    expect(document.activeElement).toBe(host().querySelector('h1'));
+  });
+
+  it('leaves the focus where it is when the discard is cancelled', async () => {
+    dismissMessage.mockReturnValue(of(false));
+    store.pending.set([requestOf({ type: 'CONTACT' })]);
+    await open('/?safata=missatges');
+
+    const discard = host().querySelector<HTMLButtonElement>('button.row-discard');
+
+    discard?.focus();
+    discard?.click();
+
+    expect(document.activeElement).toBe(discard);
+  });
+
   it('has no accessibility violations', async () => {
     store.pending.set([requestOf({ type: 'ACCOUNT_DELETION' }), requestOf({ type: 'SIGNUP' })]);
     await open('/');
+
+    expect(await axe(host())).toHaveNoViolations();
+
+    store.pending.set([requestOf({ type: 'CONTACT', message: 'Hola.' })]);
+    await open('/?safata=missatges');
 
     expect(await axe(host())).toHaveNoViolations();
   });

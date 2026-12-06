@@ -100,11 +100,25 @@
 .sheet-actions {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
   border-top: 1px solid var(--mat-sys-outline-variant);
   background: var(--mat-sys-surface-container-low);
+}
+
+.sheet-busy {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+  text-align: end;
+
+  /* Empty, it must take no room: it is a row of its own, so it cancels the gap under it. */
+  &:empty {
+    margin-bottom: -0.5rem;
+  }
 }
 
 .sheet-state {
