@@ -394,6 +394,7 @@ Schema ready. ClickUp has both cycle and 24/7 mode tasks.
 | **NOT-05** | Cycle closing reminder | SHOULD | `86c9uq9mu` |  |
 | **NOT-06** | Channel preferences | COULD | `86c9uq9z2` | Q-07; superseded by PRV-09 for email |
 | **NOT-07** | Request reply email (`on_request_reply.pb.js`) | MUST | `123kjkdrgtu` | Not in the PRD: the one hook eco-admin v1 needs. Contract in eco-admin `REQUIREMENTS.md` §5.6 (AREQ-07, AREQ-09). The reply to a request is no optional notification, so PRV-09 does not apply to it |
+| **NOT-08** | Reply mail: no second planned-date line when the reply already states it | COULD | `123kjkdrqae` | Not in the PRD. The eco-admin reply dialog writes the planned day into the reply (AREQ-07) and `on_request_reply.pb.js` adds it again in a line of its own, so the default acknowledgment states the date twice in consecutive lines (seen in Mailtrap, 2026-12-06). Leave the hook's line out when the reply holds the same date written the same way, in the HTML and the plain-text part; the line about the date it replaces stays. The eco-admin hints that say the mail states the date apart (`requests.reply.dateHint`, `requests.reply.dayNotInText`) and AREQ-07 change with it |
 
 ---
 

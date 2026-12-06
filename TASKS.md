@@ -56,6 +56,7 @@
 | **META-40** | Per-screen a11y suite in Playwright with axe (WCAG 2.2), replacing Pa11y in eco-store and eco-admin | `123kjkdr20r` |
 | **META-41** | `plastikaweb:a11y` points to a `.pa11yci.json` that does not exist | `123kjkdr4vz` |
 | **META-42** | Move the eco PocketBase backend out of `apps/eco-store` | `123kjkdrpu6` |
+| **META-43** | Cover eco-admin Sol·licituds in the Playwright accessibility suite | `123kjkdrq8p` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -208,3 +209,7 @@ ClickUp `123kjkdr4vz`. Found during META-40: `yarn plastikaweb:a11y` runs Pa11y 
 ### META-42 — The eco PocketBase backend out of `apps/eco-store`
 
 ClickUp `123kjkdrpu6`. The backend (binary, `pb_schema.json`, `pb_hooks/`, migrations), its scripts in `apps/eco-store/scripts/` and its two docs (`POCKETBASE.md`, `MAILTRAP.md`) live inside eco-store, but eco-admin uses the same instance, the same `users` collection and the same mail. Proposal: a neutral home such as `apps/eco-pocketbase/`, with the docs and scripts, in one PR of its own; moving only the two docs would part them from the code they describe. On 2026-12-05, 34 tracked files named `apps/eco-store/pocketbase`: seven scripts in `tools/scripts`, `pocketbase-schema.yml` and `pb-schema-guard.yml`, the Husky hooks, `package.json`, `.gitignore`, `.prettierignore`, `cspell.json`, `.markdownlint-cli2.yaml` and the guidance docs. The owner edits `.claude/hooks/guard.sh`, `.claude/settings.json` and `.claude/skills` by hand. `pocketbase-schema.yml` deploys hooks and schema to the instance production also uses, and every checkout keeps a gitignored `pb_data/` and binary at the old path, so the move needs a step for them. Not moving it is a valid outcome: eco-admin's `README.md` then gets a "Backend" section that points to the two docs.
+
+### META-43 — eco-admin Sol·licituds in the accessibility suite
+
+ClickUp `123kjkdrq8p`. `apps/eco-a11y-e2e` checks eco-admin's sign-in, its password recovery and the first screen after signing in; `/sol-licituds` is not in it, because `src/support/records.ts` holds no `tenant_requests`. AP-1 1.1 and 1.1b (PRs #1661 and #1664) were checked with axe in their unit tests and by hand on the real page, and that hand check found at 320 px what no test saw: a request card wider than the screen, with the «×» of a message out of reach, and a hint running into the next field. Add sample requests of each type to `records.ts` (a pending account deletion, one already answered, a signup, an exit, a contact message, a resolved one) and cover, at the three sizes: the two tabs of the list, the side sheet, the reply dialog with and without the date field, the dismiss dialog, the discard confirm, the «Desfés» notice and the failure alert.
