@@ -1,6 +1,45 @@
 @use '@angular/material' as mat;
 
+/*
+ * A floor for the table's width. With sticky columns the rows must be as wide as what scrolls,
+ * or a sticky cell lets go of its edge halfway. The fallback is Material's own value.
+ */
+mat-table.mat-mdc-table {
+  min-width: var(--plastik-mdc-table-min-width, 100%);
+}
+
+/* While the table is clipped, a hairline marks where the scrolled columns pass under a sticky one. */
+.plastik-table-clipped {
+  .mat-mdc-table-sticky-border-elem-left {
+    box-shadow: inset -1px 0 0 var(--mat-sys-outline-variant);
+  }
+
+  .mat-mdc-table-sticky-border-elem-right {
+    box-shadow: inset 1px 0 0 var(--mat-sys-outline-variant);
+  }
+}
+
 ::ng-deep mat-table {
+  /* A fill for the header row, which Material has no token for; its sticky cells inherit it. */
+  .mat-mdc-header-row {
+    background: var(--plastik-mdc-table-header-bg-color, inherit);
+  }
+
+  /*
+   * The arrow of a column that sorts but is not the sorted one: Material shows it only under the
+   * pointer or the focus, and this lets a table hint at it all the time. Hidden by default.
+   */
+  .mat-sort-header:not(
+      .mat-sort-header-disabled,
+      :hover,
+      .cdk-keyboard-focused,
+      .cdk-program-focused
+    )
+    .mat-sort-header-container:not(.mat-sort-header-sorted)
+    .mat-sort-header-arrow {
+    opacity: var(--plastik-mdc-table-sort-hint-opacity, 0);
+  }
+
   .mat-mdc-row {
     min-height: var(--plastik-mdc-table-row-min-height, auto);
     max-height: var(--plastik-mdc-table-row-max-height, auto);

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-08] - Eco Admin: the member allowlist (AP-1 1.4)
+
+### Added
+
+- **The shared table takes a template for a column's cells** (`plastikTableCell`), a column fixed at the end (`stickyEnd`), a column title for screen readers only (`isTitleVisuallyHidden`), its loading text (`loadingText`) and a name for its scroll container (`scrollRegionLabel`), which makes the container a region the keyboard can reach while the table is clipped sideways; `--plastik-mdc-table-min-width` sets the width below which it scrolls and `--plastik-mdc-table-header-bg-color` fills the header row; `sortTexts` gives the texts of sorting to a translated interface, with the column named by its title, and `--plastik-mdc-table-sort-hint-opacity` shows the arrow of a sortable column before it is sorted. All optional: a table that uses none renders as before ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+
 ## [2026-12-06] - Eco Admin: answering requests and messages (AP-1 1.1b)
 
 ### Added
