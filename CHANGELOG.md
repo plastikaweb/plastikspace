@@ -9,13 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The allowlist of a cooperative, in the panel**: «Socis» has a «Llista blanca» tab with the addresses that may create an account in the store, paged by the server, with a search by address and a filter by state (pending, used, revoked) that counts each state within the search. The address, the day it was added and its use order the list, newest first by default. The filter, the order, the page and its size live in the address; on a narrow page the four states are one button with a menu (AMBR-04, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+- **Adding addresses to the allowlist**: «Afegeix a la llista blanca» reads the addresses out of whatever is pasted, says how many it found and how many are on the list already, and adds up to 100 at a time, one after another, with its progress on screen. When a run fails, the addresses that did not go in are back in the field, and sending them again is safe (AMBR-04, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+- **Revoking, restoring and deleting an invitation, and editing its note**, from the menu of each row. Each dialog stays open until the server answers, and says so when the write was refused, could not be confirmed, or the row changed first. An invitation used by an account that still exists carries a lock and no menu; once that account is gone, it can only be deleted (AMBR-04, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 - **A revocation cannot land on an invitation used meanwhile**: the request repeats the stored address, which the collection's rule accepts only while the invitation is unused, so the server refuses it (AMBR-04, PRV-05a, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 - **The member allowlist's state and entity**: `ecoAdminAllowlistStore` in the new `@plastik/eco-admin/members/data-access`, and `EcoMemberAllowlistEntry` with `ecoMemberAllowlistStatus()` in `@plastik/eco/entities` (AMBR-04, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 - **The shared table takes a template for a column's cells** (`plastikTableCell`), a column fixed at the end (`stickyEnd`), a column title for screen readers only (`isTitleVisuallyHidden`), its loading text (`loadingText`) and a name for its scroll container (`scrollRegionLabel`), which makes the container a region the keyboard can reach while the table is clipped sideways; `--plastik-mdc-table-min-width` sets the width below which it scrolls and `--plastik-mdc-table-header-bg-color` fills the header row; `sortTexts` gives the texts of sorting to a translated interface, with the column named by its title, and `--plastik-mdc-table-sort-hint-opacity` shows the arrow of a sortable column before it is sorted. All optional: a table that uses none renders as before ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+- **The accessibility suite audits the allowlist**: the list, the menu of a row and the add dialog with an address already on the list, at 320 px light, 320 px dark and 1280 px ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 
 ### Changed
 
+- **«Socis» in eco-admin is a section with two views**, «Socis» and «Llista blanca», switched by two pills under the title; a line under the title says what the view on screen is for. «Socis» keeps the provisional text until the members list lands (AP-1 1.2, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+- **The shared chip is shorter**: `plastik-shared-chip` pads its label by `py-1` instead of `py-2.5`, in every app that draws it ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 - **`ecoPbDate` in `@plastik/eco/util` reads a PocketBase date**; it replaces `ecoAdminPbDate`, which only the requests library could use ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+
+### Fixed
+
+- **The button that clears the search of Sol·licituds has a name**: it was announced as `common.form.clear`, a key missing from both language files of eco-admin ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 
 ## [2026-12-06] - Eco Admin: answering requests and messages (AP-1 1.1b)
 

@@ -13,6 +13,7 @@ ESLint turns most Angular rules into errors (META-17: `standalone: true`, `@Host
 - **Services:** `providedIn: 'root'` for singletons; component-specific services in the component's `providers`.
 - **Routing:** lazy-load feature routes from a `*.routes.ts` entry point per feature or scope. Guards are functional (`CanActivateFn`) and run before resolvers: never rely on resolver data in a guard of the same route.
 - **RxJS interop:** `toSignal(obs$, { initialValue: ... })` for templates (no `undefined` in strict templates); `takeUntilDestroyed()` instead of a manual `ngOnDestroy` unsubscription.
+- **Loading:** a view that reads data shows a skeleton it owns while its first read is out: bones in the shape of what will load, `aria-hidden`, in role colors, pulsing only under `prefers-reduced-motion: no-preference`, with a polite region that says it is loading. It is part of the feature, like the responsive layout and accessibility (owner, 2026-12-08), never a follow-up ticket. Patterns: the product list of eco-store and `eco-admin-allowlist.component.html`.
 
 ## When a skill and this file disagree, this file wins
 

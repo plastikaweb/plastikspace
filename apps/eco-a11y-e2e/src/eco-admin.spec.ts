@@ -1,7 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
-import { audit, expectCodeCanBeFilled, expectCredentialsCanBeFilled } from './support/audit';
+import {
+  audit,
+  auditInPlace,
+  expectCodeCanBeFilled,
+  expectCredentialsCanBeFilled,
+} from './support/audit';
 import { refusePassword } from './support/pocketbase';
-import { ADMIN, LOGIN_CODE, RESET_LINK } from './support/records';
+import { ADMIN, INVITED_EMAIL, LOGIN_CODE, RESET_LINK } from './support/records';
 import { ADMIN_APP, expect, test } from './support/test';
 
 test.use({ account: ADMIN });
@@ -120,5 +125,36 @@ test.describe('eco-admin', () => {
     );
 
     await audit(page, testInfo);
+  });
+
+  test.describe('the member allowlist', () => {
+    test.use({ isSignedIn: true });
+
+    test('the list, and the menu of a row', async ({ page }, testInfo) => {
+      await page.goto(`${ADMIN_APP}/socis/llista-blanca`);
+      // The header row and one address in each state.
+      await expect(page.getByRole('row')).toHaveCount(4);
+
+      await audit(page, testInfo);
+
+      await page.getByRole('button', { name: `Accions per a ${INVITED_EMAIL}` }).click();
+      await expect(page.getByRole('menuitem', { name: 'Revoca la invitació…' })).toBeVisible();
+
+      // Without the walk with Tab, which would close the menu.
+      await auditInPlace(page, testInfo);
+    });
+
+    test('the add dialog with an address already on the list', async ({ page }, testInfo) => {
+      await page.goto(`${ADMIN_APP}/socis/llista-blanca`);
+      await page.getByRole('button', { name: 'Afegeix a la llista blanca' }).click();
+      await page
+        .getByRole('textbox', { name: 'Adreces electròniques' })
+        .fill(`una.altra@example.test, ${INVITED_EMAIL}`);
+      await expect(page.getByRole('dialog').getByRole('status')).toContainText(
+        '1 ja és a la llista'
+      );
+
+      await audit(page, testInfo);
+    });
   });
 });

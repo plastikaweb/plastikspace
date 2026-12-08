@@ -1,0 +1,18 @@
+/* The add dialog: what it does and what it found, in quiet lines around the field. */
+.add-note {
+  margin: 0 0 0.5rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.add-alert {
+  margin: 0.5rem 0 0;
+  line-height: 1.5;
+  /* It may list addresses, which have no spaces to wrap at. */
+  overflow-wrap: anywhere;
+}
+
+mat-progress-bar {
+  margin: 0.75rem 0 0.5rem;
+}

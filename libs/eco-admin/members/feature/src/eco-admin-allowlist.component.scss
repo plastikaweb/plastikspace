@@ -1,0 +1,346 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+/* The tab's first line, at its end: how many addresses the list shows, then the tab's own action. */
+.allowlist-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* A quiet figure on one line: it is cut short before it wraps or pushes the button. */
+.allowlist-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allowlist-add {
+  flex: none;
+}
+
+/* A surface of its own for what the list shows: the table with its pager, and the empty states. */
+.allowlist-card {
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: var(--mat-sys-level1);
+}
+
+/* The filter bar (§05) on its own tinted strip: the search first, then the state chips. */
+.allowlist-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+}
+
+/* The state filters are pills, and the chosen one is filled, with no check mark. */
+.allowlist-filter {
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: 9999px,
+    )
+  );
+}
+
+/* «Neteja els filtres» goes to the far end of the strip. */
+.allowlist-clear {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/*
+ * The strip of a narrow page: the search takes the room there is, and the states are one button
+ * as tall as the field, with the reset beside it as an icon.
+ */
+.allowlist-bar.is-compact {
+  .allowlist-search {
+    flex-basis: 14rem;
+    max-width: none;
+  }
+}
+
+.allowlist-filter-menu {
+  flex: none;
+}
+
+/*
+ * DESIGN-BRIEF §3.1: a field is 40px on desktop and 44px on touch breakpoints. The shared form
+ * tops its field with a 1rem margin, which the strip's own padding already gives.
+ *
+ * The search is 300px wide (§3.3) while the strip has the room, and gives some of it up before
+ * the chips or the reset drop to a second line.
+ */
+.allowlist-search {
+  flex: 1 1 12.5rem;
+  min-width: 0;
+  max-width: 300px;
+  margin-top: -1rem;
+
+  @include mat.form-field-density(-4);
+}
+
+/* The table and its pager take the card's color, and the card clips their corners. */
+.allowlist-results {
+  overflow: hidden;
+
+  /*
+   * The header row of the design: 44px, filled, in the quieter text color. A column that sorts
+   * shows its arrow faint until it is the sorted one (the design system's sort header).
+   */
+  --plastik-mdc-table-header-bg-color: var(--mat-sys-surface-container);
+  --plastik-mdc-table-sort-hint-opacity: 0.4;
+
+  @include mat.table-overrides(
+    (
+      background-color: var(--mat-sys-surface-container-lowest),
+      header-container-height: 44px,
+      header-headline-color: var(--mat-sys-on-surface-variant),
+      header-headline-size: 0.875rem,
+      header-headline-weight: 500,
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
+    )
+  );
+
+  .allowlist-state {
+    padding: 1rem 1.25rem 0;
+  }
+
+  .allowlist-empty {
+    padding: 3.5rem 2rem;
+
+    h2 {
+      font-size: 1rem;
+    }
+  }
+}
+
+/*
+ * A row is 56px at least, and grows with an address that wraps. The shared table tops itself with
+ * a line, and from Tailwind's `md` up (960px in this workspace's theme) with a 1rem gap too: both
+ * are meant for a table on the page, so inside the card they are pulled out of sight (the card
+ * clips them).
+ */
+.allowlist-table {
+  display: block;
+  margin-top: -1px;
+
+  --plastik-mdc-table-row-min-height: 56px;
+
+  @media (min-width: 960px) {
+    margin-top: calc(-1rem - 1px);
+  }
+
+  &.is-empty {
+    display: none;
+  }
+}
+
+/* DESIGN-BRIEF: a row's menu button is a 44px target, and it never compresses. */
+.allowlist-actions {
+  @include mat.icon-button-overrides(
+    (
+      state-layer-size: 44px,
+    )
+  );
+}
+
+/* The lock sits where the menu button of the other rows does. */
+.allowlist-lock {
+  margin-inline: 10px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* Deleting goes last in the menu, in the error role (DESIGN-BRIEF, the row-action grammar). */
+.is-destructive {
+  @include mat.menu-overrides(
+    (
+      item-label-text-color: var(--mat-sys-error),
+      item-icon-color: var(--mat-sys-error),
+    )
+  );
+}
+
+.allowlist-state {
+  color: var(--mat-sys-on-surface-variant);
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.allowlist-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  padding: 4rem 2rem;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    color: var(--mat-sys-on-surface);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.6rem;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    max-width: 33rem;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  button {
+    margin-top: 0.75rem;
+  }
+}
+
+/* The icon of an empty state, on a round tile. */
+.allowlist-bubble {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background: var(--mat-sys-surface-container);
+
+  mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+  }
+}
+
+/*
+ * The skeleton of the first read: the strip, the card and a few rows, in the sizes of what they
+ * stand for. It pulses only for who has not asked for less motion.
+ */
+.allowlist-skeleton {
+  .allowlist-card {
+    overflow: hidden;
+  }
+}
+
+.allowlist-bone {
+  display: block;
+  flex: none;
+  width: 9rem;
+  max-width: 100%;
+  height: 0.75rem;
+  border-radius: 6px;
+  background: var(--mat-sys-surface-container-high);
+
+  &.is-wide {
+    width: 14rem;
+    max-width: 45%;
+  }
+
+  &.is-short {
+    width: 5rem;
+  }
+
+  &.is-pill {
+    width: 6.5rem;
+    height: 1.75rem;
+    margin-inline-start: auto;
+    border-radius: 9999px;
+  }
+
+  &.is-button {
+    width: 14rem;
+    height: 40px;
+    border-radius: 9999px;
+  }
+
+  &.is-field {
+    width: 300px;
+    max-width: 100%;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  &.is-chip {
+    width: 6rem;
+    height: 32px;
+    border-radius: 9999px;
+  }
+}
+
+.allowlist-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 56px;
+  padding-inline: 1.25rem;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  &.is-head {
+    height: 44px;
+    background: var(--mat-sys-surface-container);
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .allowlist-bone {
+    animation: allowlist-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes allowlist-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/*
+ * A phone, where the folded side navigation still takes its share: the search has a line of its
+ * own, the figure leaves (the state button under the search says it too) and the add button may
+ * take two lines before it is wider than the page.
+ */
+@media (max-width: 599px) {
+  .allowlist-search {
+    flex-basis: 100%;
+
+    @include mat.form-field-density(-3);
+  }
+
+  .allowlist-count {
+    display: none;
+  }
+
+  .allowlist-add {
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 40px;
+    padding-block: 0.375rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}

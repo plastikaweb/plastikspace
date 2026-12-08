@@ -18,7 +18,8 @@
         "email": "El format de l''adreça electrònica no és correcte",
         "minLength": "El camp ha de tenir almenys {value} caràcters",
         "maxLength": "El camp no pot tenir més de {value} caràcters"
-      }
+      },
+      "clear": "Neteja la cerca"
     },
     "datepicker": {
       "calendar": "Calendari",
@@ -204,6 +205,14 @@
       "active": "Actiu",
       "inactive": "Inactiu",
       "suspended": "Suspès"
+    },
+    "subtitle": {
+      "members": "Els comptes apareixen aquí quan algú de la llista blanca es registra a la botiga",
+      "allowlist": "Només les adreces d'aquesta llista poden crear un compte a la botiga"
+    },
+    "tabs": {
+      "label": "Vistes de socis",
+      "allowlist": "Llista blanca"
     }
   },
   "requests": {
@@ -384,6 +393,124 @@
       "pending": "Pendent",
       "consumed": "Consumida",
       "revoked": "Revocada"
+    },
+    "search": {
+      "label": "Cerca una adreça",
+      "placeholder": "p. ex. marta@exemple.cat"
+    },
+    "filter": {
+      "label": "Filtra per estat",
+      "all": "Totes",
+      "pending": "Pendents",
+      "consumed": "Consumides",
+      "revoked": "Revocades",
+      "counted": "{label} · {count}",
+      "current": "Filtra per estat: {label}",
+      "clear": "Neteja els filtres"
+    },
+    "table": {
+      "caption": "Llista blanca · {filter} · {count, plural, one {# adreça} other {# adreces}}",
+      "captionSearch": "Llista blanca · {filter} · {count, plural, one {# adreça} other {# adreces}} · cerca «{query}»",
+      "scroll": "Llista blanca: taula que es desplaça horitzontalment",
+      "sortBy": "Ordena per {column}",
+      "sorted": "{direction, select, asc {Llista ordenada per {column}, ascendent} other {Llista ordenada per {column}, descendent}}",
+      "email": "Adreça electrònica",
+      "added": "Afegida",
+      "notes": "Notes",
+      "status": "Estat",
+      "usage": "Ús",
+      "actions": "Accions"
+    },
+    "row": {
+      "actions": "Accions per a {email}",
+      "linked": "Vinculada a un compte — no es pot eliminar"
+    },
+    "menu": {
+      "editNote": "Edita la nota…",
+      "revoke": "Revoca la invitació…",
+      "restore": "Restaura com a pendent…",
+      "delete": "Elimina de la llista…"
+    },
+    "list": {
+      "loading": "S'està carregant la llista blanca…",
+      "loadError": "No s'ha pogut carregar la llista blanca.",
+      "retry": "Torna-ho a provar",
+      "count": "{count, plural, =0 {Cap adreça} one {# adreça} other {# adreces}}"
+    },
+    "empty": {
+      "title": "La llista blanca és buida",
+      "body": "Mentre sigui buida, ningú no pot crear-se un compte a la botiga: el registre només s'obre a les adreces que hi consten. És l'estat inicial de tota cooperativa nova: afegeix-hi adreces per obrir el registre.",
+      "add": "Afegeix adreces"
+    },
+    "noResults": {
+      "search": "Cap adreça per a «{query}»",
+      "searchBody": "La cerca mira totes les adreces de la llista, i els recomptes dels filtres també.",
+      "filter": "Cap adreça en aquest filtre",
+      "filterBody": "Cap adreça té aquest estat ara mateix.",
+      "reset": "Mostra totes les adreces"
+    },
+    "dialog": {
+      "cancel": "Cancel·la",
+      "saving": "S'estan desant els canvis…",
+      "error": "No s'han pogut desar els canvis. Torna-ho a provar.",
+      "unconfirmed": "No hem pogut confirmar que el canvi s'hagi desat. Pots tornar-ho a provar: no es farà dues vegades.",
+      "retry": "Reintenta"
+    },
+    "conflict": {
+      "title": "Algú s'hi ha avançat",
+      "body": "Aquesta adreça ha canviat o ja no és a la llista. Actualitza la llista per veure com ha quedat.",
+      "refresh": "Actualitza"
+    },
+    "usedMeanwhile": {
+      "title": "La persona s'ha registrat mentrestant",
+      "body": "{email} ha creat el compte abans que la revocació arribés. La invitació compta com a consumida i ja no es pot revocar."
+    },
+    "confirm": {
+      "revoke": {
+        "title": "Revoca la invitació?",
+        "body": "{email} deixarà de poder crear un compte a la botiga. La fila es conserva com a Revocada i es pot restaurar; els comptes ja existents no es veuen afectats.",
+        "confirm": "Revoca"
+      },
+      "restore": {
+        "title": "Restaura la invitació?",
+        "body": "{email} tornarà a ser Pendent i podrà crear un compte a la botiga quan vulgui. La pots revocar de nou en qualsevol moment.",
+        "confirm": "Restaura"
+      },
+      "delete": {
+        "title": "Elimina l'adreça de la llista?",
+        "body": "{email} desapareix de la llista i se'n perd la traça. Si la vols tornar a convidar, l'hauràs d'afegir de nou. Per bloquejar el registre sense perdre l'historial, revoca-la.",
+        "bodyConsumed": "{email} desapareix de la llista i se'n perd la traça: el compte que s'hi va crear ja no existeix. Si la vols tornar a convidar, l'hauràs d'afegir de nou.",
+        "confirm": "Elimina"
+      }
+    },
+    "note": {
+      "title": "Nota de {email}",
+      "label": "Nota",
+      "hint": "Per què es convida aquesta adreça. No hi escriguis dades de salut, econòmiques ni familiars de ningú.",
+      "save": "Desa la nota"
+    },
+    "add": {
+      "open": "Afegeix a la llista blanca",
+      "intro": "Les adreces afegides podran registrar-se a la botiga. Queden com a Pendent i passen a Consumida quan la persona crea el compte.",
+      "label": "Adreces electròniques",
+      "placeholder": "Una adreça per línia, o separades per comes",
+      "hint": "{count, plural, =0 {Cap adreça vàlida encara.} one {# adreça vàlida detectada.} other {# adreces vàlides detectades.}}",
+      "hintDuplicates": "{count, plural, one {# adreça vàlida detectada} other {# adreces vàlides detectades}} · {duplicates, plural, one {# ja és a la llista i s'ometrà.} other {# ja són a la llista i s'ometran.}}",
+      "tooMany": "Com a màxim {max} adreces cada vegada: n'hi ha {count}.",
+      "submit": "{count, plural, =0 {Afegeix a la llista} one {Afegeix a la llista} other {Afegeix # adreces}}",
+      "adding": "S'estan afegint les adreces…",
+      "progress": "{done} de {total} adreces enviades",
+      "waiting": "{done} de {total} adreces enviades. El servidor demana una pausa: continua d'aquí a uns segons.",
+      "partial": "{failed, plural, one {Ha fallat # adreça} other {Han fallat # adreces}}; {added, plural, =0 {no se n'ha afegit cap} one {se n'ha afegit #} other {se n'han afegit #}}. Les que han fallat són al camp: torna-ho a provar.",
+      "invalid": "{count, plural, one {El servidor no accepta aquesta adreça: {addresses}. Corregeix-la o treu-la del camp.} other {El servidor no accepta aquestes adreces: {addresses}. Corregeix-les o treu-les del camp.}}"
+    },
+    "snackbar": {
+      "added": "{count, plural, one {# adreça afegida com a Pendent} other {# adreces afegides com a Pendent}}",
+      "noneAdded": "Cap adreça nova: ja eren totes a la llista",
+      "revoked": "Invitació revocada: {email} — ja no es pot registrar",
+      "restored": "Invitació restaurada com a Pendent: {email}",
+      "deleted": "Adreça eliminada de la llista blanca: {email}",
+      "noteSaved": "Nota desada: {email}"
     }
   },
   "orders": {

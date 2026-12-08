@@ -67,6 +67,6 @@ export class SharedChipComponent {
     // that the status binding gives the host for its type, so the chip and every other component
     // with a state read the same pair. The edge is transparent in every type but `tertiary`; the
     // border stays so that no chip changes size.
-    return `flex justify-center items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold ${caseClass} tracking-wide inset border border-status-edge bg-status-bg text-status-fg transition-colors ${this.customClass()}`;
+    return `flex justify-center items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${caseClass} tracking-wide inset border border-status-edge bg-status-bg text-status-fg transition-colors ${this.customClass()}`;
   });
 }
