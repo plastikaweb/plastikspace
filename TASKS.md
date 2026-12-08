@@ -57,6 +57,14 @@
 | **META-41** | `plastikaweb:a11y` points to a `.pa11yci.json` that does not exist | `123kjkdr4vz` |
 | **META-42** | Move the eco PocketBase backend out of `apps/eco-store` | `123kjkdrpu6` |
 | **META-43** | Cover eco-admin Sol·licituds in the Playwright accessibility suite | `123kjkdrq8p` |
+| **META-44** | Tenant-isolation suite: PocketBase API rules checked by a script, SEC-09 and SEC-10 as regressions | `123kjkdrw7a` |
+| **META-45** | Supply chain: Dependabot, `yarn npm audit`, secret scan, actions pinned by SHA, MCP packages pinned | `123kjkdrw7d` |
+| **META-46** | Prune Claude Code permissions: `settings.local.json` one-offs go, recurring rules move to `settings.json` | `123kjkdrw7e` |
+| **META-47** | pre-push: test and build in one `nx affected` call | `123kjkdrw7f` |
+| **META-48** | Risk lanes: `tools/risk-lanes.json` read by `guard.sh` and `stop-check.mjs` | `123kjkdrw7g` |
+| **META-49** | `task-audit`: one unit per fix, three retries at most, `merge-findings.cjs` | `123kjkdrw7h` |
+| **META-50** | `task-plan` skill: the Nx project graph as splitter, independent units in parallel worktrees | `123kjkdrw7j` |
+| **META-51** | Learning edge: every accepted finding becomes a lasting constraint, one rules source for every agent | `123kjkdrw7k` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -213,3 +221,35 @@ ClickUp `123kjkdrpu6`. The backend (binary, `pb_schema.json`, `pb_hooks/`, migra
 ### META-43 — eco-admin Sol·licituds in the accessibility suite
 
 ClickUp `123kjkdrq8p`. `apps/eco-a11y-e2e` checks eco-admin's sign-in, its password recovery and the first screen after signing in; `/sol-licituds` is not in it, because `src/support/records.ts` holds no `tenant_requests`. AP-1 1.1 and 1.1b (PRs #1661 and #1664) were checked with axe in their unit tests and by hand on the real page, and that hand check found at 320 px what no test saw: a request card wider than the screen, with the «×» of a message out of reach, and a hint running into the next field. Add sample requests of each type to `records.ts` (a pending account deletion, one already answered, a signup, an exit, a contact message, a resolved one) and cover, at the three sizes: the two tabs of the list, the side sheet, the reply dialog with and without the date field, the dismiss dialog, the discard confirm, the «Desfés» notice and the failure alert.
+
+### META-44 — Tenant-isolation suite
+
+ClickUp `123kjkdrw7a`. From the "Loops and Graphs" plan (2026-12-06): API rules and tenant isolation are the hardest changes to reverse, and today only the `pocketbase.md` lens of `task-audit`, an agent, reviews them; SEC-09 and SEC-10 came from a manual audit. A script in `tools/scripts/` starts a throwaway PocketBase from `pb_schema.json` and the migrations on a free port and a temporary `pb_data` (never :8090), creates two tenants and a user per role with `eco-test-user.cjs`, and checks list, view, create, update and delete on every collection, own tenant and the other; cross-tenant and cross-user access must be refused. The SEC-09 and SEC-10 cases are its first regressions, listed as known failures with their task until those merge. It runs in `pb-schema-guard.yml` and in the pre-push when the PocketBase folder changes. Fixing the rules stays with SEC-09, SEC-10 and B-28.
+
+### META-45 — Supply chain
+
+ClickUp `123kjkdrw7d`. On 2026-12-06 `.github/` had no Dependabot, no `yarn npm audit`, no secret scan and no CodeQL; actions are pinned by tag, and `.mcp.json` starts `@fadlee/pocketbase-mcp` and `dotenv-cli` with `npx -y` and no version, with the local admin credentials in their environment (`@playwright/mcp` is already pinned). Add Dependabot for `npm` and `github-actions`, an audit step in `ci.yml`, a secret scan in the pre-commit and CI, `uses:` pinned by SHA with the tag in a comment, and exact versions in `.mcp.json`.
+
+### META-46 — Prune Claude Code permissions
+
+ClickUp `123kjkdrw7e`. The gitignored `.claude/settings.local.json` held 130 `allow` rules on 2026-12-06, many one-offs (exact `curl` commands, some with a test password inside, `rm -f` of temp files), plus broad `gh pr *` and `gh run *`, which allow writes. Recurring safe rules move to `.claude/settings.json`; one-offs and every rule with a credential go; broad `gh` rules narrow to reads. Target: under 20 local rules. The owner edits these files by hand.
+
+### META-47 — pre-push: test and build together
+
+ClickUp `123kjkdrw7f`. `.husky/pre-push` runs the affected tests, then the affected production build, though the build reads nothing the tests produce; only the eco a11y suite needs the build. One `nx affected -t test,build` call lets Nx schedule both. Same tasks, same failures; `time git push` before and after, cold and warm cache, goes here.
+
+### META-48 — Risk lanes
+
+ClickUp `123kjkdrw7g`. The gate opens by the cost of being wrong, not by confidence. `tools/risk-lanes.json` maps paths to three lanes: reversible and contained (app sources, UI libraries, i18n, specs, docs) passes on the hooks; reversible but broad (`libs/core`, `libs/shared`, `libs/eco`, `tsconfig.base.json`, `eslint.config.mjs`) also needs `task-audit` whatever the file count; hard to reverse (the PocketBase schema, migrations and hooks, deploy workflows, `yarn.lock`, `.mcp.json`, `.claude/settings*.json`, `.claude/hooks`, `.husky`, the lanes file itself) needs the META-44 suite and the owner's approval. `guard.sh` asks on a lane-3 edit and `stop-check.mjs` reports the highest lane a session touched. The owner edits `guard.sh` by hand.
+
+### META-49 — `task-audit`: return the unit
+
+ClickUp `123kjkdrw7h`. Step 3 of `task-audit` applies the approved fixes together, and a fix can spread to files no finding named. Each approved finding becomes a unit (verdict, reason, evidence at `file:line`, the files it may touch), re-runs only its own check, and goes back to the owner after three failed tries. Step 2's merge and deduplication by `file:line` becomes `tools/scripts/merge-findings.cjs`, with its test. The owner edits `.claude/skills` by hand.
+
+### META-50 — `task-plan` skill
+
+ClickUp `123kjkdrw7j`. Implement a task as a graph: split it by Nx library and blast radius (entity, data-access, feature and UI, plus i18n and PocketBase rules as their own units), draw an arrow only where `nx graph` or the data contract has one, and run the rest in parallel worktrees (META-34). Each unit names the command that proves it done before it starts. Measured on one real AP task with at least three independent units against a serial run of a similar task; the skill goes if it does not win.
+
+### META-51 — Learning edge
+
+ClickUp `123kjkdrw7k`. `task-audit` gets a closing step: each accepted high or med finding gets a home, script first, then ESLint rule, lens rule or doc line, or an explicit none. `tools/scripts/sync-agent-rules.cjs` makes `AGENTS.md` the source for the other agents' rule files (about a dozen configs live in the repo) and fails CI on drift. A revert metric per library (a `feat` followed within 30 days by a revert or a `fix`) moves a library up a META-48 lane. The review workflows (`claude-code-review.yml`, `jules-analysis.yml`) either block, feed rules or go; Jules opened up to 23 near-identical PRs for one SEC task.
