@@ -77,7 +77,8 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('@plastik/eco-admin/layout').then(m => m.EcoAdminLayoutComponent),
     // One route per rail entry, in rail order, written out so tools/feature-map.cjs can read them;
     // app.routes.spec.ts fails when they drift from ECO_ADMIN_TENANT_NAV / ECO_ADMIN_PLATFORM_NAV.
-    // Each loads the provisional view until its own lands; Sol·licituds has (AP-1 1.1).
+    // Each loads the provisional view until its own lands; Sol·licituds (AP-1 1.1) and Socis
+    // (AP-1 1.4) have.
     children: [
       {
         path: 'tauler',
@@ -99,10 +100,8 @@ export const appRoutes: Route[] = [
         path: 'socis',
         title: 'shell.nav.socis',
         canActivate: [ecoAdminTenantRoleGuard],
-        loadComponent: () =>
-          import('./provisional-view/eco-admin-provisional-view.component').then(
-            m => m.EcoAdminProvisionalViewComponent
-          ),
+        loadChildren: () =>
+          import('@plastik/eco-admin/members/feature').then(m => m.ecoAdminMembersRoutes),
       },
       {
         path: 'comandes',

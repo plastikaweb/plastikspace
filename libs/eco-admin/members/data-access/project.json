@@ -1,0 +1,10 @@
+{
+  "name": "eco-admin-members-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/eco-admin/members/data-access/src",
+  "prefix": "eco-admin",
+  "projectType": "library",
+  "tags": ["scope:eco-admin", "type:data-access"],
+  "// targets": "to see all targets run: nx show project eco-admin-members-data-access --web",
+  "targets": {}
+}

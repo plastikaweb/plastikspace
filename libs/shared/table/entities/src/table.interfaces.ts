@@ -247,6 +247,16 @@ export type TableColumnFormatting<
    */
   sticky?: boolean;
   /**
+   * Pins the column to the end edge of the table while it scrolls sideways. Sticky columns need
+   * a floor to scroll over: set `--plastik-mdc-table-min-width` on the table to the sum of the
+   * columns' minimum widths.
+   */
+  stickyEnd?: boolean;
+  /**
+   * Keeps the column title for assistive technology only: the header cell shows nothing.
+   */
+  isTitleVisuallyHidden?: boolean;
+  /**
    * Adds a title HTML attribute to the cell in order to show the content of it (useful when contents are truncated).
    */
   showTitle?: boolean;
@@ -375,6 +385,26 @@ export interface TableDefinition<OBJ extends BaseEntity> {
 }
 
 export type TableSortingConfig = [active: Sorting['active'], direction: Sorting['direction']];
+
+/**
+ * The texts of sorting, for a table whose interface is translated. Both name the column by its
+ * title. Without them the table keeps its own Catalan texts, which name a column by its sort id.
+ */
+export interface TableSortTexts {
+  /**
+   * The description of a sortable header's button.
+   * @param {string} title The title of the column.
+   * @returns {string} The description.
+   */
+  action: (title: string) => string;
+  /**
+   * What is announced after a sort.
+   * @param {string} title The title of the column now sorted.
+   * @param {Sorting['direction']} direction Its direction; empty when the sort was cleared.
+   * @returns {string} The announcement.
+   */
+  announcement: (title: string, direction: Sorting['direction']) => string;
+}
 
 /**
  * @description Configuration type for paginate a table.

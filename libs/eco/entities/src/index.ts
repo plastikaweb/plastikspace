@@ -1,4 +1,5 @@
 export * from './cart';
+export * from './member-allowlist';
 export * from './order';
 export * from './order-cycle';
 export * from './product';

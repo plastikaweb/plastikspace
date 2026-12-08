@@ -30,10 +30,25 @@ export async function audit(
   testInfo: TestInfo,
   known: KnownViolation[] = []
 ): Promise<void> {
-  await expectNoAxeViolations(page, testInfo, known);
-  await expectIconsDrawnWhole(page);
+  await auditInPlace(page, testInfo, known);
 
   if (testInfo.project.use.colorScheme !== 'dark') await expectFocusNotObscured(page);
+}
+
+/**
+ * The audit of a state that a key press would end, such as an open menu, which closes on Tab.
+ * Axe with the WCAG 2.2 AA rules and the icons drawn whole, without the walk with Tab.
+ * @param { Page } page - The page, in the state the user sees it.
+ * @param { TestInfo } testInfo - The running test.
+ * @param { KnownViolation[] } known - The violations that may stay for now.
+ */
+export async function auditInPlace(
+  page: Page,
+  testInfo: TestInfo,
+  known: KnownViolation[] = []
+): Promise<void> {
+  await expectNoAxeViolations(page, testInfo, known);
+  await expectIconsDrawnWhole(page);
 }
 
 /**

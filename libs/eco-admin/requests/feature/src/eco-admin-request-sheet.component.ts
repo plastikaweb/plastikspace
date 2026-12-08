@@ -16,8 +16,8 @@ import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TENANT_REQUEST_STATUS_CHIPS } from '@plastik/eco/entities';
+import { ecoPbDate } from '@plastik/eco/util';
 import {
-  ecoAdminPbDate,
   ecoAdminRequestsStore,
   ecoAdminRgpdChip,
   ecoAdminRgpdClock,
@@ -221,7 +221,7 @@ export class EcoAdminRequestSheetComponent {
    * @returns {Date | null} The instant, or null when unset.
    */
   protected dateOf(value: string): Date | null {
-    return value ? ecoAdminPbDate(value) : null;
+    return value ? ecoPbDate(value) : null;
   }
 
   /**

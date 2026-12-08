@@ -5,11 +5,8 @@ import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EcoTenantRequest, TENANT_REQUEST_STATUS_CHIPS } from '@plastik/eco/entities';
-import {
-  ecoAdminPbDate,
-  ecoAdminRequestAge,
-  ecoAdminRgpdChip,
-} from '@plastik/eco-admin/requests/data-access';
+import { ecoPbDate } from '@plastik/eco/util';
+import { ecoAdminRequestAge, ecoAdminRgpdChip } from '@plastik/eco-admin/requests/data-access';
 import { SharedChipComponent } from '@plastik/shared/chip/ui';
 
 import {
@@ -59,7 +56,7 @@ export class EcoAdminRequestRowComponent {
   protected readonly resolvedAt = computed(() => {
     const processedAt = this.request().processedAt;
 
-    return processedAt ? ecoAdminPbDate(processedAt) : null;
+    return processedAt ? ecoPbDate(processedAt) : null;
   });
 
   /** The deadline chip of a pending account deletion. */

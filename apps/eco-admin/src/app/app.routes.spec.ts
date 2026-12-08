@@ -93,7 +93,10 @@ describe('appRoutes', () => {
   });
 
   // Sections whose own view has landed; the others still load the provisional one.
-  const BUILT_SECTIONS: Record<string, string> = { 'sol-licituds': 'eco-admin-requests-inbox' };
+  const BUILT_SECTIONS: Record<string, string> = {
+    'sol-licituds': 'eco-admin-requests-inbox',
+    socis: 'eco-admin-members',
+  };
 
   it.each(
     ECO_ADMIN_TENANT_NAV.filter(entry => !(entry.path in BUILT_SECTIONS)).map(entry => [

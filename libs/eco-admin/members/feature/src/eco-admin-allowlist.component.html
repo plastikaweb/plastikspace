@@ -1,0 +1,203 @@
+@let status = store.status();
+
+@switch (view()) {
+  @case ('loading') {
+    <!-- The shape of the list while its first page is out; the region at the end says so. -->
+    <div class="allowlist-skeleton" aria-hidden="true">
+      <div class="allowlist-top">
+        <span class="allowlist-bone is-button"></span>
+      </div>
+      <div class="allowlist-bar">
+        <span class="allowlist-bone is-field"></span>
+        @for (chip of skeletonChips; track $index) {
+          <span class="allowlist-bone is-chip"></span>
+        }
+        <span class="allowlist-bone is-short is-end"></span>
+      </div>
+      <div class="allowlist-card">
+        <div class="allowlist-skeleton-row is-head">
+          <span class="allowlist-bone is-wide"></span>
+          <span class="allowlist-bone is-short"></span>
+          <span class="allowlist-bone"></span>
+        </div>
+        @for (row of skeletonRows; track $index) {
+          <div class="allowlist-skeleton-row">
+            <span class="allowlist-bone is-wide"></span>
+            <span class="allowlist-bone is-short"></span>
+            <span class="allowlist-bone"></span>
+            <span class="allowlist-bone is-pill"></span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @case ('error') {
+    <div class="allowlist-state" role="alert">
+      <p>{{ 'allowlist.list.loadError' | translate }}</p>
+      <button matButton="outlined" type="button" (click)="store.reload()">
+        {{ 'allowlist.list.retry' | translate }}
+      </button>
+    </div>
+  }
+  @case ('empty') {
+    <div class="allowlist-card allowlist-empty">
+      <span class="allowlist-bubble"><mat-icon aria-hidden="true">how_to_reg</mat-icon></span>
+      <h2>{{ 'allowlist.empty.title' | translate }}</h2>
+      <p>{{ 'allowlist.empty.body' | translate }}</p>
+      <button matButton="filled" type="button" (click)="add()">
+        <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+        {{ 'allowlist.empty.add' | translate }}
+      </button>
+    </div>
+  }
+  @default {
+    <!-- The tab's one action, which lives in the tab and not in the section's heading. -->
+    <div class="allowlist-top">
+      <button class="allowlist-add" matButton="filled" type="button" (click)="add()">
+        <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+        {{ 'allowlist.add.open' | translate }}
+      </button>
+    </div>
+
+    <!--
+      The search and the states, as the fields of the shared filter bar. Its end says how many
+      addresses they leave: the figure sits with the filters that decide it, over the table.
+    -->
+    <plastik-shared-filter-bar
+      class="allowlist-filters"
+      [clearLabel]="'allowlist.filter.clear' | translate"
+      [emptyModel]="noFilters"
+      [fields]="filtersForm.getConfig()"
+      [model]="filterModel()"
+      [summary]="'allowlist.list.count' | translate: { count: store.total() }"
+      (changeFilters)="onFilters($event)" />
+
+    <div class="allowlist-card allowlist-results" [attr.aria-busy]="status === 'loading'">
+      @if (status === 'error') {
+        <div class="allowlist-state" role="alert">
+          <p>{{ 'allowlist.list.loadError' | translate }}</p>
+          <button matButton="outlined" type="button" (click)="store.reload()">
+            {{ 'allowlist.list.retry' | translate }}
+          </button>
+        </div>
+      }
+
+      @if (hasNoResults()) {
+        <div class="allowlist-empty">
+          <span class="allowlist-bubble"><mat-icon aria-hidden="true">search_off</mat-icon></span>
+          @if (isSearchWithoutMatch()) {
+            <h2>{{ 'allowlist.noResults.search' | translate: { query: search().trim() } }}</h2>
+            <p>{{ 'allowlist.noResults.searchBody' | translate }}</p>
+          } @else {
+            <h2>{{ 'allowlist.noResults.filter' | translate }}</h2>
+            <p>{{ 'allowlist.noResults.filterBody' | translate }}</p>
+          }
+          <button matButton="outlined" type="button" (click)="clearFilters()">
+            {{ 'allowlist.noResults.reset' | translate }}
+          </button>
+        </div>
+      }
+
+      <!-- Mounted once and hidden with no rows: mounting it again would show its loading text. -->
+      <plastik-shared-table
+        class="allowlist-table"
+        [caption]="caption()"
+        [class.is-empty]="rows().length === 0"
+        [columnProperties]="columns()"
+        [data]="rows()"
+        [loadingText]="'allowlist.list.loading' | translate"
+        [noPagination]="true"
+        [resultsLength]="store.total()"
+        [scrollRegionLabel]="'allowlist.table.scroll' | translate"
+        [sort]="tableSort()"
+        [sortTexts]="sortTexts()"
+        [style.--plastik-mdc-table-min-width]="tableMinWidth"
+        (changeSorting)="onSort($event)">
+        <ng-template let-row [plastikTableCell]="statusColumn" [plastikTableCellOf]="rows()">
+          <plastik-shared-chip
+            [icon]="chips.icons[row.status]"
+            [label]="chips.labels[row.status] | translate"
+            [type]="chips.types[row.status]"
+            [uppercase]="false" />
+        </ng-template>
+
+        <ng-template let-row [plastikTableCell]="menuColumn" [plastikTableCellOf]="rows()">
+          @if (row.isLinked) {
+            <!-- In the tab order: the tooltip is the only place a sighted user reads the reason. -->
+            <mat-icon
+              class="allowlist-lock"
+              role="img"
+              tabindex="0"
+              aria-hidden="false"
+              [attr.aria-label]="'allowlist.row.linked' | translate"
+              [matTooltip]="'allowlist.row.linked' | translate">
+              lock
+            </mat-icon>
+          } @else {
+            <button
+              class="allowlist-actions"
+              matIconButton
+              type="button"
+              [attr.aria-label]="'allowlist.row.actions' | translate: { email: row.email }"
+              [id]="triggerId(row.id)"
+              [matMenuTriggerData]="{ row }"
+              [matMenuTriggerFor]="rowMenu">
+              <mat-icon aria-hidden="true">more_vert</mat-icon>
+            </button>
+          }
+        </ng-template>
+      </plastik-shared-table>
+
+      @if (store.total() > 0) {
+        <plastik-pagination
+          plastikPocketbasePaginationNavigation
+          [count]="store.total()"
+          [pageIndex]="page() - 1"
+          [pageSize]="perPage()"
+          [pageSizeOptions]="pageSizes" />
+      }
+    </div>
+  }
+}
+
+<!--
+  Says that the first page is loading, and then what each read found: the rows change under a
+  filter with nothing else to tell. Out of the states above so that it is there before the text
+  changes: a region born with its text is often not announced.
+-->
+<p class="cdk-visually-hidden" role="status">
+  {{ view() === 'loading' ? ('allowlist.list.loading' | translate) : caption() }}
+</p>
+
+<!-- One menu for every row: the row comes with the button that opens it. -->
+<mat-menu #rowMenu="matMenu">
+  <ng-template let-row="row" matMenuContent>
+    @if (row.canEditNote) {
+      <button mat-menu-item type="button" (click)="onAction('note', row)">
+        <mat-icon aria-hidden="true">stylus</mat-icon>
+        {{ 'allowlist.menu.editNote' | translate }}
+      </button>
+    }
+    @if (row.canRevoke) {
+      <button mat-menu-item type="button" (click)="onAction('revoke', row)">
+        <mat-icon aria-hidden="true">block</mat-icon>
+        {{ 'allowlist.menu.revoke' | translate }}
+      </button>
+    }
+    @if (row.canRestore) {
+      <button mat-menu-item type="button" (click)="onAction('restore', row)">
+        <mat-icon aria-hidden="true">undo</mat-icon>
+        {{ 'allowlist.menu.restore' | translate }}
+      </button>
+    }
+    @if (row.canDelete) {
+      @if (row.canEditNote) {
+        <mat-divider />
+      }
+      <button class="is-destructive" mat-menu-item type="button" (click)="onAction('delete', row)">
+        <mat-icon aria-hidden="true">delete</mat-icon>
+        {{ 'allowlist.menu.delete' | translate }}
+      </button>
+    }
+  </ng-template>
+</mat-menu>

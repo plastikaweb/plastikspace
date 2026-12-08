@@ -318,10 +318,12 @@ For eco-store that is little: without products the product page never leaves its
 - **Screens.** eco-store: the catalogue, the catalogue sorted 75 a page, a product page, the cart summary with a product, the delivery step after signing in,
   the sign-in and password recovery screens, the two ends of a password reset (the password changed, a link that no longer works),
   the personal details form, and the catalogue with the PWA install sheet open.
-  eco-admin: the sign-in screen, its code step (the code sent, a wrong code), the first screen after signing in and the two ends of a password reset.
+  eco-admin: the sign-in screen, its code step (the code sent, a wrong code), the first screen after signing in, the two ends of a password reset,
+  and the member allowlist (the list, the menu of a row, and the add dialog with an address already on the list).
   Each one at 320 px light, 320 px dark and 1280 px.
 - **Data.** The production builds talk to the hosted PocketBase; the suite answers every request to it from `src/support/records.ts`
-  (a tenant open every day, one category, two products, a member and an administrator) and aborts anything else but Google Fonts.
+  (a tenant open every day, one category, two products, a member, an administrator and an allowlist with one address in each state)
+  and aborts anything else but Google Fonts.
   Sign-in accepts any password and returns an unsigned token, which the PocketBase SDK takes as a session;
   as the `users` collection rules, an administrator is first asked for the code of the email, and only `LOGIN_CODE` is accepted.
   A new password is taken with `RESET_LINK` as the link's token and refused with any other.
@@ -333,6 +335,7 @@ For eco-store that is little: without products the product page never leaves its
   (an icon without the class of its font set, where `MAT_ICON_DEFAULT_OPTIONS` is not provided: 0.7d).
   Then, in the light projects, 2.4.11: 40 presses of Tab, failing when a focused element is wholly covered by fixed or sticky content it is not part of;
   each press waits for the page to stop scrolling, as eco-store scrolls smoothly.
+  A state that a key press would end (an open menu, which closes on Tab) gets the audit without that walk (`auditInPlace`).
   The sign-in screens check 3.3.8 (`autocomplete` tokens, paste allowed), and so does the code step (`one-time-code`, the numeric keyboard, paste allowed),
   which also checks that its waiting text reads like the text over the field: axe measures no contrast on a control that is off.
   The personal details form checks 1.3.5, and the delivery step 3.3.7 (home delivery offers the saved address).

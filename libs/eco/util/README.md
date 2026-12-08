@@ -20,6 +20,12 @@ The storefront's header chip and the admin top-bar chip both read the state of a
 
 Each app keeps its own chip: the storefront shows the state with a countdown, the admin chip opens the «Estat de la botiga» dialog (DESIGN-REVIEWS Paquet 28E point 3).
 
+## PocketBase dates (`pocketbase-date.ts`)
+
+`ecoPbDate(value)` reads a PocketBase date as a `Date`. PocketBase writes its dates with a space
+between the day and the time (`2026-12-02 10:00:00.000Z`), a form WebKit does not parse; this puts
+the `T` back. A `Date` goes through unchanged.
+
 ## Running unit tests
 
 Run `yarn nx test eco-util` to execute the unit tests.

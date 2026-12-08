@@ -200,6 +200,50 @@ const PICKUP_POINT: PocketBaseRecord = {
   instructions: localized('Entrada pel pati.', 'Entrada por el patio.', 'Enter through the yard.'),
 };
 
+/** The address on the allowlist that has not been used yet. */
+export const INVITED_EMAIL = 'nova.socia@example.test';
+
+/**
+ * The member allowlist of El Llevat, one address in each state (eco-admin AMBR-04): pending, used
+ * by the member's account (which the list expands), and revoked.
+ */
+const ALLOWLIST: PocketBaseRecord[] = [
+  {
+    ...base('member_allowlist', 'allowpending001'),
+    tenant: TENANT.id,
+    email: INVITED_EMAIL,
+    name: '',
+    notes: 'Convidada a l’assemblea de novembre',
+    usedAt: '',
+    user: '',
+    revoked: false,
+    revokedAt: '',
+  },
+  {
+    ...base('member_allowlist', 'allowconsumed01'),
+    tenant: TENANT.id,
+    email: MEMBER['email'],
+    name: '',
+    notes: '',
+    usedAt: STAMP,
+    user: MEMBER.id,
+    revoked: false,
+    revokedAt: '',
+    expand: { user: MEMBER },
+  },
+  {
+    ...base('member_allowlist', 'allowrevoked001'),
+    tenant: TENANT.id,
+    email: 'antic.soci@example.test',
+    name: '',
+    notes: '',
+    usedAt: '',
+    user: '',
+    revoked: true,
+    revokedAt: STAMP,
+  },
+];
+
 /** Collection name → the records a list call can return. */
 export const RECORDS: Record<string, PocketBaseRecord[]> = {
   tenants: [TENANT],
@@ -209,6 +253,7 @@ export const RECORDS: Record<string, PocketBaseRecord[]> = {
   products: PRODUCTS,
   users: [MEMBER, ADMIN],
   user_addresses: [MEMBER_ADDRESS],
+  member_allowlist: ALLOWLIST,
 };
 
 export type { PocketBaseRecord };

@@ -18,7 +18,8 @@
         "email": "El formato del correo electrónico no es correcto",
         "minLength": "El campo debe tener al menos {value} caracteres",
         "maxLength": "El campo no puede tener más de {value} caracteres"
-      }
+      },
+      "clear": "Limpia la búsqueda"
     },
     "datepicker": {
       "calendar": "Calendario",
@@ -204,6 +205,14 @@
       "active": "Activo",
       "inactive": "Inactivo",
       "suspended": "Suspendido"
+    },
+    "subtitle": {
+      "members": "Las cuentas aparecen aquí cuando alguien de la lista blanca se registra en la tienda",
+      "allowlist": "Solo las direcciones de esta lista pueden crear una cuenta en la tienda"
+    },
+    "tabs": {
+      "label": "Vistas de socios",
+      "allowlist": "Lista blanca"
     }
   },
   "requests": {
@@ -384,6 +393,122 @@
       "pending": "Pendiente",
       "consumed": "Usada",
       "revoked": "Revocada"
+    },
+    "search": {
+      "label": "Busca una dirección",
+      "placeholder": "p. ej. marta@ejemplo.es"
+    },
+    "filter": {
+      "label": "Filtra por estado",
+      "all": "Todas",
+      "pending": "Pendientes",
+      "consumed": "Usadas",
+      "revoked": "Revocadas",
+      "clear": "Limpia los filtros"
+    },
+    "table": {
+      "caption": "Lista blanca · {filter} · {count, plural, one {# dirección} other {# direcciones}}",
+      "captionSearch": "Lista blanca · {filter} · {count, plural, one {# dirección} other {# direcciones}} · búsqueda «{query}»",
+      "scroll": "Lista blanca: tabla que se desplaza horizontalmente",
+      "sortBy": "Ordena por {column}",
+      "sorted": "{direction, select, asc {Lista ordenada por {column}, ascendente} other {Lista ordenada por {column}, descendente}}",
+      "email": "Correo electrónico",
+      "added": "Añadida",
+      "notes": "Notas",
+      "status": "Estado",
+      "usage": "Uso",
+      "actions": "Acciones"
+    },
+    "row": {
+      "actions": "Acciones para {email}",
+      "linked": "Vinculada a una cuenta — no se puede eliminar"
+    },
+    "menu": {
+      "editNote": "Edita la nota…",
+      "revoke": "Revoca la invitación…",
+      "restore": "Restaura como pendiente…",
+      "delete": "Elimina de la lista…"
+    },
+    "list": {
+      "loading": "Cargando la lista blanca…",
+      "loadError": "No se ha podido cargar la lista blanca.",
+      "retry": "Vuelve a intentarlo",
+      "count": "{count, plural, =0 {Ninguna dirección} one {# dirección} other {# direcciones}}"
+    },
+    "empty": {
+      "title": "La lista blanca está vacía",
+      "body": "Mientras esté vacía, nadie puede crearse una cuenta en la tienda: el registro solo se abre a las direcciones que constan en ella. Es el estado inicial de toda cooperativa nueva: añade direcciones para abrir el registro.",
+      "add": "Añade direcciones"
+    },
+    "noResults": {
+      "search": "Ninguna dirección para «{query}»",
+      "searchBody": "La búsqueda mira todas las direcciones de la lista, y los recuentos de los filtros también.",
+      "filter": "Ninguna dirección en este filtro",
+      "filterBody": "Ninguna dirección tiene este estado ahora mismo.",
+      "reset": "Muestra todas las direcciones"
+    },
+    "dialog": {
+      "cancel": "Cancela",
+      "saving": "Guardando los cambios…",
+      "error": "No se han podido guardar los cambios. Vuelve a intentarlo.",
+      "unconfirmed": "No hemos podido confirmar que el cambio se haya guardado. Puedes volver a intentarlo: no se hará dos veces.",
+      "retry": "Reintenta"
+    },
+    "conflict": {
+      "title": "Alguien se te ha adelantado",
+      "body": "Esta dirección ha cambiado o ya no está en la lista. Actualiza la lista para ver cómo ha quedado.",
+      "refresh": "Actualiza"
+    },
+    "usedMeanwhile": {
+      "title": "La persona se ha registrado mientras tanto",
+      "body": "{email} ha creado la cuenta antes de que llegara la revocación. La invitación cuenta como usada y ya no se puede revocar."
+    },
+    "confirm": {
+      "revoke": {
+        "title": "¿Revocar la invitación?",
+        "body": "{email} dejará de poder crear una cuenta en la tienda. La fila se conserva como Revocada y se puede restaurar; las cuentas ya existentes no se ven afectadas.",
+        "confirm": "Revoca"
+      },
+      "restore": {
+        "title": "¿Restaurar la invitación?",
+        "body": "{email} volverá a ser Pendiente y podrá crear una cuenta en la tienda cuando quiera. Puedes revocarla de nuevo en cualquier momento.",
+        "confirm": "Restaura"
+      },
+      "delete": {
+        "title": "¿Eliminar la dirección de la lista?",
+        "body": "{email} desaparece de la lista y se pierde su rastro. Si quieres volver a invitarla, tendrás que añadirla de nuevo. Para bloquear el registro sin perder el historial, revócala.",
+        "bodyConsumed": "{email} desaparece de la lista y se pierde su rastro: la cuenta que se creó con ella ya no existe. Si quieres volver a invitarla, tendrás que añadirla de nuevo.",
+        "confirm": "Elimina"
+      }
+    },
+    "note": {
+      "title": "Nota de {email}",
+      "label": "Nota",
+      "hint": "Por qué se invita a esta dirección. No escribas datos de salud, económicos ni familiares de nadie.",
+      "save": "Guarda la nota"
+    },
+    "add": {
+      "open": "Añade a la lista blanca",
+      "intro": "Las direcciones añadidas podrán registrarse en la tienda. Quedan como Pendiente y pasan a Usada cuando la persona crea la cuenta.",
+      "label": "Correos electrónicos",
+      "placeholder": "Una dirección por línea, o separadas por comas",
+      "hint": "{count, plural, =0 {Ninguna dirección válida todavía.} one {# dirección válida detectada.} other {# direcciones válidas detectadas.}}",
+      "hintDuplicates": "{count, plural, one {# dirección válida detectada} other {# direcciones válidas detectadas}} · {duplicates, plural, one {# ya está en la lista y se omitirá.} other {# ya están en la lista y se omitirán.}}",
+      "tooMany": "Como máximo {max} direcciones cada vez: hay {count}.",
+      "submit": "{count, plural, =0 {Añade a la lista} one {Añade a la lista} other {Añade # direcciones}}",
+      "adding": "Añadiendo las direcciones…",
+      "progress": "{done} de {total} direcciones enviadas",
+      "waiting": "{done} de {total} direcciones enviadas. El servidor pide una pausa: continúa en unos segundos.",
+      "partial": "{failed, plural, one {Ha fallado # dirección} other {Han fallado # direcciones}}; {added, plural, =0 {no se ha añadido ninguna} one {se ha añadido #} other {se han añadido #}}. Las que han fallado están en el campo: vuelve a intentarlo.",
+      "invalid": "{count, plural, one {El servidor no acepta esta dirección: {addresses}. Corrígela o quítala del campo.} other {El servidor no acepta estas direcciones: {addresses}. Corrígelas o quítalas del campo.}}"
+    },
+    "snackbar": {
+      "added": "{count, plural, one {# dirección añadida como Pendiente} other {# direcciones añadidas como Pendiente}}",
+      "noneAdded": "Ninguna dirección nueva: ya estaban todas en la lista",
+      "revoked": "Invitación revocada: {email} — ya no se puede registrar",
+      "restored": "Invitación restaurada como Pendiente: {email}",
+      "deleted": "Dirección eliminada de la lista blanca: {email}",
+      "noteSaved": "Nota guardada: {email}"
     }
   },
   "orders": {

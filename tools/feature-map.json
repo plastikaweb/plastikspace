@@ -620,14 +620,49 @@
             "ecoAdminTenantContextGuard",
             "ecoAdminTenantRoleGuard"
           ],
-          "project": "eco-admin",
-          "component": "EcoAdminProvisionalViewComponent",
-          "file": "apps/eco-admin/src/app/provisional-view/eco-admin-provisional-view.component.ts",
+          "project": "eco-admin-members-feature",
+          "component": "EcoAdminMembersPendingComponent",
+          "file": "libs/eco-admin/members/feature/src/eco-admin-members-pending.component.ts",
           "specs": [
-            "apps/eco-admin/src/app/provisional-view/eco-admin-provisional-view.component.spec.ts"
+            "libs/eco-admin/members/feature/src/eco-admin-members-pending.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-actions.service.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-add-dialog.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-row-dialog.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-table.config.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-view.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-members.component.spec.ts"
           ],
-          "routes": "apps/eco-admin/src/app/app.routes.ts",
-          "layout": ["EcoAdminLayoutComponent"],
+          "routes": "libs/eco-admin/members/feature/src/eco-admin-members.routes.ts",
+          "layout": ["EcoAdminLayoutComponent", "EcoAdminMembersComponent"],
+          "outlets": {}
+        },
+        {
+          "path": "/socis/llista-blanca",
+          "title": "shell.nav.socis",
+          "access": "signed-in",
+          "roles": ["TENANT_ADMIN"],
+          "needs": [],
+          "guards": [
+            "ecoAdminSessionGuard",
+            "ecoAdminTenantContextGuard",
+            "ecoAdminTenantRoleGuard"
+          ],
+          "project": "eco-admin-members-feature",
+          "component": "EcoAdminAllowlistComponent",
+          "file": "libs/eco-admin/members/feature/src/eco-admin-allowlist.component.ts",
+          "specs": [
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-actions.service.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-add-dialog.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-row-dialog.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-table.config.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-allowlist-view.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-members-pending.component.spec.ts",
+            "libs/eco-admin/members/feature/src/eco-admin-members.component.spec.ts"
+          ],
+          "routes": "libs/eco-admin/members/feature/src/eco-admin-members.routes.ts",
+          "layout": ["EcoAdminLayoutComponent", "EcoAdminMembersComponent"],
           "outlets": {}
         },
         {

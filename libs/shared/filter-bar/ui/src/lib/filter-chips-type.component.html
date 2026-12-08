@@ -1,0 +1,49 @@
+@let current = chosen;
+
+@if (isCompact()) {
+  <!-- A compact bar: one button says the choice and opens them all in a menu. -->
+  <button
+    class="filter-chips-menu"
+    matButton="tonal"
+    type="button"
+    [attr.aria-label]="props.label ? props.label + ': ' + textOf(current) : null"
+    [attr.data-filter-bar-focus]="key"
+    [disabled]="formControl.disabled"
+    [matMenuTriggerFor]="choicesMenu">
+    {{ textOf(current) }}
+    <mat-icon aria-hidden="true" iconPositionEnd>arrow_drop_down</mat-icon>
+  </button>
+
+  <!-- One is always chosen, as with the chips. -->
+  <mat-menu #choicesMenu="matMenu" [aria-label]="props.label || ''">
+    @for (option of choices; track option.value) {
+      @let isChosen = option.value === current?.value;
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        type="button"
+        [attr.aria-checked]="isChosen"
+        (click)="choose(option.value)">
+        <mat-icon aria-hidden="true">{{ isChosen ? 'check' : '' }}</mat-icon>
+        {{ textOf(option) }}
+      </button>
+    }
+  </mat-menu>
+} @else {
+  <mat-chip-listbox
+    class="filter-chips"
+    hideSingleSelectionIndicator
+    [attr.aria-label]="props.label || null"
+    [disabled]="formControl.disabled"
+    [value]="current?.value"
+    (change)="onChipChange($event)">
+    @for (option of choices; track option.value) {
+      <!-- The chosen chip takes the focus the menu button had. -->
+      <mat-chip-option
+        [attr.data-filter-bar-focus]="option.value === current?.value ? key : null"
+        [value]="option.value">
+        {{ textOf(option) }}
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+}
