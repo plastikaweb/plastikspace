@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A revocation cannot land on an invitation used meanwhile**: the request repeats the stored address, which the collection's rule accepts only while the invitation is unused, so the server refuses it (AMBR-04, PRV-05a, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+- **The member allowlist's state and entity**: `ecoAdminAllowlistStore` in the new `@plastik/eco-admin/members/data-access`, and `EcoMemberAllowlistEntry` with `ecoMemberAllowlistStatus()` in `@plastik/eco/entities` (AMBR-04, [#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 - **The shared table takes a template for a column's cells** (`plastikTableCell`), a column fixed at the end (`stickyEnd`), a column title for screen readers only (`isTitleVisuallyHidden`), its loading text (`loadingText`) and a name for its scroll container (`scrollRegionLabel`), which makes the container a region the keyboard can reach while the table is clipped sideways; `--plastik-mdc-table-min-width` sets the width below which it scrolls and `--plastik-mdc-table-header-bg-color` fills the header row; `sortTexts` gives the texts of sorting to a translated interface, with the column named by its title, and `--plastik-mdc-table-sort-hint-opacity` shows the arrow of a sortable column before it is sorted. All optional: a table that uses none renders as before ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
+
+### Changed
+
+- **`ecoPbDate` in `@plastik/eco/util` reads a PocketBase date**; it replaces `ecoAdminPbDate`, which only the requests library could use ([#123kjkdp4m3](https://app.clickup.com/t/123kjkdp4m3)).
 
 ## [2026-12-06] - Eco Admin: answering requests and messages (AP-1 1.1b)
 

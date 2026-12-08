@@ -1,5 +1,6 @@
 import { SharedChipType } from '@plastik/shared/entities';
 import { EcoTenantRequest } from '@plastik/eco/entities';
+import { ecoPbDate } from '@plastik/eco/util';
 
 const DAY_MS = 86_400_000;
 
@@ -14,15 +15,6 @@ export const ECO_ADMIN_RGPD_WARNING_DAYS = 14;
 
 /** Days elapsed since receipt from which an unanswered RGPD request turns critical (DS §07). */
 export const ECO_ADMIN_RGPD_CRITICAL_DAYS = 21;
-
-/**
- * Reads a PocketBase date: a UTC string with a space for the `T` (`2026-12-05 09:30:00.000Z`).
- * @param {string | Date} value The date as PocketBase sends it, or already a `Date`.
- * @returns {Date} The instant.
- */
-export function ecoAdminPbDate(value: string | Date): Date {
-  return value instanceof Date ? value : new Date(value.replace(' ', 'T'));
-}
 
 /**
  * The calendar day an instant falls on in a time zone, counted in days since 1970-01-01.
@@ -64,7 +56,7 @@ export function ecoAdminPlannedDate(day: string): string {
  */
 export function ecoAdminPlannedDay(value: string): string | null {
   return value
-    ? new Date(ecoAdminCalendarDay(ecoAdminPbDate(value)) * DAY_MS).toISOString().slice(0, 10)
+    ? new Date(ecoAdminCalendarDay(ecoPbDate(value)) * DAY_MS).toISOString().slice(0, 10)
     : null;
 }
 
@@ -108,7 +100,7 @@ export function ecoAdminRgpdClock(
   received: string | Date,
   now: Date = new Date()
 ): EcoAdminRgpdClock {
-  const receivedDay = ecoAdminCalendarDay(ecoAdminPbDate(received));
+  const receivedDay = ecoAdminCalendarDay(ecoPbDate(received));
   const today = ecoAdminCalendarDay(now);
   const deadlineDay = plusOneMonth(receivedDay);
   const elapsedDays = today - receivedDay;
@@ -192,7 +184,7 @@ export function ecoAdminRequestAge(
   received: string | Date,
   now: Date = new Date()
 ): EcoAdminRequestAge {
-  const instant = ecoAdminPbDate(received);
+  const instant = ecoPbDate(received);
   const days = ecoAdminCalendarDay(now) - ecoAdminCalendarDay(instant);
 
   if (days >= 1) {
@@ -223,6 +215,6 @@ export function ecoAdminRgpdSortKey(
   }
 
   return request.plannedExecutionAt
-    ? ecoAdminCalendarDay(ecoAdminPbDate(request.plannedExecutionAt)) - ecoAdminCalendarDay(now)
+    ? ecoAdminCalendarDay(ecoPbDate(request.plannedExecutionAt)) - ecoAdminCalendarDay(now)
     : 0;
 }
