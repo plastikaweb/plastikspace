@@ -58,7 +58,7 @@
 | **META-42** | Move the eco PocketBase backend out of `apps/eco-store` | `123kjkdrpu6` |
 | **META-43** | Cover eco-admin Sol·licituds in the Playwright accessibility suite | `123kjkdrq8p` |
 | **META-44** | Tenant-isolation suite: PocketBase API rules checked by a script, SEC-09 and SEC-10 as regressions | `123kjkdrw7a` |
-| **META-45** | Supply chain: Dependabot, `yarn npm audit`, secret scan, actions pinned by SHA, MCP packages pinned | `123kjkdrw7d` |
+| **META-45** | Supply chain: Dependabot, `yarn npm audit`, pre-commit secret scan, actions pinned by SHA, MCP packages pinned | `123kjkdrw7d` |
 | **META-46** | Prune Claude Code permissions: `settings.local.json` one-offs go, recurring rules move to `settings.json` | `123kjkdrw7e` |
 | **META-47** | pre-push: test and build in one `nx affected` call | `123kjkdrw7f` |
 | **META-48** | Risk lanes: `tools/risk-lanes.json` read by `guard.sh` and `stop-check.mjs` | `123kjkdrw7g` |
@@ -228,7 +228,7 @@ ClickUp `123kjkdrw7a`. From the "Loops and Graphs" plan (2026-12-06): API rules 
 
 ### META-45 — Supply chain
 
-ClickUp `123kjkdrw7d`. On 2026-12-06 `.github/` had no Dependabot, no `yarn npm audit`, no secret scan and no CodeQL; actions are pinned by tag, and `.mcp.json` starts `@fadlee/pocketbase-mcp` and `dotenv-cli` with `npx -y` and no version, with the local admin credentials in their environment (`@playwright/mcp` is already pinned). Add Dependabot for `npm` and `github-actions`, an audit step in `ci.yml`, a secret scan in the pre-commit and CI, `uses:` pinned by SHA with the tag in a comment, and exact versions in `.mcp.json`.
+ClickUp `123kjkdrw7d`. On 2026-12-06 `.github/` had no Dependabot and no `yarn npm audit`; secrets and code are already scanned outside the repo files (GitGuardian and CodeQL default setup run on every PR), but nothing scans before a commit leaves the machine. Actions are pinned by tag, and `.mcp.json` starts `@fadlee/pocketbase-mcp` and `dotenv-cli` with `npx -y` and no version, with the local admin credentials in their environment (`@playwright/mcp` is already pinned). Add Dependabot for `npm` and `github-actions`, an audit step in `ci.yml`, a local secret scan in the pre-commit (GitGuardian's `ggshield` or gitleaks), `uses:` pinned by SHA with the tag in a comment, and exact versions in `.mcp.json`.
 
 ### META-46 — Prune Claude Code permissions
 
