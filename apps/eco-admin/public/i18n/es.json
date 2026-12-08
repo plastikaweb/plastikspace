@@ -404,8 +404,6 @@
       "pending": "Pendientes",
       "consumed": "Usadas",
       "revoked": "Revocadas",
-      "counted": "{label} · {count}",
-      "current": "Filtra por estado: {label}",
       "clear": "Limpia los filtros"
     },
     "table": {

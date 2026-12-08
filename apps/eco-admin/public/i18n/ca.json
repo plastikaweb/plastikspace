@@ -404,8 +404,6 @@
       "pending": "Pendents",
       "consumed": "Consumides",
       "revoked": "Revocades",
-      "counted": "{label} · {count}",
-      "current": "Filtra per estat: {label}",
       "clear": "Neteja els filtres"
     },
     "table": {

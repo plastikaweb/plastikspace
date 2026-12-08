@@ -328,7 +328,8 @@
       "@plastik/eco-admin/members/data-access/testing": [
         "libs/eco-admin/members/data-access/src/eco-admin-allowlist.store.mock.ts"
       ],
-      "@plastik/eco-admin/members/feature": ["libs/eco-admin/members/feature/src/index.ts"]
+      "@plastik/eco-admin/members/feature": ["libs/eco-admin/members/feature/src/index.ts"],
+      "@plastik/shared/filter-bar/ui": ["libs/shared/filter-bar/ui/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

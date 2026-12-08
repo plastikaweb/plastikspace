@@ -11,9 +11,10 @@ provisional view until AP-1 1.2 builds the members list) and «Llista blanca»
   the id
   `ECO_ADMIN_MEMBERS_TITLE_ID`, where the pages send the focus when the control that had it has left
   the screen.
-- `EcoAdminAllowlistComponent` is the list. Its first line says how many addresses it shows and
-  holds the button that adds to it; an empty list shows its own explanation and button instead.
-  The filters sit on a tinted strip, and the table, its pager and the empty states on a card. The
+- `EcoAdminAllowlistComponent` is the list. Its first line holds the button that adds to it; an
+  empty list shows its own explanation and button instead. The filters sit on a tinted strip,
+  which says at its end how many addresses they leave, and the table, its pager and the empty
+  states on a card. The
   state filter (`estat`), the order (`ordre`), the page and its size live in the address; the
   search does not. It draws `plastik-shared-table` with two cell templates (the state chip and the
   row's menu), keeps the address and the actions in place while the table is at least 28rem wide,
@@ -23,9 +24,12 @@ provisional view until AP-1 1.2 builds the members list) and «Llista blanca»
   it the newest address is on top. Those names are also the sort ids of the table, and none is a
   property of a row, so the table leaves the rows as the server sent them. Clearing the filters
   keeps the order; adding addresses goes back to the newest first, where the new ones are.
-- On a page narrower than 60rem (`ECO_ADMIN_ALLOWLIST_COMPACT_MAX_REM`, measured on the page
-  itself, whatever the side navigation takes) the filter strip is compact: one button says the
-  state on show and opens the four in a menu, and the reset is its icon with a tooltip.
+- The filters are the shared filter bar (`plastik-shared-filter-bar`, `@plastik/shared/filter-bar/ui`)
+  with a Formly config of two fields (`ecoAdminAllowlistFiltersFormConfig`): the search, and the
+  state as `filter-chips`, whose choices come as a stream with the count of each state after every
+  read. The page gives the bar its filters (`{ search, state }`) and hears each change; the bar
+  clears them, and is compact by itself below 60rem (one button with the states in a menu, the
+  reset as its icon).
 - What a row offers follows its state (`ecoAdminAllowlistRow` in `eco-admin-allowlist-view.ts`): a
   pending invitation can be revoked, a revoked one restored, and both deleted or annotated; a used
   one carries a lock while its account exists and can only be deleted once the account is gone.

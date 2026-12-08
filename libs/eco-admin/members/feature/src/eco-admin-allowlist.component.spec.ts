@@ -14,10 +14,7 @@ import {
 import { of, Subject } from 'rxjs';
 import { axe } from 'vitest-axe';
 
-import {
-  ECO_ADMIN_ALLOWLIST_COMPACT_MAX_REM,
-  EcoAdminAllowlistComponent,
-} from './eco-admin-allowlist.component';
+import { EcoAdminAllowlistComponent } from './eco-admin-allowlist.component';
 import { EcoAdminAllowlistActionsService } from './eco-admin-allowlist-actions.service';
 import { provideEcoAdminMembersFormly } from './eco-admin-members-formly.providers';
 import { ECO_ADMIN_MEMBERS_TITLE_ID } from './eco-admin-members-title';
@@ -90,8 +87,8 @@ describe('EcoAdminAllowlistComponent', () => {
     headers()[column].click();
     await settle();
   };
-  const filterMenu = () => host().querySelector<HTMLButtonElement>('.allowlist-filter-menu');
-  const searchInput = () => host().querySelector('.allowlist-search input') as HTMLInputElement;
+  const filterMenu = () => host().querySelector<HTMLButtonElement>('.filter-chips-menu');
+  const searchInput = () => host().querySelector('.allowlist-filters input') as HTMLInputElement;
   const search = async (value: string) => {
     searchInput().value = value;
     searchInput().dispatchEvent(new Event('input'));
@@ -259,7 +256,7 @@ describe('EcoAdminAllowlistComponent', () => {
       expect(empty()?.textContent).toContain('allowlist.empty.body');
       // One way in, not two: the empty state's own button.
       expect(host().querySelector('.allowlist-top')).toBeNull();
-      expect(host().querySelector('.allowlist-bar')).toBeNull();
+      expect(host().querySelector('.allowlist-filters')).toBeNull();
 
       button('allowlist.empty.add')?.click();
 
@@ -349,7 +346,7 @@ describe('EcoAdminAllowlistComponent', () => {
       await settle();
 
       expect(empty()?.querySelector('h2')?.textContent).toContain('allowlist.noResults.search');
-      expect(host().querySelector('.allowlist-bar')).not.toBeNull();
+      expect(host().querySelector('.allowlist-filters')).not.toBeNull();
     });
 
     it('blames the filter when the search has matches under another one', async () => {
@@ -582,9 +579,12 @@ describe('EcoAdminAllowlistComponent', () => {
       expect(host().querySelector('mat-chip-listbox')?.getAttribute('aria-label')).toBe(
         'allowlist.filter.label'
       );
-      expect(chipOptions().map(chip => chip.textContent?.trim())).toEqual(
-        Array(4).fill('allowlist.filter.counted')
-      );
+      expect(chipOptions().map(chip => chip.textContent?.trim())).toEqual([
+        'allowlist.filter.all · 4',
+        'allowlist.filter.pending · 1',
+        'allowlist.filter.consumed · 2',
+        'allowlist.filter.revoked · 1',
+      ]);
       expect(selectedChips()).toEqual([false, false, true, false]);
     });
 
@@ -594,9 +594,9 @@ describe('EcoAdminAllowlistComponent', () => {
 
       expect(chipOptions().map(chip => chip.textContent?.trim())).toEqual([
         'allowlist.filter.all',
-        'allowlist.filter.counted',
+        'allowlist.filter.pending · 1',
         'allowlist.filter.consumed',
-        'allowlist.filter.counted',
+        'allowlist.filter.revoked · 1',
       ]);
     });
 
@@ -641,20 +641,20 @@ describe('EcoAdminAllowlistComponent', () => {
       });
     });
 
-    it('says how many addresses the list shows, on the line of the add button', async () => {
+    it('says how many addresses the filters leave at the end of their bar, before the reset', async () => {
       list([pending, revoked], 12);
-      await open('/');
+      await open('/?estat=pendents');
 
-      const top = host().querySelector('.allowlist-top');
+      const end = host().querySelector('.allowlist-filters .plastik-filter-bar-end');
 
-      expect(top?.querySelector('.allowlist-count')?.textContent?.trim()).toBe(
-        'allowlist.list.count'
-      );
-      expect(top?.querySelector('.allowlist-add')).not.toBeNull();
-      // One line whatever the search: nothing appears between the filters and the list.
+      expect(end?.firstElementChild?.textContent?.trim()).toBe('allowlist.list.count');
+      expect(end?.lastElementChild?.textContent).toContain('allowlist.filter.clear');
+      // The line of the add button holds nothing else.
+      expect(host().querySelector('.allowlist-top')?.children).toHaveLength(1);
+      // Nothing appears between the filters and the list, whatever the search.
       await search('marta');
 
-      expect(host().querySelector('.allowlist-bar')?.nextElementSibling?.classList).toContain(
+      expect(host().querySelector('.allowlist-filters')?.nextElementSibling?.classList).toContain(
         'allowlist-results'
       );
     });
@@ -812,8 +812,10 @@ describe('EcoAdminAllowlistComponent', () => {
       await open('/?estat=revocades');
 
       expect(chipOptions()).toHaveLength(0);
-      expect(filterMenu()?.textContent).toContain('allowlist.filter.counted');
-      expect(filterMenu()?.getAttribute('aria-label')).toBe('allowlist.filter.current');
+      expect(filterMenu()?.textContent).toContain('allowlist.filter.revoked · 1');
+      expect(filterMenu()?.getAttribute('aria-label')).toBe(
+        'allowlist.filter.label: allowlist.filter.revoked · 1'
+      );
 
       filterMenu()?.click();
       await settle();
@@ -865,7 +867,7 @@ describe('EcoAdminAllowlistComponent', () => {
       list([pending]);
       await open('/?estat=pendents');
 
-      const clear = host().querySelector<HTMLButtonElement>('.allowlist-clear');
+      const clear = host().querySelector<HTMLButtonElement>('.plastik-filter-bar-clear');
 
       expect(clear?.getAttribute('aria-label')).toBe('allowlist.filter.clear');
       expect(clear?.textContent?.trim()).toBe('filter_alt_off');
@@ -875,66 +877,6 @@ describe('EcoAdminAllowlistComponent', () => {
 
       expect(url()).toBe('/');
       expect(document.activeElement).toBe(searchInput());
-    });
-
-    it('follows the width of the page, not of the window', async () => {
-      type Callback = (entries: { contentRect: { width: number } }[]) => void;
-      const observers: { callback: Callback; targets: Element[] }[] = [];
-      const disconnect = vi.fn();
-
-      vi.stubGlobal(
-        'ResizeObserver',
-        vi.fn(function (callback: Callback) {
-          const observer = { callback, targets: [] as Element[] };
-
-          observers.push(observer);
-
-          return {
-            observe: (target: Element) => observer.targets.push(target),
-            unobserve: vi.fn(),
-            disconnect,
-          };
-        })
-      );
-      list([pending]);
-      await open('/');
-
-      expect(chipOptions()).toHaveLength(4);
-
-      // The side navigation opened: the window is as wide, the page is not.
-      const resize = async (width: number) => {
-        // The table and its sticky columns watch sizes of their own: only the page's is told.
-        observers
-          .filter(({ targets }) => targets.includes(host()))
-          .forEach(({ callback }) => callback([{ contentRect: { width } }]));
-        await settle();
-      };
-
-      await resize(ECO_ADMIN_ALLOWLIST_COMPACT_MAX_REM * 16 - 1);
-
-      expect(chipOptions()).toHaveLength(0);
-      expect(filterMenu()).not.toBeNull();
-
-      await resize(ECO_ADMIN_ALLOWLIST_COMPACT_MAX_REM * 16);
-
-      expect(chipOptions()).toHaveLength(4);
-
-      // Hidden, the page measures nothing and keeps what it had.
-      await resize(0);
-
-      expect(chipOptions()).toHaveLength(4);
-
-      harness.fixture.destroy();
-
-      expect(disconnect).toHaveBeenCalled();
-    });
-
-    it('draws one bone for the filters while the first page is out', async () => {
-      narrow();
-      store.status.set('loading');
-      await open('/');
-
-      expect(host().querySelectorAll('.allowlist-bone.is-chip')).toHaveLength(1);
     });
 
     it('has no accessibility violations', async () => {

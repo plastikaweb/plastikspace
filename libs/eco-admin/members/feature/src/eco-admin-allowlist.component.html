@@ -5,14 +5,14 @@
     <!-- The shape of the list while its first page is out; the region at the end says so. -->
     <div class="allowlist-skeleton" aria-hidden="true">
       <div class="allowlist-top">
-        <span class="allowlist-bone is-short"></span>
         <span class="allowlist-bone is-button"></span>
       </div>
-      <div class="allowlist-bar" [class.is-compact]="isCompact()">
+      <div class="allowlist-bar">
         <span class="allowlist-bone is-field"></span>
-        @for (chip of skeletonChips(); track $index) {
+        @for (chip of skeletonChips; track $index) {
           <span class="allowlist-bone is-chip"></span>
         }
+        <span class="allowlist-bone is-short is-end"></span>
       </div>
       <div class="allowlist-card">
         <div class="allowlist-skeleton-row is-head">
@@ -51,73 +51,26 @@
     </div>
   }
   @default {
-    <!--
-      How many addresses the list shows, and the tab's one action, which lives in the tab and not
-      in the section's heading.
-    -->
+    <!-- The tab's one action, which lives in the tab and not in the section's heading. -->
     <div class="allowlist-top">
-      <p class="allowlist-count">
-        {{ 'allowlist.list.count' | translate: { count: store.total() } }}
-      </p>
       <button class="allowlist-add" matButton="filled" type="button" (click)="add()">
         <mat-icon aria-hidden="true">how_to_reg</mat-icon>
         {{ 'allowlist.add.open' | translate }}
       </button>
     </div>
 
-    <div class="allowlist-bar" [class.is-compact]="isCompact()">
-      <plastik-shared-form-feature
-        class="allowlist-search"
-        [fields]="searchForm.getConfig()"
-        [resetForm]="searchResets()"
-        [submitConfig]="searchForm.getSubmitFormConfig?.() ?? null"
-        (changeEvent)="onSearch($event)" />
-
-      @if (isCompact()) {
-        <!-- A narrow page: one button says the state on show and opens the four in a menu. -->
-        <button
-          class="allowlist-filter-menu"
-          matButton="tonal"
-          type="button"
-          [attr.aria-label]="
-            'allowlist.filter.current' | translate: { label: currentFilter().label }
-          "
-          [matMenuTriggerFor]="filterMenu">
-          {{ currentFilter().label }}
-          <mat-icon aria-hidden="true" iconPositionEnd>arrow_drop_down</mat-icon>
-        </button>
-      } @else {
-        <mat-chip-listbox
-          class="allowlist-filter"
-          hideSingleSelectionIndicator
-          [attr.aria-label]="'allowlist.filter.label' | translate"
-          [value]="filter()"
-          (change)="onFilter($event)">
-          @for (option of filterOptions(); track option.value) {
-            <mat-chip-option [value]="option.value">{{ option.label }}</mat-chip-option>
-          }
-        </mat-chip-listbox>
-      }
-
-      @if (isFiltering()) {
-        @if (isCompact()) {
-          <button
-            class="allowlist-clear"
-            matIconButton
-            type="button"
-            [attr.aria-label]="'allowlist.filter.clear' | translate"
-            [matTooltip]="'allowlist.filter.clear' | translate"
-            (click)="clearFilters()">
-            <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
-          </button>
-        } @else {
-          <button class="allowlist-clear" matButton type="button" (click)="clearFilters()">
-            <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
-            {{ 'allowlist.filter.clear' | translate }}
-          </button>
-        }
-      }
-    </div>
+    <!--
+      The search and the states, as the fields of the shared filter bar. Its end says how many
+      addresses they leave: the figure sits with the filters that decide it, over the table.
+    -->
+    <plastik-shared-filter-bar
+      class="allowlist-filters"
+      [clearLabel]="'allowlist.filter.clear' | translate"
+      [emptyModel]="noFilters"
+      [fields]="filtersForm.getConfig()"
+      [model]="filterModel()"
+      [summary]="'allowlist.list.count' | translate: { count: store.total() }"
+      (changeFilters)="onFilters($event)" />
 
     <div class="allowlist-card allowlist-results" [attr.aria-busy]="status === 'loading'">
       @if (status === 'error') {
@@ -215,22 +168,6 @@
 <p class="cdk-visually-hidden" role="status">
   {{ view() === 'loading' ? ('allowlist.list.loading' | translate) : caption() }}
 </p>
-
-<!-- The states of the compact filter: one is always chosen, as with the chips. -->
-<mat-menu #filterMenu="matMenu">
-  @for (option of filterOptions(); track option.value) {
-    @let isChosen = option.value === filter();
-    <button
-      mat-menu-item
-      role="menuitemradio"
-      type="button"
-      [attr.aria-checked]="isChosen"
-      (click)="setFilter(option.value)">
-      <mat-icon aria-hidden="true">{{ isChosen ? 'check' : '' }}</mat-icon>
-      {{ option.label }}
-    </button>
-  }
-</mat-menu>
 
 <!-- One menu for every row: the row comes with the button that opens it. -->
 <mat-menu #rowMenu="matMenu">

@@ -4,26 +4,12 @@
   display: block;
 }
 
-/* The tab's first line, at its end: how many addresses the list shows, then the tab's own action. */
+/* The tab's first line: the tab's own action, at its end. */
 .allowlist-top {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 1rem;
   margin-bottom: 0.75rem;
-}
-
-/* A quiet figure on one line: it is cut short before it wraps or pushes the button. */
-.allowlist-count {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 0.75rem;
-  line-height: 1rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .allowlist-add {
@@ -37,62 +23,18 @@
   box-shadow: var(--mat-sys-level1);
 }
 
-/* The filter bar (§05) on its own tinted strip: the search first, then the state chips. */
-.allowlist-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
+/*
+ * The filter bar (§05) is the shared one. DESIGN-BRIEF §3.1: its field is 40px on desktop and
+ * 44px on touch breakpoints.
+ */
+.allowlist-filters {
   margin-bottom: 1.25rem;
-  padding: 0.75rem 1rem;
-  border-radius: 16px;
-  background: var(--mat-sys-surface-container-low);
-}
-
-/* The state filters are pills, and the chosen one is filled, with no check mark. */
-.allowlist-filter {
-  @include mat.chips-overrides(
-    (
-      container-shape-radius: 9999px,
-    )
-  );
-}
-
-/* «Neteja els filtres» goes to the far end of the strip. */
-.allowlist-clear {
-  flex: none;
-  margin-inline-start: auto;
-}
-
-/*
- * The strip of a narrow page: the search takes the room there is, and the states are one button
- * as tall as the field, with the reset beside it as an icon.
- */
-.allowlist-bar.is-compact {
-  .allowlist-search {
-    flex-basis: 14rem;
-    max-width: none;
-  }
-}
-
-.allowlist-filter-menu {
-  flex: none;
-}
-
-/*
- * DESIGN-BRIEF §3.1: a field is 40px on desktop and 44px on touch breakpoints. The shared form
- * tops its field with a 1rem margin, which the strip's own padding already gives.
- *
- * The search is 300px wide (§3.3) while the strip has the room, and gives some of it up before
- * the chips or the reset drop to a second line.
- */
-.allowlist-search {
-  flex: 1 1 12.5rem;
-  min-width: 0;
-  max-width: 300px;
-  margin-top: -1rem;
 
   @include mat.form-field-density(-4);
+
+  @media (max-width: 599px) {
+    @include mat.form-field-density(-3);
+  }
 }
 
 /* The table and its pager take the card's color, and the card clips their corners. */
@@ -239,8 +181,29 @@
  * stand for. It pulses only for who has not asked for less motion.
  */
 .allowlist-skeleton {
+  container-type: inline-size;
+
   .allowlist-card {
     overflow: hidden;
+  }
+}
+
+/* The strip of the skeleton, in the box of the shared filter bar it stands for. */
+.allowlist-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+}
+
+/* Where the filter bar is compact (under 60rem), the states are one button: one bone. */
+@container (max-width: 60rem) {
+  .allowlist-bone.is-chip ~ .allowlist-bone.is-chip {
+    display: none;
   }
 }
 
@@ -260,6 +223,10 @@
 
   &.is-short {
     width: 5rem;
+  }
+
+  &.is-end {
+    margin-inline-start: auto;
   }
 
   &.is-pill {
@@ -320,21 +287,10 @@
 }
 
 /*
- * A phone, where the folded side navigation still takes its share: the search has a line of its
- * own, the figure leaves (the state button under the search says it too) and the add button may
- * take two lines before it is wider than the page.
+ * A phone, where the folded side navigation still takes its share: the add button may take two
+ * lines before it is wider than the page.
  */
 @media (max-width: 599px) {
-  .allowlist-search {
-    flex-basis: 100%;
-
-    @include mat.form-field-density(-3);
-  }
-
-  .allowlist-count {
-    display: none;
-  }
-
   .allowlist-add {
     flex: 0 1 auto;
     height: auto;

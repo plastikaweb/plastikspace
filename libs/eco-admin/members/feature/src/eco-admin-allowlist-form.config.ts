@@ -1,10 +1,23 @@
 import type { FormlyFieldConfig } from '@ngx-formly/core';
 import { FormConfig } from '@plastik/core/entities';
+import type { EcoAdminAllowlistFilter } from '@plastik/eco-admin/members/data-access';
+import { FILTER_CHIPS_TYPE, FilterChipsOption } from '@plastik/shared/filter-bar/ui';
+import type { Observable } from 'rxjs';
 
-/** The search of the allowlist. */
-export interface EcoAdminAllowlistSearchModel {
+/** What the allowlist is filtered by: part of an address, and a state. */
+export interface EcoAdminAllowlistFiltersModel {
   search?: string;
+  state?: EcoAdminAllowlistFilter;
 }
+
+/** One state of the filter, with the count of its last read. Its label is a translation key. */
+export type EcoAdminAllowlistStateOption = FilterChipsOption<EcoAdminAllowlistFilter>;
+
+/** The allowlist with no filter set: every address, whatever its state. */
+export const ECO_ADMIN_ALLOWLIST_NO_FILTERS: Required<EcoAdminAllowlistFiltersModel> = {
+  search: '',
+  state: 'ALL',
+};
 
 /** The note of an address. */
 export interface EcoAdminAllowlistNoteModel {
@@ -29,15 +42,21 @@ const LIVE_FORM = {
 };
 
 /**
- * The search of the allowlist, by part of an address.
- * A field with no button that answers as one types, as the one of Sol·licituds.
- * @returns {FormConfig<EcoAdminAllowlistSearchModel>} The form config.
+ * The filters of the allowlist, for its filter bar.
+ * The search by part of an address, which answers as one types, and the state, one pill for each
+ * with its count.
+ * @param {Observable<EcoAdminAllowlistStateOption[]>} states The states, again with each count.
+ * @returns {FormConfig<EcoAdminAllowlistFiltersModel>} The form config.
  */
-export function ecoAdminAllowlistSearchFormConfig(): FormConfig<EcoAdminAllowlistSearchModel> {
-  const formConfig = [
+export function ecoAdminAllowlistFiltersFormConfig(
+  states: Observable<EcoAdminAllowlistStateOption[]>
+): FormConfig<EcoAdminAllowlistFiltersModel> {
+  const formConfig: FormlyFieldConfig[] = [
     {
       key: 'search',
       type: 'input-search',
+      // The field that takes the room the states leave in the bar.
+      className: 'plastik-filter-bar-grow',
       props: {
         label: 'allowlist.search.label',
         placeholder: 'allowlist.search.placeholder',
@@ -52,12 +71,18 @@ export function ecoAdminAllowlistSearchFormConfig(): FormConfig<EcoAdminAllowlis
       },
       modelOptions: { debounce: { default: 300 } },
     },
+    {
+      key: 'state',
+      type: FILTER_CHIPS_TYPE,
+      props: {
+        label: 'allowlist.filter.label',
+        translate: true,
+        options: states,
+      },
+    },
   ];
 
-  return {
-    getConfig: () => formConfig,
-    getSubmitFormConfig: () => ({ ...LIVE_FORM, emitInvalid: false }),
-  };
+  return { getConfig: () => formConfig };
 }
 
 // How much of the note's room is used, for the end of its hint line. No spaces: it must not wrap.

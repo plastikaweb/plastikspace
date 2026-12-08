@@ -15,9 +15,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatChipListbox, MatChipListboxChange, MatChipOption } from '@angular/material/chips';
 import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -35,15 +34,17 @@ import {
 import { PaginationComponent } from '@plastik/pagination/ui';
 import { PocketbasePaginationNavigationDirective } from '@plastik/pagination/util';
 import { SharedChipComponent } from '@plastik/shared/chip/ui';
-import { SharedFormFeatureComponent } from '@plastik/shared/form';
+import { SharedFilterBarComponent } from '@plastik/shared/filter-bar/ui';
 import { TableSortingConfig, TableSortTexts } from '@plastik/shared/table/entities';
 import { SharedTableCellDirective, SharedTableUiComponent } from '@plastik/shared/table/ui';
 import { map } from 'rxjs';
 
 import { EcoAdminAllowlistActionsService } from './eco-admin-allowlist-actions.service';
 import {
-  ecoAdminAllowlistSearchFormConfig,
-  EcoAdminAllowlistSearchModel,
+  ECO_ADMIN_ALLOWLIST_NO_FILTERS,
+  ecoAdminAllowlistFiltersFormConfig,
+  EcoAdminAllowlistFiltersModel,
+  EcoAdminAllowlistStateOption,
 } from './eco-admin-allowlist-form.config';
 import type { EcoAdminAllowlistRowAction } from './eco-admin-allowlist-row-dialog.component';
 import {
@@ -72,13 +73,6 @@ const FILTER_PARAM = 'estat';
 /** The query parameter of the order. */
 const SORT_PARAM = 'ordre';
 
-/**
- * The width of the page, in rem, below which the filter bar is compact: the four state chips no
- * longer fit beside the search, so one button holds them in a menu and the reset shrinks to its
- * icon (DESIGN-BRIEF §3.3: the bar collapses on tablet).
- */
-export const ECO_ADMIN_ALLOWLIST_COMPACT_MAX_REM = 60;
-
 /** The filters, in the order of their chips. */
 const FILTERS: readonly { value: EcoAdminAllowlistFilter; labelKey: string }[] = [
   { value: 'ALL', labelKey: 'allowlist.filter.all' },
@@ -105,8 +99,6 @@ type EcoAdminAllowlistView = 'loading' | 'error' | 'empty' | 'list';
   selector: 'eco-admin-allowlist',
   imports: [
     MatButton,
-    MatChipListbox,
-    MatChipOption,
     MatDivider,
     MatIcon,
     MatIconButton,
@@ -118,7 +110,7 @@ type EcoAdminAllowlistView = 'loading' | 'error' | 'empty' | 'list';
     PaginationComponent,
     PocketbasePaginationNavigationDirective,
     SharedChipComponent,
-    SharedFormFeatureComponent,
+    SharedFilterBarComponent,
     SharedTableCellDirective,
     SharedTableUiComponent,
     TranslatePipe,
@@ -129,9 +121,8 @@ type EcoAdminAllowlistView = 'loading' | 'error' | 'empty' | 'list';
 })
 export class EcoAdminAllowlistComponent {
   protected readonly store = inject(ecoAdminAllowlistStore);
-  protected readonly searchForm = ecoAdminAllowlistSearchFormConfig();
   protected readonly pageSizes = ECO_ADMIN_ALLOWLIST_PAGE_SIZES;
-  protected readonly filters = FILTERS;
+  protected readonly noFilters = ECO_ADMIN_ALLOWLIST_NO_FILTERS;
   protected readonly chips = MEMBER_ALLOWLIST_STATUS_CHIPS;
   protected readonly statusColumn = ECO_ADMIN_ALLOWLIST_STATUS_COLUMN;
   protected readonly menuColumn = ECO_ADMIN_ALLOWLIST_MENU_COLUMN;
@@ -146,6 +137,8 @@ export class EcoAdminAllowlistComponent {
   readonly #translate = inject(TranslateService);
   readonly #actions = inject(EcoAdminAllowlistActionsService);
   private readonly table = viewChild(SharedTableUiComponent, { read: ElementRef });
+  private readonly filterBar =
+    viewChild<SharedFilterBarComponent<EcoAdminAllowlistFiltersModel>>(SharedFilterBarComponent);
   readonly #params = toSignal(this.#route.queryParamMap, {
     initialValue: this.#route.snapshot.queryParamMap,
   });
@@ -156,18 +149,8 @@ export class EcoAdminAllowlistComponent {
 
   /** What the administrator typed in the search. */
   protected readonly search = signal('');
-  /** Bumped to empty the search field. */
-  protected readonly searchResets = signal(0);
   /** Whether the table is wide enough to keep the address and the actions in place. */
   protected readonly isStickyPair = signal(true);
-  /**
-   * Whether the page is too narrow for the state chips. The window is never narrower than the
-   * page, so its width settles the first paint of a phone; the observer below corrects the rest.
-   */
-  protected readonly isCompact = signal(
-    (this.#document.defaultView?.innerWidth ?? Infinity) <
-      ECO_ADMIN_ALLOWLIST_COMPACT_MAX_REM * this.#rootFontSize()
-  );
 
   protected readonly filter = computed(() =>
     ecoAdminAllowlistFilterOf(this.#params().get(FILTER_PARAM))
@@ -198,7 +181,20 @@ export class EcoAdminAllowlistComponent {
   }));
 
   protected readonly isSearching = computed(() => this.search().trim() !== '');
-  protected readonly isFiltering = computed(() => this.isSearching() || this.filter() !== 'ALL');
+
+  /** What the filter bar shows: the search as typed, and the state of the address. */
+  protected readonly filterModel = computed<EcoAdminAllowlistFiltersModel>(() => ({
+    search: this.search(),
+    state: this.filter(),
+  }));
+  /** The states of the filter, each with the count of the last read when there is one. */
+  readonly #states = computed<EcoAdminAllowlistStateOption[]>(() => {
+    const counts = this.store.counts();
+
+    return FILTERS.map(({ value, labelKey }) => ({ value, label: labelKey, count: counts[value] }));
+  });
+  /** The fields of the filter bar: the search and the states. */
+  protected readonly filtersForm = ecoAdminAllowlistFiltersFormConfig(toObservable(this.#states));
 
   /** Whether a page has been read since the screen opened, or since the store was emptied. */
   readonly #hasLoaded = linkedSignal<string, boolean>({
@@ -240,30 +236,6 @@ export class EcoAdminAllowlistComponent {
     () => this.isSearching() && (this.filter() === 'ALL' || this.store.counts().ALL === 0)
   );
 
-  /** The filters with their texts: the label, and the count of the last read when there is one. */
-  protected readonly filterOptions = computed(() => {
-    this.#language();
-
-    const counts = this.store.counts();
-
-    return FILTERS.map(({ value, labelKey }) => {
-      const label = this.#translate.instant(labelKey) as string;
-      const count = counts[value];
-
-      return {
-        value,
-        label:
-          count === null
-            ? label
-            : (this.#translate.instant('allowlist.filter.counted', { label, count }) as string),
-      };
-    });
-  });
-  protected readonly currentFilter = computed(
-    () =>
-      this.filterOptions().find(({ value }) => value === this.filter()) ?? this.filterOptions()[0]
-  );
-
   /** What the table says of sorting, in the language of the interface. */
   protected readonly sortTexts = computed<TableSortTexts>(() => {
     this.#language();
@@ -299,13 +271,8 @@ export class EcoAdminAllowlistComponent {
     ) as string;
   });
 
-  /**
-   * The bones of the skeleton shown while the first page is out: the four filters, or the one
-   * button that holds them on a narrow page, and five rows.
-   */
-  protected readonly skeletonChips = computed(() =>
-    Array.from({ length: this.isCompact() ? 1 : FILTERS.length })
-  );
+  /** The bones of the skeleton shown while the first page is out: the filters, and five rows. */
+  protected readonly skeletonChips = Array.from({ length: FILTERS.length });
   protected readonly skeletonRows = Array.from({ length: 5 });
 
   /**
@@ -377,21 +344,6 @@ export class EcoAdminAllowlistComponent {
       observer.observe(table);
       onCleanup(() => observer.disconnect());
     });
-
-    // The filter bar follows the room the page has, whatever the side navigation takes.
-    if (typeof ResizeObserver !== 'undefined') {
-      const rootFontSize = this.#rootFontSize();
-      const observer = new ResizeObserver(([entry]) => {
-        const { width } = entry.contentRect;
-
-        if (width > 0) {
-          this.isCompact.set(width < ECO_ADMIN_ALLOWLIST_COMPACT_MAX_REM * rootFontSize);
-        }
-      });
-
-      observer.observe(this.#host.nativeElement);
-      inject(DestroyRef).onDestroy(() => observer.disconnect());
-    }
   }
 
   /**
@@ -404,53 +356,28 @@ export class EcoAdminAllowlistComponent {
   }
 
   /**
-   * Keeps what was typed and goes back to the first page.
-   * @param {EcoAdminAllowlistSearchModel} model The search form's model.
+   * Takes what the filter bar holds.
+   * The search stays out of the address, the state goes in it, and either change shows the first
+   * page.
+   * @param {EcoAdminAllowlistFiltersModel} filters The filters after a change.
    * @returns {void}
    */
-  protected onSearch(model: EcoAdminAllowlistSearchModel): void {
-    const search = model.search ?? '';
+  protected onFilters(filters: EcoAdminAllowlistFiltersModel): void {
+    const search = filters.search ?? '';
+    const state = filters.state ?? 'ALL';
+    const isNewSearch = search !== this.search();
 
-    if (search !== this.search()) {
+    if (isNewSearch) {
       this.search.set(search);
-
-      if (this.page() !== 1) {
-        this.#navigate({ page: null });
-      }
-    }
-  }
-
-  /**
-   * Switches the state filter; the search stays, the page goes back to the first.
-   *
-   * A click on the selected chip deselects it, and the listbox then reports no value. The list
-   * always has a filter, so the chip is selected again and nothing else happens.
-   * @param {MatChipListboxChange} change The listbox's change.
-   * @returns {void}
-   */
-  protected onFilter(change: MatChipListboxChange): void {
-    const filter = change.value as EcoAdminAllowlistFilter | undefined;
-
-    if (filter === undefined) {
-      change.source.value = this.filter();
-
-      return;
     }
 
-    this.setFilter(filter);
-  }
-
-  /**
-   * Shows the addresses of one state, or all of them, from the first page.
-   * @param {EcoAdminAllowlistFilter} filter The state, or `ALL`.
-   * @returns {void}
-   */
-  protected setFilter(filter: EcoAdminAllowlistFilter): void {
-    if (filter !== this.filter()) {
+    if (state !== this.filter()) {
       this.#navigate({
-        [FILTER_PARAM]: filter === 'ALL' ? null : ECO_ADMIN_ALLOWLIST_FILTER_SLUGS[filter],
+        [FILTER_PARAM]: state === 'ALL' ? null : ECO_ADMIN_ALLOWLIST_FILTER_SLUGS[state],
         page: null,
       });
+    } else if (isNewSearch && this.page() !== 1) {
+      this.#navigate({ page: null });
     }
   }
 
@@ -469,14 +396,13 @@ export class EcoAdminAllowlistComponent {
   }
 
   /**
-   * Shows every address again. The order stays: a reset clears the filters, never the order
-   * (DESIGN-BRIEF §3.3, the reset-filters rule). The button that asked for it leaves the screen,
-   * so the focus goes to the search.
+   * Shows every address again, as the clear button of the filter bar does. The order stays: a
+   * reset clears the filters, never the order (DESIGN-BRIEF §3.3, the reset-filters rule). The
+   * button that asked for it leaves the screen, and the bar takes the focus to the search.
    * @returns {void}
    */
   protected clearFilters(): void {
-    this.#showAll();
-    this.#host.nativeElement.querySelector<HTMLElement>('.allowlist-search input')?.focus();
+    this.filterBar()?.clear();
   }
 
   /**
@@ -536,7 +462,6 @@ export class EcoAdminAllowlistComponent {
    */
   #showAll(isDefaultOrder = false): void {
     this.search.set('');
-    this.searchResets.update(count => count + 1);
     this.#navigate({
       [FILTER_PARAM]: null,
       page: null,
