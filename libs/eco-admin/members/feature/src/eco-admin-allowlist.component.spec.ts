@@ -641,6 +641,18 @@ describe('EcoAdminAllowlistComponent', () => {
       });
     });
 
+    it('does not read again for a space at either end of the search', async () => {
+      await open();
+      await search('marta');
+
+      expect(store.load).toHaveBeenCalledTimes(2);
+
+      await search('marta ');
+      await search(' marta ');
+
+      expect(store.load).toHaveBeenCalledTimes(2);
+    });
+
     it('says how many addresses the filters leave at the end of their bar, before the reset', async () => {
       list([pending, revoked], 12);
       await open('/?estat=pendents');

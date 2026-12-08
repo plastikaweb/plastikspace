@@ -51,6 +51,11 @@ Behavior worth knowing:
 - **Compact** follows the width of the bar itself, not of the window (a `ResizeObserver` on its
   host): a side navigation that opens makes the bar compact with the window as wide. The clear
   button is then its icon, named and with a tooltip, and the host carries `is-compact`.
+- **Focus across the change of form.** A control that has the focus when the bar changes form is
+  destroyed with that form. Both forms of one control carry the same `data-filter-bar-focus`
+  value (`FILTER_BAR_FOCUS_ATTRIBUTE`), and the bar moves the focus to the new one: the element
+  that carries it, or its first focusable part. A field type with two forms marks both; the clear
+  button and `filter-chips` already do.
 - **Layout.** The fields are the flex items of the strip. A field with
   `className: 'plastik-filter-bar-grow'` takes the room the others leave: up to 300px while the bar
   is wide, all of it when compact. The stylesheet is unscoped (the fields are drawn by Formly), and
@@ -65,8 +70,8 @@ Behavior worth knowing:
 `provideFilterBarFormly()` registers it (`FILTER_CHIPS_TYPE`). A filter with a few exclusive
 choices, one of them always chosen: a row of pills, the chosen one filled. A click on the chosen
 pill changes nothing. In a compact filter bar it is one tonal button that says the choice
-(`<label>: <choice>` as its accessible name) and opens the choices in a menu of `menuitemradio`
-items. Outside a filter bar it is always the row of pills.
+(`<label>: <choice>` as its accessible name) and opens the choices in a menu named after the
+group, of `menuitemradio` items. The focus goes from the chosen pill to the button, and back. Outside a filter bar it is always the row of pills.
 
 | Prop      | Type                                      | Description                                      |
 | :-------- | :---------------------------------------- | :----------------------------------------------- |

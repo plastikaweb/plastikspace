@@ -18,6 +18,7 @@
       @if (isCompact()) {
         <button
           class="plastik-filter-bar-clear"
+          data-filter-bar-focus="clear"
           matIconButton
           type="button"
           [attr.aria-label]="clearLabel()"
@@ -26,7 +27,12 @@
           <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
         </button>
       } @else {
-        <button class="plastik-filter-bar-clear" matButton type="button" (click)="clear()">
+        <button
+          class="plastik-filter-bar-clear"
+          data-filter-bar-focus="clear"
+          matButton
+          type="button"
+          (click)="clear()">
           <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
           {{ clearLabel() }}
         </button>

@@ -7,6 +7,7 @@
     matButton="tonal"
     type="button"
     [attr.aria-label]="props.label ? props.label + ': ' + textOf(current) : null"
+    [attr.data-filter-bar-focus]="key"
     [disabled]="formControl.disabled"
     [matMenuTriggerFor]="choicesMenu">
     {{ textOf(current) }}
@@ -14,7 +15,7 @@
   </button>
 
   <!-- One is always chosen, as with the chips. -->
-  <mat-menu #choicesMenu="matMenu">
+  <mat-menu #choicesMenu="matMenu" [aria-label]="props.label || ''">
     @for (option of choices; track option.value) {
       @let isChosen = option.value === current?.value;
       <button
@@ -37,7 +38,12 @@
     [value]="current?.value"
     (change)="onChipChange($event)">
     @for (option of choices; track option.value) {
-      <mat-chip-option [value]="option.value">{{ textOf(option) }}</mat-chip-option>
+      <!-- The chosen chip takes the focus the menu button had. -->
+      <mat-chip-option
+        [attr.data-filter-bar-focus]="option.value === current?.value ? key : null"
+        [value]="option.value">
+        {{ textOf(option) }}
+      </mat-chip-option>
     }
   </mat-chip-listbox>
 }

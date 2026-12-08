@@ -172,13 +172,24 @@ export class EcoAdminAllowlistComponent {
     ECO_ADMIN_ALLOWLIST_SORT_SLUGS[this.sort().field],
     this.sort().direction,
   ]);
-  readonly #query = computed<EcoAdminAllowlistQuery>(() => ({
-    page: this.page(),
-    perPage: this.perPage(),
-    search: this.search().trim(),
-    state: this.filter(),
-    sort: this.sort(),
-  }));
+  // Compared by value: a space typed at either end of the search asks for no new read.
+  readonly #query = computed<EcoAdminAllowlistQuery>(
+    () => ({
+      page: this.page(),
+      perPage: this.perPage(),
+      search: this.search().trim(),
+      state: this.filter(),
+      sort: this.sort(),
+    }),
+    {
+      equal: (one, other) =>
+        one.page === other.page &&
+        one.perPage === other.perPage &&
+        one.search === other.search &&
+        one.state === other.state &&
+        one.sort === other.sort,
+    }
+  );
 
   protected readonly isSearching = computed(() => this.search().trim() !== '');
 

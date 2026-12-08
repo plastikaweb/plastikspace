@@ -232,6 +232,41 @@ describe('SharedFilterBarComponent', () => {
     type Callback = (entries: { contentRect: { width: number } }[]) => void;
 
     const narrow = () => vi.stubGlobal('innerWidth', 600);
+    const WIDE = SHARED_FILTER_BAR_COMPACT_BELOW_REM * 16;
+    const NARROW = WIDE - 1;
+
+    /**
+     * Puts a ResizeObserver that the test drives in place of the browser's.
+     * @returns {{ resize: (width: number) => Promise<void>, disconnect: () => void }} The driver.
+     */
+    const observeBySelf = () => {
+      const observers: { callback: Callback; targets: Element[] }[] = [];
+      const disconnect = vi.fn();
+
+      vi.stubGlobal(
+        'ResizeObserver',
+        vi.fn(function (callback: Callback) {
+          const observer = { callback, targets: [] as Element[] };
+
+          observers.push(observer);
+
+          return {
+            observe: (target: Element) => observer.targets.push(target),
+            unobserve: vi.fn(),
+            disconnect,
+          };
+        })
+      );
+
+      const resize = async (width: number) => {
+        observers
+          .filter(({ targets }) => targets.includes(filterBar()))
+          .forEach(({ callback }) => callback([{ contentRect: { width } }]));
+        await settle();
+      };
+
+      return { resize, disconnect };
+    };
 
     it('is the full bar on a wide window', async () => {
       await open({ search: '', state: 'OPEN' });
@@ -270,6 +305,9 @@ describe('SharedFilterBarComponent', () => {
         'false',
       ]);
       expect(menuItems()[0].textContent).toContain('All · 4');
+      expect(document.querySelector('.mat-mdc-menu-panel')?.getAttribute('aria-label')).toBe(
+        'State'
+      );
     });
 
     it('sets the filter to the choice taken in the menu, and nothing when it is the chosen one', async () => {
@@ -301,37 +339,14 @@ describe('SharedFilterBarComponent', () => {
     });
 
     it('follows its own width, not the window, and stops when it leaves', async () => {
-      const observers: { callback: Callback; targets: Element[] }[] = [];
-      const disconnect = vi.fn();
+      const { resize, disconnect } = observeBySelf();
 
-      vi.stubGlobal(
-        'ResizeObserver',
-        vi.fn(function (callback: Callback) {
-          const observer = { callback, targets: [] as Element[] };
-
-          observers.push(observer);
-
-          return {
-            observe: (target: Element) => observer.targets.push(target),
-            unobserve: vi.fn(),
-            disconnect,
-          };
-        })
-      );
       await open();
-
-      const resize = async (width: number) => {
-        observers
-          .filter(({ targets }) => targets.includes(filterBar()))
-          .forEach(({ callback }) => callback([{ contentRect: { width } }]));
-        await settle();
-      };
-
-      await resize(SHARED_FILTER_BAR_COMPACT_BELOW_REM * 16 - 1);
+      await resize(NARROW);
 
       expect(chips()).toHaveLength(0);
 
-      await resize(SHARED_FILTER_BAR_COMPACT_BELOW_REM * 16);
+      await resize(WIDE);
 
       expect(chips()).toHaveLength(3);
 
@@ -343,6 +358,59 @@ describe('SharedFilterBarComponent', () => {
       fixture.destroy();
 
       expect(disconnect).toHaveBeenCalled();
+    });
+
+    describe('the focus, when the bar changes form', () => {
+      const focused = () => document.activeElement;
+      const chosenChip = () =>
+        filterBar().querySelector<HTMLElement>('mat-chip-option [aria-selected="true"]');
+
+      // Focus needs the bar in the document.
+      afterEach(() => fixture.nativeElement.remove());
+
+      it('goes from the clear button to its icon, and back', async () => {
+        const { resize } = observeBySelf();
+
+        await open({ search: '', state: 'OPEN' });
+        document.body.appendChild(fixture.nativeElement);
+        clear()?.focus();
+        await resize(NARROW);
+
+        expect(focused()).toBe(clear());
+        expect(clear()?.hasAttribute('aria-label')).toBe(true);
+
+        await resize(WIDE);
+
+        expect(focused()).toBe(clear());
+        expect(clear()?.hasAttribute('aria-label')).toBe(false);
+      });
+
+      it('goes from the chosen chip to the menu button, and back to the chosen chip', async () => {
+        const { resize } = observeBySelf();
+
+        await open({ search: '', state: 'OPEN' });
+        document.body.appendChild(fixture.nativeElement);
+        chosenChip()?.focus();
+        await resize(NARROW);
+
+        expect(focused()).toBe(menuButton());
+
+        await resize(WIDE);
+
+        expect(focused()).toBe(chosenChip());
+        expect(chosenChip()?.textContent).toContain('Open');
+      });
+
+      it('stays where it is when it was not on a control that changes form', async () => {
+        const { resize } = observeBySelf();
+
+        await open({ search: '', state: 'OPEN' });
+        document.body.appendChild(fixture.nativeElement);
+        input().focus();
+        await resize(NARROW);
+
+        expect(focused()).toBe(input());
+      });
     });
   });
 

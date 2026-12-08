@@ -1,11 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   output,
@@ -21,6 +23,14 @@ import { deepClone } from '@plastik/shared/objects';
 
 /** The width of the bar, in rem, below which it is compact unless the page says otherwise. */
 export const SHARED_FILTER_BAR_COMPACT_BELOW_REM = 60;
+
+/**
+ * The attribute that ties the two forms of one control, wide and compact: both carry the same
+ * value, and the focus goes from the one that leaves to the one that comes.
+ */
+export const FILTER_BAR_FOCUS_ATTRIBUTE = 'data-filter-bar-focus';
+
+const FOCUSABLE = 'button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
  * One filter as the bar compares it: nothing, an empty text and a text of spaces are the same.
@@ -60,7 +70,8 @@ export function areSameFilters(one: object, other: object): boolean {
  * address.
  *
  * Narrower than `compactBelowRem`, the bar is compact: the clear button is its icon, and a field
- * type that asks the bar (as `filter-chips` does) takes its small form.
+ * type that asks the bar (as `filter-chips` does) takes its small form. A control that changes
+ * form while it has the focus hands it to its other form (`FILTER_BAR_FOCUS_ATTRIBUTE`).
  */
 @Component({
   selector: 'plastik-shared-filter-bar',
@@ -95,6 +106,7 @@ export class SharedFilterBarComponent<T extends object> {
 
   readonly #document = inject(DOCUMENT);
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly #injector = inject(Injector);
 
   /**
    * The width the bar has. The window is never narrower than the bar, so its width settles the
@@ -137,7 +149,7 @@ export class SharedFilterBarComponent<T extends object> {
 
         // Hidden, it measures nothing.
         if (width > 0) {
-          this.#width.set(width);
+          this.#resize(width);
         }
       });
 
@@ -160,6 +172,65 @@ export class SharedFilterBarComponent<T extends object> {
     this.#host.nativeElement
       .querySelector<HTMLElement>('formly-form :is(input, select, textarea, button)')
       ?.focus();
+  }
+
+  /**
+   * Takes the bar's new width. When the bar changes form, the control that had the focus is
+   * destroyed with its form: the focus goes to the same control in the new one.
+   * @param {number} width The width of the bar, in pixels.
+   * @returns {void}
+   */
+  #resize(width: number): void {
+    const isCompactBefore = this.isCompact();
+    const slot = this.#focusedSlot();
+
+    this.#width.set(width);
+
+    if (slot !== null && this.isCompact() !== isCompactBefore) {
+      afterNextRender(() => this.#focusSlot(slot), { injector: this.#injector });
+    }
+  }
+
+  /**
+   * The control of the bar that has the focus, when it has two forms.
+   * @returns {string | null} Its `FILTER_BAR_FOCUS_ATTRIBUTE`, or null.
+   */
+  #focusedSlot(): string | null {
+    const active = this.#document.activeElement;
+
+    if (!active || !this.#host.nativeElement.contains(active)) {
+      return null;
+    }
+
+    return (
+      active.closest(`[${FILTER_BAR_FOCUS_ATTRIBUTE}]`)?.getAttribute(FILTER_BAR_FOCUS_ATTRIBUTE) ??
+      null
+    );
+  }
+
+  /**
+   * Gives the focus back to a control in its new form.
+   *
+   * It goes to the element that carries the control's `FILTER_BAR_FOCUS_ATTRIBUTE`, or to its first
+   * focusable part; nothing moves when the focus is already in the bar.
+   * @param {string} slot The `FILTER_BAR_FOCUS_ATTRIBUTE` of the control.
+   * @returns {void}
+   */
+  #focusSlot(slot: string): void {
+    const host = this.#host.nativeElement;
+
+    if (host.contains(this.#document.activeElement)) {
+      return;
+    }
+
+    const target = Array.from(
+      host.querySelectorAll<HTMLElement>(`[${FILTER_BAR_FOCUS_ATTRIBUTE}]`)
+    ).find(element => element.getAttribute(FILTER_BAR_FOCUS_ATTRIBUTE) === slot);
+    const focusable = target?.matches(FOCUSABLE)
+      ? target
+      : target?.querySelector<HTMLElement>(FOCUSABLE);
+
+    focusable?.focus();
   }
 
   /**
