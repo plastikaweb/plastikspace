@@ -1,7 +1,7 @@
 import {
   notificationStore,
   provideNotificationConfig
-} from "./chunk-LI2EDFMU.js";
+} from "./chunk-TEMUY3OP.js";
 import {
   CORE_CMS_LAYOUT_HEADER_CONFIG,
   CustomRouterSerializer,
@@ -19,11 +19,11 @@ import {
   provideWithApiEnv,
   routerReducers,
   selectLayoutFeature
-} from "./chunk-UDK2PXDE.js";
+} from "./chunk-KHDCGV6G.js";
 import {
   SvgIconComponent,
   provideAngularSvgIcon
-} from "./chunk-22FV327D.js";
+} from "./chunk-BBTALKVO.js";
 import {
   ActionsSubject,
   INIT,
@@ -36,35 +36,35 @@ import {
   UPDATE,
   provideState,
   provideStore
-} from "./chunk-WLAQFVMH.js";
+} from "./chunk-YYXL77YO.js";
 import {
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
   TitleStrategy,
   provideRouter
-} from "./chunk-DB5H76UD.js";
+} from "./chunk-II3WL7VN.js";
 import {
   MAT_SNACK_BAR_DEFAULT_OPTIONS
-} from "./chunk-OZLB3WIQ.js";
+} from "./chunk-RYR7X54L.js";
 import {
   toSignal
-} from "./chunk-YEO3NIPJ.js";
+} from "./chunk-H5EURRP3.js";
 import {
   MatToolbar,
   MatToolbarModule
-} from "./chunk-NL4PE7SO.js";
+} from "./chunk-RVXEPNDX.js";
 import {
   MatPseudoCheckboxModule,
   NG_VALUE_ACCESSOR
-} from "./chunk-JCW76IXC.js";
+} from "./chunk-Y3WULRIC.js";
 import {
   SelectionModel
-} from "./chunk-5DTUJMY3.js";
+} from "./chunk-ZAQDWV3P.js";
 import {
   MatIcon,
   MatIconModule
-} from "./chunk-3RGBOQ6D.js";
+} from "./chunk-BZ45AHEY.js";
 import {
   CdkScrollable,
   CdkScrollableModule,
@@ -81,7 +81,7 @@ import {
   createFlexibleConnectedPositionStrategy,
   createOverlayRef,
   createRepositionScrollStrategy
-} from "./chunk-Q3HLMZJC.js";
+} from "./chunk-N6ACSBJU.js";
 import {
   A,
   CdkObserveContent,
@@ -106,13 +106,13 @@ import {
   hasModifierKey,
   isFakeMousedownFromScreenReader,
   isFakeTouchstartFromScreenReader
-} from "./chunk-O5T33GSN.js";
-import "./chunk-ON7GGAEN.js";
+} from "./chunk-SPI7ZUYS.js";
+import "./chunk-RNFGK54F.js";
 import {
   bootstrapApplication,
   provideHttpClient
-} from "./chunk-JMFBMRKX.js";
-import "./chunk-DH5OOHJ7.js";
+} from "./chunk-H5SPOWB2.js";
+import "./chunk-5HYFFZRU.js";
 import {
   _getEventTarget,
   _getFocusedElementPierceShadowDom,
@@ -121,21 +121,21 @@ import {
 import {
   BidiModule,
   Directionality
-} from "./chunk-DOKZBUCQ.js";
+} from "./chunk-Z5GATD7P.js";
 import {
   coerceNumberProperty
-} from "./chunk-A5TZZPDE.js";
+} from "./chunk-OIQSAAPS.js";
 import {
   _CdkPrivateStyleLoader
-} from "./chunk-MDH5I3DC.js";
+} from "./chunk-AI5JTSBT.js";
 import {
   Platform
-} from "./chunk-MHHILDTD.js";
+} from "./chunk-N5BQTI7W.js";
 import {
   DatePipe,
   NgTemplateOutlet,
   PRECONNECT_CHECK_BLOCKLIST
-} from "./chunk-PTTPPMFB.js";
+} from "./chunk-BW5RNNXD.js";
 import {
   ApplicationRef,
   ChangeDetectionStrategy,
@@ -265,7 +265,7 @@ import {
   ɵɵtextInterpolate1,
   ɵɵviewQuery,
   ɵɵviewQuerySignal
-} from "./chunk-BYTVJWX3.js";
+} from "./chunk-NS7OSO4C.js";
 
 // node_modules/@angular/material/fesm2022/divider.mjs
 var MatDivider = class _MatDivider {
@@ -5043,9 +5043,9 @@ var SharedActivityUiOverlayComponent = class _SharedActivityUiOverlayComponent {
 
 // libs/core/cms-layout/feature/src/lib/core-cms-layout-feature/core-cms-layout-feature.component.ts
 var _c07 = ["widgetsContainer"];
-var CoreCmsLayoutFeatureComponent_Defer_8_DepsFn = () => [import("./src-NEI5ZUUX.js").then((m) => m.NotificationUiMatSnackbarDirective)];
+var CoreCmsLayoutFeatureComponent_Defer_8_DepsFn = () => [import("./src-57EPSYWG.js").then((m) => m.NotificationUiMatSnackbarDirective)];
 var CoreCmsLayoutFeatureComponent_Defer_14_DepsFn = () => [NgTemplateOutlet];
-var CoreCmsLayoutFeatureComponent_Defer_34_DepsFn = () => [import("./src-7INKYE3E.js").then((m) => m.CoreCmsLayoutUiFooterComponent), DatePipe];
+var CoreCmsLayoutFeatureComponent_Defer_34_DepsFn = () => [import("./src-3ZTPDIDZ.js").then((m) => m.CoreCmsLayoutUiFooterComponent), DatePipe];
 var _c16 = () => ["/"];
 var _c24 = () => ({ exact: false });
 var _forTrack02 = ($index, $item) => $item.id;
@@ -5417,7 +5417,7 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
   ], encapsulation: 2, changeDetection: 0 });
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(CoreCmsLayoutFeatureComponent, () => [import("./src-NEI5ZUUX.js").then((m) => m.NotificationUiMatSnackbarDirective), import("./src-7INKYE3E.js").then((m) => m.CoreCmsLayoutUiFooterComponent)], (NotificationUiMatSnackbarDirective, CoreCmsLayoutUiFooterComponent) => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(CoreCmsLayoutFeatureComponent, () => [import("./src-57EPSYWG.js").then((m) => m.NotificationUiMatSnackbarDirective), import("./src-3ZTPDIDZ.js").then((m) => m.CoreCmsLayoutUiFooterComponent)], (NotificationUiMatSnackbarDirective, CoreCmsLayoutUiFooterComponent) => {
     setClassMetadata(CoreCmsLayoutFeatureComponent, [{
       type: Component,
       args: [{ selector: "plastik-core-cms-layout-feature", imports: [
@@ -6549,11 +6549,11 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-LI5HZORE.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-4A3CG7AZ.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
-    loadChildren: () => import("./src-CFIVML3M.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
+    loadChildren: () => import("./src-6IRUBXFE.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
   },
   { path: "**", redirectTo: "search", pathMatch: "full" }
 ];
@@ -6569,7 +6569,7 @@ var headerConfig = {
     widgets: [
       {
         id: 1,
-        component: () => import("./src-Q4TXQEHB.js").then((c) => c.SharedButtonUiComponent),
+        component: () => import("./src-LUBI4FNA.js").then((c) => c.SharedButtonUiComponent),
         inputs: {
           buttonConfig: {
             type: "link",
