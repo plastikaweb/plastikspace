@@ -155,7 +155,7 @@
     "eco-a11y:e2e": "nx run eco-a11y-e2e:e2e"
   },
   "dependencies": {
-    "@angular-architects/ngrx-toolkit": "21.0.1",
+    "@angular-architects/ngrx-toolkit": "22.0.0",
     "@angular/animations": "21.2.9",
     "@angular/cdk": "21.2.9",
     "@angular/common": "21.2.9",

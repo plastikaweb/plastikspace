@@ -222,21 +222,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular-architects/ngrx-toolkit@npm:21.0.1":
-  version: 21.0.1
-  resolution: "@angular-architects/ngrx-toolkit@npm:21.0.1"
+"@angular-architects/ngrx-toolkit@npm:22.0.0":
+  version: 22.0.0
+  resolution: "@angular-architects/ngrx-toolkit@npm:22.0.0"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/common": ^21.0.0
-    "@angular/core": ^21.0.0
-    "@ngrx/signals": ^21.0.0
-    "@ngrx/store": ^21.0.0
+    "@angular/common": ^22.0.0
+    "@angular/core": ^22.0.0
+    "@ngrx/signals": ^22.0.0
+    "@ngrx/store": ^22.0.0
     rxjs: ^7.0.0
   peerDependenciesMeta:
     "@ngrx/store":
       optional: true
-  checksum: 10c0/a3fa17889c42690b9c5cfeaa6e4a3466b04f86a1cd9fcb5ca389a929f9e5376fbf19baa65c6c5ea5281108f16c8b9137c72fa7640529c56540a861d0233c7b75
+  checksum: 10c0/a473d227a5d150e291ba5d9330664ff011a7a90caef9aeccd019d49aecffdd0b6de869d8de89cd120aee3e3cfefc42b23ab4a029ed455662c9ee9a9b725996b6
   languageName: node
   linkType: hard
 
@@ -27466,7 +27466,7 @@ __metadata:
   dependencies:
     "@analogjs/vite-plugin-angular": "npm:^2.9.7"
     "@analogjs/vitest-angular": "npm:^2.9.7"
-    "@angular-architects/ngrx-toolkit": "npm:21.0.1"
+    "@angular-architects/ngrx-toolkit": "npm:22.0.0"
     "@angular-devkit/architect": "npm:0.2102.9"
     "@angular-devkit/build-angular": "npm:21.2.9"
     "@angular-devkit/core": "npm:21.2.9"
