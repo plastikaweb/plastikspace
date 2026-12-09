@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-08] - Supply chain (META-45)
+
+### Added
+
+- **Dependabot** proposes, once a month and grouped by family, updates of the npm packages and of the GitHub Actions; majors of Angular, Nx and NgRx stay with `nx migrate` (META-45, [#123kjkdrw7d](https://app.clickup.com/t/123kjkdrw7d)).
+- **A secret scan before every commit**: the pre-commit runs gitleaks on the staged changes and stops a commit that adds a token, key or password, showing where without showing it; `gitleaks:allow` on a line lets a fixture through (META-45, [#123kjkdrw7d](https://app.clickup.com/t/123kjkdrw7d)).
+- **A dependency audit in CI**: `yarn audit:delta` fails when `yarn npm audit` reports a high or critical advisory that `tools/audit-baseline.json` does not hold. The baseline starts with the 169 known today (META-45, [#123kjkdrw7d](https://app.clickup.com/t/123kjkdrw7d)).
+
+### Changed
+
+- **Every GitHub Action is pinned by commit SHA**, with its version in a comment; `ad-m/github-push-action` moved from `master` to v1.3.0 (META-45, [#123kjkdrw7d](https://app.clickup.com/t/123kjkdrw7d)).
+- **The PocketBase MCP server starts pinned versions** of `dotenv-cli` and `@fadlee/pocketbase-mcp`, which receive the local admin credentials (META-45, [#123kjkdrw7d](https://app.clickup.com/t/123kjkdrw7d)).
+
 ## [2026-12-08] - Eco Admin: the member allowlist (AP-1 1.4)
 
 ### Added

@@ -162,6 +162,7 @@ ESLint enforces most Angular rules ("Code Quality Rules" above); the few it does
 GitHub Actions workflows in `.github/workflows/`:
 
 - `ci.yml` runs on every pull request and on push to `develop`: format check, the repo checks of its "Lint Affected" step (`yarn tasks:check`, `yarn feature-map:check`…), then lint, test and build on affected projects (AGENTS.md "CI Strategy").
+- `ci.yml` also runs `yarn audit:delta` (META-45): a high or critical advisory missing from `tools/audit-baseline.json` fails it. Every `uses:` is pinned by commit SHA; Dependabot (`.github/dependabot.yml`) proposes updates monthly.
 - Nx Cloud runs out of credits most months; `ci.yml` then sets `NX_NO_CLOUD=true` and runs with the local cache only. Its 401 is harmless.
 - `pb-schema-guard.yml` (PRs that change `pb_schema.json`) and `pocketbase-schema.yml` (push to `develop`: syncs the schema to staging): `apps/eco-store/CLAUDE.md`.
 - Accessibility, after each CI run on `develop`: `eco-a11y.yml` (the Playwright suite of eco-store and eco-admin) and `nasa-images-pa11y.yml` (Pa11y).

@@ -65,6 +65,7 @@
 | **META-49** | `task-audit`: one unit per fix, three retries at most, `merge-findings.cjs` | `123kjkdrw7h` |
 | **META-50** | `task-plan` skill: the Nx project graph as splitter, independent units in parallel worktrees | `123kjkdrw7j` |
 | **META-51** | Learning edge: every accepted finding becomes a lasting constraint, one rules source for every agent | `123kjkdrw7k` |
+| **META-52** | Angular 21.2.9 → 21.2.27: the SSR, router and HTTP advisories | `123kjkdt7jn` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -230,6 +231,8 @@ ClickUp `123kjkdrw7a`. From the "Loops and Graphs" plan (2026-12-06): API rules 
 
 ClickUp `123kjkdrw7d`. On 2026-12-06 `.github/` had no Dependabot and no `yarn npm audit`; secrets and code are already scanned outside the repo files (GitGuardian and CodeQL default setup run on every PR), but nothing scans before a commit leaves the machine. Actions are pinned by tag, and `.mcp.json` starts `@fadlee/pocketbase-mcp` and `dotenv-cli` with `npx -y` and no version, with the local admin credentials in their environment (`@playwright/mcp` is already pinned). Add Dependabot for `npm` and `github-actions`, an audit step in `ci.yml`, a local secret scan in the pre-commit (GitGuardian's `ggshield` or gitleaks), `uses:` pinned by SHA with the tag in a comment, and exact versions in `.mcp.json`.
 
+Settled when built (2026-12-09). Dependabot runs monthly, not weekly, grouped by family (Angular, NgRx, Nx, the rest), at most five PRs, majors of Angular, Nx, NgRx and TypeScript left to `nx migrate`. A failing `yarn npm audit --severity high` would have failed every PR (200 high or critical entries that day), so `yarn audit:delta` fails only on an advisory missing from `tools/audit-baseline.json` (169 by package and advisory). The secret scan is gitleaks, which needs no account (`ggshield` calls the GitGuardian API on each commit); the hook stops when it is missing. Its run over the whole history found an expired PocketBase token (2025-11-19), public Firebase web keys of llecoop and 2023 Nx Cloud tokens in `nx.json`: nothing to rotate. Dependabot alerts and security updates are repository settings the owner turns on.
+
 ### META-46 — Prune Claude Code permissions
 
 ClickUp `123kjkdrw7e`. The gitignored `.claude/settings.local.json` held 130 `allow` rules on 2026-12-06, many one-offs (exact `curl` commands, some with a test password inside, `rm -f` of temp files), plus broad `gh pr *` and `gh run *`, which allow writes. Recurring safe rules move to `.claude/settings.json`; one-offs and every rule with a credential go; broad `gh` rules narrow to reads. Target: under 20 local rules. The owner edits these files by hand.
@@ -253,3 +256,7 @@ ClickUp `123kjkdrw7j`. Implement a task as a graph: split it by Nx library and b
 ### META-51 — Learning edge
 
 ClickUp `123kjkdrw7k`. `task-audit` gets a closing step: each accepted high or med finding gets a home, script first, then ESLint rule, lens rule or doc line, or an explicit none. `tools/scripts/sync-agent-rules.cjs` makes `AGENTS.md` the source for the other agents' rule files (about a dozen configs live in the repo) and fails CI on drift. A revert metric per library (a `feat` followed within 30 days by a revert or a `fix`) moves a library up a META-48 lane. The review workflows (`claude-code-review.yml`, `jules-analysis.yml`) either block, feed rules or go; Jules opened up to 23 near-identical PRs for one SEC task.
+
+### META-52 — Angular 21.2 patch
+
+ClickUp `123kjkdt7jn`. Found in META-45: on 2026-12-09 the audit reported 33 advisories on `@angular/*` 21.2.9, most of them high. `@angular/platform-server` holds ten (SSRF through the host name and URL resolution, XSS in SSR serialization), and eco-store renders on the server in production; `@angular/common` holds `HttpTransferCache` cache-key collisions and credentialed responses cached by default. Every range closes by 21.2.25. Move every `@angular/*` package (framework, CDK, Material, SSR, build, CLI) to the same 21.2 patch with `yarn up`, drop the closed advisories with `yarn audit:delta --update`, build every app, run the affected tests and the eco a11y suite, and serve eco-store SSR once on `el-llevat.test`. Angular 22 is a major and its own task.

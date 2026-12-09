@@ -1,0 +1,681 @@
+{
+  "note": "High and critical advisories known to the dependency audit (META-45). Written by `yarn audit:delta --update`; never by hand.",
+  "advisories": {
+    "@angular/common GHSA-39pv-4j6c-2g6v": {
+      "severity": "high",
+      "issue": "@angular/common: Weak 32-Bit Cache Key Hashing in `HttpTransferCache` Leading to Cross-Request Data Leakage and State Poisoning"
+    },
+    "@angular/common GHSA-48r7-hpm6-gfxm": {
+      "severity": "high",
+      "issue": "@angular/common: Denial of Service (DoS) via OOM in Date Formatting (formatDate)"
+    },
+    "@angular/common GHSA-jhpw-976m-542j": {
+      "severity": "high",
+      "issue": "Angular: Cache-Key Ambiguity in HttpTransferCache Leading to Cross-Request Response Reuse and State Poisoning"
+    },
+    "@angular/common GHSA-p3vc-36g9-x9gr": {
+      "severity": "high",
+      "issue": "@angular/common: Denial of Service (DoS) via OOM in Number Formatting (digitsInfo)"
+    },
+    "@angular/common GHSA-q6f4-qqrg-jv6x": {
+      "severity": "high",
+      "issue": "@angular/common: Information Leak via Default Caching of Credentialed Requests in HttpTransferCache"
+    },
+    "@angular/compiler GHSA-jj27-h5hq-8x99": {
+      "severity": "high",
+      "issue": "Angular i18n: Cross-Site Scripting (XSS) via event-handler attributes"
+    },
+    "@angular/core GHSA-jj27-h5hq-8x99": {
+      "severity": "high",
+      "issue": "Angular i18n: Cross-Site Scripting (XSS) via event-handler attributes"
+    },
+    "@angular/core GHSA-rgjc-h3x7-9mwg": {
+      "severity": "high",
+      "issue": "Angular Client Hydration DOM Clobbering & Response-Cache Poisoning"
+    },
+    "@angular/platform-server GHSA-f67j-2jqw-jpq7": {
+      "severity": "high",
+      "issue": "Angular SSR: Denial of Service (DoS) via Infinite Loop on Malformed DOCTYPE"
+    },
+    "@angular/platform-server GHSA-f6mr-pjwc-34m4": {
+      "severity": "high",
+      "issue": "Angular: SSRF and Cross-Origin Credential Disclosure via URL Resolution Discrepancy in SSR"
+    },
+    "@angular/platform-server GHSA-gxx4-3xcv-f8qx": {
+      "severity": "high",
+      "issue": "@angular/platform-server: Missing `<noscript>` Raw-Text Serialization Escaping leads to Cross-Site Scripting (XSS) in Angular SSR"
+    },
+    "@angular/platform-server GHSA-hqr9-c56f-3x7f": {
+      "severity": "high",
+      "issue": "@angular/platform-server: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+    },
+    "@angular/platform-server GHSA-j3r3-mxqp-r2p4": {
+      "severity": "high",
+      "issue": "Angular SSR: XSS via Unescaped Processing Instruction (<?...?>) Nodes in Fallback Raw-Content Elements"
+    },
+    "@angular/platform-server GHSA-rfh7-fxqc-q52v": {
+      "severity": "high",
+      "issue": "@angular/platform-server: SSRF via Hostname Hijacking"
+    },
+    "@angular/platform-server GHSA-v3p8-whq6-r5jg": {
+      "severity": "high",
+      "issue": "Angular: SSR XSS via Unescaped <template> Content Across DocumentFragment Boundaries in Fallback Raw-Content Elements"
+    },
+    "@angular/platform-server GHSA-vpx6-8pjr-4g3v": {
+      "severity": "high",
+      "issue": "Angular SSR: Missing Fallback Raw-Content Serialization Escaping leads to Cross-Site Scripting (XSS)"
+    },
+    "@angular/platform-server GHSA-xrxm-cp7j-8xf6": {
+      "severity": "high",
+      "issue": "@angular/platform-server: URL Parser Differential leading to SSRF Allowlist Bypass"
+    },
+    "@angular/router GHSA-57xq-rjx2-v5xh": {
+      "severity": "high",
+      "issue": "@angular/router: Denial of Service via RouterLink Query Parameter Retention in Server-Side Rendering (SSR)"
+    },
+    "@angular/router GHSA-62vg-58rm-qff7": {
+      "severity": "high",
+      "issue": "@angular/router: Denial of Service via Unmatched Empty-Path Outlet Route Matching in Server-Side Rendering (SSR)"
+    },
+    "@angular/router GHSA-ff3f-86qr-9cv3": {
+      "severity": "high",
+      "issue": "Angular Server-Side Rendering (SSR): Denial of Service via Numeric URL Matrix Parameters"
+    },
+    "@angular/service-worker GHSA-qxh6-94w6-9r5p": {
+      "severity": "high",
+      "issue": "@angular/service-worker: Sensitive Header Leakage on Cross-Origin Redirects in Angular Service Worker"
+    },
+    "@babel/plugin-transform-modules-systemjs GHSA-fv7c-fp4j-7gwp": {
+      "severity": "high",
+      "issue": "@babel/plugin-transform-modules-systemjs generates arbitrary code when compiling malicious input"
+    },
+    "@fastify/busboy GHSA-x8mw-p69m-v3mx": {
+      "severity": "high",
+      "issue": "@fastify/busboy vulnerable to Denial of Service via prototype-named multipart part header"
+    },
+    "@fastify/busboy GHSA-xjh9-v7x6-24jw": {
+      "severity": "high",
+      "issue": "@fastify/busboy vulnerable to Denial of Service via oversized multipart boundary"
+    },
+    "@graphql-tools/executor-legacy-ws GHSA-434m-5hcj-pxf3": {
+      "severity": "high",
+      "issue": "GraphQL Tools: Per-request connection parameters persist into later users' WebSocket authentications"
+    },
+    "@graphql-tools/executor-legacy-ws GHSA-6fw5-9hq8-w87g": {
+      "severity": "high",
+      "issue": "GraphQL Tools: TLS Certificate Validation Disabled in Legacy GraphQL WebSocket Executor"
+    },
+    "@graphql-tools/utils GHSA-7mx3-vvmw-hjmv": {
+      "severity": "high",
+      "issue": "GraphQL Tools has prototype pollution in well-established utility function `mergeDeep`"
+    },
+    "@graphql-tools/utils GHSA-c4qx-w738-7hr3": {
+      "severity": "high",
+      "issue": "GraphQL Tools: Prototype pollution in mergeIncrementalResult via non-primitive path segments"
+    },
+    "@grpc/grpc-js GHSA-5375-pq7m-f5r2": {
+      "severity": "high",
+      "issue": "@grpc/grpc-js: A malformed request can cause a server crash"
+    },
+    "@grpc/grpc-js GHSA-99f4-grh7-6pcq": {
+      "severity": "high",
+      "issue": "@grpc/grpc-js: An incoming malformed compressed message can cause a client or server crash"
+    },
+    "@grpc/grpc-js GHSA-m9gg-hp2v-232j": {
+      "severity": "high",
+      "issue": "@grpc/grpc-js: In certain configurations, getAuthContext can return unauthorized certificates as though they were authorized"
+    },
+    "@modelcontextprotocol/sdk GHSA-22jm-h49p-29qw": {
+      "severity": "high",
+      "issue": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them"
+    },
+    "@modelcontextprotocol/sdk GHSA-46jr-4wx8-v453": {
+      "severity": "high",
+      "issue": "MCP TypeScript SDK: One HTTP request within the default size limit could exhaust server memory during validation"
+    },
+    "@modelcontextprotocol/sdk GHSA-6qxp-vccf-f47h": {
+      "severity": "high",
+      "issue": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server"
+    },
+    "@modelcontextprotocol/sdk GHSA-f897-62hf-6gxq": {
+      "severity": "high",
+      "issue": "MCP TypeScript SDK: HTTP server transports and handlers did not limit request body size or JSON-RPC batch length"
+    },
+    "basic-ftp GHSA-c475-qrg2-pj4r": {
+      "severity": "high",
+      "issue": "basic-ftp: Quadratic-time CPU denial of service in Client.list() Unix directory-listing parser (RE_LINE backtracking)"
+    },
+    "basic-ftp GHSA-rpmf-866q-6p89": {
+      "severity": "high",
+      "issue": "basic-ftp allows a malicious FTP server to cause client-side denial of service via unbounded multiline control response buffering"
+    },
+    "body-parser GHSA-27r3-jxmh-p828": {
+      "severity": "high",
+      "issue": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body"
+    },
+    "brace-expansion GHSA-3jxr-9vmj-r5cp": {
+      "severity": "high",
+      "issue": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups"
+    },
+    "brace-expansion GHSA-6j4f-fj2g-mc7p": {
+      "severity": "high",
+      "issue": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion"
+    },
+    "brace-expansion GHSA-mh99-v99m-4gvg": {
+      "severity": "high",
+      "issue": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash"
+    },
+    "brace-expansion GHSA-qhr7-859c-m2p7": {
+      "severity": "high",
+      "issue": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion"
+    },
+    "brace-expansion GHSA-rgw5-rvv9-x895": {
+      "severity": "high",
+      "issue": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation"
+    },
+    "braces GHSA-grv7-fg5c-xmjg": {
+      "severity": "high",
+      "issue": "Uncontrolled resource consumption in braces"
+    },
+    "browserslist GHSA-73wf-gq98-2v4g": {
+      "severity": "high",
+      "issue": "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)"
+    },
+    "browserslist GHSA-c83g-rgw3-j3cx": {
+      "severity": "high",
+      "issue": "Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM"
+    },
+    "compression GHSA-vc2v-76pw-4v95": {
+      "severity": "high",
+      "issue": "compression vulnerable to Denial of Service via memory leak on premature response close"
+    },
+    "cross-spawn GHSA-ghv9-86vm-4v8m": {
+      "severity": "critical",
+      "issue": "cross-spawn: Command injection on Windows when spawning batch files"
+    },
+    "cross-spawn GHSA-m6qr-m48x-3xhh": {
+      "severity": "high",
+      "issue": "cross-spawn: Argument injection on Windows via backslashes before a double quote"
+    },
+    "cross-spawn GHSA-w3gc-668g-rf8f": {
+      "severity": "high",
+      "issue": "cross-spawn: Command injection on Windows when the command is not a plain program name or path"
+    },
+    "decode-uri-component GHSA-qr28-fpjm-wq7f": {
+      "severity": "high",
+      "issue": "decode-uri-component vulnerable to denial of service via quadratic replacement of percent-encoded runs"
+    },
+    "extract-zip GHSA-7pqw-9j4j-h8q3": {
+      "severity": "high",
+      "issue": "extract-zip allows arbitrary file writes through symlink archive entries"
+    },
+    "extract-zip GHSA-jmr9-qjv8-65gv": {
+      "severity": "high",
+      "issue": "extract-zip unvalidated symlink path traversal"
+    },
+    "fast-uri GHSA-4c8g-83qw-93j6": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to host confusion via failed IDN canonicalization"
+    },
+    "fast-uri GHSA-7p8r-x3mc-p8w7": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to host confusion via backslash authority introducer"
+    },
+    "fast-uri GHSA-f65p-4m7j-42xc": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to server-side request forgery via malformed IPv6 normalization"
+    },
+    "fast-uri GHSA-jqff-g426-hqxp": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to host confusion via percent-encoded scheme normalization"
+    },
+    "fast-uri GHSA-q3j6-qgpj-74h6": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to path traversal via percent-encoded dot segments"
+    },
+    "fast-uri GHSA-qw65-cvwx-89v3": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to authority injection via an unvalidated port in serialize"
+    },
+    "fast-uri GHSA-v2hh-gcrm-f6hx": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to host confusion via literal backslash authority delimiter"
+    },
+    "fast-uri GHSA-v39h-62p7-jpjc": {
+      "severity": "high",
+      "issue": "fast-uri vulnerable to host confusion via percent-encoded authority delimiters"
+    },
+    "fast-xml-builder GHSA-5wm8-gmm8-39j9": {
+      "severity": "high",
+      "issue": "fast-xml-builder allows attribute values with unwanted quotes to bypass malicious or unwanted attributes"
+    },
+    "follow-redirects GHSA-8r9p-f939-6h3c": {
+      "severity": "high",
+      "issue": "follow-redirects sensitiveHeaders regex escaping can expose credential headers"
+    },
+    "follow-redirects GHSA-mrwp-f3q8-3g9p": {
+      "severity": "high",
+      "issue": "follow-redirects: Cross-realm sensitiveHeaders arrays are discarded and custom credentials can follow redirects"
+    },
+    "follow-redirects GHSA-q3jh-wrc6-jgq8": {
+      "severity": "high",
+      "issue": "follow-redirects array-form headers bypass cross-origin credential stripping"
+    },
+    "form-data GHSA-hmw2-7cc7-3qxx": {
+      "severity": "high",
+      "issue": "form-data: CRLF injection in form-data via unescaped multipart field names and filenames"
+    },
+    "hono GHSA-88fw-hqm2-52qc": {
+      "severity": "high",
+      "issue": "hono: CORS Middleware reflects any Origin with credentials when `origin` defaults to the wildcard"
+    },
+    "http-proxy-middleware GHSA-gcq2-9pq2-cxqm": {
+      "severity": "high",
+      "issue": "http-proxy-middleware: multipart/form-data field injection via unescaped CRLF in `fixRequestBody`"
+    },
+    "http-proxy-middleware GHSA-hvp5-3mrg-q5hg": {
+      "severity": "high",
+      "issue": "http-proxy-middleware: Unauthenticated remote gateway crash via an `Upgrade` request to a path outside `pathFilter` followed by a TCP RST (ws: true)"
+    },
+    "immutable GHSA-v56q-mh7h-f735": {
+      "severity": "high",
+      "issue": "Immutable.js `List` 32-bit trie overflow → unrecoverable DoS"
+    },
+    "immutable GHSA-wf6x-7x77-mvgw": {
+      "severity": "high",
+      "issue": "Immutable is vulnerable to Prototype Pollution"
+    },
+    "immutable GHSA-xvcm-6775-5m9r": {
+      "severity": "high",
+      "issue": "Immutable: Hash-collision algorithmic complexity denial of service in Immutable.Map/Set"
+    },
+    "install-artifact-from-github GHSA-88q3-gch3-5396": {
+      "severity": "high",
+      "issue": "install-artifact-from-github loads downloaded native artifacts without integrity verification"
+    },
+    "ip-address GHSA-mwp4-54f8-5fhr": {
+      "severity": "high",
+      "issue": "ip-address: Address4 decodes leading-zero octets as decimal while resolvers decode them as octal, allowing SSRF and trust-boundary bypass"
+    },
+    "js-yaml GHSA-2883-xcg3-v3hh": {
+      "severity": "high",
+      "issue": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources"
+    },
+    "js-yaml GHSA-52cp-r559-cp3m": {
+      "severity": "high",
+      "issue": "js-yaml: YAML merge-key chains can force quadratic CPU consumption"
+    },
+    "js-yaml GHSA-5p4m-2wfm-xmqj": {
+      "severity": "high",
+      "issue": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported"
+    },
+    "launch-editor GHSA-587h-7wmj-h5pm": {
+      "severity": "high",
+      "issue": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
+    },
+    "linkify-it GHSA-22p9-wv53-3rq4": {
+      "severity": "high",
+      "issue": "LinkifyIt#match scan loop has quadratic algorithmic complexity"
+    },
+    "linkify-it GHSA-v245-v573-v5vm": {
+      "severity": "high",
+      "issue": "linkify-it: Quadratic-complexity DoS via the `mailto:` validator scan-loop on attacker text"
+    },
+    "lodash GHSA-r5fr-rjxr-66jc": {
+      "severity": "high",
+      "issue": "lodash vulnerable to Code Injection via `_.template` imports key names"
+    },
+    "markdown-it GHSA-gfr2-rv44-r23c": {
+      "severity": "high",
+      "issue": "markdown-it: Quadratic-time rendering of a single multi-line link reference definition with default options (regression since 14.0)"
+    },
+    "markdown-it GHSA-r7fv-28h4-cvq7": {
+      "severity": "high",
+      "issue": "markdown-it: Quadratic complexity in smartquotes with unmatched closing quotes"
+    },
+    "nanoid GHSA-28wg-ghj8-5hjv": {
+      "severity": "high",
+      "issue": "nanoid: non-secure generators can loop indefinitely with negative size"
+    },
+    "nanoid GHSA-2v37-7h3g-55p8": {
+      "severity": "high",
+      "issue": "nanoid: custom generators can loop indefinitely when size is zero"
+    },
+    "nanoid GHSA-xwg4-73v4-xw9w": {
+      "severity": "high",
+      "issue": "nanoid: Integer Overflow or Wraparound"
+    },
+    "node-forge GHSA-2g46-22mc-6gwp": {
+      "severity": "high",
+      "issue": "node-forge: RSA PKCS#1 v1.5 signature forgery via extra elements in nested DigestAlgorithm"
+    },
+    "node-forge GHSA-5x38-2vff-x55p": {
+      "severity": "high",
+      "issue": "Forge: X.509 basicConstraints bypass in verifyCertificateChain() via deprecated extension OIDs 2.5.29.10 and 2.5.29.13"
+    },
+    "node-forge GHSA-6qrw-m8cv-hcxf": {
+      "severity": "high",
+      "issue": "Forge: RSA PKCS#1 v1.5 signature forgery via non-canonical DigestInfo encoding"
+    },
+    "node-forge GHSA-7wch-p9px-956x": {
+      "severity": "high",
+      "issue": "Forge: Regular expression denial of service in PEM decoding (pem.decode)"
+    },
+    "node-forge GHSA-8hrf-8g6f-7xwp": {
+      "severity": "high",
+      "issue": "Forge: Denial of service in TLS record processing via a record interleaved with a fragmented handshake message"
+    },
+    "node-forge GHSA-hqq3-7jhf-c5jx": {
+      "severity": "high",
+      "issue": "Forge: Denial of service in TLS record processing via call stack exhaustion"
+    },
+    "node-forge GHSA-jc66-7q78-782g": {
+      "severity": "high",
+      "issue": "Forge: PKCS#12 MAC forgery and constant-key PBE via zero iteration count"
+    },
+    "node-forge GHSA-rhr8-3pm8-cq29": {
+      "severity": "high",
+      "issue": "Forge: ASN.1 resource exhaustion via BIT STRING decoding in asn1.fromDer"
+    },
+    "pacote GHSA-w4pp-8pjf-rmxw": {
+      "severity": "high",
+      "issue": "pacote is vulnerable to Denial of Service (DoS) via the addGitSha function"
+    },
+    "piscina GHSA-67c8-pqhq-4rmx": {
+      "severity": "critical",
+      "issue": "piscina: Prototype-pollution gadget in ThreadPool.options allows RCE via execArgv / loadBalancer / env"
+    },
+    "piscina GHSA-x9g3-xrwr-cwfg": {
+      "severity": "high",
+      "issue": "piscina: Prototype Pollution Gadget → RCE via inherited options.filename"
+    },
+    "postcss GHSA-6g55-p6wh-862q": {
+      "severity": "high",
+      "issue": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments"
+    },
+    "postcss GHSA-r28c-9q8g-f849": {
+      "severity": "high",
+      "issue": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure"
+    },
+    "protobufjs GHSA-66ff-xgx4-vchm": {
+      "severity": "high",
+      "issue": "protobuf.js: Code injection through bytes field defaults in generated toObject code"
+    },
+    "protobufjs GHSA-685m-2w69-288q": {
+      "severity": "high",
+      "issue": "protobuf.js: Denial of service through unbounded protobuf recursion"
+    },
+    "protobufjs GHSA-75px-5xx7-5xc7": {
+      "severity": "high",
+      "issue": "protobuf.js: Code generation gadget after prototype pollution"
+    },
+    "protobufjs GHSA-jvwf-75h9-cwgg": {
+      "severity": "high",
+      "issue": "protobuf.js: Process-wide denial of service through unsafe option paths"
+    },
+    "protobufjs GHSA-wcpc-wj8m-hjx6": {
+      "severity": "high",
+      "issue": "protobufjs: Denial of service through unbounded Any expansion during JSON conversion"
+    },
+    "proxy-addr GHSA-jqcg-44mw-7w3h": {
+      "severity": "critical",
+      "issue": "proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet"
+    },
+    "serialize-javascript GHSA-5c6j-r48x-rmvq": {
+      "severity": "high",
+      "issue": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()"
+    },
+    "sharp GHSA-f88m-g3jw-g9cj": {
+      "severity": "high",
+      "issue": "sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591"
+    },
+    "sharp GHSA-rgj7-g3m4-5g8c": {
+      "severity": "high",
+      "issue": "sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545"
+    },
+    "sharp GHSA-wq5f-xc86-pv6w": {
+      "severity": "high",
+      "issue": "sharp : Vulnerability in librsvg dependency CVE-2026-96889"
+    },
+    "shell-quote GHSA-395f-4hp3-45gv": {
+      "severity": "high",
+      "issue": "shell-quote: Quadratic-complexity Denial of Service in `parse()` (CWE-407)"
+    },
+    "shell-quote GHSA-w7jw-789q-3m8p": {
+      "severity": "critical",
+      "issue": "shell-quote quote() does not escape newlines in object .op values"
+    },
+    "sigstore GHSA-52v5-jr5w-gjxr": {
+      "severity": "high",
+      "issue": "sigstore's `certificateOIDs` verification constraints are silently dropped and never enforced"
+    },
+    "smol-toml GHSA-7w5x-hrqm-74c2": {
+      "severity": "high",
+      "issue": "smol-toml: Denial of Service via malformed TOML documents"
+    },
+    "source-map-js GHSA-68fv-2mgg-jv7q": {
+      "severity": "high",
+      "issue": "source-map-js allows event-loop denial of service through indexed source-map section offsets"
+    },
+    "systeminformation GHSA-3f7j-7jwc-fxfj": {
+      "severity": "high",
+      "issue": "systeminformation vulnerable to Windows command injection in services() through Unicode quotation marks"
+    },
+    "systeminformation GHSA-5xpp-75jx-m839": {
+      "severity": "high",
+      "issue": "systeminformation: OS command injection in networkInterfaces() via interfaces(5) source-directive path on Linux"
+    },
+    "systeminformation GHSA-hvx9-hwr7-wjj9": {
+      "severity": "high",
+      "issue": "Systeminformation vulnerable to Linux command injection in networkInterfaces() via unsanitized NetworkManager connection profile name"
+    },
+    "tar GHSA-23hp-3jrh-7fpw": {
+      "severity": "critical",
+      "issue": "node-tar: Decompression/parse DoS via unlimited input"
+    },
+    "tar GHSA-343g-5v7x-x325": {
+      "severity": "high",
+      "issue": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS"
+    },
+    "tar GHSA-34x7-hfp2-rc4v": {
+      "severity": "high",
+      "issue": "node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal"
+    },
+    "tar GHSA-3wwj-8j6r-q339": {
+      "severity": "high",
+      "issue": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)"
+    },
+    "tar GHSA-4pf9-5fpx-xmr6": {
+      "severity": "high",
+      "issue": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain"
+    },
+    "tar GHSA-5qxq-cgm8-6j7r": {
+      "severity": "high",
+      "issue": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS"
+    },
+    "tar GHSA-7c32-79xj-j3jp": {
+      "severity": "high",
+      "issue": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping"
+    },
+    "tar GHSA-83g3-92jg-28cx": {
+      "severity": "high",
+      "issue": "Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction"
+    },
+    "tar GHSA-8qq5-rm4j-mr97": {
+      "severity": "high",
+      "issue": "node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization"
+    },
+    "tar GHSA-8x88-c5mf-7j5w": {
+      "severity": "high",
+      "issue": "node-tar: Negative tar entry size causes infinite loop in archive replace"
+    },
+    "tar GHSA-9239-v992-p74f": {
+      "severity": "high",
+      "issue": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio"
+    },
+    "tar GHSA-9hmx-4f52-v64x": {
+      "severity": "high",
+      "issue": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound"
+    },
+    "tar GHSA-9ppj-qmqm-q256": {
+      "severity": "high",
+      "issue": "node-tar Symlink Path Traversal via Drive-Relative Linkpath"
+    },
+    "tar GHSA-ffhw-4r4q-5cwv": {
+      "severity": "high",
+      "issue": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation"
+    },
+    "tar GHSA-gvrf-jx37-rjv5": {
+      "severity": "high",
+      "issue": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory"
+    },
+    "tar GHSA-hqgx-p3r3-2cfg": {
+      "severity": "high",
+      "issue": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential"
+    },
+    "tar GHSA-jmj2-9c5q-vw73": {
+      "severity": "high",
+      "issue": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'"
+    },
+    "tar GHSA-mhqm-9wj8-w7r4": {
+      "severity": "high",
+      "issue": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)"
+    },
+    "tar GHSA-mpg7-vg3p-wc3m": {
+      "severity": "high",
+      "issue": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite → npm postinstall RCE on Windows)"
+    },
+    "tar GHSA-ph3c-p786-j4rp": {
+      "severity": "high",
+      "issue": "node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry loss and an uncaught exception when re-packing"
+    },
+    "tar GHSA-qffp-2rhf-9h96": {
+      "severity": "high",
+      "issue": "tar has Hardlink Path Traversal via Drive-Relative Linkpath"
+    },
+    "tar GHSA-qv2w-fc3h-pm27": {
+      "severity": "high",
+      "issue": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies"
+    },
+    "tar GHSA-r292-9mhp-454m": {
+      "severity": "high",
+      "issue": "node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection"
+    },
+    "tar GHSA-r6q2-hw4h-h46w": {
+      "severity": "high",
+      "issue": "Race Condition in node-tar Path Reservations via Unicode Ligature Collisions on macOS APFS"
+    },
+    "tar GHSA-rgjp-p5j7-w36x": {
+      "severity": "high",
+      "issue": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection"
+    },
+    "tar GHSA-wpwg-r92p-fjjh": {
+      "severity": "high",
+      "issue": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes"
+    },
+    "tar GHSA-xm6h-2993-3ch9": {
+      "severity": "high",
+      "issue": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth — uncatchable OOM process kill"
+    },
+    "tmp GHSA-ph9p-34f9-6g65": {
+      "severity": "high",
+      "issue": "tmp has Path Traversal via unsanitized prefix/postfix that enables directory escape"
+    },
+    "undici GHSA-2m5v-pch6-74hx": {
+      "severity": "high",
+      "issue": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent"
+    },
+    "undici GHSA-4cwx-7wf7-3272": {
+      "severity": "high",
+      "issue": "undici vulnerable to cross-user information disclosure and parse-time crash via degenerate private cache directives"
+    },
+    "undici GHSA-4w7w-5xrc-9h26": {
+      "severity": "high",
+      "issue": "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects"
+    },
+    "undici GHSA-hm92-r4w5-c3mj": {
+      "severity": "high",
+      "issue": "undici vulnerable to cross-origin request routing via SOCKS5 proxy pool reuse"
+    },
+    "undici GHSA-qrxm-fqhp-jwvm": {
+      "severity": "high",
+      "issue": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation"
+    },
+    "undici GHSA-rfgv-xxqx-mfg5": {
+      "severity": "high",
+      "issue": "undici vulnerable to Denial of Service via unrequested WebSocket subprotocol"
+    },
+    "undici GHSA-vmh5-mc38-953g": {
+      "severity": "high",
+      "issue": "undici vulnerable to TLS certificate validation bypass via dropped requestTls in SOCKS5 ProxyAgent"
+    },
+    "undici GHSA-vxpw-j846-p89q": {
+      "severity": "high",
+      "issue": "undici WebSocket client vulnerable to denial of service via fragment count bypass"
+    },
+    "undici GHSA-w293-vg96-wgc3": {
+      "severity": "high",
+      "issue": "undici vulnerable to TLS certificate validation bypass via dropped connect options in BalancedPool"
+    },
+    "undici GHSA-xjj6-f33q-929c": {
+      "severity": "high",
+      "issue": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings"
+    },
+    "vite GHSA-587h-7wmj-h5pm": {
+      "severity": "high",
+      "issue": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
+    },
+    "webpack-dev-middleware GHSA-g84c-rxfj-3j2c": {
+      "severity": "high",
+      "issue": "webpack-dev-middleware vulnerable to Path Traversal via non-slash-terminated publicPath"
+    },
+    "websocket-driver GHSA-7487-9gcw-9w8w": {
+      "severity": "high",
+      "issue": "websocket-driver: Memory exhaustion triggered by buffering of zero-length fragmented frames"
+    },
+    "websocket-driver GHSA-9g4r-f5gq-qjrr": {
+      "severity": "high",
+      "issue": "websocket-driver: Denial of service triggered by client sending a single pong frame"
+    },
+    "websocket-driver GHSA-c4gv-fww2-jp3r": {
+      "severity": "high",
+      "issue": "websocket-driver: Denial of service triggered by malformed Sec-WebSocket-Key1 header"
+    },
+    "websocket-driver GHSA-j7r2-xppq-m353": {
+      "severity": "high",
+      "issue": "websocket-driver: Memory exhaustion triggered by small fragment frames holding long-lived references to TCP reads"
+    },
+    "websocket-driver GHSA-mxfr-rg9v-vp3c": {
+      "severity": "high",
+      "issue": "websocket-driver: Server crash triggered by client sending message data in the same TCP chunk as request headers"
+    },
+    "websocket-driver GHSA-pgmr-8h6h-x8vv": {
+      "severity": "high",
+      "issue": "websocket-driver: Memory exhaustion triggered by client continuing to send message data after the server sent a Close frame"
+    },
+    "websocket-driver GHSA-v36f-rjg3-3v46": {
+      "severity": "critical",
+      "issue": "websocket-driver: Message corruption and denial of service triggered by crafted client message"
+    },
+    "websocket-driver GHSA-v674-7268-hvqh": {
+      "severity": "high",
+      "issue": "websocket-driver: Memory exhaustion triggered by buffering of data received after socket is closed"
+    },
+    "websocket-driver GHSA-xv26-6w52-cph6": {
+      "severity": "critical",
+      "issue": "websocket-driver: Message corruption via abuse of protocol length headers"
+    },
+    "ws GHSA-37g9-w4hg-h9qr": {
+      "severity": "high",
+      "issue": "ws: Memory exhaustion DoS via unbounded automatic pong responses"
+    },
+    "ws GHSA-96hv-2xvq-fx4p": {
+      "severity": "high",
+      "issue": "ws: Memory exhaustion DoS from tiny fragments and data chunks"
+    },
+    "zod GHSA-mrhx-c7xc-m3w5": {
+      "severity": "high",
+      "issue": "Zod can exhaust memory while validating oversized constrained collections"
+    }
+  }
+}

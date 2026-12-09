@@ -187,6 +187,9 @@ yarn i18n:validate
 
 For more details, see [i18n documentation](./i18n.md).
 
+The hook also scans the staged changes for secrets with gitleaks (META-45) and stops without it: install it once with
+`brew install gitleaks`. The full list of its steps is in the Pre-commit Hook section of `AGENTS.md`.
+
 ### Pre-push Hook
 
 `.husky/pre-push` is the gate that runs on **every** push, regardless of how a commit
