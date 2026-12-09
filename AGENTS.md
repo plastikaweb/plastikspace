@@ -138,14 +138,16 @@ A re-run of an older run stops once the pull request's head has moved on (push, 
 Checks the **staged** content only; nothing unstaged enters the commit. Runs in order:
 
 1. Task-docs guard, then `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task).
-2. PocketBase schema export (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
-3. branch-lint and i18n:validate.
-4. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
+2. Secret scan (META-45): `gitleaks git --pre-commit --staged` stops a commit that adds a secret, Markdown included, and prints the finding redacted.
+   A false positive takes a `gitleaks:allow` comment on its line. Without gitleaks the hook stops: `brew install gitleaks` once per machine.
+3. PocketBase schema export (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
+4. branch-lint and i18n:validate.
+5. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
    may write (`status-token`; «Styling» in the root `CLAUDE.md`).
-5. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.
-6. `lint-staged` (`lint-staged.config.mjs`): ESLint `--fix` (problem and layout fixes only), markdownlint and Prettier on the staged files.
-7. Stages the exported `pb_schema.json` when step 2 decided to.
+6. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.
+7. `lint-staged` (`lint-staged.config.mjs`): ESLint `--fix` (problem and layout fixes only), markdownlint and Prettier on the staged files.
+8. Stages the exported `pb_schema.json` when step 3 decided to.
 
 `.husky/post-commit` only deletes the pre-commit's record of that export once the commit lands.
 `tasks:check`, i18n:validate and `check-eco-conventions` run on a copy of the index, so they read the content being committed.
@@ -203,6 +205,10 @@ It runs `yarn install --immutable` when `node_modules` is missing (`--no-install
 - **Format check** runs first, then lint → test → build (in that order)
 - **Lint** runs with `ESLINT_TYPED=1`, the profile with the rules that need type information (META-13)
 - Before it, `yarn lint:profiles` lints a fixture with both ESLint profiles and checks every ESLint config in the fast one
+- **Dependency audit** (`yarn audit:delta`, META-45): high and critical advisories may not grow past `tools/audit-baseline.json`
+- A new one is fixed, or added with `yarn audit:delta --update` and a reason in the PR
+- **Actions** are pinned by commit SHA with the version in a comment
+- **Dependabot** (`.github/dependabot.yml`) bumps the actions and the npm packages monthly, grouped; Angular, Nx and NgRx majors go through `nx migrate`
 - **llecoop-firebase** excluded from lint/test/build (handled separately)
 - Nx Cloud for caching; CI falls back to local cache if unavailable
 - Coverage badge updates from `coverage/**/coverage-summary.json` on push to develop

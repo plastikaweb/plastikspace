@@ -82,6 +82,7 @@ For more details, see the [🏛️ NX Architecture Guide](documentation/nx-archi
 - **Node.js**: v22 (see `.nvmrc`)
 - **Yarn**: v4+
 - **rimraf**: `npm install -g rimraf` (required for clean scripts)
+- **gitleaks**: `brew install gitleaks` (the pre-commit scans every commit for secrets and stops without it)
 
 ### Installation
 

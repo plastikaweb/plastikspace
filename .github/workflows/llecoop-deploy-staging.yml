@@ -20,7 +20,7 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
           ref: ${{ github.event.workflow_run.head_sha }}
@@ -59,7 +59,7 @@ jobs:
 
       - name: Set up Node.js
         if: steps.changes.outputs.has_changes == 'true'
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
           cache: 'yarn'
@@ -72,7 +72,7 @@ jobs:
 
       - name: Set up FTP
         if: steps.changes.outputs.has_changes == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
         with:
           server: ${{ secrets.LLECOOP_FTP_SERVER }}
           username: ${{ secrets.LLECOOP_STAGING_FTP_USERNAME }}
