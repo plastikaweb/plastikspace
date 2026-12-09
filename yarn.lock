@@ -446,6 +446,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@angular-devkit/core@npm:21.2.32":
+  version: 21.2.32
+  resolution: "@angular-devkit/core@npm:21.2.32"
+  dependencies:
+    ajv: "npm:8.18.0"
+    ajv-formats: "npm:3.0.1"
+    jsonc-parser: "npm:3.3.1"
+    picomatch: "npm:4.0.4"
+    rxjs: "npm:7.8.2"
+    source-map: "npm:0.7.6"
+  peerDependencies:
+    chokidar: ^5.0.0
+  peerDependenciesMeta:
+    chokidar:
+      optional: true
+  checksum: 10c0/f4d54531f62e915335209359547b2b09c54f38a51d4c7c5c959228476a3eb82c57a9fba262137e186e218aad7a5fcf4ded5a61effa66a7d6e74e0bfd225a4334
+  languageName: node
+  linkType: hard
+
 "@angular-devkit/core@npm:21.2.9":
   version: 21.2.9
   resolution: "@angular-devkit/core@npm:21.2.9"
@@ -488,6 +507,19 @@ __metadata:
     ora: "npm:8.2.0"
     rxjs: "npm:7.8.2"
   checksum: 10c0/964de198dcbfe9b145b837a8496d247415aab41ffbbda9675ceaaeb629ed31b13d489c4085c9a006b10bbbb019c32c9fab2ca9be8f7a8c57771e62fe10862086
+  languageName: node
+  linkType: hard
+
+"@angular-devkit/schematics@npm:21.2.32":
+  version: 21.2.32
+  resolution: "@angular-devkit/schematics@npm:21.2.32"
+  dependencies:
+    "@angular-devkit/core": "npm:21.2.32"
+    jsonc-parser: "npm:3.3.1"
+    magic-string: "npm:0.30.21"
+    ora: "npm:9.3.0"
+    rxjs: "npm:7.8.2"
+  checksum: 10c0/306044a818f100f8fcf8e7f5a69a7f697c656ac794cf75c47dd385b914539dbe69242ab892d356e8fb564356ec2e879dc12d869e87cdeb408b2c98341b9482bc
   languageName: node
   linkType: hard
 
@@ -10786,6 +10818,17 @@ __metadata:
   bin:
     rollup: dist/bin/rollup
   checksum: 10c0/fcc7d1aff2d86c7c4457fa8d9e2c1515b367d2962d0b08b6a1bc279f1e2b373453313c71989a5b25395f8ea0749001d72cb0b4c7d54c9e6028ba20b69d722a45
+  languageName: node
+  linkType: hard
+
+"@schematics/angular@npm:21.2.32":
+  version: 21.2.32
+  resolution: "@schematics/angular@npm:21.2.32"
+  dependencies:
+    "@angular-devkit/core": "npm:21.2.32"
+    "@angular-devkit/schematics": "npm:21.2.32"
+    jsonc-parser: "npm:3.3.1"
+  checksum: 10c0/e0fa7ec962074f5b0f0856b458f86e23d08a8c539b2290c549338b9c968c8a148bc39a49038eb29d8549d168fbc16df36f7517bbda22b73fcf32cadc981338c2
   languageName: node
   linkType: hard
 
@@ -27540,7 +27583,7 @@ __metadata:
     "@nx/workspace": "npm:24.0.6"
     "@oxc-project/runtime": "npm:^0.115.0"
     "@playwright/test": "npm:1.65.0"
-    "@schematics/angular": "npm:21.2.9"
+    "@schematics/angular": "npm:21.2.32"
     "@simondotm/nx-firebase": "npm:^22.3.3"
     "@swc-node/register": "npm:1.11.1"
     "@swc/core": "npm:1.15.8"
