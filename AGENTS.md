@@ -153,7 +153,7 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 `tasks:check`, i18n:validate and `check-eco-conventions` run on a copy of the index, so they read the content being committed.
 Untracked files are never added: the hook lists them after the commit, and the pre-push warns about them.
 Markdown-only commits skip the export and i18n. The affected lint over whole projects runs in CI, not in the hooks; pre-push keeps the Nx tags check, format check,
-lint-delta (no new ESLint warnings in touched files), affected test, build and a11y.
+lint-delta (no new ESLint warnings in touched files), affected test and build (one Nx call, META-47) and a11y.
 ESLint in the hooks builds no TypeScript program, so the rules that need one (`no-deprecated`, `prefer-readonly`, the boolean `naming-convention` selector) only report in CI or with `yarn lint:ci` (META-13).
 `cypress/unsafe-to-chain-command` also flags chains that start at a helper function only there.
 Where a worktree still runs another checkout's hooks («Worktrees» below) on a branch older than META-12, which has neither lint-staged nor `lint-staged.config.mjs`, the hook uses those of the checkout it lives in.
