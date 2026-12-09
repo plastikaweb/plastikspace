@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-09] - Angular 21.2 patch (META-52)
+
+### Security
+
+- **Angular moved to the last 21.2 patch**: the framework to 21.2.27, CDK and Material to 21.2.14, the CLI, build and SSR packages to 21.2.32. It closes the 21 high advisories the audit reported on `@angular/*`, among them SSRF through the request host and XSS in server-side rendering, which eco-store does in production; four transitive advisories close with them. The audit baseline drops from 169 to 144 (META-52, [#123kjkdt7jn](https://app.clickup.com/t/123kjkdt7jn)).
+
 ## [2026-12-09] - Pre-push: test and build together (META-47)
 
 ### Changed
