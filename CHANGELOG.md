@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-09] - Pre-push: test and build together (META-47)
+
+### Changed
+
+- **The pre-push runs the affected tests and the production build in one Nx call**, so a build starts while the last tests run and Nx boots once: about 10 s less on every push, 40 s less on a cold push that builds one app (META-47, [#123kjkdrw7f](https://app.clickup.com/t/123kjkdrw7f)).
+
 ## [2026-12-08] - Supply chain (META-45)
 
 ### Added

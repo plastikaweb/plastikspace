@@ -129,22 +129,18 @@ if ! node tools/scripts/lint-delta.cjs; then
   exit 1
 fi
 
-echo "🏃 Running affected tests..."
-# No `--cache`: Nx caches `test` on its own, and the flag only reached vitest as an argument,
-# which made the pre-push's cache entries differ from those of `yarn nx test` (META-35).
-if ! yarn nx affected --target=test --base="$BASE" --head=HEAD --parallel --max-parallel=2; then
-  echo "❌ Tests failed! Push aborted."
-  exit 1
-fi
-
-echo "🏗️  Running affected build..."
-# Build the AFFECTED projects in production configuration to ensure they're valid.
-# `affected` (not `run-many`) so a small change doesn't rebuild every project. Nx caches
-# `build` automatically (cacheable target), so no `--cache` flag is needed — and the Angular
-# build executor rejects it ("'cache' is not found in schema"). Reduced parallelization
-# avoids a disk I/O bottleneck.
-if ! yarn nx affected --target=build --configuration=production --base="$BASE" --head=HEAD --parallel --max-parallel=2; then
-  echo "❌ Build failed! Push aborted."
+echo "🏃 Running affected tests and production build..."
+# One Nx call for both targets (META-47): the build reads nothing the tests write, so Nx
+# starts a build while the last tests still run instead of leaving a slot idle between
+# two calls. Same tasks as before: `--configuration=production` reaches `build` only,
+# since no `test` target has that configuration and Nx then runs its default.
+# No `--cache`: Nx caches `test` and `build` on its own; the flag only reached vitest as an
+# argument, which made the pre-push's cache entries differ from those of `yarn nx test`
+# (META-35), and the Angular build executor rejects it ("'cache' is not found in schema").
+# `affected` (not `run-many`) so a small change doesn't rebuild every project. Two at a time
+# avoids a disk I/O bottleneck. Nx names the failed tasks above this message.
+if ! yarn nx affected --target=test,build --configuration=production --base="$BASE" --head=HEAD --parallel --max-parallel=2; then
+  echo "❌ Tests or build failed (the failed tasks are listed above)! Push aborted."
   exit 1
 fi
 
