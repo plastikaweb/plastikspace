@@ -201,6 +201,7 @@ node tools/scripts/worktree-setup.cjs --branch <type>/<task-id>-<words>
 ```
 
 Besides the hooks, it links `apps/eco-store/.env` and the PocketBase binary, `pb_data` and `pb_migrations` from the main checkout when the worktree has none of its own.
+It links `.env.local`, the machine's Nx and Vitest parallelism (README "Installation"), the same way.
 It renames the branch to the `--branch` name, checked against `branchNameLint.json`; on a `worktree-*` branch (the name `EnterWorktree` gives), which the branch lint rejects, it will not finish without one.
 It runs `yarn install --immutable` when `node_modules` is missing (`--no-install` skips it). It can run again; `yarn worktree-setup:test` covers it.
 `.claude/hooks/guard.sh` still refuses any Bash command that names `core.hooksPath`: this script is the way to change it.

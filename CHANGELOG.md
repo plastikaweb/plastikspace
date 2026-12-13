@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-13] - Local parallelism on the new Mac (META-53)
+
+### Changed
+
+- **Local Nx runs follow the machine**: the `--max-parallel` pins left the local scripts and the pre-push, so `NX_PARALLEL` decides. An ignored `.env.local` sets it, with `VITEST_MAX_WORKERS`, and `worktree-setup` links it into worktrees. On 18 cores at 8 × 2, a cold pre-push over every project went from about 270 s to 140 s. CI keeps `--parallel=3` (META-53, [#123kjkdtf85](https://app.clickup.com/t/123kjkdtf85)).
+
 ## [2026-12-13] - Tenant-isolation suite (META-44)
 
 ### Added

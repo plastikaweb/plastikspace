@@ -84,6 +84,9 @@ apps/eco-store/pocketbase/*
 apps/eco-store/.env
 apps/eco-store/pocketbase_back
 
+# Local Nx and Vitest parallelism of this machine (META-53); worktree-setup links it
+.env.local
+
 # Test credentials: eco-admin e2e (signedInAs), and the Cypress file it read before META-40
 apps/eco-admin-e2e/.env
 cypress.env.json
