@@ -1,90 +1,6 @@
 {
   "note": "High and critical advisories known to the dependency audit (META-45). Written by `yarn audit:delta --update`; never by hand.",
   "advisories": {
-    "@angular/common GHSA-39pv-4j6c-2g6v": {
-      "severity": "high",
-      "issue": "@angular/common: Weak 32-Bit Cache Key Hashing in `HttpTransferCache` Leading to Cross-Request Data Leakage and State Poisoning"
-    },
-    "@angular/common GHSA-48r7-hpm6-gfxm": {
-      "severity": "high",
-      "issue": "@angular/common: Denial of Service (DoS) via OOM in Date Formatting (formatDate)"
-    },
-    "@angular/common GHSA-jhpw-976m-542j": {
-      "severity": "high",
-      "issue": "Angular: Cache-Key Ambiguity in HttpTransferCache Leading to Cross-Request Response Reuse and State Poisoning"
-    },
-    "@angular/common GHSA-p3vc-36g9-x9gr": {
-      "severity": "high",
-      "issue": "@angular/common: Denial of Service (DoS) via OOM in Number Formatting (digitsInfo)"
-    },
-    "@angular/common GHSA-q6f4-qqrg-jv6x": {
-      "severity": "high",
-      "issue": "@angular/common: Information Leak via Default Caching of Credentialed Requests in HttpTransferCache"
-    },
-    "@angular/compiler GHSA-jj27-h5hq-8x99": {
-      "severity": "high",
-      "issue": "Angular i18n: Cross-Site Scripting (XSS) via event-handler attributes"
-    },
-    "@angular/core GHSA-jj27-h5hq-8x99": {
-      "severity": "high",
-      "issue": "Angular i18n: Cross-Site Scripting (XSS) via event-handler attributes"
-    },
-    "@angular/core GHSA-rgjc-h3x7-9mwg": {
-      "severity": "high",
-      "issue": "Angular Client Hydration DOM Clobbering & Response-Cache Poisoning"
-    },
-    "@angular/platform-server GHSA-f67j-2jqw-jpq7": {
-      "severity": "high",
-      "issue": "Angular SSR: Denial of Service (DoS) via Infinite Loop on Malformed DOCTYPE"
-    },
-    "@angular/platform-server GHSA-f6mr-pjwc-34m4": {
-      "severity": "high",
-      "issue": "Angular: SSRF and Cross-Origin Credential Disclosure via URL Resolution Discrepancy in SSR"
-    },
-    "@angular/platform-server GHSA-gxx4-3xcv-f8qx": {
-      "severity": "high",
-      "issue": "@angular/platform-server: Missing `<noscript>` Raw-Text Serialization Escaping leads to Cross-Site Scripting (XSS) in Angular SSR"
-    },
-    "@angular/platform-server GHSA-hqr9-c56f-3x7f": {
-      "severity": "high",
-      "issue": "@angular/platform-server: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
-    },
-    "@angular/platform-server GHSA-j3r3-mxqp-r2p4": {
-      "severity": "high",
-      "issue": "Angular SSR: XSS via Unescaped Processing Instruction (<?...?>) Nodes in Fallback Raw-Content Elements"
-    },
-    "@angular/platform-server GHSA-rfh7-fxqc-q52v": {
-      "severity": "high",
-      "issue": "@angular/platform-server: SSRF via Hostname Hijacking"
-    },
-    "@angular/platform-server GHSA-v3p8-whq6-r5jg": {
-      "severity": "high",
-      "issue": "Angular: SSR XSS via Unescaped <template> Content Across DocumentFragment Boundaries in Fallback Raw-Content Elements"
-    },
-    "@angular/platform-server GHSA-vpx6-8pjr-4g3v": {
-      "severity": "high",
-      "issue": "Angular SSR: Missing Fallback Raw-Content Serialization Escaping leads to Cross-Site Scripting (XSS)"
-    },
-    "@angular/platform-server GHSA-xrxm-cp7j-8xf6": {
-      "severity": "high",
-      "issue": "@angular/platform-server: URL Parser Differential leading to SSRF Allowlist Bypass"
-    },
-    "@angular/router GHSA-57xq-rjx2-v5xh": {
-      "severity": "high",
-      "issue": "@angular/router: Denial of Service via RouterLink Query Parameter Retention in Server-Side Rendering (SSR)"
-    },
-    "@angular/router GHSA-62vg-58rm-qff7": {
-      "severity": "high",
-      "issue": "@angular/router: Denial of Service via Unmatched Empty-Path Outlet Route Matching in Server-Side Rendering (SSR)"
-    },
-    "@angular/router GHSA-ff3f-86qr-9cv3": {
-      "severity": "high",
-      "issue": "Angular Server-Side Rendering (SSR): Denial of Service via Numeric URL Matrix Parameters"
-    },
-    "@angular/service-worker GHSA-qxh6-94w6-9r5p": {
-      "severity": "high",
-      "issue": "@angular/service-worker: Sensitive Header Leakage on Cross-Origin Redirects in Angular Service Worker"
-    },
     "@babel/plugin-transform-modules-systemjs GHSA-fv7c-fp4j-7gwp": {
       "severity": "high",
       "issue": "@babel/plugin-transform-modules-systemjs generates arbitrary code when compiling malicious input"
@@ -269,10 +185,6 @@
       "severity": "high",
       "issue": "hono: CORS Middleware reflects any Origin with credentials when `origin` defaults to the wildcard"
     },
-    "http-proxy-middleware GHSA-gcq2-9pq2-cxqm": {
-      "severity": "high",
-      "issue": "http-proxy-middleware: multipart/form-data field injection via unescaped CRLF in `fixRequestBody`"
-    },
     "http-proxy-middleware GHSA-hvp5-3mrg-q5hg": {
       "severity": "high",
       "issue": "http-proxy-middleware: Unauthenticated remote gateway crash via an `Upgrade` request to a path outside `pathFilter` followed by a TCP RST (ws: true)"
@@ -308,10 +220,6 @@
     "js-yaml GHSA-5p4m-2wfm-xmqj": {
       "severity": "high",
       "issue": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported"
-    },
-    "launch-editor GHSA-587h-7wmj-h5pm": {
-      "severity": "high",
-      "issue": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
     },
     "linkify-it GHSA-22p9-wv53-3rq4": {
       "severity": "high",
@@ -376,10 +284,6 @@
     "node-forge GHSA-rhr8-3pm8-cq29": {
       "severity": "high",
       "issue": "Forge: ASN.1 resource exhaustion via BIT STRING decoding in asn1.fromDer"
-    },
-    "pacote GHSA-w4pp-8pjf-rmxw": {
-      "severity": "high",
-      "issue": "pacote is vulnerable to Denial of Service (DoS) via the addGitSha function"
     },
     "piscina GHSA-67c8-pqhq-4rmx": {
       "severity": "critical",
@@ -620,10 +524,6 @@
     "undici GHSA-xjj6-f33q-929c": {
       "severity": "high",
       "issue": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings"
-    },
-    "vite GHSA-587h-7wmj-h5pm": {
-      "severity": "high",
-      "issue": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
     },
     "webpack-dev-middleware GHSA-g84c-rxfj-3j2c": {
       "severity": "high",
