@@ -67,6 +67,7 @@
 | **META-51** | Learning edge: every accepted finding becomes a lasting constraint, one rules source for every agent | `123kjkdrw7k` |
 | **META-52** | Angular 21.2.9 → 21.2.27: the SSR, router and HTTP advisories | `123kjkdt7jn` |
 | **META-53** | Local setup for the Mac mini M5 Pro (48 GB): Nx parallelism, test workers, Claude Code | `123kjkdtf85` |
+| **META-54** | The eco a11y suite fails on the Mac mini: axe reads the loading overlay while it fades out | `123kjkdtfb1` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -288,3 +289,11 @@ Timed with Node 22, `NX_NO_CLOUD=true` and `--base=e2770d4f9`, which makes every
 With a warm cache `yarn affected:test` takes 1 s before and after, and the pre-push 40–42 s before and after. Every pre-push run ended with 4–6 of 87 specs of the eco a11y suite failing, before and after alike: the times hold the whole suite, but none of those pushes would have left. Sweep of `test` (Nx parallel × workers): 6×3 88 s, 8×2 76–83 s, 9×2 67 s, 12×2 72 s; `test,build` 90 s at both 8×2 and 12×2.
 
 Not this task's: that suite fails on this Mac in eco-store, mostly at 320 px, also with one Playwright worker. axe reads text at 1.01–2.65:1 while it still fades or pulses (`.text-primary-900`, the loading overlay of `app.component.html`). CI showed the same on `a0c9b1477` and passed on the commits before and after it.
+
+### META-54 — The eco a11y suite fails on the Mac mini
+
+ClickUp `123kjkdtfb1`. Found in META-53 (2026-12-13): on the Mac mini `yarn eco-a11y:e2e` failed in every run, 4 to 8 or more of its 87 tests, all in eco-store, on `color-contrast` of `.text-primary-900`, with and without the META-53 changes. Find which element axe reads and when, and fix the cause: the suite waits for the screen to be at rest, or the app changes if a user sees the low contrast too. No new known violation. The suite passes 5 runs in a row on the Mac, a real contrast failure still fails it, and CI stays green.
+
+Done 2026-12-13: the element is the text of the loading overlay (`app.component.html`). The overlay fades out for 200 ms over content that is already visible, and this machine scanned before it ended. `auditInPlace` now waits for the overlay to leave the page. A user saw low contrast too: halfway through its `animate-pulse` the text read at 3.50:1 in light and 3.82:1 in dark (1.4.3), so it no longer pulses, in the overlay or in the static loader of `index.html`. 5 runs in a row passed 87 of 87; with text and background forced to two greys the audit still fails at the three sizes.
+
+Not this task's: at 1280 px axe cannot judge text over the gradient of `body` (from `md` up) and reports it as incomplete, which the suite does not read.

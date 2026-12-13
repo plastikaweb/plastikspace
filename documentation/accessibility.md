@@ -329,8 +329,9 @@ For eco-store that is little: without products the product page never leaves its
   A new password is taken with `RESET_LINK` as the link's token and refused with any other.
   An answer a screen is there to show (a wrong code, a dead link) is logged as `refused`, apart from the 4xx of a request the records do not cover.
   No PocketBase runs, local or remote.
-- **Checks.** axe with every WCAG 2.2 AA rule (`wcag2a` to `wcag22aa`), after Material Symbols loads:
-  until then an icon is the word of its ligature, and axe reads it as the button's text.
+- **Checks.** axe with every WCAG 2.2 AA rule (`wcag2a` to `wcag22aa`), after the loading overlay of eco-store leaves the page and Material Symbols loads.
+  The overlay fades out over content that is already visible, and axe would read its text half transparent.
+  Until the font loads an icon is the word of its ligature, and axe reads it as the button's text.
   Then the icons: a font icon whose line is taller than its box fails, since `mat-icon` hides the overflow and draws it low and cut
   (an icon without the class of its font set, where `MAT_ICON_DEFAULT_OPTIONS` is not provided: 0.7d).
   Then, in the light projects, 2.4.11: 40 presses of Tab, failing when a focused element is wholly covered by fixed or sticky content it is not part of;

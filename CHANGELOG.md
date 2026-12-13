@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-13] - The eco a11y suite on a faster machine (META-54)
+
+### Fixed
+
+- **The loading text of eco-store keeps its contrast**: it no longer pulses, in the loading overlay and in the screen shown before the app starts. Halfway through each pulse it read at 3.5:1 in light and 3.8:1 in dark (1.4.3). The accessibility suite now waits for that overlay to leave before it scans; on the Mac mini it scanned while the overlay faded out and failed 8 of its 87 tests (META-54, [#123kjkdtfb1](https://app.clickup.com/t/123kjkdtfb1)).
+
 ## [2026-12-13] - Local parallelism on the new Mac (META-53)
 
 ### Changed
