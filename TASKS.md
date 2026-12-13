@@ -275,3 +275,16 @@ Done 2026-12-09: the framework to 21.2.27, CDK and Material to 21.2.14, the CLI 
 ### META-53 — Local setup for the Mac mini M5 Pro
 
 ClickUp `123kjkdtf85`. The owner moved to a Mac mini M5 Pro (18 cores, 48 GB) on 2026-12-13, but the old machine's limits are in the repo: `nx.json` sets no `parallel` (Nx default 3), `package.json` pins `--max-parallel=3` in `affected:test`, `affected:lint`, `test:all` and `lint:all`, and `.husky/pre-push` runs `test,build` with `--max-parallel=2`. CI shares those scripts on far smaller runners, so the higher numbers stay local: `NX_PARALLEL` (6–8) in the shell profile rather than in `nx.json`, the hard-coded `--max-parallel` gone from the local scripts and the pre-push, the Nx daemon left on, and more Vitest workers locally (`--maxWorkers=50%` or an env-read pool size) with Nx parallelism × workers kept under the core count. The repo stays on the main disk, at `~/Projects/plastikspace`, to make the most of the new Mac's speed (owner, 2026-12-13); it no longer lives on the `Feina` disk. The owner, by hand: add that folder in Claude > Settings > Claude Code > Remote Control, and copy `~/.claude/` (settings, skills, keybindings) after signing in to Claude Code. Claude Code keys project memory and history by folder path, so what sits under `~/.claude/projects/-Volumes-Feina-Projects-plastikspace/` moves to the folder of the new path. `time yarn affected:test` and `time git push`, cold and warm cache, before and after, go here.
+
+Done 2026-12-13: `NX_PARALLEL=8` and `VITEST_MAX_WORKERS=2` live in `.env.local` (ignored by git, loaded by Nx, linked into worktrees by `worktree-setup`), not in the shell profile (owner). The `--max-parallel` pins are gone from the four local scripts and the pre-push, which run 3 tasks at a time without the variable; CI passes `--parallel=3` and is unchanged. The test workers went the other way than written above: in run mode Vitest already starts cores − 1 workers (17) in each project, so they are capped, not raised. With 1 worker the specs fail («Cannot set base providers because it has already been called»). With 2 instead of 17, the two largest projects alone take 0.5–1.3 s more. The Nx daemon stays on.
+
+Timed with Node 22, `NX_NO_CLOUD=true` and `--base=e2770d4f9`, which makes every project affected. `git push` is the whole pre-push hook, run against a temporary upstream with nothing pushed.
+
+| Cold cache           | Before    | After     |
+| -------------------- | --------- | --------- |
+| `yarn affected:test` | 139–142 s | 86 s      |
+| Pre-push hook        | 270–276 s | 140–145 s |
+
+With a warm cache `yarn affected:test` takes 1 s before and after, and the pre-push 40–42 s before and after. Every pre-push run ended with 4–6 of 87 specs of the eco a11y suite failing, before and after alike: the times hold the whole suite, but none of those pushes would have left. Sweep of `test` (Nx parallel × workers): 6×3 88 s, 8×2 76–83 s, 9×2 67 s, 12×2 72 s; `test,build` 90 s at both 8×2 and 12×2.
+
+Not this task's: that suite fails on this Mac in eco-store, mostly at 320 px, also with one Playwright worker. axe reads text at 1.01–2.65:1 while it still fades or pulses (`.text-primary-900`, the loading overlay of `app.component.html`). CI showed the same on `a0c9b1477` and passed on the commits before and after it.
