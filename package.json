@@ -120,6 +120,8 @@
     "eco-store:pb:import": "node apps/eco-store/scripts/import-pocketbase-data.js",
     "eco-store:pb:sync": "node apps/eco-store/scripts/sync-pocketbase-schema.js",
     "eco-store:pb:diff": "git diff apps/eco-store/pocketbase/pb_schema.json",
+    "eco-store:pb:isolation": "node tools/scripts/pb-tenant-isolation.cjs",
+    "eco-store:pb:isolation:test": "node tools/scripts/test-pb-tenant-isolation.mjs",
     "eco-store:pocketbase:run": "cd apps/eco-store/pocketbase && ./pocketbase serve",
     "eco-store:pocketbase:stop": "pkill -f 'pocketbase serve' || true",
     "eco-store:watch-scss": "chokidar 'apps/eco-store/src/styles/_*.scss' -c 'touch apps/eco-store/src/styles/styles.scss'",
