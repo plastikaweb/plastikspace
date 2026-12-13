@@ -47,8 +47,19 @@ export async function auditInPlace(
   testInfo: TestInfo,
   known: KnownViolation[] = []
 ): Promise<void> {
+  await loadingOverlayGone(page);
   await expectNoAxeViolations(page, testInfo, known);
   await expectIconsDrawnWhole(page);
+}
+
+/**
+ * Waits for the loading overlay of eco-store to leave the page.
+ * It fades out for 200 ms over content that is already visible, and axe reads its text half
+ * transparent: a fast machine gets there first (META-54). eco-admin has no such overlay.
+ * @param { Page } page - The page to wait on.
+ */
+async function loadingOverlayGone(page: Page): Promise<void> {
+  await expect(page.locator('plastik-shared-activity-ui-overlay')).toHaveCount(0);
 }
 
 /**
