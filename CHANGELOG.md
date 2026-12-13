@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-13] - Tenant-isolation suite (META-44)
+
+### Added
+
+- **A script checks who can reach what in the eco PocketBase**: `yarn eco-store:pb:isolation` loads the schema and hooks into a throwaway instance and runs every actor of two cooperatives against every collection and action. The pre-push and `pb-schema-guard.yml` run it when the backend changes. Its first run lists 20 open cases, all of them SEC-09 or SEC-10, which stay open until those tasks close them (META-44, [#123kjkdrw7a](https://app.clickup.com/t/123kjkdrw7a)).
+
 ## [2026-12-09] - Angular 21.2 patch (META-52)
 
 ### Security

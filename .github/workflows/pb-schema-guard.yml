@@ -13,13 +13,20 @@ name: PocketBase schema guard
 # addition belongs to an earlier one, and does not count. A re-run replays its event as
 # it was: it stops once the pull request's head has moved on, and otherwise takes the
 # labels the pull request has now.
+#
+# The tenant-isolation job (META-44) runs the API rules and hooks case by case on a
+# throwaway PocketBase (tools/scripts/pb-tenant-isolation.cjs), and then its own test.
+# No label acknowledges a failure.
 
 on:
   pull_request:
     branches: [develop]
     types: [opened, synchronize, reopened, labeled, unlabeled]
     paths:
-      - 'apps/eco-store/pocketbase/pb_schema.json'
+      - 'apps/eco-store/pocketbase/**'
+      - 'tools/scripts/pb-tenant-isolation*.cjs'
+      - 'tools/scripts/test-pb-tenant-isolation.mjs'
+      - 'tools/scripts/eco-test-user.cjs'
       - 'tools/scripts/check-pb-schema-change.cjs'
       - 'tools/scripts/test-pb-schema-check.sh'
       - '.github/workflows/pb-schema-guard.yml'
@@ -180,3 +187,36 @@ jobs:
             fi
           fi
           exit "$RC"
+
+  tenant-isolation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the merge commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+
+      # The release zip, checked against the sum its checksums.txt publishes. A new
+      # PB_VERSION in download-pocketbase.js needs its version and sum here.
+      - name: Download PocketBase
+        env:
+          PB_VERSION: '0.36.7'
+          PB_SHA256: 0e4f28b0447a964dc25d82af28e682097a80457f7bc89a83d29e243e17898ef8
+        run: |
+          if ! grep -qF "PB_VERSION = '$PB_VERSION'" apps/eco-store/scripts/download-pocketbase.js; then
+            echo "::error::download-pocketbase.js names another PocketBase version than this job."
+            exit 1
+          fi
+          ZIP="$RUNNER_TEMP/pocketbase.zip"
+          curl -fsSL -o "$ZIP" "https://github.com/pocketbase/pocketbase/releases/download/v$PB_VERSION/pocketbase_${PB_VERSION}_linux_amd64.zip"
+          echo "$PB_SHA256  $ZIP" | sha256sum --check -
+          unzip -o "$ZIP" pocketbase -d apps/eco-store/pocketbase
+
+      - name: Check tenant isolation
+        run: node tools/scripts/pb-tenant-isolation.cjs
+
+      - name: Check that the suite can fail
+        run: node tools/scripts/test-pb-tenant-isolation.mjs

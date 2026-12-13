@@ -102,6 +102,17 @@ if [ -z "$NON_MD_CHANGED" ]; then
 fi
 # --------------------------------
 
+# --- TENANT ISOLATION (META-44) ---
+# The API rules and hooks of the eco PocketBase, run case by case on a throwaway instance
+# (about 15 s) when the push touches them or the suite.
+if printf '%s\n' "$NON_MD_CHANGED" | grep -qE '^(apps/eco-store/pocketbase/|tools/scripts/pb-tenant-isolation)'; then
+  echo "🔒 Checking tenant isolation in PocketBase..."
+  if ! node tools/scripts/pb-tenant-isolation.cjs; then
+    echo "❌ The tenant isolation suite failed (its output is above). Push aborted."
+    exit 1
+  fi
+fi
+
 # Tests and builds use the same range as the format gate. They run on the files on
 # disk, and the pre-commit leaves unstaged work and untracked files there by design:
 # say so when the working tree differs from the pushed commits.
