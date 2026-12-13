@@ -101,6 +101,17 @@ For more details, see the [🏛️ NX Architecture Guide](documentation/nx-archi
 
    > 💡 **Intelligent Setup**: This command is the recommended way to start the repository. It performs a full workspace cleanup, installs dependencies, and checks for the PocketBase binary used in eco-store app.
 
+3. **Local parallelism (optional)**
+
+   Nx runs 3 tasks at a time. On a machine with cores to spare, create `.env.local` (ignored by git, loaded by Nx) in the repository root:
+
+   ```bash
+   NX_PARALLEL=8
+   VITEST_MAX_WORKERS=2
+   ```
+
+   Those values suit 18 cores. Keep the product of both within the core count: Vitest otherwise starts one worker per core but one in **each** project. Never set `VITEST_MAX_WORKERS=1`, the specs fail with it.
+
 ---
 
 ## 🔧 Development Commands

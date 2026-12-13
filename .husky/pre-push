@@ -148,9 +148,12 @@ echo "🏃 Running affected tests and production build..."
 # No `--cache`: Nx caches `test` and `build` on its own; the flag only reached vitest as an
 # argument, which made the pre-push's cache entries differ from those of `yarn nx test`
 # (META-35), and the Angular build executor rejects it ("'cache' is not found in schema").
-# `affected` (not `run-many`) so a small change doesn't rebuild every project. Two at a time
-# avoids a disk I/O bottleneck. Nx names the failed tasks above this message.
-if ! yarn nx affected --target=test,build --configuration=production --base="$BASE" --head=HEAD --parallel --max-parallel=2; then
+# `affected` (not `run-many`) so a small change doesn't rebuild every project. Nx runs 3
+# tasks at a time unless NX_PARALLEL says otherwise: a machine with cores to spare sets it
+# in the ignored `.env.local`, which Nx loads, with VITEST_MAX_WORKERS so that their product
+# stays within the core count (META-53). Never add `--max-parallel` or a number here: it
+# would win over NX_PARALLEL. Nx names the failed tasks above this message.
+if ! yarn nx affected --target=test,build --configuration=production --base="$BASE" --head=HEAD --parallel; then
   echo "❌ Tests or build failed (the failed tasks are listed above)! Push aborted."
   exit 1
 fi
