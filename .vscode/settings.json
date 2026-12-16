@@ -133,7 +133,7 @@
   "terminal.integrated.letterSpacing": 1,
   "terminal.integrated.smoothScrolling": false,
   "editor.fontFamily": "JetBrains Mono, Menlo, Monaco, 'Courier New', monospace",
-  "i18n-ally.localesPaths": ["apps/eco-store/public/i18n"],
+  "i18n-ally.localesPaths": ["apps/eco-store/public/i18n", "apps/eco-admin/public/i18n"],
   "i18n-ally.keystyle": "nested",
   "markdownlint.configFile": "./.markdownlint-cli2.yaml",
   "markdownlint.run": "onSave",
