@@ -68,6 +68,7 @@
 | **META-52** | Angular 21.2.9 → 21.2.27: the SSR, router and HTTP advisories | `123kjkdt7jn` |
 | **META-53** | Local setup for the Mac mini M5 Pro (48 GB): Nx parallelism, test workers, Claude Code | `123kjkdtf85` |
 | **META-54** | The eco a11y suite fails on the Mac mini: axe reads the loading overlay while it fades out | `123kjkdtfb1` |
+| **META-55** | The tenant-isolation suite fails at random: a superuser password that starts with a dash | `123kjkdu02n` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -297,3 +298,7 @@ ClickUp `123kjkdtfb1`. Found in META-53 (2026-12-13): on the Mac mini `yarn eco-
 Done 2026-12-13: the element is the text of the loading overlay (`app.component.html`). The overlay fades out for 200 ms over content that is already visible, and this machine scanned before it ended. `auditInPlace` now waits for the overlay to leave the page. A user saw low contrast too: halfway through its `animate-pulse` the text read at 3.50:1 in light and 3.82:1 in dark (1.4.3), so it no longer pulses, in the overlay or in the static loader of `index.html`. 5 runs in a row passed 87 of 87; with text and background forced to two greys the audit still fails at the three sizes.
 
 Not this task's: at 1280 px axe cannot judge text over the gradient of `body` (from `md` up) and reports it as incomplete, which the suite does not read.
+
+### META-55 — The tenant-isolation suite fails at random
+
+ClickUp `123kjkdu02n`. Found in CI on PR #1684 (2026-12-16): `PATCH /api/settings: 401` in the self-test, green on the rerun. The random base64url password of the throwaway superuser goes to `pocketbase superuser upsert` as an argument, and one that starts with `-` is read as a flag. The command exits 0 anyway, and the script used the sign-in token without checking the status. The password never starts with a dash, a refused sign-in exits 2 with the status, the answer and what PocketBase printed, and the self-test proves it.

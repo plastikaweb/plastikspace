@@ -181,7 +181,8 @@ async function startPocketBase({ schema, hooks }) {
   ];
   const credentials = {
     identity: 'isolation@example.test',
-    password: crypto.randomBytes(18).toString('base64url'),
+    // It goes in as an argument: one that starts with a dash would be read as a flag.
+    password: `pw-${crypto.randomBytes(18).toString('base64url')}`,
   };
   let server;
   let log = '';
@@ -193,7 +194,15 @@ async function startPocketBase({ schema, hooks }) {
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(130));
 
   // Before the first serve: with no superuser PocketBase opens the installer in a browser.
-  await run(BINARY, ['superuser', 'upsert', credentials.identity, credentials.password, ...dirs]);
+  const upsert = await run(BINARY, [
+    'superuser',
+    'upsert',
+    credentials.identity,
+    credentials.password,
+    ...dirs,
+  ]);
+  // It exits 0 even when it fails, so what it printed is kept for the error of the sign-in.
+  log = `${upsert.stdout}${upsert.stderr}`;
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   server = spawn(
@@ -241,6 +250,10 @@ async function configure({ base, server, schema, credentials, stop, output }) {
     '/api/collections/_superusers/auth-with-password',
     credentials
   );
+  if (auth.status >= 300)
+    throw new SetupError(
+      `superuser sign-in failed: ${auth.status} ${JSON.stringify(auth.json)}\n${output()}`
+    );
   const instance = { base, token: auth.json.token, credentials, stop };
   // The order hook mails a receipt, and with SMTP off PocketBase would hand it to sendmail.
   await asSuperuser(instance, 'PATCH', '/api/settings', {
