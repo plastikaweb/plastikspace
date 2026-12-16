@@ -74,7 +74,6 @@
   },
   "editor.codeActions.triggerOnFocusChange": false,
   "files.autoSave": "onFocusChange",
-  "workbench.colorTheme": "Atom One Dark",
   "editor.codeActionsOnSave": {
     "source.organizeImports": "always"
   },
@@ -114,7 +113,6 @@
   "editor.formatOnSave": true,
   "astro.updateImportsOnFileMove.enabled": true,
   "workbench.productIconTheme": "Default",
-  "workbench.preferredDarkColorTheme": "Atom One Dark",
   "[jsonc]": {
     "editor.defaultFormatter": "vscode.json-language-features"
   },
@@ -125,7 +123,6 @@
   "terminal.integrated.lineHeight": 0,
   "terminal.integrated.letterSpacing": 1,
   "terminal.integrated.smoothScrolling": false,
-  "editor.fontFamily": "JetBrains Mono, Menlo, Monaco, 'Courier New', monospace",
   "i18n-ally.localesPaths": ["apps/eco-store/public/i18n", "apps/eco-admin/public/i18n"],
   "i18n-ally.keystyle": "nested",
   "markdownlint.configFile": "./.markdownlint-cli2.yaml",
