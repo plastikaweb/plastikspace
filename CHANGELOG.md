@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-16] - The tenant-isolation check no longer fails at random (META-55)
+
+### Fixed
+
+- **A superuser password that started with a dash broke the isolation check**: about 1 time in 64 PocketBase read the random password as a flag, created no superuser and still exited 0, so the run stopped later on `PATCH /api/settings: 401`. The password now has a fixed prefix (META-55, ([#123kjkdu02n](https://app.clickup.com/t/123kjkdu02n)))
+- **A failed sign-in says why**: the run stops with the status and answer of the sign-in and with what PocketBase printed; the self-test covers it (META-55, ([#123kjkdu02n](https://app.clickup.com/t/123kjkdu02n)))
+
 ## [2026-12-16] - One default address per user again (BUG-018)
 
 ### Fixed

@@ -145,6 +145,19 @@ try {
     2,
     'pb_hooks did not load'
   );
+  const noSignIn = fs.mkdtempSync(path.join(WORK, 'no-sign-in-'));
+  fs.writeFileSync(
+    path.join(noSignIn, 'refuse.pb.js'),
+    `onRecordAuthWithPasswordRequest(() => {
+      throw new BadRequestError('refused by the test');
+    }, '_superusers');`
+  );
+  await expect(
+    'a refused superuser sign-in is reported as such',
+    ['--hooks', noSignIn],
+    2,
+    'superuser sign-in failed: 400 {"data":{},"message":"Refused by the test."'
+  );
   await expect(
     'a schema PocketBase rejects stops the run, and the server with it',
     [
