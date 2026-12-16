@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-16] - One default address per user again (BUG-018)
+
+### Fixed
+
+- **Saving a default address unmarks the previous one again**: since the hook's two handlers were given a shared helper declared at the top of the file, which PocketBase does not define inside a handler, every save threw and was only logged, so a user could keep several default addresses (PRV-04c). The helper now lives inside the handler, which also passes the event on and reports a failure to the PocketBase log. Addresses already saved twice as default stay so until the user saves one of them again (BUG-018, [#123kjkdrpu8](https://app.clickup.com/t/123kjkdrpu8)).
+
 ## [2026-12-13] - The eco a11y suite on a faster machine (META-54)
 
 ### Fixed
