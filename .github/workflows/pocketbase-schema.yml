@@ -7,17 +7,11 @@ on:
       - 'apps/eco-store/pocketbase/**'
       - 'apps/eco-store/scripts/**'
 
+  # A manual run syncs too. The staging export runs from the owner's terminal
+  # (apps/eco-store/POCKETBASE.md); its job here never ran and went in META-57.
   workflow_dispatch:
-    inputs:
-      action:
-        description: 'Action to perform'
-        required: true
-        type: choice
-        options:
-          - sync
-          - export
 
-# Read-only token by default; export-schema widens it for its push (META-57).
+# Checkout only: the sync and the SFTP upload use their own secrets (META-57).
 permissions:
   contents: read
 
@@ -27,7 +21,6 @@ env:
 
 jobs:
   sync-schema:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'sync')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -67,43 +60,3 @@ jobs:
           sftp_only: true
           # Never set delete_remote_files: true — it rm -rf's remote_path, which also holds
           # PockHost's own _ph_*.js files that are not in this repo.
-
-  export-schema:
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'export'
-    runs-on: ubuntu-latest
-    # Pushes pb_schema.json with the token, until META-57 makes it an artifact.
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Setup Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: '22'
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Export Schema from PocketBase
-        run: node apps/eco-store/scripts/export-pocketbase-schema.js
-        env:
-          POCKETBASE_STAGING_ADMIN_EMAIL: ${{ secrets.POCKETBASE_STAGING_ADMIN_EMAIL }}
-          POCKETBASE_STAGING_ADMIN_PASSWORD: ${{ secrets.POCKETBASE_STAGING_ADMIN_PASSWORD }}
-
-      - name: Commit changes
-        run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add apps/eco-store/pocketbase/pb_schema.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update PocketBase schema [skip ci]"
-
-      - name: Push changes
-        uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c # v1.3.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: ${{ github.ref }}
