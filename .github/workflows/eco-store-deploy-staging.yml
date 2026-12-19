@@ -18,7 +18,12 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    if: github.event.workflow_run.conclusion == 'success'
+    # Only a CI run that a push to this repo started (META-57). `branches` matches the name of
+    # the branch CI ran on, and a fork's pull request can come from a branch named develop.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
 
     steps:
       - name: Checkout
