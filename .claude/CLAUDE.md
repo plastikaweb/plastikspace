@@ -42,7 +42,18 @@ Add a line here each time a skill and the repo conflict again.
 
 It asks before stopping, restarting or copying the local PocketBase on :8090, `eco-store:pocketbase:stop` included. It reads command words only: a grep pattern or a commit message that names a flag or PocketBase trips nothing, except inside `bash -c` and `eval`. When it blocks, do what its message says; do not look for another way around it. Tests: `yarn guard:test` (META-32).
 
-**Deny rules (META-56).** `permissions.deny` in `.claude/settings.json` refuses, in every permission mode and before the auto-mode classifier, what loses work or reaches past a pull request: a hard reset and the other commands that drop uncommitted work (`checkout --`, `restore`, `clean`, `stash clear`, a `stash drop` with no entry named); any git option `-f` or `--force`, `--force-with-lease` included, so the owner pushes rebases; a push to `main` or `develop`; merging a pull request, by `gh`, the REST API or GraphQL; dispatching a workflow (`pocketbase-schema.yml` would sync any branch's schema to staging); every deploy (the llecoop, firebase, wrangler and Nx ones, `eco-store:cf:deploy`, `eco-store:pb:push-gen`); the PocketBase MCP tools that change a collection; edits to the settings, hooks and skills; and reading `.env.staging`, `.secret.local` and `.runtimeconfig.json`. A schema sync (`eco-store:pb:sync`) asks first. To unstage, run `git reset -q -- <paths>`. A rule matches anywhere in the command text, so a commit message or a grep that names a denied command is refused as well: reword the message, or search with the Grep tool. A refused command is the owner's to run: never reach it another way. The rules do not see a command that a script runs for you, a git command inside `bash -c` or `env`, or a call a mod approves; the Read rules bind only sandboxed commands (not `sandbox.excludedCommands`, nor a call with the sandbox off); and Projects threads load none of them.
+**Deny rules (META-56).** `permissions.deny` in `.claude/settings.json` refuses, in every permission mode and before the auto-mode classifier, what loses work or reaches past a pull request:
+
+- a hard reset, and the commands that drop uncommitted work: `checkout -- <paths>`, `checkout .`, `restore`, `clean`, `stash clear` and a `stash drop` with no entry named;
+- any git option `-f` or `--force`, `--force-with-lease` included, so the owner pushes rebases; a `+` refspec; a push that names `main` or `develop`; `push --mirror`, `--all` and `--prune`;
+- merging a pull request, by `gh`, the REST API or GraphQL, and dispatching a workflow (`pocketbase-schema.yml` would sync any branch's schema to staging);
+- every deploy: the llecoop, firebase, wrangler and Nx ones, `eco-store:cf:deploy`, `eco-store:pb:push-gen`, and any command with `POCKETBASE_ENV=staging`;
+- the PocketBase MCP tools that change a collection;
+- edits to the settings, hooks and skills, and reading `.env.staging`, `.secret.local` and `.runtimeconfig.json`.
+
+A schema sync to the local PocketBase (`eco-store:pb:sync`) asks first. To unstage, run `git reset -q -- <paths>`. A rule matches anywhere in the command text, so a commit message or a grep that names a denied command is refused as well: reword the message, or search with the Grep tool. A refused command is the owner's to run: never reach it another way.
+
+What the rules miss: `git checkout <path>` without `--`, which they cannot tell from a branch switch; a bare `git push` or `git push origin HEAD`, which update `develop` from a checkout on `develop`; deleting a remote branch (`push --delete`, `:<branch>`); a command that a script runs for you; a git command inside `bash -c` or `env`; and a call a mod approves. The Read rules bind only sandboxed commands (not `sandbox.excludedCommands`, nor a call with the sandbox off), and Projects threads load none of the rules.
 
 ## Stop check
 
