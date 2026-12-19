@@ -22,6 +22,8 @@ env:
 jobs:
   sync-schema:
     runs-on: ubuntu-latest
+    # Deploy secrets live in the staging environment, limited to develop (META-57).
+    environment: staging
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
