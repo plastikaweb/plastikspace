@@ -66,7 +66,7 @@ export function globToRegExp(glob) {
       source += ')';
       depth--;
     } else if (char === ',' && depth > 0) source += '|';
-    else source += char.replace(/[.+^${}()|[\]\\]/, '\\$&');
+    else source += char.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
   if (depth > 0) throw new Error(`unclosed brace in "${glob}"`);
 
