@@ -3821,6 +3821,9 @@ html {
   .\[scrollbar-width\:none\] {
     scrollbar-width: none;
   }
+  .\[version-update\:semver-major\] {
+    version-update: semver-major;
+  }
   .not-first-of-type\:cursor-text:not(*:first-of-type) {
     cursor: text;
   }

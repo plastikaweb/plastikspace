@@ -1,7 +1,11 @@
 import {
   notificationStore,
   provideNotificationConfig
-} from "./chunk-TEMUY3OP.js";
+} from "./chunk-DOJLUIV3.js";
+import {
+  MatPseudoCheckboxModule,
+  NG_VALUE_ACCESSOR
+} from "./chunk-2EHQFEMJ.js";
 import {
   CORE_CMS_LAYOUT_HEADER_CONFIG,
   CustomRouterSerializer,
@@ -15,15 +19,17 @@ import {
   VIEW_CONFIG,
   provideEffects,
   provideRouterStore,
-  provideTranslateService,
   provideWithApiEnv,
   routerReducers,
   selectLayoutFeature
-} from "./chunk-KHDCGV6G.js";
+} from "./chunk-6FQ6OU57.js";
+import {
+  SelectionModel
+} from "./chunk-UMLWMO2O.js";
 import {
   SvgIconComponent,
   provideAngularSvgIcon
-} from "./chunk-BBTALKVO.js";
+} from "./chunk-7A6BT7YK.js";
 import {
   ActionsSubject,
   INIT,
@@ -36,35 +42,21 @@ import {
   UPDATE,
   provideState,
   provideStore
-} from "./chunk-YYXL77YO.js";
+} from "./chunk-MCU65QIP.js";
 import {
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
   TitleStrategy,
   provideRouter
-} from "./chunk-II3WL7VN.js";
+} from "./chunk-OPONLNR7.js";
 import {
   MAT_SNACK_BAR_DEFAULT_OPTIONS
-} from "./chunk-RYR7X54L.js";
-import {
-  toSignal
-} from "./chunk-H5EURRP3.js";
-import {
-  MatToolbar,
-  MatToolbarModule
-} from "./chunk-RVXEPNDX.js";
-import {
-  MatPseudoCheckboxModule,
-  NG_VALUE_ACCESSOR
-} from "./chunk-Y3WULRIC.js";
-import {
-  SelectionModel
-} from "./chunk-ZAQDWV3P.js";
+} from "./chunk-OMIAJMDY.js";
 import {
   MatIcon,
   MatIconModule
-} from "./chunk-BZ45AHEY.js";
+} from "./chunk-PAZY65IC.js";
 import {
   CdkScrollable,
   CdkScrollableModule,
@@ -81,7 +73,10 @@ import {
   createFlexibleConnectedPositionStrategy,
   createOverlayRef,
   createRepositionScrollStrategy
-} from "./chunk-N6ACSBJU.js";
+} from "./chunk-MXTFODMX.js";
+import {
+  toSignal
+} from "./chunk-S5IWFQS3.js";
 import {
   A,
   CdkObserveContent,
@@ -106,13 +101,17 @@ import {
   hasModifierKey,
   isFakeMousedownFromScreenReader,
   isFakeTouchstartFromScreenReader
-} from "./chunk-SPI7ZUYS.js";
-import "./chunk-RNFGK54F.js";
+} from "./chunk-D52FINBN.js";
+import "./chunk-5LDNLMH5.js";
 import {
   bootstrapApplication,
   provideHttpClient
-} from "./chunk-H5SPOWB2.js";
-import "./chunk-5HYFFZRU.js";
+} from "./chunk-3FGD5NZT.js";
+import {
+  MatToolbar,
+  MatToolbarModule
+} from "./chunk-WYCOF44T.js";
+import "./chunk-DPYZBMXR.js";
 import {
   _getEventTarget,
   _getFocusedElementPierceShadowDom,
@@ -121,21 +120,24 @@ import {
 import {
   BidiModule,
   Directionality
-} from "./chunk-Z5GATD7P.js";
+} from "./chunk-4BVMIBRX.js";
+import {
+  provideTranslateService
+} from "./chunk-RUPOPREJ.js";
 import {
   coerceNumberProperty
-} from "./chunk-OIQSAAPS.js";
+} from "./chunk-2WLHAFWX.js";
 import {
   _CdkPrivateStyleLoader
-} from "./chunk-AI5JTSBT.js";
+} from "./chunk-JANRSN73.js";
 import {
   Platform
-} from "./chunk-N5BQTI7W.js";
+} from "./chunk-DRN6C5ZG.js";
 import {
   DatePipe,
   NgTemplateOutlet,
   PRECONNECT_CHECK_BLOCKLIST
-} from "./chunk-BW5RNNXD.js";
+} from "./chunk-4PVPMGAX.js";
 import {
   ApplicationRef,
   ChangeDetectionStrategy,
@@ -265,7 +267,7 @@ import {
   ɵɵtextInterpolate1,
   ɵɵviewQuery,
   ɵɵviewQuerySignal
-} from "./chunk-NS7OSO4C.js";
+} from "./chunk-UXBDCZKB.js";
 
 // node_modules/@angular/material/fesm2022/divider.mjs
 var MatDivider = class _MatDivider {
@@ -5043,9 +5045,9 @@ var SharedActivityUiOverlayComponent = class _SharedActivityUiOverlayComponent {
 
 // libs/core/cms-layout/feature/src/lib/core-cms-layout-feature/core-cms-layout-feature.component.ts
 var _c07 = ["widgetsContainer"];
-var CoreCmsLayoutFeatureComponent_Defer_8_DepsFn = () => [import("./src-57EPSYWG.js").then((m) => m.NotificationUiMatSnackbarDirective)];
+var CoreCmsLayoutFeatureComponent_Defer_8_DepsFn = () => [import("./src-G5G57TXT.js").then((m) => m.NotificationUiMatSnackbarDirective)];
 var CoreCmsLayoutFeatureComponent_Defer_14_DepsFn = () => [NgTemplateOutlet];
-var CoreCmsLayoutFeatureComponent_Defer_34_DepsFn = () => [import("./src-3ZTPDIDZ.js").then((m) => m.CoreCmsLayoutUiFooterComponent), DatePipe];
+var CoreCmsLayoutFeatureComponent_Defer_34_DepsFn = () => [import("./src-SEU3HNPF.js").then((m) => m.CoreCmsLayoutUiFooterComponent), DatePipe];
 var _c16 = () => ["/"];
 var _c24 = () => ({ exact: false });
 var _forTrack02 = ($index, $item) => $item.id;
@@ -5417,7 +5419,7 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
   ], encapsulation: 2, changeDetection: 0 });
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(CoreCmsLayoutFeatureComponent, () => [import("./src-57EPSYWG.js").then((m) => m.NotificationUiMatSnackbarDirective), import("./src-3ZTPDIDZ.js").then((m) => m.CoreCmsLayoutUiFooterComponent)], (NotificationUiMatSnackbarDirective, CoreCmsLayoutUiFooterComponent) => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(CoreCmsLayoutFeatureComponent, () => [import("./src-G5G57TXT.js").then((m) => m.NotificationUiMatSnackbarDirective), import("./src-SEU3HNPF.js").then((m) => m.CoreCmsLayoutUiFooterComponent)], (NotificationUiMatSnackbarDirective, CoreCmsLayoutUiFooterComponent) => {
     setClassMetadata(CoreCmsLayoutFeatureComponent, [{
       type: Component,
       args: [{ selector: "plastik-core-cms-layout-feature", imports: [
@@ -6549,11 +6551,11 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-4A3CG7AZ.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-DHIKDOMO.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
-    loadChildren: () => import("./src-6IRUBXFE.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
+    loadChildren: () => import("./src-J5DBRYQO.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
   },
   { path: "**", redirectTo: "search", pathMatch: "full" }
 ];
@@ -6569,7 +6571,7 @@ var headerConfig = {
     widgets: [
       {
         id: 1,
-        component: () => import("./src-LUBI4FNA.js").then((c) => c.SharedButtonUiComponent),
+        component: () => import("./src-DTAUZUMG.js").then((c) => c.SharedButtonUiComponent),
         inputs: {
           buttonConfig: {
             type: "link",
