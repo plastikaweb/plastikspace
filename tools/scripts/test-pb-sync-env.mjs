@@ -13,12 +13,14 @@
  * - Callers: the deploy workflow and populate-pocketbase.js name their target.
  * - loadDotEnv() (META-56): it takes only POCKETBASE_STAGING_* keys from .env.staging, a
  *   variable already set wins, and a missing or unreadable .env.staging is skipped silently, as
- *   Claude Code's sandbox makes it.
+ *   Claude Code's sandbox makes it. Its fixtures live in the system temp folder, outside the repo,
+ *   whose .env.staging files Claude Code may not read.
  *
  * Run: yarn pb-sync:test (CI: the Lint Affected step of .github/workflows/ci.yml).
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -43,11 +45,12 @@ function check(name, passed, detail = '') {
  * Copies the script and its helper into a fixture with a .env and no environment files.
  * @param {string} dotEnv The fixture's .env content.
  * @param {string} [stagingEnv] The fixture's .env.staging content; no file when left out.
+ * @param {string} [base] The folder it goes in: the repo's tmp/ by default, so `pocketbase` resolves.
  * @returns {string} The fixture folder.
  */
-function makeFixture(dotEnv, stagingEnv) {
-  fs.mkdirSync(path.join(ROOT, 'tmp'), { recursive: true });
-  const fixture = fs.mkdtempSync(path.join(ROOT, 'tmp', 'pb-sync-env-'));
+function makeFixture(dotEnv, stagingEnv, base = path.join(ROOT, 'tmp')) {
+  fs.mkdirSync(base, { recursive: true });
+  const fixture = fs.mkdtempSync(path.join(base, 'pb-sync-env-'));
   const scripts = path.join(fixture, 'scripts');
 
   fs.mkdirSync(scripts);
@@ -178,10 +181,19 @@ try {
       'POCKETBASE_ENV=staging',
       'POCKETBASE_DEV_ADMIN_EMAIL=other@example.test',
       '',
-    ].join('\n')
+    ].join('\n'),
+    os.tmpdir()
   );
-  const missing = makeFixture('POCKETBASE_DEV_ADMIN_EMAIL=dev@example.test\n');
-  const unreadable = makeFixture('POCKETBASE_DEV_ADMIN_EMAIL=dev@example.test\n');
+  const missing = makeFixture(
+    'POCKETBASE_DEV_ADMIN_EMAIL=dev@example.test\n',
+    undefined,
+    os.tmpdir()
+  );
+  const unreadable = makeFixture(
+    'POCKETBASE_DEV_ADMIN_EMAIL=dev@example.test\n',
+    undefined,
+    os.tmpdir()
+  );
 
   // A folder in its place: the read fails for any user, as Claude Code's sandbox makes it fail.
   fs.mkdirSync(path.join(unreadable, '.env.staging'));
