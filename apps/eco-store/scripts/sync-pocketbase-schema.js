@@ -53,6 +53,9 @@ if (ENV_NAME === 'development') {
 
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     console.error('❌ Error: Missing STAGING credentials.');
+    console.error(
+      '   Set POCKETBASE_STAGING_ADMIN_EMAIL and POCKETBASE_STAGING_ADMIN_PASSWORD in apps/eco-store/.env.staging'
+    );
     process.exit(1);
   }
   console.log('🔑 Using remote credentials (PocketHost)');

@@ -16,7 +16,9 @@ const STAGING_ADMIN_PASSWORD = process.env.POCKETBASE_STAGING_ADMIN_PASSWORD;
 
 if (!STAGING_URL) {
   console.warn('⚠️  POCKETBASE_STAGING_URL not defined in environment.');
-  console.log('   Check your .env file. Skipping data seeding from staging.');
+  console.log(
+    '   The staging keys live in apps/eco-store/.env.staging. Skipping data seeding from staging.'
+  );
   process.exit(0);
 }
 

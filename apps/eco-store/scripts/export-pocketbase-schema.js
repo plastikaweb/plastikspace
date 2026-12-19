@@ -40,7 +40,7 @@ if (ENV_NAME === 'development') {
     console.error(
       '❌ Error: Staging/Production requires POCKETBASE_STAGING_ADMIN_EMAIL and POCKETBASE_STAGING_ADMIN_PASSWORD'
     );
-    console.error('   Please set them in your .env file or environment');
+    console.error('   Set them in apps/eco-store/.env.staging or in the environment');
     process.exit(1);
   }
   console.log('🔑 Using remote credentials (PocketHost)');

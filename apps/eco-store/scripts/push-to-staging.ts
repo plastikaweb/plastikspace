@@ -16,7 +16,9 @@ const STAGING_EMAIL = process.env.POCKETBASE_STAGING_ADMIN_EMAIL;
 const STAGING_PASSWORD = process.env.POCKETBASE_STAGING_ADMIN_PASSWORD;
 
 if (!STAGING_URL || !STAGING_EMAIL || !STAGING_PASSWORD || !LOCAL_EMAIL || !LOCAL_PASSWORD) {
-  console.error('❌ Faltaven credencials de LOCAL o STAGING al .env');
+  console.error(
+    '❌ Falten credencials: les de LOCAL van a apps/eco-store/.env i les de STAGING a apps/eco-store/.env.staging'
+  );
   process.exit(1);
 }
 

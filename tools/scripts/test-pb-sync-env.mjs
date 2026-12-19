@@ -11,12 +11,16 @@
  *   POCKETBASE_ENV that only the fixture's .env sets.
  * - Accepted: development and staging get past the gate to the environment file.
  * - Callers: the deploy workflow and populate-pocketbase.js name their target.
+ * - loadDotEnv() (META-56): it takes only POCKETBASE_STAGING_* keys from .env.staging, a
+ *   variable already set wins, and a missing or unreadable .env.staging is skipped silently, as
+ *   Claude Code's sandbox makes it.
  *
  * Run: yarn pb-sync:test (CI: the Lint Affected step of .github/workflows/ci.yml).
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const SCRIPTS = path.join(ROOT, 'apps/eco-store/scripts');
@@ -38,9 +42,10 @@ function check(name, passed, detail = '') {
 /**
  * Copies the script and its helper into a fixture with a .env and no environment files.
  * @param {string} dotEnv The fixture's .env content.
+ * @param {string} [stagingEnv] The fixture's .env.staging content; no file when left out.
  * @returns {string} The fixture folder.
  */
-function makeFixture(dotEnv) {
+function makeFixture(dotEnv, stagingEnv) {
   fs.mkdirSync(path.join(ROOT, 'tmp'), { recursive: true });
   const fixture = fs.mkdtempSync(path.join(ROOT, 'tmp', 'pb-sync-env-'));
   const scripts = path.join(fixture, 'scripts');
@@ -50,8 +55,51 @@ function makeFixture(dotEnv) {
     fs.copyFileSync(path.join(SCRIPTS, file), path.join(scripts, file));
   }
   fs.writeFileSync(path.join(fixture, '.env'), dotEnv);
+  if (stagingEnv !== undefined) fs.writeFileSync(path.join(fixture, '.env.staging'), stagingEnv);
 
   return fixture;
+}
+
+/**
+ * Returns this process's environment without its POCKETBASE_* variables.
+ * @returns {Record<string, string>} The environment a child starts from.
+ */
+function envWithoutPocketBase() {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('POCKETBASE_'))
+  );
+}
+
+/**
+ * Runs loadDotEnv() from the fixture's copy of load-environment.js.
+ * @param {string} fixture The fixture folder.
+ * @param {Record<string, string>} [startEnv] POCKETBASE_* variables the child starts with.
+ * @returns {{ status: number | null, stderr: string, lines: string[], loaded: Record<string, string> }}
+ *   Its exit status, its stderr, its stdout lines and the POCKETBASE_* variables it ended with.
+ */
+function runLoader(fixture, startEnv = {}) {
+  const loader = pathToFileURL(path.join(fixture, 'scripts', 'load-environment.js')).href;
+  const code = [
+    `import { loadDotEnv } from ${JSON.stringify(loader)};`,
+    'loadDotEnv();',
+    "console.log(JSON.stringify(Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith('POCKETBASE_')))));",
+  ].join('\n');
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+    cwd: fixture,
+    env: { ...envWithoutPocketBase(), ...startEnv },
+    encoding: 'utf8',
+    timeout: 20000,
+  });
+  const lines = result.stdout.split('\n').filter(Boolean);
+  let loaded = {};
+
+  try {
+    loaded = JSON.parse(lines.at(-1) ?? '{}');
+  } catch {
+    // Left empty: the checks report the output.
+  }
+
+  return { status: result.status, stderr: result.stderr, lines, loaded };
 }
 
 /**
@@ -61,9 +109,7 @@ function makeFixture(dotEnv) {
  * @returns {{ status: number | null, out: string }} Its exit status and its whole output.
  */
 function runSync(fixture, target) {
-  const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith('POCKETBASE_'))
-  );
+  const env = envWithoutPocketBase();
 
   if (target !== undefined) env.POCKETBASE_ENV = target;
   const result = spawnSync(
@@ -121,6 +167,64 @@ try {
       `accepts ${target} and goes on to its environment file`,
       status !== 2 && out.includes(`Error loading environment '${target}'`),
       `exit ${status}, output: ${out.slice(0, 300)}`
+    );
+  }
+
+  const staging = makeFixture(
+    'POCKETBASE_DEV_ADMIN_EMAIL=dev@example.test\n',
+    [
+      'POCKETBASE_STAGING_ADMIN_EMAIL=stage@example.test',
+      'POCKETBASE_STAGING_URL="https://staging.example.test"',
+      'POCKETBASE_ENV=staging',
+      'POCKETBASE_DEV_ADMIN_EMAIL=other@example.test',
+      '',
+    ].join('\n')
+  );
+  const missing = makeFixture('POCKETBASE_DEV_ADMIN_EMAIL=dev@example.test\n');
+  const unreadable = makeFixture('POCKETBASE_DEV_ADMIN_EMAIL=dev@example.test\n');
+
+  // A folder in its place: the read fails for any user, as Claude Code's sandbox makes it fail.
+  fs.mkdirSync(path.join(unreadable, '.env.staging'));
+  fixtures.push(staging, missing, unreadable);
+
+  const loaded = runLoader(staging);
+
+  check(
+    'loadDotEnv() takes the staging keys from .env.staging',
+    loaded.status === 0 &&
+      loaded.loaded.POCKETBASE_STAGING_ADMIN_EMAIL === 'stage@example.test' &&
+      loaded.loaded.POCKETBASE_STAGING_URL === 'https://staging.example.test',
+    `exit ${loaded.status}, loaded: ${JSON.stringify(loaded.loaded)}, stderr: ${loaded.stderr}`
+  );
+  check(
+    'loadDotEnv() takes no other key from .env.staging',
+    loaded.loaded.POCKETBASE_ENV === undefined &&
+      loaded.loaded.POCKETBASE_DEV_ADMIN_EMAIL === 'dev@example.test',
+    `loaded: ${JSON.stringify(loaded.loaded)}`
+  );
+
+  const preset = runLoader(staging, { POCKETBASE_STAGING_ADMIN_EMAIL: 'set@example.test' });
+
+  check(
+    'loadDotEnv() keeps a staging key the environment already sets',
+    preset.loaded.POCKETBASE_STAGING_ADMIN_EMAIL === 'set@example.test',
+    `loaded: ${JSON.stringify(preset.loaded)}`
+  );
+
+  for (const [name, fixture] of [
+    ['a missing', missing],
+    ['an unreadable', unreadable],
+  ]) {
+    const { status, stderr, lines, loaded: keys } = runLoader(fixture);
+
+    check(
+      `loadDotEnv() skips ${name} .env.staging without a word`,
+      status === 0 &&
+        stderr === '' &&
+        lines.length === 1 &&
+        keys.POCKETBASE_DEV_ADMIN_EMAIL === 'dev@example.test' &&
+        !Object.keys(keys).some(key => key.startsWith('POCKETBASE_STAGING_')),
+      `exit ${status}, stdout: ${lines.join(' | ')}, stderr: ${stderr}`
     );
   }
 } finally {

@@ -18,7 +18,9 @@ console.log(`🔧 Target Environment: Local (${LOCAL_URL})`);
 if (STAGING_URL) {
   console.log(`🌐 Source for missing files: Staging (${STAGING_URL})`);
 } else {
-  console.log('ℹ️  POCKETBASE_STAGING_URL not defined. Staging file pull disabled.');
+  console.log(
+    'ℹ️  POCKETBASE_STAGING_URL not defined (apps/eco-store/.env.staging). Staging file pull disabled.'
+  );
 }
 
 const LOCAL_ADMIN_EMAIL = process.env.POCKETBASE_DEV_ADMIN_EMAIL;
