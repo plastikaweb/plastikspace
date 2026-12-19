@@ -355,7 +355,8 @@ For eco-store that is little: without products the product page never leaves its
   Each sample holds an icon, which must take the color of the text while the icons around the samples are given another.
   A chip, a banner, a notification and an option of a list paint with those colors, so the state colors are checked in light and in dark
   whether or not a screen of the suite shows them.
-- **Known violations.** A failure found before its fix is listed in the spec as a `KnownViolation`: one rule, the nodes it hits, the criterion and the task.
+- **Known violations.** A failure found before its fix is listed as a `KnownViolation` in `src/support/known-violations.ts`, never in a spec: one rule, the nodes it hits, the criterion and the task.
+  An edit to that file asks for confirmation (lane 3 of `tools/risk-lanes.json`, META-48).
   It passes and shows in the report as `known violation`; once fixed, the report says `known violation not found`, and the entry goes.
   A whole rule is never switched off.
 - **Running it.** `yarn eco-a11y:e2e` builds both apps (`dependsOn: ["^build"]`), serves them on 4300 (as `el-llevat.localhost`, the tenant's host) and 4304,

@@ -19,7 +19,16 @@
  * Claude. A failure blocks once: when it is still there at the next stop (`stop_hook_active`), the
  * hook lets the turn end, tells the user, and leaves those files alone until their content changes.
  * Each check remembers the content hash of the files it passed or already reported, so a turn
- * without new changes costs two git calls.
+ * without new changes runs no check, only git.
+ *
+ * Stop also reports the risk lanes (META-48, tools/risk-lanes.json) of what the whole branch
+ * changed since it left origin/develop, so a commit and a write from the shell show too: the
+ * files in lanes 2 and 3 and what each lane asks for. A file takes the highest lane of three
+ * maps (the session checkout's, the turn checkout's and the base's), so a map lowered on the
+ * branch still shows, and a change to the map or to its reader is always named. It reports again
+ * only for what the branch was not told yet (a lane 3 file, a rule, or a new change to the map or
+ * the reader), and never blocks: on a blocked stop the report goes to Claude with the findings,
+ * and to the user at the next stop. It sees neither ignored files nor other worktrees.
  *
  * `$CLAUDE_PROJECT_DIR` is the checkout the session started in, so its copy of this script runs;
  * the checks run in the checkout of the hook's `cwd` (a worktree, once Claude works there), with
@@ -42,6 +51,10 @@ const STATE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 const VITE_CONFIGS = ['vite.config.mts', 'vite.config.ts', 'vite.config.mjs', 'vite.config.js'];
 const CHECKS = ['lint', 'tests', 'tasks'];
 const MEMOS = ['passed', 'shown'];
+const OWN_ROOT = path.resolve(import.meta.dirname, '../..');
+const LANE_MAP = 'tools/risk-lanes.json';
+const LANE_CONTROL = [LANE_MAP, 'tools/scripts/risk-lanes.mjs'];
+const MAX_LANE_FILES = 8;
 
 const gitSync = (cwd, args, stdin) => {
   const result = spawnSync('git', args, {
@@ -310,6 +323,128 @@ const runTests = async (root, bin, project, files, sources) => {
   };
 };
 
+/** The files the branch changed since it left origin/develop (or HEAD), deleted and new ones too. */
+const branchChanges = root => {
+  let base = 'HEAD';
+  try {
+    base = gitSync(root, ['merge-base', 'HEAD', 'origin/develop']).trim();
+  } catch {
+    // No origin/develop here: only what is not committed.
+  }
+  const list = args => gitSync(root, args).split('\0').filter(Boolean);
+  const files = new Set([
+    ...list(['diff', '--name-only', '--no-renames', '-z', base, '--']),
+    ...list(['ls-files', '--others', '--exclude-standard', '-z']),
+  ]);
+
+  return { base, files: [...files] };
+};
+
+/**
+ * One line per lane 2 or 3 rule that holds a file, lane 3 first; adds to `keys` what it names.
+ * A lane 3 file counts as named only when its line prints it, so those not told yet come first
+ * and what the cap leaves out is named at a later stop.
+ */
+const laneLines = async (root, base, files, keys, isTold) => {
+  const reader = path.join(OWN_ROOT, 'tools/scripts/risk-lanes.mjs');
+  const { laneOf, parseMap } = await import(pathToFileURL(reader).href);
+  const texts = new Map();
+  for (const [whose, read] of [
+    ["this session's", () => fs.readFileSync(path.join(OWN_ROOT, LANE_MAP), 'utf8')],
+    ["this checkout's", () => fs.readFileSync(path.join(root, LANE_MAP), 'utf8')],
+    ["the base's", () => gitSync(root, ['show', `${base}:${LANE_MAP}`])],
+  ]) {
+    try {
+      const text = read();
+      if (!texts.has(text)) texts.set(text, whose);
+    } catch {
+      // No map there: a branch or a base older than META-48.
+    }
+  }
+  const lines = [];
+  const maps = [];
+  for (const [text, whose] of texts) {
+    try {
+      maps.push(parseMap(text));
+    } catch (error) {
+      lines.push(`- ${whose} ${LANE_MAP} does not read: ${error.message.split('\n')[0]}`);
+      keys.push(`error:${whose} map`);
+    }
+  }
+  // With no map at all, laneOf still keeps the control in lane 3.
+  maps.push([]);
+
+  const groups = new Map();
+  for (const file of files) {
+    const { lane, rule } = maps
+      .map(rules => laneOf(file, rules))
+      .reduce((highest, found) => (found.lane > highest.lane ? found : highest));
+    if (lane < 2) continue;
+    const title = `lane ${lane}, ${rule.label} (needs ${rule.requires})`;
+    const group = groups.get(title) ?? { lane, held: [] };
+    group.held.push(file);
+    groups.set(title, group);
+    keys.push(`rule:${rule.label}`);
+  }
+  for (const [title, { lane, held }] of [...groups].sort(([, a], [, b]) => b.lane - a.lane)) {
+    held.sort((a, b) => Number(isTold(a)) - Number(isTold(b)));
+    const named = held.slice(0, MAX_LANE_FILES);
+    if (lane === 3) keys.push(...named);
+    const more = held.length - named.length;
+    const rest = more > 0 ? `, and ${more} more` : '';
+    lines.push(`- ${title}: ${named.join(', ')}${rest}`);
+  }
+
+  return lines;
+};
+
+/**
+ * META-48: what the branch changed in risk lanes 2 and 3, for the end of the turn. Reported again
+ * only for what this branch was not told yet: a lane 3 file, a rule, or a change of the map or its
+ * reader. Never fails the stop.
+ * @param {string} root The checkout of the turn.
+ * @param {{ lanes?: string[] }} state The state of the session: what has been reported.
+ * @returns {Promise<{ text: string, record: () => void } | null>} The report and how to record it.
+ */
+const laneReport = async (root, state) => {
+  const keys = [];
+  const lines = [];
+  const told = state.lanes ?? [];
+  // Told per branch: what another branch of the session reported does not silence this one.
+  let branch = '';
+  const keyOf = key => `${branch}:${key}`;
+  const isTold = key => told.includes(keyOf(key));
+  try {
+    branch = gitSync(root, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+    const { base, files } = branchChanges(root);
+    const control = files.filter(file => LANE_CONTROL.includes(file));
+    if (control.length > 0) {
+      lines.push(
+        `- The risk lanes themselves changed, check that no lane went down: ${control.join(', ')}`
+      );
+      for (const file of control) {
+        const isThere = fs.existsSync(path.join(root, file));
+        const blob = isThere ? gitSync(root, ['hash-object', '--', file]).trim() : 'deleted';
+        keys.push(`${file}@${blob}`);
+      }
+    }
+    const others = files.filter(file => !LANE_CONTROL.includes(file));
+    if (others.length > 0) lines.push(...(await laneLines(root, base, others, keys, isTold)));
+  } catch (error) {
+    const reason = String(error.message ?? error).split('\n')[0];
+    lines.push(`- The lanes could not be read: ${reason}. Run yarn risk-lanes:test.`);
+    keys.push(`error:${reason}`);
+  }
+  if (keys.every(isTold)) return null;
+
+  return {
+    text: clipHead(
+      `stop-check, risk lanes of this branch (META-48, ${LANE_MAP}):\n${lines.join('\n')}`
+    ),
+    record: () => (state.lanes = [...new Set([...told, ...keys.map(keyOf)])]),
+  };
+};
+
 const main = async () => {
   const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
   const event = input.hook_event_name;
@@ -372,10 +507,19 @@ const main = async () => {
 
     return message;
   };
+  // The lanes of the branch join the message for the user, and count as told only there.
+  const lanes = await laneReport(root, state);
+  const withLanes = message => {
+    lanes?.record();
+
+    return [message, lanes?.text].filter(Boolean).join('\n\n') || undefined;
+  };
 
   const bin = name => path.join(root, 'node_modules', '.bin', name);
   if (changed.length > 0 && !fs.existsSync(bin('eslint'))) {
-    const message = tell(`stop-check skipped: ${root} has no node_modules (yarn install).`);
+    const message = withLanes(
+      tell(`stop-check skipped: ${root} has no node_modules (yarn install).`)
+    );
     writeState(stateFile, state);
 
     return { code: 0, message };
@@ -494,7 +638,7 @@ const main = async () => {
   const noteText = notes.map(note => `- ${note}`).join('\n');
 
   if (sections.length === 0) {
-    const message = tell(notes.length > 0 ? `stop-check:\n${noteText}` : undefined);
+    const message = withLanes(tell(notes.length > 0 ? `stop-check:\n${noteText}` : undefined));
     writeState(stateFile, state);
 
     return { code: 0, message };
@@ -511,9 +655,10 @@ const main = async () => {
     }
     const failing = [...new Set(sections.flatMap(section => section.failing))];
     const message = `stop-check: still failing after one try, left to you: ${sections.map(section => section.title.replace(/[:(].*$/, '').trim()).join(', ')} in ${failing.join(', ')}.`;
+    const toTell = withLanes(clipHead(message));
     writeState(stateFile, state);
 
-    return { code: 0, message: clipHead(message) };
+    return { code: 0, message: toTell };
   }
   writeState(stateFile, state);
   const report = sections.map(section => `## ${section.title}\n\n${section.text}`).join('\n\n');
@@ -524,6 +669,7 @@ const main = async () => {
       'stop-check (META-14): the files changed in this session fail the checks that the git hooks and CI run. Fix the cause before ending the turn; do not silence it (eslint-disable, @ts-ignore, .skip). If something must stay, tell the user why.',
       report,
       notes.length > 0 ? `Not checked:\n${noteText}` : '',
+      lanes?.text ?? '',
     ]
       .filter(Boolean)
       .join('\n\n'),

@@ -1,6 +1,6 @@
 ---
 name: task-audit
-description: Use when a task branch is finished and about to become a PR, and it is feature-sized (10 or more touched code files: `.ts`, `.html`, `.scss`, `public/i18n/*.json`). Runs the repo's checks once, then up to three read-only review lenses (code, accessibility, PocketBase and tenants) and one triaged report. Not for one-file fixes, docs-only or tooling-only branches; review those inline. Not the impeccable `audit` skill (design).
+description: Use when a task branch is finished and about to become a PR, and it is feature-sized (10 or more touched code files: `.ts`, `.html`, `.scss`, `public/i18n/*.json`) or changes a `.ts`, `.html` or PocketBase file in risk lane 2 or 3 (`node tools/scripts/risk-lanes.mjs --base <base>`). Runs the repo's checks once, then up to three read-only review lenses (code, accessibility, PocketBase and tenants) and one triaged report. Not for other small branches, docs-only or tooling-only ones; review those inline. Not the impeccable `audit` skill (design).
 metadata:
   version: '1.0'
   origin: NewWebSite task-audit 2.0, cut from eight lenses to three (META-23)
@@ -10,7 +10,7 @@ metadata:
 
 Audits only what the branch touched. Principle: **tools prove, agents interpret.** Everything with a yes-or-no answer runs as a script first (Step 0.5); the lens agents get those results as facts and spend their tokens on judgement. The audit ends with findings triaged by the user, approved fixes committed and the checks green.
 
-Measured on the PR #1558 branch (META-23, root `TASKS.md`): what it found, what it missed and what it cost. Do not run it on small branches: three agents each load the repo's instructions again.
+Measured on the PR #1558 branch (META-23, root `TASKS.md`): what it found, what it missed and what it cost. Do not run it on small branches outside risk lanes 2 and 3: three agents each load the repo's instructions again.
 
 In a worktree, `unset NX_WORKSPACE_ROOT_PATH` before any `yarn nx` command, or Nx reads the main checkout. Nx writes a lock file and its cache, so `yarn nx` runs outside the Bash sandbox.
 
@@ -19,12 +19,13 @@ In a worktree, `unset NX_WORKSPACE_ROOT_PATH` before any `yarn nx` command, or N
 ```sh
 BASE=$(git merge-base HEAD origin/develop)
 yarn lint:delta --scope-only --base "$BASE"
+node tools/scripts/risk-lanes.mjs --base "$BASE"
 ```
 
-`--scope-only` lists the touched files (commits since the base, staged, unstaged and untracked; deleted files dropped) under `ts`, `html`, `scss`, `i18n`, `docs` and `other`. Deleted files are not reviewed, but what they leave behind is (unused i18n keys, docs that still name them).
+`--scope-only` lists the touched files (commits since the base, staged, unstaged and untracked; deleted files dropped) under `ts`, `html`, `scss`, `i18n`, `docs` and `other`. Deleted files are not reviewed, but what they leave behind is (unused i18n keys, docs that still name them). `risk-lanes.mjs` gives each changed file its risk lane (META-48, `tools/risk-lanes.json`) and says what lanes 2 and 3 ask for.
 
 - **Stacked branch** (its base is another open PR): use the parent's tip, `BASE=$(git rev-parse <parent-branch>)`, and say so. The parent's code is the parent PR's job.
-- **Fewer than 10 code files** (`ts` + `html` + `scss` + `i18n`): stop and review inline.
+- **Fewer than 10 code files** (`ts` + `html` + `scss` + `i18n`) and no `.ts`, `.html` or `apps/eco-store/pocketbase/` file in lane 2 or 3: stop and review inline.
 
 Before dispatching anything, show the user the base, the file count per group and the lenses that will run or be skipped (Step 1), with the reason for each.
 
