@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-19] - Edits that are hard to undo ask first (META-48)
+
+### Added
+
+- **Each path has a risk lane** (`tools/risk-lanes.json`): 1 reversible and contained, 2 reversible but wide, 3 hard to undo. Claude Code asks before it edits a lane 3 file: the PocketBase schema and hooks, the controls and what judges the work, deploys, CI, the lockfile and Yarn settings, MCP servers and `.env` files. The Stop check names the lane 2 and 3 files of the branch with what each lane asks for, and `yarn risk-lanes:test` covers the map, its reader and that report (META-48, ([#123kjkdrw7g](https://app.clickup.com/t/123kjkdrw7g)))
+
+### Changed
+
+- **The task audit also runs on a small branch** that changes a `.ts`, `.html` or PocketBase file of lane 2 or 3 (META-48, ([#123kjkdrw7g](https://app.clickup.com/t/123kjkdrw7g)))
+- **The known violations of the accessibility suite are in one file**, `known-violations.ts`, so that an edit to the list asks first (META-48, ([#123kjkdrw7g](https://app.clickup.com/t/123kjkdrw7g)))
+
 ## [2026-12-19] - Sol·licituds is in the accessibility suite (META-43)
 
 ### Added

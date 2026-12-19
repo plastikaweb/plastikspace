@@ -70,7 +70,9 @@ jobs:
           yarn pb-sync:test
           yarn commit-refs:test
           yarn worktree-setup:test
-          yarn guard:test
+          # Run with node, so that changing package.json cannot turn these two aside (META-48).
+          node tools/scripts/test-guard.mjs
+          node tools/scripts/test-risk-lanes.mjs
           yarn lint:delta:test
           yarn audit:delta:test
           yarn i18n:validate

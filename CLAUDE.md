@@ -134,7 +134,7 @@ ESLint reports each rule at its line (lint-staged in the pre-commit, the Stop ho
 
 ### Playwright accessibility suite (eco apps)
 
-`apps/eco-a11y-e2e` (META-40) checks eco-store and eco-admin screen by screen, in the state a user sees them (a product loaded, a cart with products, signed in), at 320 px light, 320 px dark and 1280 px: axe with every WCAG 2.2 AA rule, plus 2.4.11 (a walk with Tab), 3.3.7 and 3.3.8. `yarn eco-a11y:e2e` builds both apps and runs it in the system Chrome; PocketBase is answered from `src/support/records.ts`, so it needs no PocketBase. A failure the suite already knows is listed by rule and node in the spec, with the task that fixes it. The pre-push runs it when Nx finds it affected, and `eco-a11y.yml` after each CI run on `develop`; it replaced Pa11y in both apps. Details in `documentation/accessibility.md`.
+`apps/eco-a11y-e2e` (META-40) checks eco-store and eco-admin screen by screen, in the state a user sees them (a product loaded, a cart with products, signed in), at 320 px light, 320 px dark and 1280 px: axe with every WCAG 2.2 AA rule, plus 2.4.11 (a walk with Tab), 3.3.7 and 3.3.8. `yarn eco-a11y:e2e` builds both apps and runs it in the system Chrome; PocketBase is answered from `src/support/records.ts`, so it needs no PocketBase. A failure the suite already knows is listed by rule and node in `src/support/known-violations.ts`, with the task that fixes it. The pre-push runs it when Nx finds it affected, and `eco-a11y.yml` after each CI run on `develop`; it replaced Pa11y in both apps. Details in `documentation/accessibility.md`.
 
 ## Angular & TypeScript Conventions
 

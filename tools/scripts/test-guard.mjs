@@ -12,11 +12,15 @@
  *   are blocked from a -F file, a heredoc that writes it, `-F -`, -m literals and -m heredocs.
  * - PocketBase: stopping, starting or copying it asks, eco-store:pocketbase:stop included; text
  *   that only names it (a grep pattern) does not.
+ * - Edits: pb_schema.json and yarn.lock are blocked; a lane 3 file of tools/risk-lanes.json asks
+ *   (META-48), as does any file when the reader gives no answer; lanes 1 and 2 and files outside
+ *   the repository pass.
  *
  * Run: yarn guard:test (CI: the Lint Affected step of .github/workflows/ci.yml).
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -30,10 +34,11 @@ let passed = 0;
  * Runs the guard on one tool call.
  * @param {string} tool The tool name.
  * @param {Record<string, string>} toolInput The tool input.
+ * @param {string} [guard] The guard to run.
  * @returns {{ decision: string, output: string }} The decision and what the guard printed.
  */
-function runGuard(tool, toolInput) {
-  const result = spawnSync('bash', [GUARD], {
+function runGuard(tool, toolInput, guard = GUARD) {
+  const result = spawnSync('bash', [guard], {
     input: JSON.stringify({ tool_name: tool, tool_input: toolInput }),
     encoding: 'utf8',
   });
@@ -68,14 +73,16 @@ function expectBash(expected, name, command) {
  * Checks the guard's decision on a file edit.
  * @param {string} expected The expected decision.
  * @param {string} filePath The edited file.
+ * @param {string} [guard] The guard to run.
+ * @param {string} [tool] The editing tool.
  */
-function expectEdit(expected, filePath) {
-  const { decision } = runGuard('Edit', { file_path: filePath });
+function expectEdit(expected, filePath, guard, tool = 'Edit') {
+  const { decision } = runGuard(tool, { file_path: filePath }, guard);
   if (decision === expected) {
     passed++;
-    console.log(`✓ ${expected.padEnd(5)} Edit ${path.basename(filePath)}`);
+    console.log(`✓ ${expected.padEnd(5)} ${tool} ${path.relative(ROOT, filePath)}`);
   } else {
-    failures.push(`Edit ${filePath}: expected ${expected}, got ${decision}`);
+    failures.push(`${tool} ${filePath}: expected ${expected}, got ${decision}`);
   }
 }
 
@@ -212,6 +219,23 @@ try {
   expectEdit('block', path.join(ROOT, 'apps/eco-store/pocketbase/pb_schema.json'));
   expectEdit('block', path.join(ROOT, 'yarn.lock'));
   expectEdit('allow', path.join(ROOT, 'package.json'));
+  // The risk lanes (META-48): lane 3 asks.
+  expectEdit('ask', path.join(ROOT, 'apps/eco-store/wrangler.jsonc'));
+  expectEdit('ask', path.join(ROOT, '.husky/pre-push'));
+  expectEdit('ask', path.join(ROOT, 'tools/risk-lanes.json'));
+  expectEdit('ask', path.join(ROOT, '.claude/hooks/guard.sh'));
+  expectEdit('allow', path.join(ROOT, 'apps/eco-store/src/app/app.config.ts'));
+  expectEdit('allow', path.join(ROOT, 'libs/core/util/api-http/src/index.ts'));
+  expectEdit('allow', path.join(os.tmpdir(), 'notes.md'));
+  // Write goes through the same checks as Edit, for a file that does not exist yet too.
+  expectEdit('ask', path.join(ROOT, '.github/workflows/new.yml'), undefined, 'Write');
+  // A copy of the guard with no reader next to it asks about a lane 1 file too. It sits two
+  // folders deep, as the guard does, but not under `.claude/hooks`: the Claude Code sandbox
+  // refuses to create that path anywhere in the repo.
+  const copy = path.join(fixture, 'no-reader/copy/hooks/guard.sh');
+  fs.mkdirSync(path.dirname(copy), { recursive: true });
+  fs.copyFileSync(GUARD, copy);
+  expectEdit('ask', path.join(ROOT, 'apps/eco-store/src/app/app.config.ts'), copy);
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });
 }
