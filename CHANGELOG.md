@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-19] - Sol·licituds is in the accessibility suite (META-43)
+
+### Added
+
+- **The Playwright accessibility suite covers eco-admin's Sol·licituds**: both trays, the detail of each kind of request, its dialogs, the alert of a reply that was not sent and the undo snackbar, at the three sizes, with the keyboard behavior of the dialogs and the snackbar; one known failure is listed, the name of the calendar's month button (2.5.3, A11Y-030) (META-43, ([#123kjkdrq8p](https://app.clickup.com/t/123kjkdrq8p)))
+
 ## [2026-12-19] - The buttons of an expandable table name their row (A11Y-012)
 
 ### Fixed

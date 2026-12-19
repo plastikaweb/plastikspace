@@ -319,10 +319,15 @@ For eco-store that is little: without products the product page never leaves its
   the sign-in and password recovery screens, the two ends of a password reset (the password changed, a link that no longer works),
   the personal details form, and the catalogue with the PWA install sheet open.
   eco-admin: the sign-in screen, its code step (the code sent, a wrong code), the first screen after signing in, the two ends of a password reset,
-  and the member allowlist (the list, the menu of a row, and the add dialog with an address already on the list).
+  the member allowlist (the list, the menu of a row, and the add dialog with an address already on the list),
+  and Sol·licituds (META-43): both trays, pending and resolved; the detail of each kind of request; the dismiss dialog and the discard confirm;
+  the reply dialog to a message, as the acknowledgment of a deletion with its calendar open and as a new date; the alert of a reply that was not sent;
+  and the snackbar that offers to undo. Its keyboard is checked too: each dialog gives the focus back, Escape closes it, Control+Z undoes,
+  and the countdown waits while the snackbar has the focus.
   Each one at 320 px light, 320 px dark and 1280 px.
 - **Data.** The production builds talk to the hosted PocketBase; the suite answers every request to it from `src/support/records.ts`
-  (a tenant open every day, one category, two products, a member, an administrator and an allowlist with one address in each state)
+  (a tenant open every day, one category, two products, a member, an administrator, an allowlist with one address in each state,
+  requests of every kind, pending and resolved, dated from the day of the run, and an order in flight)
   and aborts anything else but Google Fonts.
   Sign-in accepts any password and returns an unsigned token, which the PocketBase SDK takes as a session;
   as the `users` collection rules, an administrator is first asked for the code of the email, and only `LOGIN_CODE` is accepted.
@@ -337,6 +342,9 @@ For eco-store that is little: without products the product page never leaves its
   Then, in the light projects, 2.4.11: 40 presses of Tab, failing when a focused element is wholly covered by fixed or sticky content it is not part of;
   each press waits for the page to stop scrolling, as eco-store scrolls smoothly.
   A state that a key press would end (an open menu, which closes on Tab) gets the audit without that walk (`auditInPlace`).
+  Both wait first for the running animations to end: axe reads a dialog that is fading in as a contrast failure.
+  Sol·licituds also fails on anything past the sides of the window (1.4.10), and on a press area under 44 px of the button that discards a message
+  (the panel's own rule, over the 24 px of 2.5.8).
   The sign-in screens check 3.3.8 (`autocomplete` tokens, paste allowed), and so does the code step (`one-time-code`, the numeric keyboard, paste allowed),
   which also checks that its waiting text reads like the text over the field: axe measures no contrast on a control that is off.
   The personal details form checks 1.3.5, and the delivery step 3.3.7 (home delivery offers the saved address).

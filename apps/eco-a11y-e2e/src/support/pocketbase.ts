@@ -67,6 +67,28 @@ export async function refusePassword(context: BrowserContext): Promise<void> {
 }
 
 /**
+ * Makes the backend fail to mail the next replies to a request.
+ * The hook NOT-07 does so when the mail server refuses. Call it after `installPocketBase`.
+ * @param { BrowserContext } context - The browser context of the test.
+ */
+export async function refuseReplyMail(context: BrowserContext): Promise<void> {
+  await context.route(/\/collections\/tenant_requests\/records\//, route =>
+    route.request().method() === 'PATCH'
+      ? route.fulfill({
+          status: 400,
+          headers: { 'access-control-allow-origin': '*' },
+          json: {
+            status: 400,
+            message: 'Failed to update record.',
+            // The key is the one of a PocketBase error.
+            ['data']: { reply: { code: 'not07_mail_failed' } },
+          },
+        })
+      : route.fallback()
+  );
+}
+
+/**
  * An unsigned JWT for `user`.
  * The PocketBase SDK only reads `exp` from it and never checks the signature, so the apps take it
  * as a session that lasts until 2099.
@@ -181,7 +203,12 @@ function answer(route: Route, user: PocketBaseRecord, log: PocketBaseLog): Promi
     return record ? reply(200, record) : reply(404, NOT_FOUND);
   }
 
-  return reply(200, listOf(select(records, url.searchParams.get('filter')), url));
+  const filter = url.searchParams.get('filter');
+  // The lists of requests differ in their state and type alone: every other quoted value is shared.
+  const listed =
+    collection === 'tenant_requests' ? byStateAndType(records, filter) : select(records, filter);
+
+  return reply(200, listOf(listed, url));
 }
 
 /**
@@ -210,6 +237,24 @@ function select(records: PocketBaseRecord[], filter: string | null): PocketBaseR
   if (quoted.some(value => relations.includes(value))) return records;
 
   return quoted.length ? [] : records;
+}
+
+/**
+ * Keeps the requests in the state and of the type a filter asks for.
+ * Reads its `status` and `type` comparisons, all of which must hold; the rest of the filter
+ * (the tenant, a search) is not applied.
+ * @param { PocketBaseRecord[] } records - The requests.
+ * @param { string | null } filter - The `filter` query parameter.
+ * @returns { PocketBaseRecord[] } The requests to list.
+ */
+function byStateAndType(records: PocketBaseRecord[], filter: string | null): PocketBaseRecord[] {
+  const comparisons = [...(filter ?? '').matchAll(/\b(status|type) (!?=) ["'](\w+)["']/g)];
+
+  return records.filter(record =>
+    comparisons.every(
+      ([, field, operator, value]) => (record[field] === value) === (operator === '=')
+    )
+  );
 }
 
 /**

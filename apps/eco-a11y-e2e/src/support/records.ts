@@ -1,6 +1,6 @@
 // The records the PocketBase fixture serves: one tenant open every day, one category, two
-// products, a member and an administrator. Field names follow the eco PocketBase schema; a field
-// the screens do not read is left out.
+// products, a member, an administrator, and the requests that wait for them or are resolved. Field
+// names follow the eco PocketBase schema; a field the screens do not read is left out.
 
 type PocketBaseRecord = Record<string, unknown> & { id: string };
 
@@ -13,6 +13,15 @@ const base = (collectionName: string, id: string): PocketBaseRecord => ({
   created: STAMP,
   updated: STAMP,
 });
+
+/**
+ * A date `days` from now, as PocketBase writes it.
+ * The requests use it: their clock and their age count from the day the suite runs.
+ * @param { number } days - Days from now; negative for the past.
+ * @returns { string } The date.
+ */
+const daysFromNow = (days: number): string =>
+  new Date(Date.now() + days * 86_400_000).toISOString().replace('T', ' ');
 
 const localized = (ca: string, es: string, en: string) => ({ ca, es, en });
 
@@ -244,6 +253,149 @@ const ALLOWLIST: PocketBaseRecord[] = [
   },
 ];
 
+/**
+ * A request of the tenant: pending and unanswered unless `fields` says otherwise.
+ * @param { string } id - The record id.
+ * @param { Record<string, unknown> } fields - What differs from a new request.
+ * @returns { PocketBaseRecord } The request.
+ */
+const tenantRequest = (id: string, fields: Record<string, unknown>): PocketBaseRecord => ({
+  ...base('tenant_requests', id),
+  tenant: TENANT.id,
+  status: 'PENDING',
+  message: '',
+  language: 'ca',
+  user: '',
+  processedBy: '',
+  processedAt: '',
+  reply: '',
+  repliedAt: '',
+  plannedExecutionAt: '',
+  resolutionNote: '',
+  ...fields,
+});
+
+/**
+ * A request the administrator resolved, expanded as the resolved list asks for it.
+ * @param { string } id - The record id.
+ * @param { Record<string, unknown> } fields - What differs from a processed request.
+ * @returns { PocketBaseRecord } The request.
+ */
+const resolvedRequest = (id: string, fields: Record<string, unknown>): PocketBaseRecord =>
+  tenantRequest(id, {
+    status: 'PROCESSED',
+    created: daysFromNow(-30),
+    processedBy: ADMIN.id,
+    processedAt: daysFromNow(-28),
+    expand: { processedBy: ADMIN },
+    ...fields,
+  });
+
+/**
+ * The requests of El Llevat (eco-admin AREQ-01): the pending ones of every type, four account
+ * deletions among them (one per color of the RGPD clock and one answered, with a planned date),
+ * and two resolved ones per tray.
+ */
+export const REQUESTS = {
+  signup: tenantRequest('requestsignup01', {
+    type: 'SIGNUP',
+    name: 'Laia Vidal',
+    email: 'laia.vidal@example.test',
+    message: 'Voldria fer-me sòcia de la cooperativa.',
+    created: daysFromNow(-3),
+  }),
+  termination: tenantRequest('requestexit0001', {
+    type: 'MEMBERSHIP_TERMINATION',
+    name: MEMBER['name'],
+    email: MEMBER['email'],
+    user: MEMBER.id,
+    message: 'Em trasllado i dono de baixa el compte.',
+    created: daysFromNow(-10),
+  }),
+  deletion: tenantRequest('requestdel00001', {
+    type: 'ACCOUNT_DELETION',
+    name: MEMBER['name'],
+    email: MEMBER['email'],
+    user: MEMBER.id,
+    message: 'Demano que suprimiu les meves dades.',
+    created: daysFromNow(-3),
+  }),
+  deletionDueSoon: tenantRequest('requestdel00002', {
+    type: 'ACCOUNT_DELETION',
+    name: 'Pau Ferrer',
+    email: 'pau.ferrer@example.test',
+    user: 'usermember0002',
+    created: daysFromNow(-16),
+  }),
+  deletionOverdue: tenantRequest('requestdel00003', {
+    type: 'ACCOUNT_DELETION',
+    name: 'Montserrat Puigdomènech i Casademont',
+    email: 'montserrat.puigdomenech.casademont@example.test',
+    created: daysFromNow(-40),
+  }),
+  deletionAnswered: tenantRequest('requestdel00004', {
+    type: 'ACCOUNT_DELETION',
+    name: 'Jordi Bosch',
+    email: 'jordi.bosch@example.test',
+    user: 'usermember0003',
+    message: 'Vull donar-me de baixa i esborrar el compte.',
+    reply: 'Hem rebut la teva sol·licitud de supressió del compte i l’estem tramitant.',
+    repliedAt: daysFromNow(-8),
+    plannedExecutionAt: daysFromNow(20),
+    created: daysFromNow(-10),
+  }),
+  message: tenantRequest('requestmsg00001', {
+    type: 'CONTACT',
+    name: 'Núria Camps',
+    email: 'nuria.camps@example.test',
+    message: 'Hola! Quin dia es pot passar a veure el local? Som dues persones.',
+    created: daysFromNow(-2),
+  }),
+  messageInSpanish: tenantRequest('requestmsg00002', {
+    type: 'CONTACT',
+    name: 'Diego Ramos',
+    email: 'diego.ramos@example.test',
+    language: 'es',
+    message: '¿Repartís fuera del barrio? Vivo al otro lado de la ciudad.',
+    created: daysFromNow(-5),
+  }),
+  signupAccepted: resolvedRequest('requestdone0001', {
+    type: 'SIGNUP',
+    name: 'Carla Mir',
+    email: 'carla.mir@example.test',
+  }),
+  terminationDismissed: resolvedRequest('requestdone0002', {
+    type: 'MEMBERSHIP_TERMINATION',
+    status: 'DISMISSED',
+    name: 'Oriol Sala',
+    email: 'oriol.sala@example.test',
+    resolutionNote: 'Ha canviat d’idea.',
+  }),
+  messageAnswered: resolvedRequest('requestdone0003', {
+    type: 'CONTACT',
+    name: 'Anna Prat',
+    email: 'anna.prat@example.test',
+    message: 'Accepteu targeta?',
+    reply: 'Sí, i també efectiu.',
+    repliedAt: daysFromNow(-28),
+  }),
+  messageDismissed: resolvedRequest('requestdone0004', {
+    type: 'CONTACT',
+    status: 'DISMISSED',
+    name: 'Publicitat',
+    email: 'ofertes@example.test',
+    message: 'Oferta exclusiva per a la vostra entitat.',
+  }),
+};
+
+/** An order of the member still on its way, which a request of theirs counts. */
+const ORDER_IN_FLIGHT: PocketBaseRecord = {
+  ...base('orders', 'orderpending001'),
+  tenant: TENANT.id,
+  user: MEMBER.id,
+  status: 'PENDING',
+};
+
 /** Collection name → the records a list call can return. */
 export const RECORDS: Record<string, PocketBaseRecord[]> = {
   tenants: [TENANT],
@@ -254,6 +406,8 @@ export const RECORDS: Record<string, PocketBaseRecord[]> = {
   users: [MEMBER, ADMIN],
   user_addresses: [MEMBER_ADDRESS],
   member_allowlist: ALLOWLIST,
+  tenant_requests: Object.values(REQUESTS),
+  orders: [ORDER_IN_FLIGHT],
 };
 
 export type { PocketBaseRecord };
