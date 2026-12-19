@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import PocketBase from 'pocketbase';
 import { fileURLToPath } from 'url';
-import { getPocketBaseUrl, loadDotEnv } from './load-environment.js';
+import { getPocketBaseUrl, loadDotEnv, loadStagingEnv } from './load-environment.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,8 +10,11 @@ const __dirname = path.dirname(__filename);
 // Load environment variables from .env if it exists
 loadDotEnv();
 
-// Read environment from arguments or use 'staging' by default
+// The target: POCKETBASE_ENV, or development by default (the pre-commit's export).
 const ENV_NAME = process.env.POCKETBASE_ENV || 'development';
+
+// The staging keys only for a remote target: the pre-commit's export never opens .env.staging.
+if (ENV_NAME !== 'development') loadStagingEnv();
 const POCKETBASE_URL = getPocketBaseUrl(ENV_NAME);
 
 console.log(`🔧 Using environment: ${ENV_NAME}`);
@@ -40,7 +43,7 @@ if (ENV_NAME === 'development') {
     console.error(
       '❌ Error: Staging/Production requires POCKETBASE_STAGING_ADMIN_EMAIL and POCKETBASE_STAGING_ADMIN_PASSWORD'
     );
-    console.error('   Please set them in your .env file or environment');
+    console.error('   Set them in apps/eco-store/.env.staging or in the environment');
     process.exit(1);
   }
   console.log('🔑 Using remote credentials (PocketHost)');

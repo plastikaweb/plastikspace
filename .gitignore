@@ -82,6 +82,8 @@ apps/eco-store/pocketbase/*
 !apps/eco-store/pocketbase/pb_schema.json
 !apps/eco-store/pocketbase/pb_hooks
 apps/eco-store/.env
+# Staging admin credentials, which Claude Code may not read (META-56); worktree-setup does not link it
+apps/eco-store/.env.staging
 apps/eco-store/pocketbase_back
 
 # Local Nx and Vitest parallelism of this machine (META-53); worktree-setup links it
