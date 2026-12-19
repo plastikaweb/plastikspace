@@ -229,8 +229,10 @@ try {
   expectEdit('allow', path.join(os.tmpdir(), 'notes.md'));
   // Write goes through the same checks as Edit, for a file that does not exist yet too.
   expectEdit('ask', path.join(ROOT, '.github/workflows/new.yml'), undefined, 'Write');
-  // A copy of the guard with no reader next to it asks about a lane 1 file too.
-  const copy = path.join(fixture, 'no-reader/.claude/hooks/guard.sh');
+  // A copy of the guard with no reader next to it asks about a lane 1 file too. It sits two
+  // folders deep, as the guard does, but not under `.claude/hooks`: the Claude Code sandbox
+  // refuses to create that path anywhere in the repo.
+  const copy = path.join(fixture, 'no-reader/copy/hooks/guard.sh');
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(GUARD, copy);
   expectEdit('ask', path.join(ROOT, 'apps/eco-store/src/app/app.config.ts'), copy);
