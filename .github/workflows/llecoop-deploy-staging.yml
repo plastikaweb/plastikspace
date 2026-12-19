@@ -16,8 +16,6 @@ env:
 jobs:
   on-success:
     runs-on: ubuntu-latest
-    # Deploy secrets live in the staging environment, limited to develop (META-57).
-    environment: staging
 
     # Only a CI run that a push to this repo started (META-57). `branches` matches the name of
     # the branch CI ran on, and a fork's pull request can come from a branch named develop.
