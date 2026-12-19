@@ -162,7 +162,7 @@ if [ -z "$ALLOW_TASK_DOC_MIX" ]; then
       printf '%s\n' "$NON_DOC" | sed 's/^/   other:    /'
       echo ""
       echo "   Task docs belong in their own commit. Split it:"
-      echo "     git restore --staged $DOC_ARGS"
+      echo "     git reset -q -- $DOC_ARGS"
       echo "     git commit                       # the code change"
       echo "     git add $DOC_ARGS"
       echo "     git commit -m 'docs(<scope>): #<task> <ID> update the spec'"
@@ -417,7 +417,7 @@ STAGE_LIVE_SCHEMA=false
 if [ "$SCHEMA_STAGED" = "true" ] && [ "$ECO_COMMIT" = "false" ] && { [ -z "$OPERATION" ] || [ "$OPERATION" = "merge --squash" ]; } && [ -z "$ALLOW_SCHEMA_ONLY" ]; then
   echo "❌ pb_schema.json is staged, but no eco code is (Markdown does not count). Every worktree"
   echo "   exports the same local PocketBase, so it may hold edits made for another branch. Stage"
-  echo "   the eco code it belongs to, unstage it (git restore --staged $SCHEMA), or, for a"
+  echo "   the eco code it belongs to, unstage it (git reset -q -- $SCHEMA), or, for a"
   echo "   schema-only change: ALLOW_SCHEMA_ONLY=1 git commit ..."
   exit 1
 fi
