@@ -83,7 +83,8 @@ graph LR
 
 ### GitHub Workflow Triggers
 
-The workflow at `.github/workflows/pocketbase-schema.yml` runs automatically on pushes to `develop` with changes in `apps/eco-store/pocketbase/**`.
+The workflow at `.github/workflows/pocketbase-schema.yml` runs automatically on pushes to `develop` with changes in `apps/eco-store/pocketbase/**`, and on a manual run; both sync the schema and the hooks to staging.
+It exports nothing: to pull the staging schema, with its data and files, into the repo, run `POCKETBASE_ENV=staging yarn eco-store:pb:export` from your terminal ("Credentials" below).
 
 ---
 
