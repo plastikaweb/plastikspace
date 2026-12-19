@@ -1,23 +1,9 @@
 import type { Page } from '@playwright/test';
-import { audit, expectCredentialsCanBeFilled, type KnownViolation } from './support/audit';
+import { audit, expectCredentialsCanBeFilled } from './support/audit';
+import { RATING_LINK, STORE_KNOWN } from './support/known-violations';
 import { refusePassword } from './support/pocketbase';
 import { MEMBER, MEMBER_ADDRESS, RESET_LINK } from './support/records';
 import { expect, startSession, STORE, test } from './support/test';
-
-// Violations found when the suite was written (META-40, 2026-11-24). Each one waits for its own
-// task; take the entry out when the task lands, or the report flags it as «not found».
-const HEADER_NAMES: KnownViolation = {
-  rule: 'label-content-name-mismatch',
-  target: /aria-label="(Tornar a la botiga|Anar a la cistella)|user-pill/,
-  reason:
-    'A11Y-028, 2.5.3: the desktop header logo, cart and user buttons are named apart from their text',
-};
-const RATING_LINK: KnownViolation = {
-  rule: 'label-content-name-mismatch',
-  target: /aria-label="\(124 valoracions\)"/,
-  reason: 'A11Y-028, 2.5.3: the rating link drops «4.8» from its name',
-};
-const STORE_KNOWN = [HEADER_NAMES];
 
 /**
  * Adds the first product of the catalogue to the cart of a visitor, through its button.

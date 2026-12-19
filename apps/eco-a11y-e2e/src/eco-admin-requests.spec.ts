@@ -1,5 +1,6 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
-import { animationsDone, audit, auditInPlace, type KnownViolation } from './support/audit';
+import { animationsDone, audit, auditInPlace } from './support/audit';
+import { MONTH_BUTTON_NAME } from './support/known-violations';
 import { refuseReplyMail } from './support/pocketbase';
 import { ADMIN, REQUESTS } from './support/records';
 import { ADMIN_APP, expect, test } from './support/test';
@@ -7,13 +8,6 @@ import { ADMIN_APP, expect, test } from './support/test';
 test.use({ account: ADMIN, isSignedIn: true });
 
 const INBOX = `${ADMIN_APP}/sol-licituds`;
-
-/** Material names the button that shows the month after what it does, not after what it shows. */
-const MONTH_BUTTON_NAME: KnownViolation = {
-  rule: 'label-content-name-mismatch',
-  target: /mat-calendar-period-button/,
-  reason: "2.5.3: «DES. 2026» is named «Tria el mes i l'any». A11Y-030.",
-};
 
 /**
  * Fails when something on screen reaches past either side of the window.

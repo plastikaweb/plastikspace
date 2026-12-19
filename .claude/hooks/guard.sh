@@ -3,6 +3,10 @@
 #
 # Turns rules that used to live only in prose or in Claude's memory into hard checks:
 #   - Edit/Write on generated or tool-owned files is blocked.
+#   - Edit/Write on a file in risk lane 3 needs the user's OK (META-48: tools/risk-lanes.json,
+#     read by tools/scripts/risk-lanes.mjs). A write from the shell does not ask:
+#     stop-check.mjs reports it when the turn ends, unless git does not list the file (ignored,
+#     such as .env.local, or under .git/) or it is in a worktree the turn did not end in.
 #   - git commands that skip the Husky hooks are blocked.
 #   - git commit and git push piped into another command are blocked: the pipe reports the
 #     last command's exit code, so a failed hook looks like success.
@@ -78,6 +82,15 @@ Edit | Write | MultiEdit)
   */yarn.lock)
     block "yarn.lock changes only through yarn (add, remove, upgrade, install), never by hand."
     ;;
+  esac
+
+  # No answer from the reader asks too: a lane 3 edit never passes in silence.
+  lanes="$(dirname "${BASH_SOURCE[0]}")/../../tools/scripts/risk-lanes.mjs"
+  verdict=$(node "$lanes" --guard "$file") || verdict=
+  case $verdict in
+  lane=1 | lane=2) ;;
+  'lane=3 '*) ask "${verdict#lane=3 }" ;;
+  *) ask "the risk lanes gave no answer (yarn risk-lanes:test). Confirm this edit by hand." ;;
   esac
   ;;
 
