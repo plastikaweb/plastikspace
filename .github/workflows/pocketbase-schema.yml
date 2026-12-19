@@ -17,6 +17,10 @@ on:
           - sync
           - export
 
+# Read-only token by default; export-schema widens it for its push (META-57).
+permissions:
+  contents: read
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   NX_NO_CLOUD: true
@@ -67,6 +71,9 @@ jobs:
   export-schema:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'export'
     runs-on: ubuntu-latest
+    # Pushes pb_schema.json with the token, until META-57 makes it an artifact.
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0

@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+# Checkout only: the FTP upload uses its own secrets, not the token (META-57).
+permissions:
+  contents: read
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
