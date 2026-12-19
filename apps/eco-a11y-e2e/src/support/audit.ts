@@ -48,6 +48,7 @@ export async function auditInPlace(
   known: KnownViolation[] = []
 ): Promise<void> {
   await loadingOverlayGone(page);
+  await animationsDone(page);
   await expectNoAxeViolations(page, testInfo, known);
   await expectIconsDrawnWhole(page);
 }
@@ -60,6 +61,27 @@ export async function auditInPlace(
  */
 async function loadingOverlayGone(page: Page): Promise<void> {
   await expect(page.locator('plastik-shared-activity-ui-overlay')).toHaveCount(0);
+}
+
+/**
+ * Waits for the animations that are running to end, such as a dialog that fades in.
+ * axe reads the colors of a half transparent dialog as a contrast failure. A spinner or a pulsing
+ * skeleton never ends, and is not waited for.
+ * @param { Page } page - The page to wait on.
+ */
+export async function animationsDone(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          animation =>
+            animation.playState === 'running' &&
+            animation.effect?.getComputedTiming().endTime !== Infinity
+        )
+        .map(animation => animation.finished)
+    )
+  );
 }
 
 /**
