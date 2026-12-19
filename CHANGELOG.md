@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-19] - The buttons of an expandable table name their row (A11Y-012)
+
+### Fixed
+
+- **The button that opens a row's detail says which row, and whether it is open**: it was named "expand row" for every row; it now carries the row's name in its label and tooltip, and `aria-expanded`. The expand column's header is a text for screen readers instead of a hidden one with conflicting attributes (A11Y-012, ([#86cajqptj](https://app.clickup.com/t/86cajqptj)))
+- **A sort is announced with the column's title**, not its sort id, in the tables that keep the default texts (A11Y-012, ([#86cajqptj](https://app.clickup.com/t/86cajqptj)))
+
+### Changed
+
+- **The controls of the shared table are translated**: the headers of the actions and expand columns and the names of the expand buttons come from `common.actions`, `common.details`, `common.a11y.expandRow` and `common.a11y.collapseRow`, or from the keys given in a new `controlTexts` input. eco-store and eco-admin have them in their translation files, and llecoop, which draws these controls, got its first one, with those keys only (A11Y-012, ([#86cajqptj](https://app.clickup.com/t/86cajqptj)))
+- **The rows of the shared table are bound with `[rows]`**, no longer `[data]`; every table of the repo was updated (A11Y-012, ([#86cajqptj](https://app.clickup.com/t/86cajqptj)))
+- **The last English texts of the shared table are in Catalan**: the loading text by default (nasa-images passes its English one) and the message of a table with no columns; a table with no caption no longer gets the name "tabular data" (A11Y-012, ([#86cajqptj](https://app.clickup.com/t/86cajqptj)))
+
 ## [2026-12-16] - The tenant-isolation check no longer fails at random (META-55)
 
 ### Fixed

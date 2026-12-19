@@ -10,7 +10,7 @@ export interface SharedTableCellContext<T> {
  * Replaces the default rendering of one column of `plastik-shared-table`.
  *
  * ```html
- * <plastik-shared-table [data]="rows()" …>
+ * <plastik-shared-table [rows]="rows()" …>
  *   <ng-template let-row plastikTableCell="status" [plastikTableCellOf]="rows()">…</ng-template>
  * </plastik-shared-table>
  * ```

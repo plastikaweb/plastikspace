@@ -30,6 +30,11 @@
             "glob": "**/*",
             "input": "apps/llecoop/src/assets",
             "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "apps/llecoop/public",
+            "output": "/"
           }
         ],
         "styles": ["apps/llecoop/src/styles/styles.scss"],

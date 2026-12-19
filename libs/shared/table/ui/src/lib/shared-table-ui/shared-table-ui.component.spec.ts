@@ -12,7 +12,8 @@ import {
   DeferBlockState,
   TestBed,
 } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { BaseEntity } from '@plastik/core/entities';
 import { FormattingTypes } from '@plastik/shared/formatters';
 import { PageEventConfig, TableColumnFormatting } from '@plastik/shared/table/entities';
@@ -45,14 +46,14 @@ describe('SharedTableUiComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SharedTableUiComponent],
-      providers: [provideZonelessChangeDetection(), provideTranslateService()],
+      providers: [provideZonelessChangeDetection(), provideTranslateService(), provideRouter([])],
       deferBlockBehavior: DeferBlockBehavior.Manual,
     }).compileComponents();
 
     fixture = TestBed.createComponent(SharedTableUiComponent);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
-    componentRef.setInput('data', [{ id: 1, name: 'test' }]);
+    componentRef.setInput('rows', [{ id: 1, name: 'test' }]);
     componentRef.setInput('columnProperties', [
       { key: 'name', title: 'Name', formatting: { type: 'TEXT' } },
     ]);
@@ -66,7 +67,7 @@ describe('SharedTableUiComponent', () => {
     componentRef.setInput('filterCriteria', {});
     componentRef.setInput(
       'filterPredicate',
-      (data: BaseEntity, criteria: Record<string, string>) => data && data.name === criteria['name']
+      (row: BaseEntity, criteria: Record<string, string>) => row && row.name === criteria['name']
     );
     componentRef.setInput('extraRowStyles', (element: BaseEntity) => element.name);
 
@@ -78,23 +79,23 @@ describe('SharedTableUiComponent', () => {
   });
 
   it('should emit changePagination Event', () => {
-    let data;
+    let emitted;
     const pagination: PageEventConfig = {
       previousPageIndex: 0,
       pageIndex: 1,
       pageSize: 5,
     };
 
-    component.changePagination.subscribe(value => (data = value));
+    component.changePagination.subscribe(value => (emitted = value));
     component.onChangePagination(pagination);
-    expect(data).toEqual(pagination);
+    expect(emitted).toEqual(pagination);
   });
 
   it('shows the loading text until the table renders, the default or the one given', async () => {
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('mat-table')).toBeNull();
-    expect(host.querySelector('p')?.textContent).toBe('loading data...');
+    expect(host.querySelector('p')?.textContent).toBe('Carregant les dades...');
 
     componentRef.setInput('loadingText', 'Loading the list…');
     fixture.detectChanges();
@@ -118,7 +119,7 @@ describe('SharedTableUiComponent', () => {
       return fixture.nativeElement.querySelector('mat-header-cell') as HTMLElement;
     };
 
-    it('keeps its own, which name the column by its sort id, when none are given', async () => {
+    it('keeps its own, which name the column by its title, when none are given', async () => {
       const announced = announce();
       const header = await sortable();
 
@@ -127,7 +128,7 @@ describe('SharedTableUiComponent', () => {
 
       expect(document.body.textContent).toContain('Ordenar per Name');
       expect(announced).toHaveBeenCalledWith(
-        'Ordenant columna byName de forma ascendent',
+        'Ordenant columna Name de forma ascendent',
         'assertive',
         1000
       );
@@ -155,6 +156,91 @@ describe('SharedTableUiComponent', () => {
     });
   });
 
+  describe('the expand buttons and the actions column', () => {
+    let host: HTMLElement;
+    const button = () =>
+      host.querySelector<HTMLButtonElement>(
+        'mat-cell.mat-column-expand button'
+      ) as HTMLButtonElement;
+    const headerText = (column: string) =>
+      host.querySelector(`mat-header-cell.mat-column-${column}`)?.textContent?.trim();
+    const toggle = async () => {
+      button().click();
+      // The component opens the row on the next frame.
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    beforeEach(() => {
+      const translate = TestBed.inject(TranslateService);
+
+      translate.setTranslation('ca', {
+        common: {
+          actions: 'Accions',
+          details: 'Detalls',
+          // Double braces: the test has the default parser, not the apps' message format.
+          a11y: { expandRow: 'Desplegar la fila {{name}}', collapseRow: 'Plegar la fila {{name}}' },
+        },
+        custom: { open: 'Open {{name}}', close: 'Close {{name}}', menu: 'Menu', more: 'More' },
+      });
+      translate.use('ca');
+      host = fixture.nativeElement;
+      componentRef.setInput('columnProperties', [
+        { key: 'name', title: 'Name', pathToKey: 'name', formatting: { type: 'TEXT' } },
+      ]);
+      // Without the outer filter, which drops every row.
+      componentRef.setInput('filterPredicate', undefined);
+      componentRef.setInput('expandable', true);
+      componentRef.setInput('expandedDetailTpl', null);
+      componentRef.setInput('actions', {
+        VIEW: { visible: () => true, description: () => 'View test', icon: () => 'receipt' },
+      });
+    });
+
+    it('name each button after its row and say whether the detail is open', async () => {
+      await renderTable(fixture);
+
+      expect(button().getAttribute('aria-label')).toBe('Desplegar la fila test');
+      expect(button().getAttribute('aria-expanded')).toBe('false');
+
+      await toggle();
+
+      expect(button().getAttribute('aria-label')).toBe('Plegar la fila test');
+      expect(button().getAttribute('aria-expanded')).toBe('true');
+      expect(headerText('expand')).toBe('Detalls');
+      expect(headerText('actions')).toBe('Accions');
+    });
+
+    it('leave the name out for a row without one', async () => {
+      componentRef.setInput('rows', [{ id: 1 }]);
+      await renderTable(fixture);
+
+      expect(button().getAttribute('aria-label')).toBe('Desplegar la fila');
+    });
+
+    it('take the keys given', async () => {
+      componentRef.setInput('controlTexts', {
+        actions: 'custom.menu',
+        details: 'custom.more',
+        expand: 'custom.open',
+        collapse: 'custom.close',
+      });
+      await renderTable(fixture);
+
+      expect(button().getAttribute('aria-label')).toBe('Open test');
+      expect(headerText('expand')).toBe('More');
+      expect(headerText('actions')).toBe('Menu');
+    });
+
+    it('should have no accessibility violations', async () => {
+      await renderTable(fixture);
+
+      expect(button()).not.toBeNull();
+      expect(await axe(host)).toHaveNoViolations();
+    });
+  });
+
   it('should have no accessibility violations', async () => {
     await renderTable(fixture);
 
@@ -173,7 +259,7 @@ type Row = BaseEntity & { id: string; name: string; note: string };
   template: `
     <plastik-shared-table
       caption="People"
-      [data]="rows()"
+      [rows]="rows()"
       [columnProperties]="columns()"
       [resultsLength]="rows().length"
       [noPagination]="true"
