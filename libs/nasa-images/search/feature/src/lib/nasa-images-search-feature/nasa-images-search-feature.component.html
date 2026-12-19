@@ -24,7 +24,8 @@
         data: images$,
         isActiveSearch: isActiveSearch$,
       } as obs"
-      [data]="obs.data || []"
+      loadingText="Loading data..."
+      [rows]="obs.data || []"
       [caption]="table?.caption || ''"
       [columnProperties]="table?.columnProperties() || []"
       [resultsLength]="table?.count() || 0"

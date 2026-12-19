@@ -60,10 +60,10 @@ export interface EditableAttributeBase<T> {
   /**
    * A callback function that is called when the value of the attribute changes.
    * @param value - The new value of the attribute.
-   * @param item - The item that the attribute belongs to.
-   * @returns The updated item.
+   * @param row - The row that the attribute belongs to.
+   * @returns The updated row.
    */
-  onChanges?: (value: string | number | boolean, item: T) => T;
+  onChanges?: (value: string | number | boolean, row: T) => T;
 }
 
 type EditableTextAttributes<T> = EditableAttributeBase<T> & {
@@ -85,7 +85,7 @@ type EditableSelectAttributes<T> = EditableAttributeBase<T> & {
     options?: { value: unknown; label: string }[];
     multiple?: boolean;
   };
-  onChanges?: (value: MatSelectChange, item: T) => T;
+  onChanges?: (value: MatSelectChange, row: T) => T;
 };
 
 type EditableTextareaAttributes<T> = EditableAttributeBase<T> & {
@@ -100,7 +100,7 @@ type EditableCheckboxAttributes<T> = EditableAttributeBase<T> & {
   attributes: EditableAttributeBase<T>['attributes'] & {
     checked?: boolean;
   };
-  onChanges?: (value: MatCheckboxChange, item: T) => T;
+  onChanges?: (value: MatCheckboxChange, row: T) => T;
 };
 
 type EditableToggleAttributes<T> = EditableAttributeBase<T> & {
@@ -108,7 +108,7 @@ type EditableToggleAttributes<T> = EditableAttributeBase<T> & {
   attributes: EditableAttributeBase<T>['attributes'] & {
     checked?: boolean;
   };
-  onChanges?: (value: MatSlideToggleChange, item: T) => T;
+  onChanges?: (value: MatSlideToggleChange, row: T) => T;
 };
 
 type EditableRadioAttributes<T> = EditableAttributeBase<T> & {
@@ -116,7 +116,7 @@ type EditableRadioAttributes<T> = EditableAttributeBase<T> & {
   attributes: EditableAttributeBase<T>['attributes'] & {
     options?: { value: unknown; label: string }[];
   };
-  onChanges?: (value: MatRadioChange, item: T) => T;
+  onChanges?: (value: MatRadioChange, row: T) => T;
 };
 
 /**
@@ -387,8 +387,22 @@ export interface TableDefinition<OBJ extends BaseEntity> {
 export type TableSortingConfig = [active: Sorting['active'], direction: Sorting['direction']];
 
 /**
+ * Translation keys of the texts the table draws for its own controls.
+ */
+export interface TableControlTexts {
+  /** Header of the actions column. */
+  actions: string;
+  /** Header of the expand column, only for assistive tech. */
+  details: string;
+  /** Name of the button that opens the detail of a row. Gets the row's `name`. */
+  expand: string;
+  /** Name of the button that closes it. Gets the row's `name`. */
+  collapse: string;
+}
+
+/**
  * The texts of sorting, for a table whose interface is translated. Both name the column by its
- * title. Without them the table keeps its own Catalan texts, which name a column by its sort id.
+ * title. Without them the table keeps its own Catalan texts.
  */
 export interface TableSortTexts {
   /**

@@ -85,7 +85,9 @@
       "categoryIcon": "{category} icon",
       "closeSidenav": "Close side menu",
       "openSidenav": "Open side menu",
-      "ecoIcon": "Eco icon"
+      "ecoIcon": "Eco icon",
+      "expandRow": "Expand row {name}",
+      "collapseRow": "Collapse row {name}"
     },
     "paginator": {
       "firstPage": "First page",
@@ -129,7 +131,9 @@
         "notImage": "The selected file is not an image",
         "read": "There was an error reading the image"
       }
-    }
+    },
+    "actions": "Actions",
+    "details": "Details"
   },
   "auth": {
     "common": {

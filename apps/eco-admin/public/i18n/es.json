@@ -42,6 +42,12 @@
       "noItems": "{length} elementos",
       "previousPage": "Página anterior",
       "range": "{start} - {end} de {total}"
+    },
+    "actions": "Acciones",
+    "details": "Detalles",
+    "a11y": {
+      "expandRow": "Desplegar la fila {name}",
+      "collapseRow": "Plegar la fila {name}"
     }
   },
   "auth": {

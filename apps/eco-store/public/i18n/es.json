@@ -85,7 +85,9 @@
       "categoryIcon": "{category} icono",
       "closeSidenav": "Cerrar menú lateral",
       "openSidenav": "Abrir menú lateral",
-      "ecoIcon": "Icono ecológico"
+      "ecoIcon": "Icono ecológico",
+      "expandRow": "Desplegar la fila {name}",
+      "collapseRow": "Plegar la fila {name}"
     },
     "paginator": {
       "firstPage": "Primera página",
@@ -129,7 +131,9 @@
         "notImage": "El archivo seleccionado no es una imagen",
         "read": "Ha ocurrido un error al leer la imagen"
       }
-    }
+    },
+    "actions": "Acciones",
+    "details": "Detalles"
   },
   "auth": {
     "common": {

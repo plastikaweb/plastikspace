@@ -6,14 +6,14 @@
   [attr.role]="isScrollRegion() ? 'region' : null"
   [attr.tabindex]="isScrollRegion() ? 0 : null"
   [attr.aria-label]="isScrollRegion() ? scrollRegionLabel() : null">
-  @defer (prefetch when dataSource.data.length) {
+  @defer (on idle) {
     <mat-table
       class="table w-full"
       matSort
       matSortDisableClear
       multiTemplateDataRows
       [dataSource]="dataSource"
-      [attr.aria-label]="caption() || 'tabular data'"
+      [attr.aria-label]="caption() || null"
       [matSortActive]="matSort()?.active || ''"
       [matSortDirection]="matSort()?.direction || ''"
       (matSortChange)="onChangeSorting($event)">
@@ -213,7 +213,7 @@
           </mat-cell>
         </ng-container>
       } @empty {
-        <p>No data available</p>
+        <p>No hi ha dades</p>
       }
 
       <!-- Actions column -->
@@ -224,7 +224,7 @@
             [class]="
               'mat-cell-actions justify-center overflow-visible ' + (actionsColStyles() || '')
             ">
-            Accions
+            {{ controlTexts().actions | translate }}
           </mat-header-cell>
           <mat-cell
             *matCellDef="let element"
@@ -287,25 +287,24 @@
 
       @if (expandable()) {
         <ng-container matColumnDef="expand" sticky="true">
-          <mat-header-cell
-            *matHeaderCellDef
-            aria-label="row"
-            class="max-w-[70px]"
-            aria-hidden="true"
-            ><span class="invisible">expand</span></mat-header-cell
-          >
+          <mat-header-cell *matHeaderCellDef class="max-w-[70px]">
+            <span class="cdk-visually-hidden">{{ controlTexts().details | translate }}</span>
+          </mat-header-cell>
           <mat-cell *matCellDef="let element" class="max-w-[70px]">
+            @let isExpanded = expandedElement()?.id === element.id;
+            @let labelKey = isExpanded ? controlTexts().collapse : controlTexts().expand;
+            @let expandLabel = (labelKey | translate: { name: rowName(element) }).trim();
             <button
               type="button"
               matIconButton
-              aria-label="expand row"
               class="-left-sub"
+              [attr.aria-expanded]="isExpanded"
+              [attr.aria-label]="expandLabel"
+              [matTooltip]="expandLabel"
               (click)="$event.stopPropagation(); updateExpandedElement(element)">
-              @if (expandedElement()?.id === element.id) {
-                <mat-icon>keyboard_arrow_up</mat-icon>
-              } @else {
-                <mat-icon>keyboard_arrow_down</mat-icon>
-              }
+              <mat-icon aria-hidden="true">
+                {{ isExpanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+              </mat-icon>
             </button>
           </mat-cell>
         </ng-container>

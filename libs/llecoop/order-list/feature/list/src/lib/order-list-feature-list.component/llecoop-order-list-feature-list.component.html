@@ -37,7 +37,7 @@
 
 @defer {
   <plastik-shared-table
-    [data]="tableDefinition.getData?.() || []"
+    [rows]="tableDefinition.getData?.() || []"
     [caption]="tableDefinition.caption || ''"
     [columnProperties]="tableDefinition.columnProperties() || []"
     [resultsLength]="tableDefinition?.count() || 0"
@@ -63,7 +63,7 @@
     <div class="gap-md py-md flex w-full flex-col justify-between">
       <h3 class="text-md">Totals de la comanda {{ element.name }}</h3>
       <plastik-shared-table
-        [data]="totalTableDefinition.getData?.(element.id) || []"
+        [rows]="totalTableDefinition.getData?.(element.id) || []"
         [caption]="totalTableDefinition.caption || ''"
         [columnProperties]="totalTableDefinition.columnProperties() || []"
         [resultsLength]="totalTableDefinition?.count() || 0"

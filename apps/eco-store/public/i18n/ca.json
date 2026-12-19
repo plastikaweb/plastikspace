@@ -85,7 +85,9 @@
       "categoryIcon": "Icona de la categoria {category}",
       "closeSidenav": "Tancar menú lateral",
       "openSidenav": "Obrir menú lateral",
-      "ecoIcon": "Icona ecològica"
+      "ecoIcon": "Icona ecològica",
+      "expandRow": "Desplegar la fila {name}",
+      "collapseRow": "Plegar la fila {name}"
     },
     "paginator": {
       "firstPage": "Primera pàgina",
@@ -129,7 +131,9 @@
         "notImage": "El fitxer seleccionat no és una imatge",
         "read": "Hi ha hagut un error al llegir la imatge"
       }
-    }
+    },
+    "actions": "Accions",
+    "details": "Detalls"
   },
   "auth": {
     "common": {

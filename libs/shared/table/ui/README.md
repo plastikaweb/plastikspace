@@ -35,11 +35,12 @@ The paginator (`@plastik/pagination/ui`, `@plastik/pagination/util`) reads the s
 
 | Name                      | Type                                                     | Description                                                            | Default                                      |
 | :------------------------ | :------------------------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------- |
-| `data`                    | `<T[]>`                                                  | The data to fill the table with a generic type annotation.             | `[]`                                         |
+| `rows`                    | `<T[]>`                                                  | The rows to fill the table with a generic type annotation.             | `[]`                                         |
 | `columnProperties`        | `TableColumnFormatting<T, FormattingTypes>[]`            | Table structure skeleton.                                              | Required                                     |
 | `resultsLength`           | `number`                                                 | The total number of items available for the current table data fields. | Required                                     |
 | `sort`                    | `TableSortingConfig`                                     | The sorting configuration as an `[active, direction]` tuple.           |                                              |
 | `sortTexts`               | `TableSortTexts`                                         | The texts of sorting; see [Sorting texts](#sorting-texts).             |                                              |
+| `controlTexts`            | `TableControlTexts`                                      | Keys of the table's controls; see [Control texts](#control-texts).     | `common.*`                                   |
 | `pagination`              | `PageEventConfig`                                        | The table pagination configuration.                                    |                                              |
 | `noPagination`            | `boolean`                                                | Remove pagination component to the table.                              | `false`                                      |
 | `paginationVisibility`    | `Partial<TablePaginationVisibility>`                     | Pagination visibility configuration.                                   | All properties are set to `false` by default |
@@ -53,7 +54,7 @@ The paginator (`@plastik/pagination/ui`, `@plastik/pagination/util`) reads the s
 | `expandable`              | `boolean`                                                | Table has expandable row behavior.                                     | `false`                                      |
 | `expandableElementId`     | `EntityId\string\null`                                   | Table expandable element id.                                           | `null`                                       |
 | `expandedDetailTpl`       | `TemplateRef<unknown>\null`                              | Table expandable element reference.                                    | `null`                                       |
-| `loadingText`             | `string`                                                 | Text shown until the deferred table renders.                           | `'loading data...'`                          |
+| `loadingText`             | `string`                                                 | Text shown until the deferred table renders.                           | `'Carregant les dades...'`                   |
 | `scrollRegionLabel`       | `string`                                                 | Name of the scroll container; see [Sideways scroll](#sideways-scroll). | `''`                                         |
 
 ## Outputs
@@ -80,11 +81,11 @@ Each entry of `columnProperties` is a `TableColumnFormatting` (`@plastik/shared/
 
 A column renders its cells through its `formatting` unless the consumer projects a template for it:
 an `<ng-template>` with `plastikTableCell` set to the column's key. The template receives the row as
-its implicit value and the row's `index`. `plastikTableCellOf` takes the same rows as `data` and
+its implicit value and the row's `index`. `plastikTableCellOf` takes the same rows as `rows` and
 only gives the row its type in the template.
 
 ```html
-<plastik-shared-table [data]="rows()" [columnProperties]="columns" [resultsLength]="total()">
+<plastik-shared-table [rows]="rows()" [columnProperties]="columns" [resultsLength]="total()">
   <ng-template let-row plastikTableCell="status" [plastikTableCellOf]="rows()">
     <plastik-shared-chip [label]="row.status" />
   </ng-template>
@@ -98,9 +99,8 @@ Import `SharedTableCellDirective` next to `SharedTableUiComponent`. A column sti
 ## Sorting texts
 
 A column with `sorting` gets a header that sorts. The table describes that header's button and
-announces each sort in Catalan, and names the column by its sort id. An interface in another
-language, or one whose sort ids are not words, passes `sortTexts`: two functions that write both
-texts from the column's title.
+announces each sort in Catalan, naming the column by its title. An interface in another language
+passes `sortTexts`: two functions that write both texts from that title.
 
 Material shows the arrow of a column that sorts, but is not the sorted one, only under the pointer
 or the focus. `--plastik-mdc-table-sort-hint-opacity` (0 by default) shows it all the time, faint:
@@ -122,6 +122,26 @@ A table that pages on its server orders there too: it passes the order as `sort`
 one from `changeSorting`. The table also sorts the rows it holds by the active sort id, read as a
 path into the row, so give such a column a sort id that is not a property of the row: the rows then
 stay as the server sent them.
+
+## Control texts
+
+The header of the actions column, the header of the expand column (read by screen readers only) and
+the name of each expand button come from translation keys: `common.actions`, `common.details`,
+`common.a11y.expandRow` and `common.a11y.collapseRow`. An app that draws those controls has them
+in its translation files; the two button keys get the row's `name` as `name`, empty when it has
+none. Write the placeholder as the app's parser reads it: `{name}` with the message format
+compiler, `{{name}}` without it.
+
+Other keys go in `controlTexts`:
+
+```ts
+readonly controlTexts: TableControlTexts = {
+  actions: 'people.actions',
+  details: 'people.details',
+  expand: 'people.expand',
+  collapse: 'people.collapse',
+};
+```
 
 ## Header fill
 
@@ -247,7 +267,7 @@ onChangeTablePagination(tablePagination: TablePagination) {
 <!-- template -->
 
 <plastik-shared-table
-  [data]="data"
+  [rows]="data"
   [columnProperties]="tableDefinition.columnProperties"
   [caption]="tableDefinition.caption"
   [sort]="tableDefinition.sort"

@@ -35,6 +35,7 @@ import { MatTable, MatTableDataSource, MatTableModule } from '@angular/material/
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { EntityId } from '@ngrx/signals/entities';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BaseEntity, SortConfig } from '@plastik/core/entities';
 import {
   FormattingTypes,
@@ -54,6 +55,7 @@ import {
   isToggleTypeGuard,
   PageEventConfig,
   TableColumnFormatting,
+  TableControlTexts,
   TableDefinition,
   TablePaginationVisibility,
   TableSortingConfig,
@@ -62,6 +64,13 @@ import {
 
 import { OrderTableActionsElementsPipe } from '../utils/order-table-actions-elements.pipe';
 import { SharedTableCellDirective } from '../utils/shared-table-cell.directive';
+
+const DEFAULT_CONTROL_TEXTS: TableControlTexts = {
+  actions: 'common.actions',
+  details: 'common.details',
+  expand: 'common.a11y.expandRow',
+  collapse: 'common.a11y.collapseRow',
+};
 
 @Component({
   selector: 'plastik-shared-table',
@@ -88,6 +97,7 @@ import { SharedTableCellDirective } from '../utils/shared-table-cell.directive';
     SharedUtilFormattersModule,
     OrderTableActionsElementsPipe,
     SafeFormattedPipe,
+    TranslatePipe,
   ],
   templateUrl: './shared-table-ui.component.html',
   styleUrl: './shared-table-ui.component.scss',
@@ -95,9 +105,9 @@ import { SharedTableCellDirective } from '../utils/shared-table-cell.directive';
 })
 export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unknown }> {
   /**
-   * Data that will populate the table.
+   * Rows that will populate the table.
    */
-  readonly data = input.required<T[]>();
+  readonly rows = input.required<T[]>();
 
   /**
    * Table columns structure.
@@ -144,13 +154,18 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
   readonly sortTexts = input<TableSortTexts>();
 
   /**
+   * Translation keys of the headers and buttons the table writes itself.
+   */
+  readonly controlTexts = input<TableControlTexts>(DEFAULT_CONTROL_TEXTS);
+
+  /**
    * Table actions configuration.
    */
   readonly actions = input<TableDefinition<T>['actions']>();
 
   readonly filterCriteria = input<Record<string, string>>({});
 
-  readonly filterPredicate = input<(data: T, criteria: Record<string, string>) => boolean>();
+  readonly filterPredicate = input<(row: T, criteria: Record<string, string>) => boolean>();
 
   readonly extraRowStyles = input<TableDefinition<T>['extraRowStyles']>();
 
@@ -167,7 +182,7 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
   /**
    * Text shown until the deferred table renders.
    */
-  readonly loadingText = input<string>('loading data...');
+  readonly loadingText = input<string>('Carregant les dades...');
 
   /**
    * Name of the scroll container. When set, and only while the table is clipped sideways, the
@@ -234,10 +249,10 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
   readonly #liveAnnouncer = inject(LiveAnnouncer);
 
   constructor() {
-    this.dataSource.sortingDataAccessor = (data: T, sortHeaderId: string): string | number => {
+    this.dataSource.sortingDataAccessor = (row: T, sortHeaderId: string): string | number => {
       const value = sortHeaderId.split('.').reduce((obj, key) => {
         return obj && typeof obj === 'object' ? (obj as Record<string, unknown>)[key] : obj;
-      }, data as unknown) as unknown;
+      }, row as unknown) as unknown;
 
       if (value === null || value === undefined) return '';
       if (typeof value === 'number') return value;
@@ -248,9 +263,10 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
     };
 
     /**
-     * Synchronize the data source with the data input signal.
+     * Synchronize the data source with the rows input signal.
      */
-    effect(() => (this.dataSource.data = this.data()));
+    // eslint-disable-next-line id-denylist -- `data` is MatTableDataSource's own property.
+    effect(() => (this.dataSource.data = this.rows()));
 
     /**
      * Synchronize the data source filter with the filter criteria and predicate input signals.
@@ -260,8 +276,8 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
       const predicate = this.filterPredicate();
 
       if (criteria && predicate) {
-        this.dataSource.filterPredicate = (data: T) => {
-          return predicate(data, criteria);
+        this.dataSource.filterPredicate = (row: T) => {
+          return predicate(row, criteria);
         };
         this.dataSource.filter = JSON.stringify(criteria);
       } else {
@@ -347,6 +363,15 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
     return this.sortTexts()?.action(title) ?? `Ordenar per ${title}`;
   }
 
+  /**
+   * The name that tells a row's expand button from the others.
+   * @param {T} element The row.
+   * @returns {string} The row's `name`, or an empty string when it has none.
+   */
+  protected rowName(element: T): string {
+    return typeof element['name'] === 'string' ? element['name'] : '';
+  }
+
   protected onDelete(event: Event, element: T): void {
     event.stopPropagation();
     this.delete.emit(element as T);
@@ -379,12 +404,12 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
 
   #announceSortChange(sortState: Sort) {
     const texts = this.sortTexts();
+    const column = this.columnProperties().find(({ sorting }) => sorting === sortState.active);
+    const title = column?.title ?? sortState.active;
 
     if (texts) {
-      const column = this.columnProperties().find(({ sorting }) => sorting === sortState.active);
-
       this.#liveAnnouncer.announce(
-        texts.announcement(column?.title ?? sortState.active, sortState.direction),
+        texts.announcement(title, sortState.direction),
         'assertive',
         1000
       );
@@ -394,7 +419,7 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
 
     if (sortState.direction) {
       this.#liveAnnouncer.announce(
-        `Ordenant columna ${sortState.active} ${sortState.direction === 'asc' ? 'de forma ascendent' : 'de forma descendent'}`,
+        `Ordenant columna ${title} ${sortState.direction === 'asc' ? 'de forma ascendent' : 'de forma descendent'}`,
         'assertive',
         1000
       );
