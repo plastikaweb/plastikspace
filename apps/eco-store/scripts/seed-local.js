@@ -1,8 +1,9 @@
 import PocketBase from 'pocketbase';
-import { loadDotEnv } from './load-environment.js';
+import { loadDotEnv, loadStagingEnv } from './load-environment.js';
 
-// Load environment variables from .env if it exists
+// The local credentials from .env; the staging ones, the source of the pull, from .env.staging.
 loadDotEnv();
+loadStagingEnv();
 
 // Constants
 const LOCAL_URL = process.env.POCKETBASE_LOCAL_URL || 'http://127.0.0.1:8090';

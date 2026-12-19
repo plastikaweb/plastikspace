@@ -87,13 +87,8 @@ function applyEnvLines(content, isAllowed = () => true) {
 }
 
 /**
- * Manually loads environment variables from apps/eco-store/.env, then the staging keys from
- * apps/eco-store/.env.staging. A variable already set wins over both files, and .env wins over
- * .env.staging.
- *
- * Only POCKETBASE_STAGING_* keys are read from .env.staging, so it can neither choose a target
- * (POCKETBASE_ENV) nor replace a local credential. Claude Code may not read it (META-56): in its
- * sandbox the read fails, and the scripts go on without staging, as when the file is missing.
+ * Manually loads environment variables from apps/eco-store/.env. A variable already set wins.
+ * It reads no staging key: a script that talks to staging also calls loadStagingEnv().
  */
 export function loadDotEnv() {
   const envPath = path.join(__dirname, '..', '.env');
@@ -105,7 +100,18 @@ export function loadDotEnv() {
       console.warn('⚠️ Could not load .env file:', error.message);
     }
   }
+}
 
+/**
+ * Loads the staging keys from apps/eco-store/.env.staging, after loadDotEnv(). A variable already
+ * set, or one .env sets, wins.
+ *
+ * Only a script that talks to staging calls it, so the pre-commit's local export never opens the
+ * file (META-56). Only POCKETBASE_STAGING_* keys are read, so the file can neither choose a target
+ * (POCKETBASE_ENV) nor replace a local credential. Claude Code may not read it: in its sandbox the
+ * read fails, and the scripts go on without staging, as when the file is missing.
+ */
+export function loadStagingEnv() {
   let stagingContent;
 
   try {

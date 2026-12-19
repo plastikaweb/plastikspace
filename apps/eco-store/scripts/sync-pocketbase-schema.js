@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import PocketBase from 'pocketbase';
 import { fileURLToPath } from 'url';
-import { getPocketBaseUrl, loadDotEnv } from './load-environment.js';
+import { getPocketBaseUrl, loadDotEnv, loadStagingEnv } from './load-environment.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,8 +28,9 @@ if (!Object.hasOwn(TARGETS, ENV_NAME ?? '')) {
   process.exit(2);
 }
 
-// Load environment variables from .env if it exists
+// Load environment variables from .env if it exists, and the staging keys only for staging.
 loadDotEnv();
+if (ENV_NAME === 'staging') loadStagingEnv();
 
 const POCKETBASE_URL = getPocketBaseUrl(ENV_NAME);
 

@@ -2,13 +2,14 @@ import fs from 'fs';
 import path from 'path';
 import PocketBase from 'pocketbase';
 import { fileURLToPath } from 'url';
-import { loadDotEnv } from './load-environment.js';
+import { loadDotEnv, loadStagingEnv } from './load-environment.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load environment variables from .env if it exists
+// The local credentials from .env; the staging ones, for pulling missing files, from .env.staging.
 loadDotEnv();
+loadStagingEnv();
 
 // Target environments
 const LOCAL_URL = process.env.POCKETBASE_LOCAL_URL || 'http://127.0.0.1:8090';

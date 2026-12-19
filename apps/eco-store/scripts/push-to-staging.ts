@@ -2,10 +2,11 @@
 /* eslint-disable no-console */
 
 import PocketBase from 'pocketbase';
-import { loadDotEnv } from './load-environment.js';
+import { loadDotEnv, loadStagingEnv } from './load-environment.js';
 
-// Load environment variables
+// The local credentials from .env, the staging ones from .env.staging.
 loadDotEnv();
+loadStagingEnv();
 
 const LOCAL_URL = process.env.POCKETBASE_LOCAL_URL || 'http://127.0.0.1:8090';
 const LOCAL_EMAIL = process.env.POCKETBASE_DEV_ADMIN_EMAIL;

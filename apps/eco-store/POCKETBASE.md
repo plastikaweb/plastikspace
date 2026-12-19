@@ -110,7 +110,7 @@ The automation logic is located in `apps/eco-store/scripts/`.
 | `export-pocketbase-schema.js` | `yarn eco-store:pb:export`   | Pulls schema, data (JSON), and files from local instance to the repo.                                                         |
 | `populate-pocketbase.js`      | `yarn eco-store:pb:populate` | Orchestrator for full local DB initialization.                                                                                |
 | `import-pocketbase-data.js`   | `yarn eco-store:pb:import`   | Imports JSON data files from `pocketbase/data/` into local instance.                                                          |
-| `load-environment.js`         | N/A                          | Shared helper for loading `.env`, the staging keys of `.env.staging` and Angular environments.                                |
+| `load-environment.js`         | N/A                          | Shared helper for loading `.env`, the staging keys of `.env.staging` (`loadStagingEnv()`) and Angular environments.           |
 
 ### Data Workflows
 
@@ -129,7 +129,8 @@ The automation logic is located in `apps/eco-store/scripts/`.
 
 `apps/eco-store/.env` holds the local ones (`POCKETBASE_DEV_ADMIN_*`); the pre-commit reads it on every commit.
 The staging URL and admin credentials (`POCKETBASE_STAGING_*`) live in `apps/eco-store/.env.staging`, ignored by git and not linked into worktrees.
-`loadDotEnv()` takes only those keys from it, and a variable already set wins over both files (META-56).
+Only the scripts that talk to staging read it, through `loadStagingEnv()`, which takes only those keys; a variable already set wins over both files (META-56).
+The pre-commit's export targets `development` and never opens it.
 
 Claude Code may not read `.env.staging`. A script that needs staging (`pb:seed`, the file pull of `pb:import`, `pb:push-gen`,
 and `pb:sync` or `pb:export` with `POCKETBASE_ENV=staging`) runs from your own terminal, in the main checkout, which holds the file;
