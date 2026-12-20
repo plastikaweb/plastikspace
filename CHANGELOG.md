@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - The breadcrumbs are a named landmark that marks the current page (A11Y-020)
+
+### Fixed
+
+- **The breadcrumbs of a product and of an order have a name of their own** among the navigation landmarks, in the language of the store (A11Y-020, ([#123kjkdp4ww](https://app.clickup.com/t/123kjkdp4ww)))
+- **The breadcrumb of the page on screen is marked as the current one for a screen reader**: the product name, or a link only when it points at that page (A11Y-020, ([#123kjkdp4ww](https://app.clickup.com/t/123kjkdp4ww)))
+
 ## [2026-12-20] - A static check of the PocketBase hooks (META-64)
 
 ### Added

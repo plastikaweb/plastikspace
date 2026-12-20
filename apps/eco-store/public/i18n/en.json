@@ -87,7 +87,8 @@
       "openSidenav": "Open side menu",
       "ecoIcon": "Eco icon",
       "expandRow": "Expand row {name}",
-      "collapseRow": "Collapse row {name}"
+      "collapseRow": "Collapse row {name}",
+      "breadcrumbsNavigation": "Breadcrumb"
     },
     "paginator": {
       "firstPage": "First page",

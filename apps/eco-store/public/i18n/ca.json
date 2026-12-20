@@ -87,7 +87,8 @@
       "openSidenav": "Obrir menú lateral",
       "ecoIcon": "Icona ecològica",
       "expandRow": "Desplegar la fila {name}",
-      "collapseRow": "Plegar la fila {name}"
+      "collapseRow": "Plegar la fila {name}",
+      "breadcrumbsNavigation": "Fil d'Ariadna"
     },
     "paginator": {
       "firstPage": "Primera pàgina",
