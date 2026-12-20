@@ -104,7 +104,7 @@ export class NasaImagesEffects {
           this.#liveAnnouncer.announce(message, 'assertive', 5000);
           this.#notificationStore.show(
             this.#notificationService.getInstance({
-              type: 'ERROR',
+              type: 'error',
               message,
             })
           );

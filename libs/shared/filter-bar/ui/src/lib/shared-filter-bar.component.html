@@ -1,0 +1,42 @@
+<formly-form
+  [fields]="fields()"
+  [form]="form"
+  [model]="formModel()"
+  [options]="options"
+  (modelChange)="onModelChange($event)" />
+
+@let result = summary();
+
+@if (result || isFiltering()) {
+  <!-- The end of the bar: what the filters leave, then the way out of them. -->
+  <div class="plastik-filter-bar-end">
+    @if (result) {
+      <p class="plastik-filter-bar-summary">{{ result }}</p>
+    }
+
+    @if (isFiltering()) {
+      @if (isCompact()) {
+        <button
+          class="plastik-filter-bar-clear"
+          data-filter-bar-focus="clear"
+          matIconButton
+          type="button"
+          [attr.aria-label]="clearLabel()"
+          [matTooltip]="clearLabel()"
+          (click)="clear()">
+          <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+        </button>
+      } @else {
+        <button
+          class="plastik-filter-bar-clear"
+          data-filter-bar-focus="clear"
+          matButton
+          type="button"
+          (click)="clear()">
+          <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+          {{ clearLabel() }}
+        </button>
+      }
+    }
+  </div>
+}

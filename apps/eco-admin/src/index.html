@@ -2,12 +2,88 @@
 <html lang="ca">
   <head>
     <meta charset="utf-8" />
-    <title>eco-admin</title>
+    <title>Eco Admin</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      rel="preload"
+      href="/fonts/manrope/manrope.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous" />
+    <style>
+      @font-face {
+        font-family: 'Manrope';
+        src: url('/fonts/manrope/manrope.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light dark;
+      }
+
+      html.dark {
+        color-scheme: dark;
+      }
+
+      html.light {
+        color-scheme: light;
+      }
+    </style>
+
+    <!-- Applies the stored theme before the first paint, so a dark-theme user never sees a light flash.
+         The two colors are the page background, the values of `surface-container-low` (light) and
+         `surface-container-lowest` (dark) in eco_tokens: no stylesheet exists yet to read them from.
+         Once the app runs, the theme control reads the color from the stylesheet. -->
+    <script>
+      (function () {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('eco-theme');
+        } catch (e) {
+          theme = null;
+        }
+        let color = '#f2f5ea';
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          color = '#151812';
+        } else if (theme === 'light') {
+          document.documentElement.classList.add('light');
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          color = '#151812';
+        }
+        const meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.content = color;
+        document.head.appendChild(meta);
+      })();
+    </script>
+
+    <!-- The icon_names list is alphabetical and holds only the icons the app renders. -->
+    <link
+      rel="preload"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block&icon_names=admin_panel_settings,arrow_back,arrow_drop_down,autorenew,block,cancel,category,check,check_circle,chevron_right,clear,close,construction,corporate_fare,dark_mode,delete,desktop_mac,done,eco,error,filter_alt_off,grocery,groups,home,how_to_reg,info,key,language,left_panel_close,left_panel_open,light_mode,link_off,local_shipping,lock,lock_reset,logout,mail,mark_email_read,monitoring,more_vert,person,person_off,pin,public,receipt_long,reply,schedule,search,search_off,storefront,stylus,task_alt,timer,timer_off,undo,visibility,visibility_off,warning"
+      as="style"
+      type="text/css"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      " />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block&icon_names=admin_panel_settings,arrow_back,arrow_drop_down,autorenew,block,cancel,category,check,check_circle,chevron_right,clear,close,construction,corporate_fare,dark_mode,delete,desktop_mac,done,eco,error,filter_alt_off,grocery,groups,home,how_to_reg,info,key,language,left_panel_close,left_panel_open,light_mode,link_off,local_shipping,lock,lock_reset,logout,mail,mark_email_read,monitoring,more_vert,person,person_off,pin,public,receipt_long,reply,schedule,search,search_off,storefront,stylus,task_alt,timer,timer_off,undo,visibility,visibility_off,warning" />
+    </noscript>
   </head>
-  <body>
+  <body class="mat-typography">
     <eco-admin-root></eco-admin-root>
   </body>
 </html>

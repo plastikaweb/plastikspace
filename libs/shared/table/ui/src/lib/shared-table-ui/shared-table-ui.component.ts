@@ -11,7 +11,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChildren,
   effect,
+  ElementRef,
   inject,
   input,
   output,
@@ -29,10 +31,11 @@ import { MatRadioChange, MatRadioModule } from '@angular/material/radio';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTable, MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { EntityId } from '@ngrx/signals/entities';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BaseEntity, SortConfig } from '@plastik/core/entities';
 import {
   FormattingTypes,
@@ -52,12 +55,22 @@ import {
   isToggleTypeGuard,
   PageEventConfig,
   TableColumnFormatting,
+  TableControlTexts,
   TableDefinition,
   TablePaginationVisibility,
   TableSortingConfig,
+  TableSortTexts,
 } from '@plastik/shared/table/entities';
 
 import { OrderTableActionsElementsPipe } from '../utils/order-table-actions-elements.pipe';
+import { SharedTableCellDirective } from '../utils/shared-table-cell.directive';
+
+const DEFAULT_CONTROL_TEXTS: TableControlTexts = {
+  actions: 'common.actions',
+  details: 'common.details',
+  expand: 'common.a11y.expandRow',
+  collapse: 'common.a11y.collapseRow',
+};
 
 @Component({
   selector: 'plastik-shared-table',
@@ -84,6 +97,7 @@ import { OrderTableActionsElementsPipe } from '../utils/order-table-actions-elem
     SharedUtilFormattersModule,
     OrderTableActionsElementsPipe,
     SafeFormattedPipe,
+    TranslatePipe,
   ],
   templateUrl: './shared-table-ui.component.html',
   styleUrl: './shared-table-ui.component.scss',
@@ -91,35 +105,35 @@ import { OrderTableActionsElementsPipe } from '../utils/order-table-actions-elem
 })
 export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unknown }> {
   /**
-   * Data that will populate the table.
+   * Rows that will populate the table.
    */
-  data = input.required<T[]>();
+  readonly rows = input.required<T[]>();
 
   /**
    * Table columns structure.
    */
-  columnProperties = input.required<TableColumnFormatting<T, FormattingTypes>[]>();
+  readonly columnProperties = input.required<TableColumnFormatting<T, FormattingTypes>[]>();
 
   /**
    * The total number of items available for the current table data request.
    * Used for pagination and to show the total number of items.
    */
-  resultsLength = input.required<number>();
+  readonly resultsLength = input.required<number>();
 
   /**
    * Pagination configuration.
    */
-  pagination = input<PageEventConfig>();
+  readonly pagination = input<PageEventConfig>();
 
   /**
    * Remove pagination component to the table. Present by default.
    */
-  noPagination = input<boolean>(false);
+  readonly noPagination = input<boolean>(false);
 
   /**
    * Sets the pagination elements visibility configuration.
    */
-  paginationVisibility = input<Partial<TablePaginationVisibility> | undefined>({
+  readonly paginationVisibility = input<Partial<TablePaginationVisibility> | undefined>({
     hideRangeButtons: false,
     hideRangeLabel: false,
   });
@@ -127,56 +141,91 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
   /**
    * Main title of the table.
    */
-  caption = input<TableDefinition<T>['caption']>('');
+  readonly caption = input<TableDefinition<T>['caption']>('');
 
   /**
    * Table sorting configuration.
    */
-  sort = input<TableSortingConfig>();
+  readonly sort = input<TableSortingConfig>();
+
+  /**
+   * The texts of sorting, for a translated interface. Without them the table keeps its own.
+   */
+  readonly sortTexts = input<TableSortTexts>();
+
+  /**
+   * Translation keys of the headers and buttons the table writes itself.
+   */
+  readonly controlTexts = input<TableControlTexts>(DEFAULT_CONTROL_TEXTS);
 
   /**
    * Table actions configuration.
    */
-  actions = input<TableDefinition<T>['actions']>();
+  readonly actions = input<TableDefinition<T>['actions']>();
 
-  filterCriteria = input<Record<string, string>>({});
+  readonly filterCriteria = input<Record<string, string>>({});
 
-  filterPredicate = input<(data: T, criteria: Record<string, string>) => boolean>();
+  readonly filterPredicate = input<(row: T, criteria: Record<string, string>) => boolean>();
 
-  extraRowStyles = input<TableDefinition<T>['extraRowStyles']>();
+  readonly extraRowStyles = input<TableDefinition<T>['extraRowStyles']>();
 
-  actionsColStyles = input<TableDefinition<T>['actionsColStyles']>();
+  readonly actionsColStyles = input<TableDefinition<T>['actionsColStyles']>();
 
-  rowHeight = input<TableDefinition<T>['rowHeight']>('unset');
+  readonly rowHeight = input<TableDefinition<T>['rowHeight']>('unset');
 
-  expandable = input<boolean>(false);
+  readonly expandable = input<boolean>(false);
 
-  expandedElementId = input<EntityId | null>(null);
+  readonly expandedElementId = input<EntityId | null>(null);
 
-  expandedDetailTpl = input<TemplateRef<unknown> | null>(null);
+  readonly expandedDetailTpl = input<TemplateRef<unknown> | null>(null);
+
+  /**
+   * Text shown until the deferred table renders.
+   */
+  readonly loadingText = input<string>('Carregant les dades...');
+
+  /**
+   * Name of the scroll container. When set, and only while the table is clipped sideways, the
+   * container becomes a named region that the keyboard can reach and scroll. Empty turns it off.
+   */
+  readonly scrollRegionLabel = input<string>('');
 
   /**
    * An Output emitter to send table pagination changes.
    */
-  changePagination = output<PageEventConfig>();
+  readonly changePagination = output<PageEventConfig>();
 
   /**
    * An Output emitter to send table sorting changes.
    */
-  changeSorting = output<SortConfig>();
+  readonly changeSorting = output<SortConfig>();
 
   /**
    * An Output emitter to send table delete action.
    */
-  delete = output<T>();
+  readonly delete = output<T>();
 
-  getChangedData = output<T | undefined>();
+  readonly getChangedData = output<T | undefined>();
 
   protected readonly matSort = viewChild<MatSort | null>(MatSort);
   protected readonly matPaginator = viewChild<MatPaginator | null>(MatPaginator);
 
+  /** The cell templates projected into the table, by the column key each one draws. */
+  protected readonly cellDefs =
+    contentChildren<SharedTableCellDirective<T>>(SharedTableCellDirective);
+  protected readonly cellTemplates = computed(
+    () => new Map(this.cellDefs().map(cellDef => [cellDef.columnKey(), cellDef.templateRef]))
+  );
+
+  protected readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+  protected readonly tableElement = viewChild(MatTable, { read: ElementRef });
+  protected readonly isClipped = signal(false);
+  protected readonly isScrollRegion = computed(
+    () => this.scrollRegionLabel() !== '' && this.isClipped()
+  );
+
   protected dataSource = new MatTableDataSource<T>();
-  protected columnsToDisplay = computed(() => {
+  protected readonly columnsToDisplay = computed(() => {
     const actions = this.actions();
     const cols = this.columnProperties().map(property => property.key) || [];
 
@@ -196,14 +245,14 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
   protected isToggle = isToggleTypeGuard;
   protected isDynamicComponent = isDynamicComponentTypeGuard;
 
-  protected expandedElement = signal<T | null>(null);
+  protected readonly expandedElement = signal<T | null>(null);
   readonly #liveAnnouncer = inject(LiveAnnouncer);
 
   constructor() {
-    this.dataSource.sortingDataAccessor = (data: T, sortHeaderId: string): string | number => {
+    this.dataSource.sortingDataAccessor = (row: T, sortHeaderId: string): string | number => {
       const value = sortHeaderId.split('.').reduce((obj, key) => {
         return obj && typeof obj === 'object' ? (obj as Record<string, unknown>)[key] : obj;
-      }, data as unknown) as unknown;
+      }, row as unknown) as unknown;
 
       if (value === null || value === undefined) return '';
       if (typeof value === 'number') return value;
@@ -214,9 +263,10 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
     };
 
     /**
-     * Synchronize the data source with the data input signal.
+     * Synchronize the data source with the rows input signal.
      */
-    effect(() => (this.dataSource.data = this.data()));
+    // eslint-disable-next-line id-denylist -- `data` is MatTableDataSource's own property.
+    effect(() => (this.dataSource.data = this.rows()));
 
     /**
      * Synchronize the data source filter with the filter criteria and predicate input signals.
@@ -226,8 +276,8 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
       const predicate = this.filterPredicate();
 
       if (criteria && predicate) {
-        this.dataSource.filterPredicate = (data: T) => {
-          return predicate(data, criteria);
+        this.dataSource.filterPredicate = (row: T) => {
+          return predicate(row, criteria);
         };
         this.dataSource.filter = JSON.stringify(criteria);
       } else {
@@ -247,6 +297,30 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
         matSortInstance.direction = sortConfig[1] || 'asc';
         this.dataSource.sort = matSortInstance;
       }
+    });
+
+    /**
+     * Watch whether the table is wider than its container, only when a scroll region is asked for.
+     * The table exists once its deferred block has rendered: the effect runs again then. Only the
+     * observer writes `isClipped`; without a label `isScrollRegion` does not read it.
+     */
+    effect(onCleanup => {
+      const scroller = this.scroller()?.nativeElement;
+      const table = this.tableElement()?.nativeElement as HTMLElement | undefined;
+
+      if (!scroller || this.scrollRegionLabel() === '' || typeof ResizeObserver === 'undefined') {
+        return;
+      }
+
+      const observer = new ResizeObserver(() =>
+        this.isClipped.set(scroller.scrollWidth - scroller.clientWidth > 1)
+      );
+
+      observer.observe(scroller);
+      if (table) {
+        observer.observe(table);
+      }
+      onCleanup(() => observer.disconnect());
     });
 
     /**
@@ -280,6 +354,24 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
     this.#announceSortChange({ active, direction });
   }
 
+  /**
+   * The description of a column's sort button.
+   * @param {string} title The title of the column.
+   * @returns {string} The description.
+   */
+  protected sortActionDescription(title: string): string {
+    return this.sortTexts()?.action(title) ?? `Ordenar per ${title}`;
+  }
+
+  /**
+   * The name that tells a row's expand button from the others.
+   * @param {T} element The row.
+   * @returns {string} The row's `name`, or an empty string when it has none.
+   */
+  protected rowName(element: T): string {
+    return typeof element['name'] === 'string' ? element['name'] : '';
+  }
+
   protected onDelete(event: Event, element: T): void {
     event.stopPropagation();
     this.delete.emit(element as T);
@@ -311,9 +403,23 @@ export class SharedTableUiComponent<T extends BaseEntity & { [key: string]: unkn
   }
 
   #announceSortChange(sortState: Sort) {
+    const texts = this.sortTexts();
+    const column = this.columnProperties().find(({ sorting }) => sorting === sortState.active);
+    const title = column?.title ?? sortState.active;
+
+    if (texts) {
+      this.#liveAnnouncer.announce(
+        texts.announcement(title, sortState.direction),
+        'assertive',
+        1000
+      );
+
+      return;
+    }
+
     if (sortState.direction) {
       this.#liveAnnouncer.announce(
-        `Ordenant columna ${sortState.active} ${sortState.direction === 'asc' ? 'de forma ascendent' : 'de forma descendent'}`,
+        `Ordenant columna ${title} ${sortState.direction === 'asc' ? 'de forma ascendent' : 'de forma descendent'}`,
         'assertive',
         1000
       );

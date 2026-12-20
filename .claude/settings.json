@@ -1,4 +1,132 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr status *)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)",
+      "Bash(yarn nx test *)",
+      "Bash(yarn nx lint *)",
+      "Bash(yarn nx show *)",
+      "Bash(yarn tasks:check)",
+      "Bash(yarn i18n:validate)",
+      "Bash(yarn feature-map:check)",
+      "Bash(yarn eco-store:pb:diff)",
+      "Bash(curl -s http://127.0.0.1:8090/api/health)",
+      "WebFetch(domain:material.angular.dev)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:registry.npmjs.org)",
+      "Skill(commitizen-git-flow)"
+    ],
+    "ask": [
+      "Bash(gh pr close *)",
+      "Bash(gh pr reopen *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr review *)",
+      "Bash(gh pr ready *)",
+      "Bash(gh pr update-branch *)",
+      "Bash(gh pr revert *)",
+      "Bash(gh pr lock *)",
+      "Bash(gh pr unlock *)",
+      "Bash(gh pr new *)",
+      "Bash(gh run rerun *)",
+      "Bash(gh run cancel *)",
+      "Bash(gh run delete *)",
+      "Bash(gh api *)",
+      "Bash(gh repo *)",
+      "Bash(gh release *)",
+      "Bash(gh secret *)",
+      "Bash(gh variable *)",
+      "Bash(gh workflow *)",
+      "Bash(gh issue *)",
+      "Bash(gh label *)",
+      "Bash(gh cache *)",
+      "Bash(gh auth *)",
+      "Bash(gh gist *)",
+      "Bash(gh ruleset *)",
+      "Bash(gh extension *)",
+      "Bash(gh alias *)",
+      "Bash(gh config *)",
+      "Bash(gh -R *)",
+      "Bash(gh --repo *)",
+      "Bash(gh codespace *)",
+      "Bash(gh cs *)",
+      "Bash(gh discussion *)",
+      "Bash(gh org *)",
+      "Bash(gh project *)",
+      "Bash(gh skill *)",
+      "Bash(gh agent-task *)",
+      "Bash(gh copilot *)",
+      "Bash(gh gpg-key *)",
+      "Bash(gh ssh-key *)",
+      "Bash(gh ext *)",
+      "Bash(gh rs *)",
+      "Bash(*eco-store:pb:sync*)",
+      "Bash(*node *sync-pocketbase-schema*)"
+    ],
+    "deny": [
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout * -- *)",
+      "Bash(git checkout .*)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git * --discard-changes*)",
+      "Bash(git stash clear*)",
+      "Bash(git stash drop)",
+      "Bash(git * --force*)",
+      "Bash(git * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push * main*)",
+      "Bash(git push *:main*)",
+      "Bash(git push *refs/heads/main*)",
+      "Bash(git push * develop*)",
+      "Bash(git push *:develop*)",
+      "Bash(git push *refs/heads/develop*)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *--all*)",
+      "Bash(git push *--prune*)",
+      "Bash(*gh pr merge*)",
+      "Bash(*gh * pr merge*)",
+      "Bash(*gh api *pulls/*/merge*)",
+      "Bash(*mergePullRequest*)",
+      "Bash(*gh workflow run*)",
+      "Bash(*gh * workflow run*)",
+      "Bash(*gh api *dispatches*)",
+      "Bash(*llecoop:*deploy*)",
+      "Bash(*yarn deploy*)",
+      "Bash(*eco-store:cf:deploy*)",
+      "Bash(*eco-store:pb:push-gen*)",
+      "Bash(*node *push-to-staging*)",
+      "Bash(*tsx *push-to-staging*)",
+      "Bash(*firebase*deploy*)",
+      "Bash(*firebase *:delete*)",
+      "Bash(*wrangler*deploy*)",
+      "Bash(*wrangler versions*)",
+      "Bash(*wrangler rollback*)",
+      "Bash(*wrangler delete*)",
+      "Bash(*wrangler secret*)",
+      "Bash(*nx *deploy*)",
+      "Bash(*POCKETBASE_ENV=staging*)",
+      "mcp__pocketbase__create_collection",
+      "mcp__pocketbase__update_collection",
+      "mcp__pocketbase__update_collection_rules",
+      "mcp__pocketbase__delete_collection",
+      "Edit(**/.claude/settings.json)",
+      "Edit(**/.claude/settings.local.json)",
+      "Edit(**/.claude/hooks/**)",
+      "Edit(**/.claude/skills/**)",
+      "Read(**/.env.staging)",
+      "Read(**/.secret.local)",
+      "Read(**/.runtimeconfig.json)"
+    ]
+  },
   "extraKnownMarketplaces": {
     "nx-claude-plugins": {
       "source": {
@@ -9,5 +137,88 @@
   },
   "enabledPlugins": {
     "nx@nx-claude-plugins": true
+  },
+  "env": {
+    "NX_WORKSPACE_ROOT_PATH": "",
+    "NX_DEFAULT_OUTPUT_STYLE": "static"
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "gh *",
+      "git fetch *",
+      "git pull *",
+      "git push *",
+      "git ls-remote *",
+      "git worktree *",
+      "yarn nx run *:build*",
+      "yarn nx build *",
+      "yarn *:build*"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.sh"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-check.mjs"
+          },
+          {
+            "type": "command",
+            "command": "[ \"$(uname)\" = Darwin ] && command -v caffeinate >/dev/null 2>&1 && { nohup caffeinate -i -w \"$PPID\" >/dev/null 2>&1 & } ; exit 0"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-check.mjs"
+          }
+        ]
+      }
+    ]
+  },
+  "skillOverrides": {
+    "adapt": "name-only",
+    "animate": "name-only",
+    "audit": "name-only",
+    "bolder": "name-only",
+    "clarify": "name-only",
+    "colorize": "name-only",
+    "critique": "name-only",
+    "delight": "name-only",
+    "distill": "name-only",
+    "extract": "name-only",
+    "frontend-design": "name-only",
+    "harden": "name-only",
+    "normalize": "name-only",
+    "onboard": "name-only",
+    "optimize": "name-only",
+    "polish": "name-only",
+    "quieter": "name-only",
+    "teach-impeccable": "name-only"
   }
 }

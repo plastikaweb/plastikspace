@@ -54,7 +54,7 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
     const trigger = fixture.nativeElement.querySelector('mat-select-trigger div');
 
     expect(trigger).toBeTruthy();
-    expect(trigger.classList).toContain('select-type-warning');
+    expect(trigger.getAttribute('data-status')).toBe('warning');
     expect(trigger.querySelector('mat-icon').textContent).toContain('pending');
     expect(trigger.querySelector('span').textContent).toContain('Pending');
   });
@@ -71,11 +71,11 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
 
     expect(options.length).toBe(2);
 
-    expect(options[0].classList).toContain('select-type-warning');
+    expect(options[0].getAttribute('data-status')).toBe('warning');
     expect(options[0].querySelector('mat-icon').textContent).toContain('pending');
     expect(options[0].querySelector('span').textContent).toContain('Pending');
 
-    expect(options[1].classList).toContain('select-type-success');
+    expect(options[1].getAttribute('data-status')).toBe('success');
     expect(options[1].querySelector('mat-icon').textContent).toContain('check_circle');
     expect(options[1].querySelector('span').textContent).toContain('Delivered');
   });

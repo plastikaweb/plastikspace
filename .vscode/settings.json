@@ -8,13 +8,7 @@
   "prettier.requireConfig": true,
   "files.exclude": {
     "**/.DS_Store": true,
-    "**/.git": true,
-    "**/.js": {
-      "when": "$(basename).ts"
-    },
-    "**/.js.map": {
-      "when": "$(basename)"
-    }
+    "**/.git": true
   },
   "angular.log": "off",
   "angular.enable-strict-mode-prompt": false,
@@ -23,8 +17,10 @@
   "nxConsole.enableTaskExecutionDryRunOnChange": false,
   "nxConsole.projectViewingStyle": "automatic",
   "editor.formatOnSaveMode": "file",
+  // VS Code (1.150) reads js/ts.tsserver.maxMemory and marks the typescript.* key deprecated;
+  // Antigravity (VS Code 1.107) knows only the old key. Keep both until Antigravity catches up.
+  "js/ts.tsserver.maxMemory": 4096,
   "typescript.tsserver.maxTsServerMemory": 4096,
-  "typescript.tsserver.experimental.enableProjectDiagnostics": false,
   "eslint.enable": true,
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact", "json"],
   "eslint.workingDirectories": [
@@ -78,7 +74,6 @@
   },
   "editor.codeActions.triggerOnFocusChange": false,
   "files.autoSave": "onFocusChange",
-  "workbench.colorTheme": "Atom One Dark",
   "editor.codeActionsOnSave": {
     "source.organizeImports": "always"
   },
@@ -107,7 +102,7 @@
     "**/pocketbase/pb_data/**": true
   },
   "githubIssues.alwaysPromptForNewIssueRepo": true,
-  "githubPullRequests.remotes": ["origin", "upstream", ""],
+  "githubPullRequests.remotes": ["origin", "upstream"],
   "githubPullRequests.showPullRequestNumberInTree": true,
   "githubIssues.queries": [
     {
@@ -117,11 +112,7 @@
   ],
   "editor.formatOnSave": true,
   "astro.updateImportsOnFileMove.enabled": true,
-  "javascript.updateImportsOnPaste.enabled": true,
-  "typescript.updateImportsOnPaste.enabled": true,
   "workbench.productIconTheme": "Default",
-  "workbench.preferredDarkColorTheme": "Atom One Dark",
-  "workbench.preferredHighContrastLightColorTheme": "Monokai Dimmed",
   "[jsonc]": {
     "editor.defaultFormatter": "vscode.json-language-features"
   },
@@ -132,8 +123,7 @@
   "terminal.integrated.lineHeight": 0,
   "terminal.integrated.letterSpacing": 1,
   "terminal.integrated.smoothScrolling": false,
-  "editor.fontFamily": "JetBrains Mono, Menlo, Monaco, 'Courier New', monospace",
-  "i18n-ally.localesPaths": ["apps/eco-store/public/i18n"],
+  "i18n-ally.localesPaths": ["apps/eco-store/public/i18n", "apps/eco-admin/public/i18n"],
   "i18n-ally.keystyle": "nested",
   "markdownlint.configFile": "./.markdownlint-cli2.yaml",
   "markdownlint.run": "onSave",

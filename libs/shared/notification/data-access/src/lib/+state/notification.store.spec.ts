@@ -7,7 +7,7 @@ import { notificationStore } from './notification.store';
 describe('notificationStore', () => {
   const notification = (overrides: Partial<Notification> = {}): Notification => ({
     message: 'message',
-    type: 'INFO',
+    type: 'info',
     ...overrides,
   });
 
@@ -54,15 +54,15 @@ describe('notificationStore', () => {
   it('restacks with a fresh id when a same-groupKey notification changes type', () => {
     const store = setup();
 
-    store.show(notification({ message: 'ok', type: 'SUCCESS', groupKey: 'op:create' }));
+    store.show(notification({ message: 'ok', type: 'success', groupKey: 'op:create' }));
     const successId = store.configuration()[0].id;
 
-    store.show(notification({ message: 'failed', type: 'ERROR', groupKey: 'op:create' }));
+    store.show(notification({ message: 'failed', type: 'error', groupKey: 'op:create' }));
 
     const config = store.configuration();
 
     expect(config).toHaveLength(1);
-    expect(config[0].type).toBe('ERROR');
+    expect(config[0].type).toBe('error');
     expect(config[0].message).toBe('failed');
     // A fresh id forces the UI to re-show the toast so the error styling/duration apply.
     expect(config[0].id).not.toBe(successId);

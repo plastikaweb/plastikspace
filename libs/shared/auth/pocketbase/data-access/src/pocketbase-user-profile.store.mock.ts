@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
+import { PocketBaseUser } from '@plastik/core/entities';
 
 export const mockPocketBaseUserProfileStore = {
-  user: signal(null),
+  user: signal<PocketBaseUser | null>(null),
   isAuthenticated: signal(false),
   isLoading: signal(false),
   addresses: signal([]),
@@ -10,14 +11,22 @@ export const mockPocketBaseUserProfileStore = {
   userFirstName: signal(''),
   isTrial: signal(false),
   trialEndsAtDate: signal(null),
+  loginChallenge: signal(null),
+  isTenantAdmin: signal(false),
+  isGlobalAdmin: signal(false),
   isTrialExpired: signal(false),
   trialDaysLeft: signal(0),
   roleIcon: signal(''),
   getUserContacts: signal([]),
   login: vi.fn(),
+  requestLoginCode: vi.fn(),
+  verifyLoginCode: vi.fn(),
+  cancelLoginChallenge: vi.fn(),
   requestEmailChange: vi.fn(),
   confirmEmailChange: vi.fn(),
   changePassword: vi.fn(),
+  requestPassword: vi.fn(),
+  resetPassword: vi.fn(),
   logout: vi.fn(),
   checkAuth: vi.fn(),
   getUserAddresses: vi.fn(),

@@ -1,0 +1,37 @@
+/* Stand-in for every view of the shell that is not built yet. It is not in the frozen corpus: a
+   heading and one line, centred in the panel. */
+
+:host {
+  display: block;
+}
+
+.provisional {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 50dvh;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.provisional__icon {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+  line-height: 40px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.provisional__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 2rem;
+}
+
+.provisional__body {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}

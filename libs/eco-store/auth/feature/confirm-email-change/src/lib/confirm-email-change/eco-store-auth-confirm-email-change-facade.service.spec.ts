@@ -52,7 +52,7 @@ describe('EcoStoreAuthConfirmEmailChangeFacadeService', () => {
     await facade.onSubmit({ password: 'pw' });
     expect(confirmEmailChange).toHaveBeenCalledWith({ token: 'abc', password: 'pw' });
     expect(logout).toHaveBeenCalled();
-    expect(create).toHaveBeenCalledWith('auth.confirmEmailChange.success', 'SUCCESS');
+    expect(create).toHaveBeenCalledWith('auth.confirmEmailChange.success', 'success');
     expect(navigate).toHaveBeenCalledWith(['/accedir']);
   });
 
@@ -62,7 +62,7 @@ describe('EcoStoreAuthConfirmEmailChangeFacadeService', () => {
 
     await facade.onSubmit({ password: 'pw' });
     expect(logout).not.toHaveBeenCalled();
-    expect(create).toHaveBeenCalledWith('auth.confirmEmailChange.error', 'ERROR');
+    expect(create).toHaveBeenCalledWith('auth.confirmEmailChange.error', 'error');
     expect(navigate).not.toHaveBeenCalledWith(['/accedir']);
   });
 
@@ -71,6 +71,6 @@ describe('EcoStoreAuthConfirmEmailChangeFacadeService', () => {
 
     await facade.onSubmit({ password: 'pw' });
     expect(confirmEmailChange).not.toHaveBeenCalled();
-    expect(create).toHaveBeenCalledWith('auth.confirmEmailChange.error', 'ERROR');
+    expect(create).toHaveBeenCalledWith('auth.confirmEmailChange.error', 'error');
   });
 });

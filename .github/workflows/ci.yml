@@ -21,20 +21,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Enable Corepack
         run: corepack enable
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: 'yarn'
 
       - run: yarn install --immutable --network-timeout 1000000
 
-      - uses: nrwl/nx-set-shas@v4
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Check Nx Cloud Availability
         id: nx-cloud-check
@@ -55,10 +55,39 @@ jobs:
 
       - name: Lint Affected
         if: always()
+        # The typed ESLint profile: the rules that need type information run here only (META-13).
+        env:
+          ESLINT_TYPED: '1'
         run: |
+          yarn nx-tags:check
+          yarn nx-tags:test
+          yarn eco-conventions:check
+          yarn eco-conventions:test
+          yarn eco-lib:test
+          yarn feature-map:check
+          yarn feature-map:test
+          yarn eco-test-user:test
+          yarn pb-sync:test
+          yarn commit-refs:test
+          yarn worktree-setup:test
+          # Run with node, so that changing package.json cannot turn these two aside (META-48).
+          node tools/scripts/test-guard.mjs
+          node tools/scripts/test-risk-lanes.mjs
+          yarn lint:delta:test
+          yarn audit:delta:test
           yarn i18n:validate
+          yarn tasks:test
+          yarn tasks:check
           yarn markdownlint
+          yarn lint:profiles
           npx nx affected --target=lint --exclude=llecoop-firebase --parallel=3
+          # Last, so a failure still leaves the full lint output above (META-18).
+          yarn lint:delta
+
+      # High and critical advisories may not grow past tools/audit-baseline.json (META-45).
+      - name: Dependency audit
+        if: always()
+        run: yarn audit:delta
 
       - name: Test
         if: always()
@@ -82,7 +111,7 @@ jobs:
       - name: Report Coverage
         id: coverage
         if: always()
-        uses: actions/github-script@v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
 
         with:
           script: |
@@ -182,7 +211,7 @@ jobs:
 
       - name: Update Coverage Badge
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/develop'
-        uses: schneegans/dynamic-badges-action@v1.7.0
+        uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910 # v1.9.0
         with:
           auth: ${{ secrets.GIST_TOKEN }}
           gistID: ${{ secrets.COVERAGE_GIST_ID }}

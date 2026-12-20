@@ -24,6 +24,7 @@ import {
   withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
+import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { provideServiceWorker } from '@angular/service-worker';
 import {
   provideTranslateCompiler,
@@ -46,6 +47,7 @@ import { TranslateFormatJsCompiler } from 'ngx-translate-formatjs-compiler';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
+import { provideEcoStoreAuthScreen } from './auth-screen.provider';
 
 // `LOCALE_ID` is fixed to 'ca', so Angular pipes (currency/date/number) only
 // ever need the Catalan locale data. The 'es' locale is intentionally not
@@ -108,6 +110,7 @@ export const appConfig: ApplicationConfig = {
         environment.defaultLanguage,
     }),
     provideEcoStoreTenant,
+    provideEcoStoreAuthScreen(),
     provideAppInitializer(async () => {
       // All injections must be done before any async code
       const translate = inject(TranslateService);
@@ -138,6 +141,10 @@ export const appConfig: ApplicationConfig = {
       pwaManifest.applyBranding(getAppData());
     }),
     { provide: LOCALE_ID, useValue: 'ca' },
+    // Every `mat-icon` of the storefront draws with Material Symbols. Provided here, not on a route:
+    // a route that forgets it gets Material's `material-icons` class, which no stylesheet defines, and
+    // its icons inherit the line height of the text around them and are cut by their 24px box.
+    { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-outlined' } },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: TitleStrategy, useClass: EcoStorePrefixTitleService },
     provideServiceWorker('ngsw-worker.js', {

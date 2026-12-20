@@ -63,7 +63,7 @@ describe('NotificationUiMatSnackbarComponent — SEC-04: message XSS sink harden
       providers: [
         provideZonelessChangeDetection(),
         { provide: MatSnackBarRef, useValue: { dismiss: vi.fn() } },
-        { provide: MAT_SNACK_BAR_DATA, useValue: { message: XSS_PAYLOAD, type: 'ERROR' } },
+        { provide: MAT_SNACK_BAR_DATA, useValue: { message: XSS_PAYLOAD, type: 'error' } },
       ],
     }).compileComponents();
 

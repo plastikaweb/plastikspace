@@ -1,0 +1,80 @@
+{
+  "description": "Risk lanes (META-48). A file takes the highest lane among the rules that hold it, 1 when none does. Read by tools/scripts/risk-lanes.mjs; checked by yarn risk-lanes:test.",
+  "rules": [
+    {
+      "lane": 3,
+      "label": "PocketBase schema, hooks and migrations",
+      "requires": "yarn eco-store:pb:isolation green, the PocketBase lens of task-audit and the owner's approval",
+      "paths": ["apps/eco-store/pocketbase/{pb_schema.json,pb_hooks/**,pb_migrations/**}"]
+    },
+    {
+      "lane": 3,
+      "label": "The controls, and the files that judge the agent's work",
+      "requires": "the tests of what changed green and the owner's approval",
+      "paths": [
+        ".claude/hooks/**",
+        ".claude/settings*.json",
+        ".claude/agents/audit-lens.md",
+        ".claude/skills/task-audit",
+        ".agents/skills/task-audit/**",
+        ".husky/**",
+        ".git/husky-dispatch/**",
+        ".git/{config,config.worktree,worktrees/*/config.worktree}",
+        "tools/risk-lanes.json",
+        "tools/scripts/**",
+        "tools/audit-baseline.json",
+        "lint-staged.config.mjs",
+        "commitlint.config.cjs",
+        "apps/eco-a11y-e2e/{playwright.config.mts,project.json,src/support/audit.ts,src/support/known-violations.ts}",
+        "apps/nasa-images/.pa11yci.json"
+      ]
+    },
+    {
+      "lane": 3,
+      "label": "Staging, deploys, CI, the lockfile and Yarn settings, MCP servers and .env files",
+      "requires": "the owner's approval",
+      "paths": [
+        "apps/eco-store/scripts/**",
+        ".github/{workflows/**,CODEOWNERS,dependabot.yml}",
+        "apps/eco-store/{wrangler.jsonc,project.json,ngsw-config.json,src/security-headers.json}",
+        "firebase.json",
+        ".firebaserc",
+        "apps/llecoop-firebase/*.rules",
+        "yarn.lock",
+        ".yarnrc.yml",
+        ".mcp.json",
+        "{.cursor,.vscode}/mcp.json",
+        ".gemini/settings.json",
+        ".codex/config.toml",
+        "opencode.json",
+        "**/.env",
+        "**/.env.*"
+      ]
+    },
+    {
+      "lane": 2,
+      "label": "Wide reach: shared libraries, root configuration and tools",
+      "requires": "yarn lint:ci, the tests and builds of what is affected, and task-audit when a .ts or .html file is among them",
+      "paths": [
+        "libs/{core,shared,eco}/**",
+        "tools/**",
+        "tsconfig.base.json",
+        "eslint.config.mjs",
+        "nx.json",
+        "package.json",
+        "project.json",
+        "vitest-setup.ts",
+        "vitest.workspace.ts",
+        ".postcssrc.json",
+        ".browserslistrc",
+        "decorate-angular-cli.cjs",
+        ".nxignore",
+        ".prettierrc",
+        ".prettierignore",
+        ".markdownlint-cli2.yaml",
+        "branchNameLint.json"
+      ],
+      "except": ["**/*.md", "**/*.spec.ts", "tools/feature-map.json"]
+    }
+  ]
+}

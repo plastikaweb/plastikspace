@@ -85,7 +85,9 @@
       "categoryIcon": "Icona de la categoria {category}",
       "closeSidenav": "Tancar menú lateral",
       "openSidenav": "Obrir menú lateral",
-      "ecoIcon": "Icona ecològica"
+      "ecoIcon": "Icona ecològica",
+      "expandRow": "Desplegar la fila {name}",
+      "collapseRow": "Plegar la fila {name}"
     },
     "paginator": {
       "firstPage": "Primera pàgina",
@@ -102,7 +104,15 @@
     },
     "image": {
       "crop": {
-        "title": "Edita la teva imatge"
+        "title": "Edita la teva imatge",
+        "zoom": "Zoom de la imatge",
+        "zoomIn": "Apropar la imatge",
+        "zoomOut": "Allunyar la imatge",
+        "move": "Moure la imatge",
+        "moveUp": "Moure la imatge amunt",
+        "moveDown": "Moure la imatge avall",
+        "moveLeft": "Moure la imatge a l''esquerra",
+        "moveRight": "Moure la imatge a la dreta"
       },
       "upload": {
         "title": "Puja una imatge",
@@ -121,7 +131,9 @@
         "notImage": "El fitxer seleccionat no és una imatge",
         "read": "Hi ha hagut un error al llegir la imatge"
       }
-    }
+    },
+    "actions": "Accions",
+    "details": "Detalls"
   },
   "auth": {
     "common": {
@@ -137,9 +149,22 @@
       "password": "Contrasenya",
       "rememberMe": "Recorda''m",
       "recoverAccess": "Has oblidat la contrasenya?",
-      "newUserQuestion": "Encara no ets sòcia?",
-      "createAccount": "Si ets sòcia, registra't aquí",
-      "submit": "Iniciar sessió"
+      "join": {
+        "question": "Encara no ets sòcia?",
+        "invite": "Escriu-nos i t'explicarem com fer-te'n:",
+        "subject": "Vull fer-me sòcia"
+      },
+      "submit": "Iniciar sessió",
+      "error": {
+        "wrong": {
+          "title": "No hem pogut iniciar la sessió.",
+          "body": "L''adreça electrònica o la contrasenya no són correctes. Revisa-les i torna-ho a provar."
+        },
+        "secondStep": {
+          "title": "No hem pogut iniciar la sessió.",
+          "body": "Aquest compte demana un segon pas de verificació que encara no està disponible."
+        }
+      }
     },
     "forgotPassword": {
       "title": "Has oblidat la contrasenya?",
@@ -156,19 +181,29 @@
       "backToLogin": "Tornar a l'inici de sessió"
     },
     "resetPassword": {
-      "title": "Restablir contrasenya",
+      "title": "Tria una contrasenya nova",
       "description": "Escriu la nova contrasenya per al teu compte.",
-      "passwordLabel": "Nova contrasenya",
-      "passwordPlaceholder": "Nova contrasenya",
-      "passwordConfirmLabel": "Confirmar contrasenya",
-      "passwordConfirmPlaceholder": "Confirmar contrasenya",
+      "passwordLabel": "Contrasenya nova",
+      "passwordPlaceholder": "Contrasenya nova",
+      "passwordConfirmLabel": "Repeteix la contrasenya",
+      "passwordConfirmPlaceholder": "Repeteix la contrasenya",
       "passwordsDoNotMatch": "Les contrasenyes no coincideixen",
-      "submitButton": "Restablir contrasenya",
-      "success": "Contrasenya restablerta correctament. Pots tornar a iniciar sessió.",
-      "error": "Error en restablir la contrasenya. Torna a provar-ho.",
+      "submitButton": "Desar la contrasenya",
+      "loading": "Desant la contrasenya...",
       "passwordError": "La contrasenya ha de tenir almenys 8 caràcters",
       "passwordMatchError": "Les contrasenyes no coincideixen",
-      "errorInvalidToken": "Token de restabliment de contrasenya invàlid"
+      "errorInvalidToken": "Token de restabliment de contrasenya invàlid",
+      "passwordHint": "Ha de tenir 8 caràcters com a mínim",
+      "done": {
+        "title": "Contrasenya canviada",
+        "description": "Ja pots iniciar la sessió amb la contrasenya nova.",
+        "action": "Iniciar sessió"
+      },
+      "expired": {
+        "title": "Aquest enllaç ja no serveix",
+        "description": "Ha caducat o ja s''ha fet servir. Demana''n un altre i te l''enviarem al correu.",
+        "action": "Demanar un altre enllaç"
+      }
     },
     "confirmEmailChange": {
       "title": "Confirmar el canvi de correu",
@@ -200,19 +235,7 @@
       "opensIn": "Obre en",
       "cancelled": "No disponible",
       "closedOpensAt": "Tancat. Obre el {date} a les {time}",
-      "closedMessage": "La botiga està tancada. No pots modificar la teva cistella.",
-      "statusBanner": {
-        "closedTitle": "Botiga en mode consulta",
-        "closedDescription": "Les comandes obren el dia {date} a les {time}",
-        "openingSoonTitle": "Prepareu les cistelles!",
-        "openingSoonDescription": "Estem a punt d''obrir la finestra de comandes.",
-        "closingSoonTitle": "La botiga tancarà aviat!",
-        "closingSoonDescription": "Fes la teva comanda abans de les {time}.",
-        "closedManuallyTitle": "Tancat temporalment",
-        "cancelledTitle": "Servei no disponible",
-        "cancelledDescription": "Aquesta botiga està desactivada actualment. Contacta amb suport per a més informació.",
-        "dismiss": "Tancar avís de l''estat de la botiga"
-      }
+      "closedMessage": "La botiga està tancada. No pots modificar la teva cistella."
     },
     "menu": {
       "home": "Inici",
@@ -580,12 +603,13 @@
       "pickup": "Recollida a la botiga"
     },
     "status": {
-      "delivered": "REBUDA",
-      "cancelled": "CANCEL·LADA",
-      "pending": "PENDENT",
-      "confirmed": "CONFIRMADA",
-      "preparing": "EN PREPARACIÓ",
-      "ready": "PREPARADA"
+      "pending": "Pendent",
+      "confirmed": "Confirmada",
+      "preparing": "En preparació",
+      "ready": "A punt",
+      "delivered": "Lliurada",
+      "cancelled": "Cancel·lada",
+      "expired": "Caducada"
     },
     "filter": {
       "all": "TOTES",
@@ -683,7 +707,8 @@
     "avatar": {
       "title": "Avatar",
       "description": "Personalitza el teu perfil amb una imatge d''avatar.",
-      "recommended": "Format quadrat, mínim 200x200px, màxim 2.5 MB, formats JPG, WEBP o PNG."
+      "recommended": "Format quadrat, mínim 200x200px, màxim 2.5 MB, formats JPG, WEBP o PNG.",
+      "upload": "Puja una imatge per al teu perfil"
     },
     "addresses": {
       "title": "Les meves adreces",

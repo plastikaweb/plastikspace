@@ -1,0 +1,10 @@
+{
+  "common": {
+    "actions": "Accions",
+    "details": "Detalls",
+    "a11y": {
+      "expandRow": "Desplegar la fila {{name}}",
+      "collapseRow": "Plegar la fila {{name}}"
+    }
+  }
+}

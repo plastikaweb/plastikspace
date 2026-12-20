@@ -31,19 +31,19 @@ describe('StoreNotificationService', () => {
   it('shows a basic notification and announces it to assistive technology', () => {
     const { service, store, announce } = setup();
 
-    service.create('hello', 'SUCCESS');
+    service.create('hello', 'success');
 
     const config = store.configuration();
 
     expect(config).toHaveLength(1);
-    expect(config[0]).toMatchObject({ message: 'hello', type: 'SUCCESS' });
+    expect(config[0]).toMatchObject({ message: 'hello', type: 'success' });
     expect(announce).toHaveBeenCalledWith('hello', 'assertive', 1000);
   });
 
   it('forwards the groupKey so the store can collapse duplicates', () => {
     const { service, store } = setup();
 
-    service.create('msg', 'INFO', { groupKey: 'cart:1' });
+    service.create('msg', 'info', { groupKey: 'cart:1' });
 
     expect(store.configuration()[0].groupKey).toBe('cart:1');
   });
@@ -51,7 +51,7 @@ describe('StoreNotificationService', () => {
   it('overrides the per-type duration when a duration option is provided', () => {
     const { service, store } = setup();
 
-    service.create('msg', 'INFO', { duration: 12345 });
+    service.create('msg', 'info', { duration: 12345 });
 
     expect(store.configuration()[0].duration).toBe(12345);
   });
@@ -59,8 +59,8 @@ describe('StoreNotificationService', () => {
   it('keeps the per-type default duration when no duration option is given', () => {
     const { service, store } = setup();
 
-    // INFO default duration is 3000 (see defaultNotification).
-    service.create('msg', 'INFO');
+    // The default duration of `info` is 3000 (see defaultNotification).
+    service.create('msg', 'info');
 
     expect(store.configuration()[0].duration).toBe(3000);
   });
@@ -68,7 +68,7 @@ describe('StoreNotificationService', () => {
   it('forwards render parameters as the last argument', () => {
     const { service, store } = setup();
 
-    service.create('msg', 'SUCCESS', { groupKey: 'k' }, { name: 'Tomata', image: 'x.png' });
+    service.create('msg', 'success', { groupKey: 'k' }, { name: 'Tomata', image: 'x.png' });
 
     expect(store.configuration()[0].parameters).toEqual({ name: 'Tomata', image: 'x.png' });
   });
@@ -76,10 +76,10 @@ describe('StoreNotificationService', () => {
   it('maps the preserve option onto preserveOnRouteRequest (defaulting to true)', () => {
     const { service, store } = setup();
 
-    service.create('kept', 'INFO');
+    service.create('kept', 'info');
     expect(store.preserveOnRouteRequest()).toBe(true);
 
-    service.create('not-kept', 'INFO', { preserve: false });
+    service.create('not-kept', 'info', { preserve: false });
     expect(store.preserveOnRouteRequest()).toBe(false);
   });
 });

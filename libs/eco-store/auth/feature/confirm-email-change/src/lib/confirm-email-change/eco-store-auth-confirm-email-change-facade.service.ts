@@ -44,13 +44,13 @@ export class EcoStoreAuthConfirmEmailChangeFacadeService implements AuthFormFaca
         // The email change invalidates the current session token — clear it before
         // sending the user to log in again with the new address.
         this.#profileStore.logout();
-        this.#notificationService.create('auth.confirmEmailChange.success', 'SUCCESS');
+        this.#notificationService.create('auth.confirmEmailChange.success', 'success');
         this.#router.navigate(['/accedir']);
       } else {
-        this.#notificationService.create('auth.confirmEmailChange.error', 'ERROR');
+        this.#notificationService.create('auth.confirmEmailChange.error', 'error');
       }
     } else {
-      this.#notificationService.create('auth.confirmEmailChange.error', 'ERROR');
+      this.#notificationService.create('auth.confirmEmailChange.error', 'error');
     }
   }
 }

@@ -156,7 +156,7 @@ export const ecoStoreCartStore = signalStore(
       if (status === 'CLOSED' || status === 'CLOSED_MANUALLY') {
         const message = store._translateService.instant('store.status.closedMessage');
 
-        store._notificationService.create(message, 'ERROR');
+        store._notificationService.create(message, 'error');
 
         return false;
       }
@@ -225,7 +225,7 @@ export const ecoStoreCartStore = signalStore(
       // single toast reflecting the latest state instead of stacking duplicates.
       store._notificationService.create(
         isUpdate ? 'cart.productUpdated' : 'cart.productAdded',
-        'SUCCESS',
+        'success',
         { groupKey: `cart:${product.id}` },
         { name: product.name, image: getPocketBaseImageUrl(product, product.images?.[0]) }
       );
@@ -243,7 +243,7 @@ export const ecoStoreCartStore = signalStore(
       // removal toast (the old "cancel pending" behaviour falls out of the shared-key replacement).
       store._notificationService.create(
         'cart.productRemoved',
-        'SUCCESS',
+        'success',
         { groupKey: `cart:${productId}` },
         { name, image }
       );

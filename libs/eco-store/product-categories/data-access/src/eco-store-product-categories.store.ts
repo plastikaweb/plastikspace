@@ -93,7 +93,7 @@ export const ecoStoreProductCategoriesStore = signalStore(
   withMethods(store => {
     const showErrorNotification = (error: ClientResponseError): void => {
       store._notification.show({
-        type: 'ERROR',
+        type: 'error',
         message: error.message ?? `products.categories.error`,
         action: 'common.notification.close',
         duration: 5000,

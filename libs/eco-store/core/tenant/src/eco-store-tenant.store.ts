@@ -10,7 +10,6 @@ import { signalStore, withComputed, withHooks, withMethods, withProps } from '@n
 import { TranslateService } from '@ngx-translate/core';
 import { FormSelectOption, LocalizedFields } from '@plastik/core/entities';
 import {
-  DAYS_MAP,
   EcoStoreTenant,
   EcoStoreTenantAddress,
   EcoStoreTenantLogisticsDeliveryOption,
@@ -22,14 +21,11 @@ import { CountdownService } from '@plastik/shared/countdown/util';
 import { isEmpty, isNil } from '@plastik/shared/objects';
 import { lastValueFrom, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { injectIsBuildTimeRender } from './eco-store-build-time-render';
 import { EcoStoreTenantAddressService } from './eco-store-tenant-address.service';
 import { EcoStoreTenantBaseService } from './eco-store-tenant-base.service';
-import {
-  calculateStoreWindowStatus,
-  formatTenantAddresses,
-  getNextDateFromTime,
-  isShippingMethodConfigured,
-} from './eco-store-tenant.utils';
+import { getTenantNextOpenDate, getTenantWindowStatus } from '@plastik/eco/util';
+import { formatTenantAddresses, isShippingMethodConfigured } from './eco-store-tenant.utils';
 
 export interface EcoStoreTenantState {
   tenant: EcoStoreTenant | null;
@@ -54,6 +50,7 @@ export const ecoStoreTenantStore = signalStore(
     _tenantService: inject(EcoStoreTenantBaseService),
     _translateService: inject(TranslateService),
     _countdownService: inject(CountdownService),
+    _isBuildTimeRender: injectIsBuildTimeRender(),
   })),
   withComputed(store => {
     const nowSignal = toSignal(timer(0, 1000).pipe(map(() => new Date())), {
@@ -127,44 +124,12 @@ export const ecoStoreTenantStore = signalStore(
     };
   }),
   withComputed(store => ({
-    storeStatus: computed(() => {
-      const tenant = store.tenant();
-      const now = store._now();
-
-      return calculateStoreWindowStatus(
-        now,
-        !!tenant?.logisticsConfig?.orderWindow?.enabled,
-        tenant?.logisticsConfig?.orderWindow?.openDay,
-        tenant?.logisticsConfig?.orderWindow?.openTime,
-        tenant?.logisticsConfig?.orderWindow?.closeDay,
-        tenant?.logisticsConfig?.orderWindow?.closeTime,
-        tenant?.active,
-        tenant?.closed
-      );
-    }),
+    storeStatus: computed(() => getTenantWindowStatus(store.tenant(), store._now())),
   })),
   withComputed(store => ({
-    nextOpenDate: computed(() => {
-      const tenant = store.tenant();
-      const now = store._now();
-      const status = store.storeStatus();
-
-      if (!tenant?.logisticsConfig?.orderWindow?.enabled) {
-        return null;
-      }
-
-      const { openDay, openTime, closeDay, closeTime } = tenant.logisticsConfig.orderWindow;
-
-      if (status === 'CLOSING_SOON') {
-        return closeDay && closeTime
-          ? getNextDateFromTime(now, DAYS_MAP[closeDay], closeTime)
-          : null;
-      }
-
-      if (!openDay || !openTime) return null;
-
-      return getNextDateFromTime(now, DAYS_MAP[openDay], openTime);
-    }),
+    nextOpenDate: computed(() =>
+      getTenantNextOpenDate(store.tenant(), store._now(), store.storeStatus())
+    ),
 
     isStoreOpen: computed(() => {
       const status = store.storeStatus();
@@ -208,6 +173,13 @@ export const ecoStoreTenantStore = signalStore(
   withMethods(store => ({
     async getTenant() {
       updateState(store, `[tenant] get tenant in process`, { loaded: false });
+
+      // At build time the host is `localhost`, no tenant: asking PocketBase tied every build to
+      // the hosted instance, and a slow answer timed the prerender out (TECH-18). The tenant stays
+      // unloaded, as when that request failed, and the browser loads it.
+      if (store._isBuildTimeRender) {
+        return;
+      }
 
       try {
         await store._tenantService.loadTenant();

@@ -76,6 +76,18 @@ describe('StoreWindowComponent', () => {
     expect(chip.textContent).toContain('store.status.closed');
   });
 
+  it.each(['CLOSED', 'CLOSED_MANUALLY', 'CANCELLED'] as const)(
+    'should show %s with the role-coloured tertiary chip',
+    status => {
+      fixture.componentRef.setInput('status', status);
+      fixture.detectChanges();
+
+      const chip: HTMLElement = fixture.nativeElement.querySelector('plastik-shared-chip');
+
+      expect(chip.getAttribute('data-status')).toBe('tertiary');
+    }
+  );
+
   it('should render OPENING_SOON status correctly', () => {
     fixture.componentRef.setInput('status', 'OPENING_SOON');
     fixture.detectChanges();

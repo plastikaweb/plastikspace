@@ -1,0 +1,53 @@
+# Dependabot (META-45). Version updates once a month, grouped so that one PR carries a family.
+# Security updates follow the repository's Dependabot settings, not this file, but honor its
+# `ignore` rules: those only skip major versions, so a security patch is never held back.
+version: 2
+updates:
+  - package-ecosystem: npm # Yarn 4 included: Dependabot reads package.json and yarn.lock
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # Majors of Angular, Nx and their families need `nx migrate`, which rewrites code and
+      # configs: they are their own task, not a Dependabot PR.
+      - dependency-name: '@angular/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@angular-devkit/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@angular-eslint/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@schematics/angular'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@ngrx/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@nx/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: 'nx'
+        update-types: [version-update:semver-major]
+      - dependency-name: 'typescript'
+        update-types: [version-update:semver-major]
+    groups:
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', '@angular-eslint/*', '@schematics/angular']
+      ngrx:
+        patterns: ['@ngrx/*', '@angular-architects/ngrx-toolkit']
+      nx:
+        patterns: ['nx', '@nx/*']
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']

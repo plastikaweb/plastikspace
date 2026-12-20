@@ -5,10 +5,12 @@
   "prefix": "eco-admin",
   "sourceRoot": "apps/eco-admin/src",
   "tags": ["scope:eco-admin", "type:app"],
+  "implicitDependencies": ["eco-styles", "core-styles-util-tailwind4"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/eco-admin",
         "index": "apps/eco-admin/src/index.html",
@@ -40,7 +42,9 @@
           "includePaths": [
             "node_modules",
             "libs/core/styles/util/material/src",
-            "libs/core/styles/util/tailwind4/src"
+            "libs/core/styles/util/tailwind4/src",
+            "libs/eco/styles/src",
+            "libs/shared/notification/ui/hot-toast/src"
           ]
         },
         "scripts": []
@@ -75,12 +79,12 @@
             }
           ]
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
       "options": {
         "port": 4204,
         "host": "0.0.0.0",
@@ -97,7 +101,9 @@
           "buildTarget": "eco-admin:build:development"
         }
       },
-      "defaultConfiguration": "development"
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "@angular/build:extract-i18n",
@@ -105,21 +111,19 @@
         "buildTarget": "eco-admin:build"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
       "options": {
         "buildTarget": "eco-admin:build",
         "port": 4204,
         "staticFilePath": "dist/apps/eco-admin/browser",
         "spa": true
       }
-    },
-    "test": {
-      "executor": "@nx/vitest:test"
     }
   }
 }

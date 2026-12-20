@@ -21,12 +21,12 @@ A visual notification using **Material Snackbar** to warn users about different 
 
 ![shared-notification-ui-mat-snackbar](shared-notification-ui-mat-snackbar.png)
 
-It has by default 4 different states:
+It has by default 4 different states, the values of `NotificationType` (`@plastik/shared/notification/entities`):
 
-- `Error`: Important information that blocks the user flow and/or needs to take some action.
-- `Warning`: Information with no blocking state.
-- `Success`: Information about any action or state change that succeeds.
-- `Info`: Other relevant not blocking information that we want to share with the user and doesn't need any further action.
+- `error`: Important information that blocks the user flow and/or needs to take some action.
+- `warning`: Information with no blocking state.
+- `success`: Information about any action or state change that succeeds.
+- `info`: Other relevant not blocking information that we want to share with the user and doesn't need any further action.
 
 ## HTML elements
 
@@ -66,7 +66,7 @@ import { Notification } from '@plastik/shared/notification/entities';
 })
 export class CoreCmsLayoutFeatureComponent {
   snackBarConfiguration: Notification = {
-    type: MessageType.Info,
+    type: 'info',
     message: 'Test',
     action: 'close',
   };
