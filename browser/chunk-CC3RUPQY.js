@@ -4290,16 +4290,19 @@ var MatInputModule = class _MatInputModule {
 function isEmpty(obj) {
   if (obj === null || obj === void 0)
     return true;
-  const constructor = obj.constructor;
-  if (constructor === Array || constructor === Object) {
-    for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        return false;
-      }
+  if (Array.isArray(obj))
+    return obj.length === 0;
+  if (typeof obj !== "object")
+    return false;
+  const prototype = Object.getPrototypeOf(obj);
+  if (prototype !== null && prototype !== Object.prototype)
+    return false;
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      return false;
     }
-    return true;
   }
-  return false;
+  return true;
 }
 function isNil(value) {
   return value === void 0 || value === null;
@@ -5796,4 +5799,4 @@ export {
   isDynamicComponentTypeGuard,
   DEFAULT_TABLE_CONFIG
 };
-//# sourceMappingURL=chunk-EA7HGJ6F.js.map
+//# sourceMappingURL=chunk-CC3RUPQY.js.map
