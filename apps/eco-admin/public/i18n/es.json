@@ -46,6 +46,8 @@
     "actions": "Acciones",
     "details": "Detalles",
     "a11y": {
+      "skipToContent": "Saltar al contenido principal",
+      "skipToContentAnnounce": "Has navegado al contenido principal",
       "expandRow": "Desplegar la fila {name}",
       "collapseRow": "Plegar la fila {name}"
     }

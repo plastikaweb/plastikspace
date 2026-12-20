@@ -6,6 +6,7 @@
   - [Usage](#usage)
     - [1. Add the component to your application layout](#1-add-the-component-to-your-application-layout)
     - [2. Ensure your main content has the ID 'mainContent'](#2-ensure-your-main-content-has-the-id-maincontent)
+    - [3. Define its two translation keys](#3-define-its-two-translation-keys)
   - [Implementation Details](#implementation-details)
   - [Running unit tests](#running-unit-tests)
 
@@ -36,6 +37,15 @@ A component utility that enables applications to use a link to skip to the main 
   <!-- Your main content here -->
 </main>
 ```
+
+### 3. Define its two translation keys
+
+The component uses `@ngx-translate/core`, so every app that hosts it provides a `TranslateService` and defines in each of its language files:
+
+| Key                                 | Used as                                       |
+| ----------------------------------- | --------------------------------------------- |
+| `common.a11y.skipToContent`         | The text of the button                        |
+| `common.a11y.skipToContentAnnounce` | What a screen reader announces after the jump |
 
 ## Implementation Details
 
