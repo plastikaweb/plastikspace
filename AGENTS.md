@@ -154,12 +154,15 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 5. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
    may write (`status-token`; «Styling» in the root `CLAUDE.md`).
-6. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.
-7. `lint-staged` (`lint-staged.config.mjs`): ESLint `--fix` (problem and layout fixes only), markdownlint and Prettier on the staged files.
-8. Stages the exported `pb_schema.json` when step 3 decided to.
+6. `check-pb-hooks` (META-64) when a hook in `apps/eco-store/pocketbase/pb_hooks/` is staged: no top-level identifier read inside a handler,
+   every path of an `on*` handler ends in `e.next()` or a thrown error, and no `catch` whose only calls go to `console`.
+   An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before.
+7. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.
+8. `lint-staged` (`lint-staged.config.mjs`): ESLint `--fix` (problem and layout fixes only), markdownlint and Prettier on the staged files.
+9. Stages the exported `pb_schema.json` when step 3 decided to.
 
 `.husky/post-commit` only deletes the pre-commit's record of that export once the commit lands.
-`tasks:check`, i18n:validate and `check-eco-conventions` run on a copy of the index, so they read the content being committed.
+`tasks:check`, i18n:validate, `check-eco-conventions` and `check-pb-hooks` run on a copy of the index, so they read the content being committed.
 Untracked files are never added: the hook lists them after the commit, and the pre-push warns about them.
 Markdown-only commits skip the export and i18n. The affected lint over whole projects runs in CI, not in the hooks; pre-push keeps the Nx tags check, format check, tenant isolation (when the backend changes),
 lint-delta (no new ESLint warnings in touched files), affected test and build (one Nx call, META-47) and a11y.

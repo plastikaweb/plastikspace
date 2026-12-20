@@ -63,6 +63,8 @@ jobs:
           yarn nx-tags:test
           yarn eco-conventions:check
           yarn eco-conventions:test
+          yarn pb-hooks:check
+          yarn pb-hooks:test
           yarn eco-lib:test
           yarn feature-map:check
           yarn feature-map:test

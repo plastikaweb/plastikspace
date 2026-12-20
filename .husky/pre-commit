@@ -290,6 +290,24 @@ eco_conventions_on_index() {
 }
 # --------------------------------
 
+# --- PB HOOKS (META-64) ---
+# The staged PocketBase hooks, which ESLint does not read: no top-level helper read inside
+# a handler, every path of an on* handler through e.next() or a throw, no catch that only
+# writes to console. The script imports eslint, which only resolves from a checkout, so,
+# like tasks:check, it runs from this one and reads the copy of the index through --root.
+pb_hooks_on_index() {
+  if git diff --cached --name-only --diff-filter=ACMR -- 'apps/eco-store/pocketbase/pb_hooks' | grep -qE '\.pb\.js$'; then
+    if [ ! -f tools/scripts/check-pb-hooks.cjs ]; then
+      echo "ℹ️  This branch has no tools/scripts/check-pb-hooks.cjs (it predates META-64): PocketBase hooks not checked; CI checks them."
+      return 0
+    fi
+    snapshot
+    git diff --cached --name-only -z --diff-filter=ACMR -- 'apps/eco-store/pocketbase/pb_hooks' |
+      xargs -0 node tools/scripts/check-pb-hooks.cjs --root "$SNAPSHOT" --files
+  fi
+}
+# --------------------------------
+
 # --- NX GRAPH FOR THE BOUNDARY RULE ---
 # @nx/enforce-module-boundaries reads the cached Nx project graph. With none (a fresh
 # worktree) it skips itself with a warning that lint-staged hides, and a boundary
@@ -522,6 +540,7 @@ stage_live_schema() {
 if npx yarn branch:lint \
   && i18n_on_index \
   && eco_conventions_on_index \
+  && pb_hooks_on_index \
   && refresh_nx_graph \
   && HOME="$ORIGINAL_HOME" "$LINT_STAGED" --config "$LINT_STAGED_CONFIG"; then
   stage_live_schema

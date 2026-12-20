@@ -30,7 +30,7 @@ onRecordCreateRequest((e) => {
         order.set("orderCycle", currentCycleId);
         console.log(`Order automatically linked to cycle: ${currentCycleId}`);
     } catch (err) {
-        console.log(`No active cycle found for tenant: ${tenantId}. Order will be saved without cycle.`);
+        e.app.logger().info("on_create_order: no active cycle, the order is saved without one", "tenant", tenantId, "error", String(err));
     }
 
     // --- B. PREVENT DUPLICATE ORDERS ---
@@ -55,7 +55,7 @@ onRecordCreateRequest((e) => {
         }
     } catch (err) {
         if (err instanceof BadRequestError) throw err;
-        console.error("Error checking for duplicates: ", err);
+        e.app.logger().error("on_create_order: the duplicate-order check failed", "tenant", tenantId, "error", String(err));
     }
 
     // --- C. VERIFY PRICES AND CALCULATE TOTALS ---
@@ -185,11 +185,10 @@ onRecordCreateRequest((e) => {
         console.log(`Order totals verified: subtotal=${subtotal}, tax=${totalTax}, shipping=${shipping}, total=${total}`);
     } catch (err) {
         if (err instanceof BadRequestError) {
-            console.error("Verification error (BadRequest): ", err.message);
+            e.app.logger().warn("on_create_order: order refused", "tenant", tenantId, "error", err.message);
             throw err;
         }
-        console.error("Internal error verifying prices: ", err);
-        if (err.stack) console.error(err.stack);
+        e.app.logger().error("on_create_order: price verification failed", "tenant", tenantId, "error", String(err), "stack", String(err.stack || ""));
         throw new BadRequestError("Failed to verify order prices. Please try again.");
     }
 
@@ -234,7 +233,7 @@ onRecordAfterCreateSuccess((e) => {
             });
         }
     } catch (err) {
-        console.error("Error trying to delete the cart: ", err);
+        e.app.logger().error("on_create_order: the cart was not deleted", "order", order.id, "error", String(err));
     }
 
     // --- SEND CONFIRMATION EMAIL ---
@@ -254,8 +253,8 @@ onRecordAfterCreateSuccess((e) => {
         let items = [];
         try {
             items = JSON.parse(itemsRaw || "[]");
-        } catch (e) {
-            console.error("Failed to parse order items JSON:", e);
+        } catch (parseErr) {
+            e.app.logger().error("on_create_order: the order items do not parse", "order", order.id, "error", String(parseErr));
         }
 
         const translations = {
@@ -565,7 +564,7 @@ onRecordAfterCreateSuccess((e) => {
             console.warn(`User ${userId} has no email address. Skipping email.`);
         }
     } catch (err) {
-        console.error("Error enviant l'email de confirmació: ", err);
+        e.app.logger().error("on_create_order: the confirmation email was not sent", "order", order.id, "error", String(err));
     }
 
     return e.next();
