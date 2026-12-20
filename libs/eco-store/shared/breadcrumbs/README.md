@@ -25,6 +25,7 @@ Part of the [**Eco-Store**](../../../../apps/eco-store/README.md) application.
 - **Responsive nav bar**: Horizontal scrollable breadcrumb trail with hidden scrollbars on all viewports.
 - **Back button**: Accessible icon button that emits a `goBack` event with configurable `aria-label`.
 - **Router links**: Items with a `routerLink` render as `<a>` anchors; items without render as plain `<span>` (current page).
+- **Current page**: `aria-current="page"` goes on the last item when it is text, and on a link only when its path is the one on screen (query ignored). The `<nav>` is named by `common.a11y.breadcrumbsNavigation`.
 - **i18n support**: Items accept either a static `label` or an `ngx-translate` key (`labelKey` + optional `labelParams`).
 - **Skeleton loading**: When `item.loading` is `true` a pulsing placeholder is shown; width is configurable via `skeletonWidth`.
 - **Icon support**: Optional Material icon displayed on small-and-above breakpoints.

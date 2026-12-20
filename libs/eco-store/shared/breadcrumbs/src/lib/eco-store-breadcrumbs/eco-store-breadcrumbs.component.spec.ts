@@ -2,7 +2,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { expect, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -22,7 +22,11 @@ describe('EcoStoreBreadcrumbsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EcoStoreBreadcrumbsComponent],
-      providers: [provideZonelessChangeDetection(), provideRouter([]), provideTranslateService()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([{ path: '**', children: [] }]),
+        provideTranslateService(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EcoStoreBreadcrumbsComponent);
@@ -115,6 +119,51 @@ describe('EcoStoreBreadcrumbsComponent', () => {
 
     expect(tooltipMessage).toBe(ariaLabel);
     expect(tooltipMessage).toBe(label);
+  });
+
+  it('should name the navigation landmark', () => {
+    const nav = fixture.debugElement.query(By.css('nav'));
+
+    expect(nav.nativeElement.getAttribute('aria-label')).toBe('common.a11y.breadcrumbsNavigation');
+  });
+
+  describe('current page', () => {
+    const currentPageTexts = async (url: string, items: BreadcrumbItem[]): Promise<string[]> => {
+      await TestBed.inject(Router).navigateByUrl(url);
+      fixture.componentRef.setInput('items', items);
+      await fixture.whenStable();
+
+      return fixture.debugElement
+        .queryAll(By.css('[aria-current="page"]'))
+        .map(element => element.nativeElement.textContent.trim());
+    };
+
+    it('should mark the last item when it is plain text', async () => {
+      const marked = await currentPageTexts('/botiga/oli/oli-verge', [
+        { label: 'Botiga', routerLink: ['/botiga'] },
+        { label: 'Oli', routerLink: ['/botiga', 'oli'] },
+        { label: 'Oli verge' },
+      ]);
+
+      expect(marked).toEqual(['Oli verge']);
+    });
+
+    it('should mark the link that points at the page on screen, whatever its query', async () => {
+      const marked = await currentPageTexts('/botiga?page=2', [
+        { label: 'Inici', routerLink: ['/'] },
+        { label: 'Botiga', routerLink: ['/botiga'] },
+      ]);
+
+      expect(marked).toEqual(['Botiga']);
+    });
+
+    it('should not mark a last link that points at another page', async () => {
+      const marked = await currentPageTexts('/comandes/abc123', [
+        { label: 'Comandes', routerLink: ['/comandes'] },
+      ]);
+
+      expect(marked).toEqual([]);
+    });
   });
 
   it('should have no accessibility violations', async () => {

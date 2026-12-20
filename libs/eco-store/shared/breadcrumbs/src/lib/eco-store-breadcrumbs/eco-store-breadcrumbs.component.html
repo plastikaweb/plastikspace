@@ -1,5 +1,6 @@
 <nav
-  class="font-plain mb-2 flex w-full items-center overflow-x-auto text-xs [scrollbar-width:none] md:text-sm [&::-webkit-scrollbar]:hidden">
+  class="font-plain mb-2 flex w-full items-center overflow-x-auto text-xs [scrollbar-width:none] md:text-sm [&::-webkit-scrollbar]:hidden"
+  [attr.aria-label]="'common.a11y.breadcrumbsNavigation' | translate">
   <ol class="flex w-max items-center pe-4 whitespace-nowrap">
     <li class="flex items-center">
       <button
@@ -25,6 +26,9 @@
         } @else if (item.routerLink) {
           <a
             class="hover:text-sys-on-primary-container! hover:bg-sys-primary-container! text-on-surface! flex items-center gap-2 rounded-lg py-1.5 transition-all duration-100 outline-none"
+            routerLinkActive
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="currentPageMatch"
             [routerLink]="item.routerLink"
             [queryParams]="item.queryParams ?? null">
             @if (item.icon) {
@@ -39,7 +43,9 @@
             </span>
           </a>
         } @else {
-          <span class="text-sys-on-tertiary-container px-2 font-medium">
+          <span
+            class="text-sys-on-tertiary-container px-2 font-medium"
+            [attr.aria-current]="$last ? 'page' : null">
             @if (item.labelKey) {
               {{ item.labelKey | translate: item.labelParams }}
             } @else {
