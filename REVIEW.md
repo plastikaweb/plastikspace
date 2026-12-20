@@ -50,9 +50,12 @@ Without that, leave them out: a guess about them costs more review time than it 
 
 ## Evidence
 
-- Every finding cites `file:line` and says what goes wrong, for whom. No line, no finding.
+- Every finding cites `file:line` and says what goes wrong, for whom. A finding without a line cannot be checked,
+  so the reader spends the review looking for it instead of judging it: no line, no finding.
 - A pattern that repeats is one finding: report its first place and list the others in it.
-- Report **Pre-existing** findings only on lines the PR touches.
+  Ten copies of one finding bury the one Important finding next to them.
+- Report **Pre-existing** findings only on lines the PR touches. The PR can fix those in passing; the rest of the
+  repo has its own tasks, and listing it turns every review into an audit.
 
 ## Leave alone
 
@@ -64,4 +67,5 @@ CI or a tool already decides these, or nobody gains from the comment:
 - The state or order of tasks in `TASKS.md`, `apps/*/TASKS.md` and `REQUIREMENTS.md`: ClickUp holds it.
 - Taste: naming, ordering, comment wording, a refactor the PR did not need.
 
-Report at most five **Nits** per review: the five that would cost most to fix later.
+Report at most five **Nits** per review: the five that would cost most to fix later. One person reviews every PR
+here, and a long list of Nits hides the findings that block.
