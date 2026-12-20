@@ -82,11 +82,14 @@
               [class.border-primary-400!]="activeThumbnailIndex() === i"
               [class.opacity-100]="activeThumbnailIndex() === i"
               [class.opacity-70]="activeThumbnailIndex() !== i"
+              [attr.aria-current]="activeThumbnailIndex() === i ? 'true' : null"
               (click)="activeThumbnailIndex.set(i)">
               <plastik-img-container
                 class="overflow-hidden transition-all duration-100 hover:scale-105 hover:contrast-120"
                 [src]="product() | pocketBaseImageUrl: img"
-                [title]="`${product()?.name || ''} thumbnail ${i}`"
+                [title]="
+                  'products.selectThumbnail' | translate: { name: product()?.name, index: i + 1 }
+                "
                 [dimensions]="thumbnailDimensions()"
                 [lcpImage]="false" />
             </button>
