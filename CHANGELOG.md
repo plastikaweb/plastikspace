@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - The price of a product is formatted once (TECH-16)
+
+### Changed
+
+- **The price shown on product cards, in the cart and on the product page no longer builds a number formatter, nor its seven style strings, on every change detection pass**: the formatter is created once and the rest are `computed()` signals that run again only when the price or the size change. The page looks the same (TECH-16, ([#123kjkdgyjm](https://app.clickup.com/t/123kjkdgyjm)))
+
 ## [2026-12-20] - Scenarios for what the PocketBase hooks write and return (META-65)
 
 ### Added
