@@ -55,7 +55,7 @@ It also asks before an edit of a lane 3 file (META-48). `tools/risk-lanes.json` 
 
 A schema sync to the local PocketBase (`eco-store:pb:sync`) asks first. To unstage, run `git reset -q -- <paths>`. A rule matches anywhere in the command text, so a commit message or a grep that names a denied command is refused as well: pass the message with `-F` and an absolute path (rules match case-sensitively), reword it, or search with the Grep tool. A refused command is the owner's to run: never reach it another way.
 
-What the rules miss: `git checkout <path>` without `--`, which they cannot tell from a branch switch; a bare `git push` or `git push origin HEAD`, which update `develop` from a checkout on `develop`; deleting a remote branch other than `main` and `develop` (`push --delete`, `:<branch>`); a command that a script runs for you; a git command inside `bash -c` or `env`; and a call a mod approves. The Read rules bind only sandboxed commands (not `sandbox.excludedCommands`, nor a call with the sandbox off), and Projects threads load none of the rules.
+What the rules miss: `git checkout <path>` without `--`, which they cannot tell from a branch switch; a bare `git push` or `git push origin HEAD` from a checkout on `develop`, which only the `develop` ruleset refuses (META-57); deleting a remote branch other than `main` and `develop` (`push --delete`, `:<branch>`); a command that a script runs for you; a git command inside `bash -c` or `env`; and a call a mod approves. The Read rules bind only sandboxed commands (not `sandbox.excludedCommands`, nor a call with the sandbox off), and Projects threads load none of the rules.
 
 ## Stop check
 
