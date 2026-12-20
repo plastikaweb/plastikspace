@@ -87,7 +87,8 @@
       "openSidenav": "Abrir menú lateral",
       "ecoIcon": "Icono ecológico",
       "expandRow": "Desplegar la fila {name}",
-      "collapseRow": "Plegar la fila {name}"
+      "collapseRow": "Plegar la fila {name}",
+      "breadcrumbsNavigation": "Migas de pan"
     },
     "paginator": {
       "firstPage": "Primera página",

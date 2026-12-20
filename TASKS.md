@@ -28,6 +28,7 @@ The ClickUp connector reached its daily limit on 2026-12-20, so no ticket was up
 - #1718, A11Y-014 (`86cazpfv6`): merged, a hand port of #1266 (closed). The clear button of the search field is no longer disabled while the term is too short.
 - #1719, A11Y-017 (`123kjkdgyjg`): merged, a hand port of #1325 (closed). The address and the delivery method are chosen with native radio buttons, so both work from the keyboard. Not tried with a screen reader.
 - #1721, A11Y-015 (`123kjkdgyje`): merged, a hand port of #1330 (closed). The theme, language and sort menus tell a screen reader which option is chosen. Not tried with a screen reader. Found and not fixed: choosing a sort option drops the focus to the page body.
+- #1722, A11Y-019 (`123kjkdp4wv`): merged, a hand port of #1385 (closed). Each thumbnail of a product is named in the language of the store and the one on screen carries `aria-current`. Not tried with a screen reader. Found and not fixed (from reading the code): the selected thumbnail is not reset when the page moves to a related product.
 - #1674 and #1696 (Dependabot): no ticket exists for them.
 
 Merged on 2026-12-19 and 2026-12-20 outside that review, their tickets not checked: #1688 (A11Y-012, `86cajqptj`), #1689 (META-43, `123kjkdrq8p`), #1694 (META-48, `123kjkdrw7g`), #1691, #1705 and #1708 (META-56, `123kjkdu5pv`), #1692, #1695, #1697 to #1699, #1701, #1703 and #1704 (META-57, `123kjkdu5pw`), #1706 and #1707 (`123kjkdu71c`), #1710 (META-58, `123kjkdu5px`).

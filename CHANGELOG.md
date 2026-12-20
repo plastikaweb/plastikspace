@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`yarn eco-store:pb:scenarios` runs requests as named actors on the throwaway PocketBase of the isolation suite and checks status and fields**: one default address per member (BUG-018), a request in another member's name refused, the `user` field shown only to the cooperative's admins, `processedAt` and `repliedAt` written by the server only, a resolved request final (B-35), the revocation date kept on restore and a used invitation that cannot be deleted or readdressed (B-36), and the purge of old contact messages (AQ-12). The pre-push and the `tenant-isolation` job of `pb-schema-guard.yml` run it; `yarn eco-store:pb:scenarios:test` checks that each scenario fails without its fix. `REVIEW.md` now leaves to the reviewer only what the scenarios do not cover (META-65, ([#123kjkdu758](https://app.clickup.com/t/123kjkdu758)))
 
+## [2026-12-20] - The breadcrumbs are a named landmark that marks the current page (A11Y-020)
+
+### Fixed
+
+- **The breadcrumbs of a product and of an order have a name of their own** among the navigation landmarks, in the language of the store (A11Y-020, ([#123kjkdp4ww](https://app.clickup.com/t/123kjkdp4ww)))
+- **The breadcrumb of the page on screen is marked as the current one for a screen reader**: the product name, or a link only when it points at that page (A11Y-020, ([#123kjkdp4ww](https://app.clickup.com/t/123kjkdp4ww)))
+
 ## [2026-12-20] - A static check of the PocketBase hooks (META-64)
 
 ### Added
