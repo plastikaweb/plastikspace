@@ -59,6 +59,7 @@ describe('SharedButtonUiComponent', () => {
       fixture.detectChanges();
 
       const buttonEl = fixture.nativeElement.querySelector('button');
+
       expect(buttonEl.disabled).toBe(true);
     });
 
@@ -71,6 +72,7 @@ describe('SharedButtonUiComponent', () => {
       fixture.detectChanges();
 
       const buttonEl = fixture.nativeElement.querySelector('button');
+
       expect(buttonEl.disabled).toBe(true);
     });
 
@@ -83,6 +85,7 @@ describe('SharedButtonUiComponent', () => {
       fixture.detectChanges();
 
       const buttonEl = fixture.nativeElement.querySelector('button');
+
       expect(buttonEl.disabled).toBe(false);
     });
   });
@@ -98,6 +101,7 @@ describe('SharedButtonUiComponent', () => {
       fixture.detectChanges();
 
       const linkEl = fixture.nativeElement.querySelector('a');
+
       expect(linkEl.getAttribute('href')).toBe('https://example.com');
       expect(linkEl.getAttribute('tabindex')).toBeNull();
       expect(linkEl.getAttribute('aria-disabled')).toBeNull();
@@ -115,6 +119,7 @@ describe('SharedButtonUiComponent', () => {
       fixture.detectChanges();
 
       const linkEl = fixture.nativeElement.querySelector('a');
+
       expect(linkEl.getAttribute('href')).toBeNull();
       expect(linkEl.getAttribute('tabindex')).toBe('-1');
       expect(linkEl.getAttribute('aria-disabled')).toBe('true');
@@ -132,6 +137,7 @@ describe('SharedButtonUiComponent', () => {
       fixture.detectChanges();
 
       const linkEl = fixture.nativeElement.querySelector('a');
+
       expect(linkEl.getAttribute('href')).toBeNull();
       expect(linkEl.getAttribute('tabindex')).toBe('-1');
       expect(linkEl.getAttribute('aria-disabled')).toBe('true');
@@ -145,6 +151,7 @@ describe('SharedButtonUiComponent', () => {
       fixture.detectChanges();
 
       const iconEl = fixture.nativeElement.querySelector('svg-icon');
+
       expect(iconEl).toBeTruthy();
       expect(iconEl.getAttribute('aria-hidden')).toBe('true');
     });
