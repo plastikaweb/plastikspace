@@ -156,6 +156,7 @@ ESLint enforces most Angular rules ("Code Quality Rules" above); the few it does
 
 - **PocketBase** (eco-store, eco-admin): `apps/eco-store/CLAUDE.md` and `apps/eco-store/POCKETBASE.md`.
 - Each backend has its data-access layer in `libs/core/util/api-*`, on the interfaces of `api-base`.
+- **Blocking bugs** (META-58): a change that lets one cooperative read or write another's records, or that exposes or changes a member's personal data beyond the caller's role (an API rule that opens a collection included), is a blocking bug whatever else the PR fixes. `REVIEW.md` ranks the rest.
 
 ## CI/CD
 
