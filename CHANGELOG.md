@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - Lighter formatting of table cells (TECH-13)
+
+### Changed
+
+- **The shared formatters do less work per table cell**: a key with no dot is read directly, a dotted path is split once and cached, and the formatter options are no longer merged into a new object on every call (TECH-13, ([#86cajqpt6](https://app.clickup.com/t/86cajqpt6)))
+
 ## [2026-12-20] - The mobile navigation bar, screen reader and keyboard (A11Y-021)
 
 ### Fixed

@@ -15,6 +15,21 @@ import {
 } from '../formatting';
 import { SharedUtilFormattersService } from './shared-util-formatters.service';
 
+/** Split property paths, shared by every instance: the keys are the few set in table configs. */
+const PATH_CACHE = new Map<string, string[]>();
+
+/**
+ * Reads one property, turning a missing value into an empty string.
+ * @param {unknown} source - The object or value to read from.
+ * @param {string} key - The property name.
+ * @returns {FormattingOutput} The property value, or an empty string if it is nullish.
+ */
+function readKey(source: unknown, key: string): FormattingOutput {
+  const value = (source as Record<string, unknown>)[key];
+
+  return isNil(value) ? '' : (value as FormattingOutput);
+}
+
 @Injectable()
 /**
  * @description A service to format a value from an object applying a formatting configuration.
@@ -88,15 +103,29 @@ export class DataFormatFactoryService<T extends FormattingInput<keyof T> & BaseE
 
   /**
    * Retrieves a value from an object based on a dot-separated property path.
+   * It runs once per table cell, so a key with no dot is read directly and a path is split only once.
    * @param {string} property - The dot-separated path to the property.
    * @param {T} item - The object to extract the value from.
    * @returns {FormattingOutput} The value at the specified path, or an empty string if not found.
    */
   #getValueFromRow(property: string, item: T extends BaseEntity ? T : never): FormattingOutput {
-    return property.split('.').reduce((accObject: unknown, currentProp: string) => {
-      const object = (accObject as T)[currentProp as keyof T];
+    if (!property.includes('.')) {
+      return readKey(item, property);
+    }
 
-      return isNil(object) ? '' : (object as FormattingOutput);
-    }, item);
+    let path = PATH_CACHE.get(property);
+
+    if (!path) {
+      path = property.split('.');
+      PATH_CACHE.set(property, path);
+    }
+
+    let value: unknown = item;
+
+    for (const key of path) {
+      value = readKey(value, key);
+    }
+
+    return value as FormattingOutput;
   }
 }
