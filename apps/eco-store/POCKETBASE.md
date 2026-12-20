@@ -92,6 +92,12 @@ So the workflow pulls the instance's code after the sync, swaps in the repo's `p
 A hook deleted from the repo is deleted from staging too.
 The token is `POCKETHOST_TOKEN` in the `staging` environment ("Deploy + read", limited to `eco-botiga`), and it expires: a failing deploy step after a green sync usually means a new token is due.
 
+The deploy also refuses when the instance holds a `pb_*` file that the pull did not bring, and names it as "added on the server".
+`--dry-run` runs no such check, and it lists what a deploy sends, not what it deletes.
+Look at the file before removing it, from your terminal: a `pockethost pull` of the instance into an empty folder, then `pockethost deploy --force` from there.
+On 2026-12-20 it was a `pb_schema.json` left from early 2026, which nothing reads.
+Never add `--force` to the workflow: it would delete from staging whatever the pull did not bring.
+
 ---
 
 ### Local sync with pb_schema.json
