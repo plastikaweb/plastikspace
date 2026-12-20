@@ -217,7 +217,15 @@ describe('Object Util', () => {
       const proto = { key: 1 };
       const currWithInheritedOnly = Object.create(proto);
 
+      // An own key of its own, so both objects have one own key and the key count cannot tell
+      // them apart.
+      currWithInheritedOnly.other = 2;
+
       expect(areObjectEntriesEqual({ key: 1 }, currWithInheritedOnly)).toBe(false);
+    });
+
+    it('should return false for different keys that both hold undefined', () => {
+      expect(areObjectEntriesEqual({ first: undefined }, { second: undefined })).toBe(false);
     });
   });
 
