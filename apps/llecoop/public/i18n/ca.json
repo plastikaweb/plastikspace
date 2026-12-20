@@ -3,6 +3,8 @@
     "actions": "Accions",
     "details": "Detalls",
     "a11y": {
+      "skipToContent": "Saltar al contingut principal",
+      "skipToContentAnnounce": "Has navegat al contingut principal",
       "expandRow": "Desplegar la fila {{name}}",
       "collapseRow": "Plegar la fila {{name}}"
     }

@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 
 import { SkipLinkComponent } from './skip-link.component';
 
@@ -30,11 +31,24 @@ describe('SkipLinkComponent', () => {
       imports: [SkipLinkComponent],
       providers: [
         provideZonelessChangeDetection(),
+        provideTranslateService(),
         { provide: Router, useValue: mockRouter },
         { provide: LiveAnnouncer, useValue: mockLiveAnnouncer },
         { provide: DOCUMENT, useValue: mockDocument },
       ],
     }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+
+    translate.setTranslation('es', {
+      common: {
+        a11y: {
+          skipToContent: 'Saltar al contenido principal',
+          skipToContentAnnounce: 'Has navegado al contenido principal',
+        },
+      },
+    });
+    translate.use('es');
 
     fixture = TestBed.createComponent(SkipLinkComponent);
     component = fixture.componentInstance;
@@ -43,6 +57,12 @@ describe('SkipLinkComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should name the button in the current language', () => {
+    expect(fixture.nativeElement.querySelector('button').textContent.trim()).toBe(
+      'Saltar al contenido principal'
+    );
   });
 
   it('should handle skipToMainContent when mainContent element exists', async () => {
@@ -71,7 +91,7 @@ describe('SkipLinkComponent', () => {
       block: 'start',
     });
     expect(mockLiveAnnouncer.announce).toHaveBeenCalledWith(
-      'Has navegat al contingut principal',
+      'Has navegado al contenido principal',
       'assertive'
     );
   });
