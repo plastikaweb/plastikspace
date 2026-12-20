@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - A search term that is too short can be cleared (A11Y-014)
+
+### Fixed
+
+- **The clear button of the search field is no longer disabled while the term is shorter than the minimum length**: in the product search of the orders page, a single typed character can now be cleared with it (A11Y-014, ([#86cazpfv6](https://app.clickup.com/t/86cazpfv6)))
+
 ## [2026-12-20] - Nx and commits in the Claude Code sandbox (META-61)
 
 ### Changed
