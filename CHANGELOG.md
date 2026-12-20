@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - One formatter per file type in the editor (META-63)
+
+### Changed
+
+- **Format on save runs Prettier for every file type Prettier checks**: `.vscode/settings.json` gives JSON, JSONC, CSS, SCSS (open as `tailwindcss`), Markdown, JavaScript and YAML the Prettier formatter that TypeScript and HTML already had, in place of the built-in JSON and CSS formatters and markdownlint, so a save writes what `yarn format:check` expects. It also sets `files.insertFinalNewline` and `files.trimFinalNewlines`, so a saved `.claude/settings.json` keeps its final newline, and keeps trailing spaces in Markdown, as `.editorconfig` says (META-63, ([#123kjkdu744](https://app.clickup.com/t/123kjkdu744)))
+
 ## [2026-12-20] - A search term that is too short can be cleared (A11Y-014)
 
 ### Fixed

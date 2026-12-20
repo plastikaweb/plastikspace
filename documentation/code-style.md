@@ -41,7 +41,25 @@ Under .vscode/settings.json there are some configurations needed for this projec
 
 ## Prettier auto formatter
 
-We use prettier for automatic code formatting on save. The minimal configuration lives in .prettierrc and .prettierignore project root files.
+Prettier is the only formatter, in the editor and in the checks. Its configuration lives in `.prettierrc` and
+`.prettierignore` at the root. `.vscode/settings.json` makes it the format-on-save formatter of every file type
+Prettier checks (TypeScript, JavaScript, HTML, JSON, JSONC, CSS, SCSS, Markdown and YAML), so a save writes what
+`yarn format:check` and the pre-commit (`lint-staged`) expect. markdownlint only lints Markdown on save; it fixes at
+commit time. The same file sets `files.insertFinalNewline` and `files.trimFinalNewlines`, so every file ends in one
+newline, as `.editorconfig` asks.
+
+A file under `.prettierignore` (this folder among them) gets no formatting on save.
+
+One more change runs on save besides Prettier: `editor.codeActionsOnSave` runs TypeScript's "Organize Imports" on `.ts`
+files, which drops unused imports and sorts the rest in TypeScript's order. `yarn format:check` does not check import
+order, so the check passes either way, but saving a file whose imports are in another order changes it.
+
+When a save and `yarn format:check` disagree:
+
+1. Run `npx prettier --write <file>` and check whether the save still changes it.
+2. If it does, look in your user settings (VS Code or Antigravity) for an `editor.defaultFormatter`, a `[language]`
+   block or a `files.associations` entry that overrides the repository's, and remove it.
+3. Open the Prettier output channel: it says when it skipped a file and why.
 
 ## Lint rules
 
