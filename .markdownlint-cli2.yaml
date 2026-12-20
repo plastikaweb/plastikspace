@@ -34,7 +34,6 @@ ignores:
   - .idea/**
   - .nx/**
   - .trae/**
-  - .verdaccio/**
   - .vscode/**
   - .windsurf/**
   - .yarn/**
@@ -47,7 +46,9 @@ ignores:
   - tmp/**
   - apps/eco-store/pocketbase/**
   - apps/eco-store/TASKS.md
-  - apps/eco-store/BACKLOG.md
+  - apps/eco-admin/*.md
+  - TASKS.md
+  - docs/superpowers/**
   - '**/CLAUDE.md'
 # Disable inline config comments
 noInlineConfig: true

@@ -28,26 +28,28 @@ describe('TrialBannerComponent', () => {
     fixture.detectChanges();
     const spy = vi.spyOn(component.becomeMember, 'emit');
     const button = fixture.nativeElement.querySelector('button');
+
     button.click();
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should use ERROR alert type when trial has expired', () => {
+  it('should use the error alert type when trial has expired', () => {
     fixture.componentRef.setInput('trialEndsAt', new Date(Date.now() - 1000));
     fixture.detectChanges();
-    expect((component as any).alertType()).toBe('ERROR');
+    expect((component as any).alertType()).toBe('error');
   });
 
-  it('should use WARNING alert type when trial is active', () => {
+  it('should use the warning alert type when trial is active', () => {
     fixture.componentRef.setInput('trialEndsAt', new Date(Date.now() + 1000000));
     fixture.detectChanges();
-    expect((component as any).alertType()).toBe('WARNING');
+    expect((component as any).alertType()).toBe('warning');
   });
 
   it('should have no accessibility violations', async () => {
     fixture.componentRef.setInput('trialEndsAt', new Date(Date.now() + 1000000));
     fixture.detectChanges();
     const results = await axe(fixture.nativeElement);
+
     expect(results).toHaveNoViolations();
   }, 30000);
 });

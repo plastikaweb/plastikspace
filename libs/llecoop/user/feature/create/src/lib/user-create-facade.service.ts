@@ -11,24 +11,25 @@ import { userFeatureCreateFormConfig } from './user-feature-create-form.config';
 })
 export class LlecoopUserCreateFacadeService implements DetailItemViewFacade<LlecoopUser> {
   readonly #store = inject(llecoopUserStore);
-  readonly #view = inject(VIEW_CONFIG)().filter(item => item.name === 'user')[0];
+  readonly #view = inject(VIEW_CONFIG)().filter(view => view.name === 'user')[0];
   readonly #storeNotificationService = inject(StoreNotificationService);
 
-  viewConfig = computed(() => ({
+  readonly viewConfig = computed(() => ({
     ...this.#view,
     title: 'Afegir usuari',
   }));
 
   formConfig = userFeatureCreateFormConfig();
 
-  onSubmit(item: Pick<LlecoopUser, 'email'>): void {
-    if (this.#store.entities().some((u: LlecoopUser) => u.email === item.email)) {
+  onSubmit(userData: Pick<LlecoopUser, 'email'>): void {
+    if (this.#store.entities().some((user: LlecoopUser) => user.email === userData.email)) {
       this.#storeNotificationService.create(
-        `El correu electrònic ${item.email} ja està en la llista d'usuaris`,
-        'ERROR'
+        `El correu electrònic ${userData.email} ja està en la llista d'usuaris`,
+        'error'
       );
+
       return;
     }
-    this.#store.create({ item });
+    this.#store.create({ item: userData });
   }
 }

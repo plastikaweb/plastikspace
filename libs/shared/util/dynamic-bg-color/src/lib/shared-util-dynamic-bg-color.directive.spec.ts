@@ -11,7 +11,7 @@ import { SharedUtilDynamicBgColorDirective } from './shared-util-dynamic-bg-colo
 })
 class TestComponent {
   title = 'Test';
-  color = signal('orange');
+  readonly color = signal('orange');
 }
 
 describe('SharedUtilDynamicBgColorDirective', () => {
@@ -45,6 +45,7 @@ describe('SharedUtilDynamicBgColorDirective', () => {
   it('should update color input dynamically', () => {
     fixture.detectChanges(); // Initial render with orange
     const component = fixture.componentInstance;
+
     component.color.set('blue');
     fixture.detectChanges(); // Update binding
 

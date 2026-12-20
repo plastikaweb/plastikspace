@@ -1,0 +1,531 @@
+{
+  "common": {
+    "theme": {
+      "light": "Clar",
+      "dark": "Fosc",
+      "system": "Sistema",
+      "toggleAriaLabel": "Canviar el tema de la interfície a clar, fosc o de sistema",
+      "toggleTooltip": "Canviar el tema de la interfície",
+      "changedTo": "Tema de la interfície canviat a {theme}"
+    },
+    "form": {
+      "password": "Contrasenya",
+      "showPassword": "Mostra la contrasenya",
+      "hidePassword": "Amaga la contrasenya",
+      "charactersCount": "{count, plural, one {caràcter} other {caràcters}}",
+      "error": {
+        "required": "Aquest camp és obligatori",
+        "email": "El format de l''adreça electrònica no és correcte",
+        "minLength": "El camp ha de tenir almenys {value} caràcters",
+        "maxLength": "El camp no pot tenir més de {value} caràcters"
+      },
+      "clear": "Neteja la cerca"
+    },
+    "datepicker": {
+      "calendar": "Calendari",
+      "open": "Obre el calendari",
+      "close": "Tanca el calendari",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes següent",
+      "previousYear": "Any anterior",
+      "nextYear": "Any següent",
+      "previousYears": "24 anys anteriors",
+      "nextYears": "24 anys següents",
+      "chooseDate": "Tria el dia",
+      "chooseMonthAndYear": "Tria el mes i l'any"
+    },
+    "paginator": {
+      "firstPage": "Primera pàgina",
+      "itemsPerPage": "Elements per pàgina",
+      "lastPage": "Última pàgina",
+      "nextPage": "Pàgina següent",
+      "noItems": "{length} elements",
+      "previousPage": "Pàgina anterior",
+      "range": "{start} - {end} de {total}"
+    },
+    "actions": "Accions",
+    "details": "Detalls",
+    "a11y": {
+      "expandRow": "Desplegar la fila {name}",
+      "collapseRow": "Plegar la fila {name}"
+    }
+  },
+  "auth": {
+    "frame": {
+      "subtitle": "Tauler d''administració"
+    },
+    "login": {
+      "title": "Inici de sessió",
+      "email": "Correu electrònic",
+      "password": "Contrasenya",
+      "recoverAccess": "Has oblidat la contrasenya?",
+      "submit": "Iniciar sessió",
+      "code": {
+        "title": "Revisa el correu",
+        "sent": "Hem enviat un codi de 8 xifres a {email}. Caduca en 3 minuts.",
+        "sending": "Enviant el codi…",
+        "label": "Codi de verificació",
+        "submit": "Verificar el codi",
+        "resend": "Tornar a enviar el codi",
+        "resendWait": "Pots demanar-ne un de nou d''aquí a {seconds} s",
+        "resent": "T''hem enviat un codi nou.",
+        "backToLogin": "Tornar a l''inici de sessió",
+        "error": {
+          "length": "Ha de tenir 8 xifres"
+        }
+      },
+      "success": {
+        "title": "Sessió iniciada.",
+        "redirectTenant": "Redirigint al Tauler…",
+        "redirectGlobal": "Redirigint a Cooperatives…"
+      },
+      "error": {
+        "wrong": {
+          "title": "No hem pogut iniciar la sessió.",
+          "body": "L''adreça electrònica o la contrasenya no són correctes. Revisa-les i torna-ho a provar."
+        },
+        "member": {
+          "title": "Aquest compte és de sòcia.",
+          "body": "Eco Admin és només per a l''equip d''administració. Per comprar, entra a la botiga de la teva cooperativa."
+        },
+        "codeNotSent": {
+          "title": "No hem pogut enviar el codi.",
+          "body": "Torna-ho a provar."
+        },
+        "codeWrong": {
+          "title": "El codi no és correcte o ha caducat.",
+          "body": "Revisa''l o demana''n un de nou."
+        },
+        "codeUnchecked": {
+          "title": "No hem pogut comprovar el codi.",
+          "body": "Torna-ho a provar."
+        },
+        "tooManyAttempts": {
+          "title": "Massa intents seguits.",
+          "body": "Espera uns minuts i demana un codi nou."
+        },
+        "expired": {
+          "title": "L''inici de sessió ha caducat.",
+          "body": "Torna a entrar."
+        }
+      }
+    },
+    "forgotPassword": {
+      "title": "Has oblidat la contrasenya?",
+      "description": "Escriu el teu correu electrònic i t''enviarem un enllaç per restablir-la.",
+      "email": "Correu electrònic",
+      "backToLogin": "Tornar a l''inici de sessió",
+      "submit": "Enviar enllaç"
+    },
+    "forgotPasswordSent": {
+      "title": "Correu de recuperació enviat!",
+      "description": "T''hem enviat un correu electrònic amb les instruccions per restablir la teva contrasenya.",
+      "checkSpam": "Si no el reps en uns minuts, revisa la teva carpeta de correu brossa (spam).",
+      "backToLogin": "Tornar a l''inici de sessió"
+    },
+    "resetPassword": {
+      "title": "Tria una contrasenya nova",
+      "passwordLabel": "Contrasenya nova",
+      "passwordPlaceholder": "Contrasenya nova",
+      "passwordConfirmLabel": "Repeteix la contrasenya",
+      "passwordConfirmPlaceholder": "Repeteix la contrasenya",
+      "submitButton": "Desar la contrasenya",
+      "passwordError": "La contrasenya ha de tenir almenys 8 caràcters",
+      "passwordMatchError": "Les contrasenyes no coincideixen",
+      "passwordHint": "Ha de tenir 8 caràcters com a mínim",
+      "done": {
+        "title": "Contrasenya canviada",
+        "description": "Ja pots iniciar la sessió amb la contrasenya nova.",
+        "action": "Iniciar sessió"
+      },
+      "expired": {
+        "title": "Aquest enllaç ja no serveix",
+        "description": "Ha caducat o ja s''ha fet servir. Demana''n un altre i te l''enviarem al correu.",
+        "action": "Demanar un altre enllaç"
+      }
+    }
+  },
+  "shell": {
+    "account": {
+      "menuLabel": "Menú del compte",
+      "menuLabelNamed": "Menú del compte — {name}",
+      "role": {
+        "TENANT_ADMIN": "Administració",
+        "GLOBAL_ADMIN": "Superadmin"
+      },
+      "logout": "Tanca la sessió"
+    },
+    "placeholder": {
+      "title": "Secció en construcció",
+      "body": "Aquesta secció encara no està disponible."
+    },
+    "nav": {
+      "label": "Navegació principal",
+      "drawerLabel": "Navegació",
+      "close": "Tanca el menú",
+      "foldMenu": "Plega el menú",
+      "unfoldMenu": "Desplega el menú",
+      "platformRole": "Superadmin",
+      "tauler": "Tauler",
+      "solLicituds": "Sol·licituds",
+      "socis": "Socis",
+      "comandes": "Comandes",
+      "lliuraments": "Lliuraments",
+      "cicles": "Cicles",
+      "productes": "Productes",
+      "categories": "Categories",
+      "botiga": "Botiga",
+      "estadistiques": "Estadístiques",
+      "cooperatives": "Cooperatives",
+      "catalegs": "Catàlegs globals",
+      "idiomes": "Idiomes",
+      "awaitingReply": "{count, plural, one {# pendent de resposta} other {# pendents de resposta}}",
+      "pendingMessages": "Missatges de contacte — no compten com a pendents"
+    }
+  },
+  "shared": {
+    "translation": {
+      "selectLanguage": "Seleccionar idioma"
+    }
+  },
+  "cycles": {
+    "status": {
+      "draft": "Esborrany",
+      "open": "Obert",
+      "processing": "En procés",
+      "completed": "Completat",
+      "closed": "Tancat"
+    }
+  },
+  "payments": {
+    "status": {
+      "unpaid": "No pagada",
+      "paid": "Pagada",
+      "refunded": "Reemborsada",
+      "failed": "Fallida"
+    }
+  },
+  "members": {
+    "status": {
+      "trial": "Prova",
+      "active": "Actiu",
+      "inactive": "Inactiu",
+      "suspended": "Suspès"
+    },
+    "subtitle": {
+      "members": "Els comptes apareixen aquí quan algú de la llista blanca es registra a la botiga",
+      "allowlist": "Només les adreces d'aquesta llista poden crear un compte a la botiga"
+    },
+    "tabs": {
+      "label": "Vistes de socis",
+      "allowlist": "Llista blanca"
+    }
+  },
+  "requests": {
+    "status": {
+      "pending": "Pendent",
+      "processed": "Processada",
+      "dismissed": "Descartada"
+    },
+    "title": {
+      "accountDeletion": "Supressió de compte — {name}",
+      "signup": "Sol·licitud d'alta — {name}",
+      "membershipTermination": "Baixa voluntària — {name}",
+      "contact": "{name}"
+    },
+    "type": {
+      "accountDeletion": "Supressió de compte (RGPD)",
+      "signup": "Alta",
+      "membershipTermination": "Baixa voluntària",
+      "contact": "Missatge de contacte"
+    },
+    "chip": {
+      "remaining": "{count, plural, one {Queda # dia} other {Queden # dies}}",
+      "dueToday": "Venç avui",
+      "overdue": "Termini superat",
+      "replied": "Resposta enviada"
+    },
+    "age": {
+      "minutes": "{count, plural, =0 {ara mateix} one {fa # minut} other {fa # minuts}}",
+      "hours": "{count, plural, one {fa # hora} other {fa # hores}}",
+      "days": "{count, plural, one {fa # dia} other {fa # dies}}"
+    },
+    "row": {
+      "open": "Obre el detall",
+      "inFlightOrders": "{count, plural, =0 {cap comanda en curs} one {# comanda en curs} other {# comandes en curs}}",
+      "resolvedBy": "per {name}, {date}"
+    },
+    "inbox": {
+      "title": "Sol·licituds",
+      "trays": "Safates",
+      "requestsTab": "Sol·licituds · {count}",
+      "messagesTab": "Missatges · {count}",
+      "segment": "Pendents o resolts",
+      "pending": "Pendents · {count}",
+      "resolved": "Resolts · {count}",
+      "resolvedUncounted": "Resolts",
+      "searchLabel": "Cerca per nom o correu",
+      "searchPlaceholder": "Cerca nom o correu",
+      "rgpdSection": "Supressions RGPD · {count}",
+      "membershipSection": "Altes i baixes · {count}",
+      "loadMore": "Carrega'n més · {shown} de {total}",
+      "loading": "S'estan carregant les sol·licituds…",
+      "loadError": "No s'han pogut carregar les sol·licituds.",
+      "retry": "Torna-ho a provar"
+    },
+    "empty": {
+      "requestsTitle": "Tot al dia!",
+      "requestsBody": "Cap sol·licitud pendent. Les noves hi apareixeran.",
+      "messagesTitle": "Safata neta!",
+      "messagesBody": "Cap missatge per respondre del formulari públic.",
+      "resolvedRequestsTitle": "Cap sol·licitud resolta",
+      "resolvedRequestsBody": "Les sol·licituds resoltes hi apareixen amb la resolució, qui la va fer i quan.",
+      "resolvedMessagesTitle": "Cap missatge resolt",
+      "resolvedMessagesBody": "Els missatges respostos o descartats hi apareixen amb qui ho va fer i quan.",
+      "filteredTitle": "Cap resultat amb aquesta cerca",
+      "filteredBody": "Prova de canviar la cerca."
+    },
+    "sheet": {
+      "close": "Tanca el detall",
+      "type": "Tipus",
+      "received": "Rebuda",
+      "deadline": "Termini",
+      "deadlineDue": "Resposta fins al {date} (un mes, art. 12.3 RGPD)",
+      "deadlineMet": "Complert: resposta del {date}",
+      "email": "Correu",
+      "language": "Idioma",
+      "account": "Compte",
+      "accountLinked": "Té compte a la botiga",
+      "accountNone": "Sense compte a la botiga",
+      "orders": "Comandes",
+      "resolved": "Resolta",
+      "reason": "Motiu",
+      "planned": "Data prevista",
+      "reply": "Resposta enviada",
+      "message": "Missatge",
+      "busy": "Aquesta sol·licitud té un canvi a punt d'enviar-se. Espera que es tanqui l'avís.",
+      "loading": "S'està carregant la sol·licitud…",
+      "notFoundTitle": "Sol·licitud no trobada",
+      "notFound": "Aquesta sol·licitud no existeix o no és de la teva cooperativa."
+    },
+    "language": {
+      "ca": "Català",
+      "es": "Castellà",
+      "en": "Anglès"
+    },
+    "dismiss": {
+      "rgpdHeading": "Descartar la sol·licitud",
+      "reasonRequired": "Motiu (obligatori — resposta legal)",
+      "reasonRequiredHint": "En descartar, el motiu s'envia com a resposta des de l'app, dins el termini.",
+      "reasonOptional": "Motiu (opcional)",
+      "sendReply": "Envia el motiu com a resposta a la persona (des de l'app)",
+      "dialogTitle": "Descartar «{title}»?",
+      "dialogBody": "La sol·licitud passa a «Resolts» com a descartada; el motiu hi queda registrat.",
+      "cancel": "Cancel·la",
+      "confirm": "Descarta la sol·licitud"
+    },
+    "reply": {
+      "action": "Respon",
+      "actionMember": "Respon al soci",
+      "actionNewDate": "Respon amb una nova data",
+      "title": "Respon a {name}",
+      "newDateTitle": "Nova data per a {name}",
+      "toEmail": "S'envia a {email}.",
+      "toAccount": "S'envia a l'adreça actual del seu compte a la botiga.",
+      "languageNote": "Aquesta persona fa servir la botiga en {language}. El correu li arriba en aquest idioma: escriu-hi també la resposta.",
+      "theirMessage": "El seu missatge",
+      "mailNote": "El correu ja diu quina cooperativa respon i a què. Escriu-hi només la resposta.",
+      "dateLabel": "Data prevista de la supressió (opcional)",
+      "newDateLabel": "Nova data prevista de la supressió",
+      "dateHint": "El correu la indica també en una línia a part.",
+      "dateInvalid": "Escriu la data com a dia/mes/any, o tria-la al calendari",
+      "datePast": "La data no pot ser anterior a avui",
+      "textLabel": "Resposta",
+      "dayNotInText": "El text no esmenta aquesta data. El correu la indica igualment en una línia a part.",
+      "cancel": "Cancel·la",
+      "send": "Envia la resposta"
+    },
+    "message": {
+      "discard": "Descarta",
+      "discardNamed": "Descarta el missatge de {name}",
+      "discardTitle": "Descartar el missatge de {name}?",
+      "discardBody": "Passa a «Resolts» com a descartat. Tindràs uns segons per desfer-ho.",
+      "cancel": "Cancel·la"
+    },
+    "snackbar": {
+      "dismissed": "Sol·licitud descartada",
+      "dismissedWithReply": "Sol·licitud descartada — la resposta s'envia en tancar l'avís",
+      "dismissedRgpd": "Sol·licitud descartada — el motiu s'envia com a resposta en tancar l'avís",
+      "replySaved": "Resposta desada — s'envia en tancar aquest avís",
+      "messageDismissed": "Missatge descartat",
+      "undo": "Desfés",
+      "undoShortcut": "Per desfer-ho, prem Control+Z.",
+      "undoShortcutMac": "Per desfer-ho, prem Ordre+Z."
+    },
+    "conflict": {
+      "title": "Algú s'hi ha avançat",
+      "bodyNamed": "{name} acaba de resoldre aquesta sol·licitud. La llista s'ha actualitzat i la trobaràs a «Resolts» amb la seva resolució; no s'ha enviat res per duplicat.",
+      "body": "Una altra persona acaba de resoldre aquesta sol·licitud. La llista s'ha actualitzat i la trobaràs a «Resolts» amb la seva resolució; no s'ha enviat res per duplicat.",
+      "ok": "Entesos"
+    },
+    "failure": {
+      "title": {
+        "reply": "No s'ha enviat la resposta",
+        "dismiss": "No s'ha descartat la sol·licitud",
+        "sentNotSaved": "Resposta enviada, però no desada",
+        "unconfirmed": "No sabem si s'ha desat"
+      },
+      "body": {
+        "sentNotSaved": "El correu ha sortit, però la sol·licitud ha canviat mentrestant i la resposta no hi ha quedat desada. La llista s'ha tornat a carregar. No la tornis a enviar: la persona ja l'ha rebuda.",
+        "needsReason": "Aquesta sol·licitud ja té una resposta enviada. Per descartar-la cal un motiu nou, diferent d'aquella resposta. No s'ha desat res.",
+        "noAddress": "Aquesta sol·licitud no té cap adreça on respondre. No s'ha desat res.",
+        "inFlight": "Ja s'està enviant un correu d'aquesta sol·licitud. Espera un minut i torna-ho a provar. No s'ha desat res.",
+        "tooMany": "La cooperativa ha arribat al màxim de correus de resposta per hora. No s'ha desat res: torna-ho a provar més tard.",
+        "mailDown": "El correu no s'ha pogut enviar. No s'ha desat res: torna-ho a provar d'aquí a una estona.",
+        "unconfirmed": "No hem rebut cap confirmació i no sabem si s'ha desat. Pot ser que encara estigui en curs: espera un minut, obre la sol·licitud i mira què hi consta abans de tornar-ho a provar.",
+        "error": "No s'ha desat res. Torna-ho a provar."
+      },
+      "kept": "El que has escrit es conserva mentre no tanquis ni recarreguis el panell.",
+      "back": {
+        "reply": "Torna a la resposta",
+        "dismiss": "Torna a la sol·licitud"
+      },
+      "close": "Tanca",
+      "ok": "Entesos"
+    }
+  },
+  "allowlist": {
+    "status": {
+      "pending": "Pendent",
+      "consumed": "Consumida",
+      "revoked": "Revocada"
+    },
+    "search": {
+      "label": "Cerca una adreça",
+      "placeholder": "p. ex. marta@exemple.cat"
+    },
+    "filter": {
+      "label": "Filtra per estat",
+      "all": "Totes",
+      "pending": "Pendents",
+      "consumed": "Consumides",
+      "revoked": "Revocades",
+      "clear": "Neteja els filtres"
+    },
+    "table": {
+      "caption": "Llista blanca · {filter} · {count, plural, one {# adreça} other {# adreces}}",
+      "captionSearch": "Llista blanca · {filter} · {count, plural, one {# adreça} other {# adreces}} · cerca «{query}»",
+      "scroll": "Llista blanca: taula que es desplaça horitzontalment",
+      "sortBy": "Ordena per {column}",
+      "sorted": "{direction, select, asc {Llista ordenada per {column}, ascendent} other {Llista ordenada per {column}, descendent}}",
+      "email": "Adreça electrònica",
+      "added": "Afegida",
+      "notes": "Notes",
+      "status": "Estat",
+      "usage": "Ús",
+      "actions": "Accions"
+    },
+    "row": {
+      "actions": "Accions per a {email}",
+      "linked": "Vinculada a un compte — no es pot eliminar"
+    },
+    "menu": {
+      "editNote": "Edita la nota…",
+      "revoke": "Revoca la invitació…",
+      "restore": "Restaura com a pendent…",
+      "delete": "Elimina de la llista…"
+    },
+    "list": {
+      "loading": "S'està carregant la llista blanca…",
+      "loadError": "No s'ha pogut carregar la llista blanca.",
+      "retry": "Torna-ho a provar",
+      "count": "{count, plural, =0 {Cap adreça} one {# adreça} other {# adreces}}"
+    },
+    "empty": {
+      "title": "La llista blanca és buida",
+      "body": "Mentre sigui buida, ningú no pot crear-se un compte a la botiga: el registre només s'obre a les adreces que hi consten. És l'estat inicial de tota cooperativa nova: afegeix-hi adreces per obrir el registre.",
+      "add": "Afegeix adreces"
+    },
+    "noResults": {
+      "search": "Cap adreça per a «{query}»",
+      "searchBody": "La cerca mira totes les adreces de la llista, i els recomptes dels filtres també.",
+      "filter": "Cap adreça en aquest filtre",
+      "filterBody": "Cap adreça té aquest estat ara mateix.",
+      "reset": "Mostra totes les adreces"
+    },
+    "dialog": {
+      "cancel": "Cancel·la",
+      "saving": "S'estan desant els canvis…",
+      "error": "No s'han pogut desar els canvis. Torna-ho a provar.",
+      "unconfirmed": "No hem pogut confirmar que el canvi s'hagi desat. Pots tornar-ho a provar: no es farà dues vegades.",
+      "retry": "Reintenta"
+    },
+    "conflict": {
+      "title": "Algú s'hi ha avançat",
+      "body": "Aquesta adreça ha canviat o ja no és a la llista. Actualitza la llista per veure com ha quedat.",
+      "refresh": "Actualitza"
+    },
+    "usedMeanwhile": {
+      "title": "La persona s'ha registrat mentrestant",
+      "body": "{email} ha creat el compte abans que la revocació arribés. La invitació compta com a consumida i ja no es pot revocar."
+    },
+    "confirm": {
+      "revoke": {
+        "title": "Revoca la invitació?",
+        "body": "{email} deixarà de poder crear un compte a la botiga. La fila es conserva com a Revocada i es pot restaurar; els comptes ja existents no es veuen afectats.",
+        "confirm": "Revoca"
+      },
+      "restore": {
+        "title": "Restaura la invitació?",
+        "body": "{email} tornarà a ser Pendent i podrà crear un compte a la botiga quan vulgui. La pots revocar de nou en qualsevol moment.",
+        "confirm": "Restaura"
+      },
+      "delete": {
+        "title": "Elimina l'adreça de la llista?",
+        "body": "{email} desapareix de la llista i se'n perd la traça. Si la vols tornar a convidar, l'hauràs d'afegir de nou. Per bloquejar el registre sense perdre l'historial, revoca-la.",
+        "bodyConsumed": "{email} desapareix de la llista i se'n perd la traça: el compte que s'hi va crear ja no existeix. Si la vols tornar a convidar, l'hauràs d'afegir de nou.",
+        "confirm": "Elimina"
+      }
+    },
+    "note": {
+      "title": "Nota de {email}",
+      "label": "Nota",
+      "hint": "Per què es convida aquesta adreça. No hi escriguis dades de salut, econòmiques ni familiars de ningú.",
+      "save": "Desa la nota"
+    },
+    "add": {
+      "open": "Afegeix a la llista blanca",
+      "intro": "Les adreces afegides podran registrar-se a la botiga. Queden com a Pendent i passen a Consumida quan la persona crea el compte.",
+      "label": "Adreces electròniques",
+      "placeholder": "Una adreça per línia, o separades per comes",
+      "hint": "{count, plural, =0 {Cap adreça vàlida encara.} one {# adreça vàlida detectada.} other {# adreces vàlides detectades.}}",
+      "hintDuplicates": "{count, plural, one {# adreça vàlida detectada} other {# adreces vàlides detectades}} · {duplicates, plural, one {# ja és a la llista i s'ometrà.} other {# ja són a la llista i s'ometran.}}",
+      "tooMany": "Com a màxim {max} adreces cada vegada: n'hi ha {count}.",
+      "submit": "{count, plural, =0 {Afegeix a la llista} one {Afegeix a la llista} other {Afegeix # adreces}}",
+      "adding": "S'estan afegint les adreces…",
+      "progress": "{done} de {total} adreces enviades",
+      "waiting": "{done} de {total} adreces enviades. El servidor demana una pausa: continua d'aquí a uns segons.",
+      "partial": "{failed, plural, one {Ha fallat # adreça} other {Han fallat # adreces}}; {added, plural, =0 {no se n'ha afegit cap} one {se n'ha afegit #} other {se n'han afegit #}}. Les que han fallat són al camp: torna-ho a provar.",
+      "invalid": "{count, plural, one {El servidor no accepta aquesta adreça: {addresses}. Corregeix-la o treu-la del camp.} other {El servidor no accepta aquestes adreces: {addresses}. Corregeix-les o treu-les del camp.}}"
+    },
+    "snackbar": {
+      "added": "{count, plural, one {# adreça afegida com a Pendent} other {# adreces afegides com a Pendent}}",
+      "noneAdded": "Cap adreça nova: ja eren totes a la llista",
+      "revoked": "Invitació revocada: {email} — ja no es pot registrar",
+      "restored": "Invitació restaurada com a Pendent: {email}",
+      "deleted": "Adreça eliminada de la llista blanca: {email}",
+      "noteSaved": "Nota desada: {email}"
+    }
+  },
+  "orders": {
+    "status": {
+      "pending": "Pendent",
+      "confirmed": "Confirmada",
+      "preparing": "En preparació",
+      "ready": "A punt",
+      "delivered": "Lliurada",
+      "cancelled": "Cancel·lada",
+      "expired": "Caducada"
+    }
+  }
+}

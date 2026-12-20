@@ -1,0 +1,72 @@
+/*
+ * The filter bar: a tinted strip with the filters on one line while they fit and, at its far
+ * end, what they leave and the clear button. Unscoped (the fields are Formly's), so every rule
+ * starts at the bar.
+ */
+plastik-shared-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+  /* Its own width decides what the narrowest bar keeps (the summary, below). */
+  container-type: inline-size;
+
+  /* Formly wraps the fields in boxes of its own: the fields are the items of the strip. */
+  > formly-form,
+  > formly-form > formly-field,
+  > formly-form > formly-field > formly-group {
+    display: contents;
+  }
+
+  /*
+   * The field that takes the room the others leave (a search): up to 300px wide, and it gives
+   * some of it up before another field or the clear button drops to a second line.
+   */
+  .plastik-filter-bar-grow {
+    flex: 1 1 12.5rem;
+    min-width: 0;
+    max-width: 300px;
+  }
+
+  /* The summary and the clear button keep together, at the far end of the line they are on. */
+  .plastik-filter-bar-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  /* A quiet figure on one line: it is cut short before it wraps. */
+  .plastik-filter-bar-summary {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .plastik-filter-bar-clear {
+    flex: none;
+  }
+
+  /* The bar of a phone: the room is the filters', and the summary leaves before a third line. */
+  @container (max-width: 24rem) {
+    .plastik-filter-bar-summary {
+      display: none;
+    }
+  }
+
+  /* Compact: that field takes all the room beside the small form of the others. */
+  &.is-compact .plastik-filter-bar-grow {
+    flex-basis: 14rem;
+    max-width: none;
+  }
+}

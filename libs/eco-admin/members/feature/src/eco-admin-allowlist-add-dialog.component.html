@@ -1,0 +1,85 @@
+<h2 mat-dialog-title>{{ 'allowlist.add.open' | translate }}</h2>
+
+<mat-dialog-content>
+  <p class="add-note">{{ 'allowlist.add.intro' | translate }}</p>
+
+  <plastik-shared-form-feature
+    [disableForm]="isWriting()"
+    [fields]="form.getConfig()"
+    [model]="seed()"
+    [submitConfig]="form.getSubmitFormConfig?.() ?? null"
+    (changeEvent)="onChange($event)" />
+
+  <!-- Both always there, and filled later: a region born with its text is often not announced. -->
+  <div role="status">
+    @if (isWriting()) {
+      <!--
+        Said once, and again when the server asks for a pause and when the run goes on: the count
+        below changes with every address and would be read out each time.
+      -->
+      @let run = progress();
+      <p class="cdk-visually-hidden">
+        {{
+          (run?.isWaiting ? 'allowlist.add.waiting' : 'allowlist.add.adding')
+            | translate: { done: run?.sent, total: run?.total }
+        }}
+      </p>
+    } @else if (isOverCap()) {
+      <p class="add-note">
+        {{ 'allowlist.add.tooMany' | translate: { max, count: addresses().length } }}
+      </p>
+    } @else if (duplicates() > 0) {
+      <p class="add-note">
+        {{
+          'allowlist.add.hintDuplicates'
+            | translate: { count: addresses().length, duplicates: duplicates() }
+        }}
+      </p>
+    } @else {
+      <p class="add-note">{{ 'allowlist.add.hint' | translate: { count: addresses().length } }}</p>
+    }
+  </div>
+
+  @if (progress(); as run) {
+    <mat-progress-bar
+      mode="determinate"
+      [attr.aria-label]="'allowlist.add.adding' | translate"
+      [value]="run.total > 0 ? (run.sent / run.total) * 100 : 0" />
+    <p class="add-note" aria-hidden="true">
+      {{
+        (run.isWaiting ? 'allowlist.add.waiting' : 'allowlist.add.progress')
+          | translate: { done: run.sent, total: run.total }
+      }}
+    </p>
+  }
+
+  <div role="alert">
+    @if (failure(); as report) {
+      <p class="add-alert">
+        {{ 'allowlist.add.partial' | translate: { failed: report.failed, added: report.added } }}
+      </p>
+      @if (report.invalid.length > 0) {
+        <p class="add-alert">
+          {{
+            'allowlist.add.invalid'
+              | translate: { count: report.invalid.length, addresses: report.invalid.join(', ') }
+          }}
+        </p>
+      }
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button disabledInteractive matButton type="button" [disabled]="isWriting()" (click)="dismiss()">
+    {{ 'allowlist.dialog.cancel' | translate }}
+  </button>
+  <button
+    disabledInteractive
+    matButton="filled"
+    type="button"
+    [disabled]="!canSubmit()"
+    (click)="submit()">
+    {{ 'allowlist.add.submit' | translate: { count: sendable().length } }}
+  </button>
+</mat-dialog-actions>

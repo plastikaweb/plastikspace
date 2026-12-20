@@ -3,24 +3,24 @@ import { InjectionToken, Provider } from '@angular/core';
 import { Notification, NotificationTypesConfig } from './notification';
 
 const defaultNotification: NotificationTypesConfig = {
-  ['ERROR']: {
-    type: 'ERROR',
+  ['error']: {
+    type: 'error',
     icon: 'error',
     action: 'close',
     duration: 5000,
   },
-  ['WARNING']: {
-    type: 'WARNING',
+  ['warning']: {
+    type: 'warning',
     icon: 'warning',
     duration: 5000,
   },
-  ['INFO']: {
-    type: 'INFO',
+  ['info']: {
+    type: 'info',
     icon: 'info',
     duration: 3000,
   },
-  ['SUCCESS']: {
-    type: 'SUCCESS',
+  ['success']: {
+    type: 'success',
     icon: 'check',
     action: 'close',
     duration: 2000,

@@ -15,6 +15,8 @@ You are the orchestrator for monitoring Nx Cloud CI pipeline executions and hand
 
 ## User Instructions
 
+Accepted arguments: `[instructions] [--max-cycles N] [--timeout MINUTES] [--verbosity minimal|medium|verbose] [--branch BRANCH] [--fresh] [--auto-fix-workflow] [--new-cipe-timeout MINUTES] [--local-verify-attempts N]`
+
 $ARGUMENTS
 
 **Important:** If user provides specific instructions, respect them over default behaviors described below.

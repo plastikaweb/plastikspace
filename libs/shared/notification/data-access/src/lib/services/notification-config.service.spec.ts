@@ -15,14 +15,14 @@ describe('NotificationConfigService', () => {
         {
           provide: NOTIFICATION_TYPES_CONFIG,
           useValue: {
-            ['ERROR']: {
-              type: 'ERROR',
+            ['error']: {
+              type: 'error',
               icon: 'error',
               action: 'close',
               duration: 5000,
             },
-            ['WARNING']: {
-              type: 'WARNING',
+            ['warning']: {
+              type: 'warning',
               icon: 'warning',
               duration: 5000,
             },
@@ -37,10 +37,10 @@ describe('NotificationConfigService', () => {
     expect(service).toBeTruthy();
   });
   it('should return a custom formatted Notification configuration with provided Notification', () => {
-    const instance = service.getInstance({ type: 'WARNING', message: 'Ok' });
+    const instance = service.getInstance({ type: 'warning', message: 'Ok' });
 
     expect(instance).toEqual({
-      type: 'WARNING',
+      type: 'warning',
       icon: 'warning',
       message: 'Ok',
       duration: 5000,

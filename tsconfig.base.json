@@ -224,9 +224,6 @@
       "@plastik/core/paginator": ["libs/core/paginator/src/index.ts"],
       "@plastik/sort-selector": ["libs/shared/sort-selector/src/index.ts"],
       "@plastik/eco-store/shared/utils": ["libs/eco-store/shared/utils/src/index.ts"],
-      "@plastik/eco-store/status-banner": [
-        "libs/eco-store/shared/store-status-banner/src/index.ts"
-      ],
       "@plastik/eco-store/shared/tokens": ["libs/eco-store/shared/tokens/src/index.ts"],
       "@plastik/eco-store/product": ["libs/eco-store/products/feature/detail/src/index.ts"],
       "@plastik/eco-store/product-category-label": [
@@ -277,7 +274,6 @@
       "@plastik/shared/util/highlight": ["libs/shared/util/highlight/src/index.ts"],
       "@plastik/shared/translation": ["libs/shared/translation/src/index.ts"],
       "@plastik/signal-state/reset": ["libs/shared/signal-state/data-reset/src/index.ts"],
-      "@plastik/eco-store/auth/container": ["libs/eco-store/auth/feature/container/src/index.ts"],
       "@plastik/eco-store/auth/forgot-password": [
         "libs/eco-store/auth/feature/forgot-password/src/index.ts"
       ],
@@ -303,7 +299,37 @@
       "@plastik/eco-store/hero-header": ["libs/eco-store/shared/hero-header/src/index.ts"],
       "@plastik/eco-store/auth/confirm-email-change": [
         "libs/eco-store/auth/feature/confirm-email-change/src/index.ts"
-      ]
+      ],
+      "@plastik/shared/pocketbase-user-fiscal-profiles": [
+        "libs/shared/pocketbase-user-fiscal-profiles/data-access/src/index.ts"
+      ],
+      "@plastik/eco-store/profile/fiscal-data": ["libs/eco-store/profile/fiscal-data/src/index.ts"],
+      "@plastik/eco/entities": ["libs/eco/entities/src/index.ts"],
+      "@plastik/eco-admin/entities": ["libs/eco-admin/core/entities/src/index.ts"],
+      "@plastik/eco-admin/tenant-context": ["libs/eco-admin/core/tenant-context/src/index.ts"],
+      "@plastik/eco-admin/tenant-context/testing": [
+        "libs/eco-admin/core/tenant-context/src/eco-admin-tenant-context.store.mock.ts"
+      ],
+      "@plastik/eco-admin/layout-config": ["libs/eco-admin/core/layout-config/src/index.ts"],
+      "@plastik/eco-admin/auth/data-access": ["libs/eco-admin/auth/data-access/src/index.ts"],
+      "@plastik/eco-admin/auth/login": ["libs/eco-admin/auth/feature/login/src/index.ts"],
+      "@plastik/eco-admin/auth/recovery": ["libs/eco-admin/auth/feature/recovery/src/index.ts"],
+      "@plastik/eco-admin/layout": ["libs/eco-admin/core/layout/src/index.ts"],
+      "@plastik/shared/util/swipe-to-close": ["libs/shared/util/swipe-to-close/src/index.ts"],
+      "@plastik/eco/util": ["libs/eco/util/src/index.ts"],
+      "@plastik/eco-admin/requests/data-access": [
+        "libs/eco-admin/requests/data-access/src/index.ts"
+      ],
+      "@plastik/eco-admin/requests/data-access/testing": [
+        "libs/eco-admin/requests/data-access/src/eco-admin-requests.store.mock.ts"
+      ],
+      "@plastik/eco-admin/requests/feature": ["libs/eco-admin/requests/feature/src/index.ts"],
+      "@plastik/eco-admin/members/data-access": ["libs/eco-admin/members/data-access/src/index.ts"],
+      "@plastik/eco-admin/members/data-access/testing": [
+        "libs/eco-admin/members/data-access/src/eco-admin-allowlist.store.mock.ts"
+      ],
+      "@plastik/eco-admin/members/feature": ["libs/eco-admin/members/feature/src/index.ts"],
+      "@plastik/shared/filter-bar/ui": ["libs/shared/filter-bar/ui/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

@@ -1,6 +1,6 @@
 import { tap } from 'rxjs';
 
-/* eslint-disable ngrx/no-dispatch-in-effects */
+/* eslint-disable @ngrx/no-dispatch-in-effects */
 import { Location } from '@angular/common';
 import { inject, Injectable, NgZone } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -53,6 +53,7 @@ export class RouterStateEffects {
         tap(() => {
           this.#zone.runOutsideAngular(() => {
             const mainElement = document.getElementById('mainContent');
+
             mainElement?.scrollTo(0, 0);
           });
         })

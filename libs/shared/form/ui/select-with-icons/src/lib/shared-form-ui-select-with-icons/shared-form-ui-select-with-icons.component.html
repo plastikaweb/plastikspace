@@ -4,10 +4,8 @@
     <mat-select-trigger>
       @if (selectedOption(); as selected) {
         <div
-          class="flex items-center gap-2"
-          [class.select-type-warning]="selected.type === 'warning'"
-          [class.select-type-success]="selected.type === 'success'"
-          [class.select-type-error]="selected.type === 'error'">
+          class="select-with-icons-item flex items-center gap-2"
+          [attr.data-status]="selected.type">
           <mat-icon>{{ selected.icon }}</mat-icon>
           <span class="text-sm! font-bold">{{ selected.label }}</span>
         </div>
@@ -16,10 +14,9 @@
 
     @for (option of props.options; track option.value) {
       <mat-option
+        class="select-with-icons-item"
         [value]="option.value"
-        [class.select-type-warning]="option.type === 'warning'"
-        [class.select-type-success]="option.type === 'success'"
-        [class.select-type-error]="option.type === 'error'">
+        [attr.data-status]="option.type">
         <div class="flex items-center gap-2">
           <mat-icon>{{ option.icon }}</mat-icon>
           <span>{{ option.label }}</span>

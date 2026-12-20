@@ -1,74 +1,57 @@
-# /sync-eco-store-tasks — META-05 Phase 1
+# /sync-eco-store-tasks — task docs ↔ ClickUp check (META-05 Phase 1, META-06, META-07)
 
-Read-only diff between the eco-store `TASKS.md` and ClickUp list `901521018763`.
+Read-only check that every task the repo names has its ClickUp ticket, and the reverse: which open tickets no doc names.
 
-This command validates the **PRD-ID-as-bridge** matching assumption before
-Phases 2–4 of META-05 (which add writes via hooks/GitHub Actions/git hooks).
+Which tasks exist, their status, priority, order and blocks live only in ClickUp. The docs hold what each task specifies or found, with its ClickUp ID (META-06). The homes live in `tools/scripts/task-homes.json`: each pairs a ClickUp list with the docs that specify its tasks, a TASKS doc (optional) and specs. The file also holds the ID families. Keys today: `eco-store`, `eco-admin`, `eco-shared` (no doc of its own) and `plastikspace`.
 
 ## What it does
 
-1. Parses `apps/eco-store/TASKS.md` and extracts every PRD ID + its status
-   bucket + linked ClickUp ID.
-2. Fetches every task in ClickUp list `901521018763` (paginated, includes
-   closed tasks and subtasks).
-3. Prints a three-section report:
-   - **only-in-TASKS** — PRD IDs in TASKS.md with no resolvable ClickUp link
-   - **only-in-ClickUp** — ClickUp tasks whose name carries a PRD ID not in TASKS.md
-   - **status mismatches** — both sides agree on identity but disagree on
-     Done ↔ closed bucketing
-4. Reports a **bridge-coverage** metric: the percentage of ClickUp tasks
-   whose name carries a recognizable PRD-ID prefix. Phase 2's PostToolUse
-   hook can only auto-create CU tasks safely if this is high (the README
-   threshold is 50%).
+1. Reads every doc of every home and collects what defines a task: table rows with the ID in the key column, headings, `- **ID**` bullets, and lines of `ID` + ticket pairs. A ClickUp ID counts inside backticks: `` `86…` `` with 9 characters or `` `123…` `` with 11, so short git SHAs don't count.
+2. Fetches every ticket of the lists (paginated, closed tickets and subtasks included), unless `--offline` or `--clickup-fixture` is set.
+3. Reports the problems:
+   - `no-ticket`: a task row, heading or bullet without a ticket; any row without one in a table with a ClickUp column; a requirement of a spec that neither carries a ticket nor is named in the key cell of a row that does. Resolved decisions and WON'T requirements need none.
+   - `cross-home-duplicate`: one task ID defined in the TASKS docs of two homes.
+   - `unrecognized-family`: a key cell whose ID family is neither in `idFamilies` nor in `excludedFamilies`.
+   - `unknown-ticket` (with ClickUp): a cited ticket in none of the lists.
+4. Lists, without failing, the open tickets no doc names. That is normal: a ticket needs a row only when there is something to specify.
 
 ## Prerequisites
 
-- `CLICKUP_API_TOKEN` env var set to a ClickUp personal token (starts with
-  `pk_`). Get one at <https://app.clickup.com/settings/apps>.
 - Node 18+ (for global `fetch`).
+- Live runs only: `CLICKUP_API_TOKEN` set to a ClickUp personal token (starts with `pk_`). Get one at <https://app.clickup.com/settings/apps>. `--offline` and `--clickup-fixture` need no token.
 
 ## Run it
 
 ```bash
-CLICKUP_API_TOKEN=pk_... node tools/scripts/sync-eco-store-tasks.cjs
+# Docs only: no token, no network
+node tools/scripts/sync-eco-store-tasks.cjs --offline
+
+# Against ClickUp, for what is merged
+CLICKUP_API_TOKEN=pk_... node tools/scripts/sync-eco-store-tasks.cjs --ref origin/develop
+
+# Saved ClickUp data ({"<listId>": [tickets]}), report as JSON
+node tools/scripts/sync-eco-store-tasks.cjs --clickup-fixture tickets.json --json
 ```
 
-Options:
+`--help` lists the options. Exit codes: `0` clean, `1` problems, `2` usage, config, token or doc error, `3` ClickUp fetch failed, `99` unexpected error.
 
-- `--tasks-path <path>` — override TASKS.md location
-- `--list-id <id>` — override ClickUp list ID (default `901521018763`)
-- `--verbose` — print per-row parse details to stderr
-- `--help` — show CLI help
+`yarn tasks:check` runs `tools/scripts/check-task-docs.cjs` (table rules MD055/MD056/MD058, blank lines between rows, and no workflow state in a TASKS doc) and then this script with `--offline`. The pre-commit runs it when a TASKS or REQUIREMENTS doc changes; CI runs it on every push.
 
-Exit codes:
+Tests: `yarn tasks:test` (`tools/scripts/test-sync-tasks.sh`, also run in CI) exercises both scripts and `task.cjs` on throwaway repos, and checks that every TASKS doc is registered in the three places below.
 
-- `0` — no drift detected (TASKS.md and ClickUp agree)
-- `1` — drift detected (any of the three sections is non-empty)
-- `2` — bad input (missing env var, missing TASKS.md, bad args)
-- `3` — ClickUp API error
-- `99` — unexpected error
+## Adding a home
 
-## Phase 1 ground rules
+1. Add the entry to `tools/scripts/task-homes.json` (`key`, `name`, `listId`, and `tasks` or `specs` if it has docs). Add any new ID family to `idFamilies`.
+2. Register its TASKS doc in `.prettierrc` (the `proseWrap: "never"` override), in the `ignores` of `.markdownlint-cli2.yaml`, and in the `TASK_DOCS` regex of `.husky/pre-commit`. `yarn tasks:test` fails until all three are done. A bare basename in `.prettierrc` matches at any depth, so a repo-root doc needs `./TASKS.md`.
 
-- **No writes.** This command never PATCHes, POSTs, or DELETEs anything on
-  ClickUp or in `TASKS.md`. Phases 2–4 add writes once the bridge assumption
-  is validated.
-- **Don't act on the diff inside this slash command.** If the report shows
-  drift, surface it to the user — let them decide what to reconcile by hand
-  (or wait for Phase 2's automation).
+## Ground rules
 
-## Status bucketing (coarse)
-
-| TASKS.md symbol               | ClickUp `status.type` | Bucket   |
-| ----------------------------- | --------------------- | -------- |
-| `✅`                          | `closed`, `done`      | `closed` |
-| `🔄` `📋` `🧪` `⛔` `⏸️` `❓` | `open`, `custom`      | `open`   |
-
-A row whose status doesn't appear inline inherits the most recent section
-heading's status (e.g. everything in a `### Done ✅` block is `closed`).
+- **No writes.** This command never changes anything on ClickUp or in the docs.
+- **Don't act on the report inside this slash command.** Show it to the user and let them decide what to reconcile.
+- **Look before creating a ticket.** A task without one may have it under another name: search the ticket names first.
 
 ## Source of truth
 
 - Script: `tools/scripts/sync-eco-store-tasks.cjs`
-- Task spec: `apps/eco-store/TASKS.md` → search "META-05"
-- ClickUp ticket: `86c9uwmzf`
+- Homes: `tools/scripts/task-homes.json`
+- Task specs: META-05 in `apps/eco-store/TASKS.md` (ClickUp `86c9uwmzf`); META-06 and META-07 in the root `TASKS.md`

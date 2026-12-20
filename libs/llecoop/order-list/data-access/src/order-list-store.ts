@@ -94,6 +94,7 @@ export const llecoopOrderListStore = signalStore(
     selectedItemUserOrder: computed(() => {
       const id = selectedItemId();
       const selectedOrderList = id !== null ? entityMap()[id] : null;
+
       return selectedOrderList && selectedOrderList.orders
         ? selectedOrderList.orders.find(order => order.id === selectedItemUserOrderId())
         : null;
@@ -107,9 +108,10 @@ export const llecoopOrderListStore = signalStore(
           // Share one groupKey across this order's status notifications so the optimistic +
           // confirmation duplicates collapse to a single toast (and an error replaces the success).
           const groupKey = `order-status:${order.id}`;
+
           store._storeNotificationService.create(
             `Estat de la comanda "${order['name']}" actualitzat correctament`,
-            'SUCCESS',
+            'success',
             { groupKey }
           );
 
@@ -123,21 +125,21 @@ export const llecoopOrderListStore = signalStore(
                 next: () => {
                   store._storeNotificationService.create(
                     `Estat de la comanda "${order['name']}" actualitzat correctament`,
-                    'SUCCESS',
+                    'success',
                     { groupKey }
                   );
                 },
                 error: error =>
                   store._storeNotificationService.create(
                     `No s'ha pogut actualitzar l'estat de la comanda "${order['name']}": ${error}`,
-                    'ERROR',
+                    'error',
                     { groupKey }
                   ),
               }),
               tap(() =>
                 store._storeNotificationService.create(
                   `Estat de la comanda "${order['name']}" actualitzat correctament`,
-                  'SUCCESS',
+                  'success',
                   { groupKey }
                 )
               )
@@ -152,9 +154,10 @@ export const llecoopOrderListStore = signalStore(
           // Share one groupKey across this order's cancellation notifications so the optimistic +
           // confirmation duplicates collapse to a single toast (and an error replaces the success).
           const groupKey = `order-status:${order.id}`;
+
           store._storeNotificationService.create(
             `Estat de la comanda "${order['name']}" cancel·lada correctament`,
-            'SUCCESS',
+            'success',
             { groupKey }
           );
 
@@ -163,20 +166,20 @@ export const llecoopOrderListStore = signalStore(
               next: () =>
                 store._storeNotificationService.create(
                   `Comanda "${order['name']}" cancel·lada correctament`,
-                  'SUCCESS',
+                  'success',
                   { groupKey }
                 ),
               error: error =>
                 store._storeNotificationService.create(
                   `No s'ha pogut cancel·lar la comanda "${order['name']}": ${error}`,
-                  'ERROR',
+                  'error',
                   { groupKey }
                 ),
             }),
             tap(() =>
               store._storeNotificationService.create(
                 `Estat de la comanda "${order['name']}" cancel·lada correctament`,
-                'SUCCESS',
+                'success',
                 { groupKey }
               )
             )
@@ -213,6 +216,7 @@ export const llecoopOrderListStore = signalStore(
                     store.selectedItemUserPagination()?.pageIndex,
                     orders[orders.length - 1]
                   );
+
                 updateState(
                   store,
                   `[order-list] update pagination for selected order list with id ${id}`,
@@ -227,7 +231,7 @@ export const llecoopOrderListStore = signalStore(
               error: error =>
                 store._storeNotificationService.create(
                   `No s'ha pogut carregar el llistat de comandes: ${error}`,
-                  'ERROR'
+                  'error'
                 ),
             })
           );
@@ -248,7 +252,7 @@ export const llecoopOrderListStore = signalStore(
               error: error => {
                 store._storeNotificationService.create(
                   `No s'ha pogut carregar la comanda actual: ${error}`,
-                  'ERROR'
+                  'error'
                 );
               },
             })
@@ -269,7 +273,7 @@ export const llecoopOrderListStore = signalStore(
               error: error => {
                 store._storeNotificationService.create(
                   `No s'ha pogut carregar els productes disponibles: ${error}`,
-                  'ERROR'
+                  'error'
                 );
               },
             })

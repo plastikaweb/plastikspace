@@ -31,6 +31,12 @@ export function registerAuthValidatorsTranslateExtension(
           return translate.stream(`auth.resetPassword.passwordMatchError`);
         },
       },
+      {
+        name: 'loginCode',
+        message() {
+          return translate.stream('auth.login.code.error.length');
+        },
+      },
     ],
   };
 }
