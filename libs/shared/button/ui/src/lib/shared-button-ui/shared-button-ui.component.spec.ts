@@ -36,11 +36,11 @@ describe('SharedButtonUiComponent', () => {
   });
 
   it('should output a button action on click', () => {
-    let result;
+    let result: (() => { type: string }) | undefined;
 
     component.sendAction.subscribe(action => (result = action));
     component.onClick();
-    expect(result).not.toBeNull();
+    expect(result?.().type).toBe('[Action] go');
   });
 
   it('should have no accessibility violations', async () => {
@@ -105,6 +105,7 @@ describe('SharedButtonUiComponent', () => {
       expect(linkEl.getAttribute('href')).toBe('https://example.com');
       expect(linkEl.getAttribute('tabindex')).toBeNull();
       expect(linkEl.getAttribute('aria-disabled')).toBeNull();
+      expect(linkEl.getAttribute('role')).toBeNull();
       expect(linkEl.classList.contains('opacity-50')).toBe(false);
       expect(linkEl.classList.contains('cursor-not-allowed')).toBe(false);
     });
@@ -141,6 +142,17 @@ describe('SharedButtonUiComponent', () => {
       expect(linkEl.getAttribute('href')).toBeNull();
       expect(linkEl.getAttribute('tabindex')).toBe('-1');
       expect(linkEl.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should stay a link with no accessibility violations when disabled', async () => {
+      fixture.componentRef.setInput('buttonConfig', { ...buttonAsLinkMock, disabled: true });
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const linkEl = fixture.nativeElement.querySelector('a');
+
+      expect(linkEl.getAttribute('role')).toBe('link');
+      expect(await axe(fixture.nativeElement)).toHaveNoViolations();
     });
   });
 
