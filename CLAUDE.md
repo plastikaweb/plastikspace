@@ -166,7 +166,7 @@ GitHub Actions workflows in `.github/workflows/`:
 - Nx Cloud runs out of credits most months; `ci.yml` then sets `NX_NO_CLOUD=true` and runs with the local cache only. Its 401 is harmless.
 - `pb-schema-guard.yml` (PRs that change the PocketBase folder: the schema guard and the tenant-isolation suite, META-44) and `pocketbase-schema.yml` (push to `develop`: syncs the schema to staging): `apps/eco-store/CLAUDE.md`.
 - Accessibility, after each CI run on `develop`: `eco-a11y.yml` (the Playwright suite of eco-store and eco-admin) and `nasa-images-pa11y.yml` (Pa11y).
-- Secrets (META-57): the deploy secrets live in the `staging` environment, which only `develop` may use (`eco-store-deploy-staging.yml` and `pocketbase-schema.yml` name it); a new deploy secret goes there. The three `POCKETBASE_STAGING_SFTP_*` stay repository secrets until the PocketHost CLI replaces SFTP. The other repository secrets are read by pull-request workflows: `CLAUDE_CODE_OAUTH_TOKEN` (`claude.yml`, `claude-code-review.yml`), `JULES_API_KEY` (`jules-analysis.yml`), `GIST_TOKEN`, `COVERAGE_GIST_ID` and `NX_CLOUD_ACCESS_TOKEN` (`ci.yml`).
+- Secrets (META-57): the deploy secrets live in the `staging` environment, which only `develop` may use (`eco-store-deploy-staging.yml` and `pocketbase-schema.yml` name it); a new deploy secret goes there, as `POCKETHOST_TOKEN` did when the PocketHost CLI replaced the SFTP upload of the hooks (`apps/eco-store/POCKETBASE.md`). The other repository secrets are read by pull-request workflows: `CLAUDE_CODE_OAUTH_TOKEN` (`claude.yml`, `claude-code-review.yml`), `JULES_API_KEY` (`jules-analysis.yml`), `GIST_TOKEN`, `COVERAGE_GIST_ID` and `NX_CLOUD_ACCESS_TOKEN` (`ci.yml`).
 
 ## Git Workflow
 
