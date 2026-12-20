@@ -6551,7 +6551,7 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-RDVR4XAE.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-U6YEIT44.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",

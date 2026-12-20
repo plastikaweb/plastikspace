@@ -4304,15 +4304,11 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {string} The formatted date string.
    */
   dateFormatter(value, extras) {
-    let format = {
-      dateDigitsInfo: "shortDate",
-      locale: this.#locale,
-      timezone: this.#timezone
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras());
-    }
-    return formatDate(value, format.dateDigitsInfo, format.locale, format.timezone) || "";
+    const options = extras?.();
+    const dateDigitsInfo = options?.dateDigitsInfo ?? "shortDate";
+    const locale = options?.locale ?? this.#locale;
+    const timezone = options?.timezone ?? this.#timezone;
+    return formatDate(value, dateDigitsInfo, locale, timezone) || "";
   }
   /**
    * Formats a given date/time value according to the specified locale and timezone.
@@ -4323,14 +4319,10 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {string} The formatted date/time string.
    */
   dateTimeFormatter(value, extras) {
-    let format = {
-      locale: this.#locale,
-      timezone: this.#timezone
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras());
-    }
-    return formatDate(value, "M/d/yy, HH:mm:ss", format.locale, format.timezone) || "";
+    const options = extras?.();
+    const locale = options?.locale ?? this.#locale;
+    const timezone = options?.timezone ?? this.#timezone;
+    return formatDate(value, "M/d/yy, HH:mm:ss", locale, timezone) || "";
   }
   /**
    * Formats a Firebase `Timestamp` into a string based on the provided formatting options.
@@ -4340,15 +4332,14 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {string} - The formatted date string or '-' if the value is not provided.
    */
   firebaseTimestampFormatter(value, extras) {
-    let format = {
-      dateDigitsInfo: "shortDate",
-      locale: this.#locale,
-      timezone: this.#timezone
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras());
+    if (!value) {
+      return "-";
     }
-    return value ? formatDate(value?.toDate(), format.dateDigitsInfo, format.locale, format.timezone) : "-";
+    const options = extras?.();
+    const dateDigitsInfo = options?.dateDigitsInfo ?? "shortDate";
+    const locale = options?.locale ?? this.#locale;
+    const timezone = options?.timezone ?? this.#timezone;
+    return formatDate(value.toDate(), dateDigitsInfo, locale, timezone);
   }
   /**
    * Formats a given number as a percentage string.
@@ -4357,14 +4348,10 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {string} The formatted percentage string.
    */
   percentageFormatter(value, extras) {
-    let format = {
-      numberDigitsInfo: "1.2-2",
-      locale: this.#locale
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras());
-    }
-    return formatPercent(Number(value) / 100, format.locale, format.numberDigitsInfo) || "";
+    const options = extras?.();
+    const numberDigitsInfo = options?.numberDigitsInfo ?? "1.2-2";
+    const locale = options?.locale ?? this.#locale;
+    return formatPercent(Number(value) / 100, locale, numberDigitsInfo) || "";
   }
   /**
    * Formats a given number as a currency string.
@@ -4373,16 +4360,12 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {string} - The formatted currency string.
    */
   currencyFormatter(value, extras) {
-    let format = {
-      numberDigitsInfo: "1.2-2",
-      locale: this.#locale,
-      currency: "\u20AC",
-      currencyCode: "EUR"
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras());
-    }
-    return formatCurrency(value, format.locale, format.currency, format.currencyCode, format.numberDigitsInfo) || "";
+    const options = extras?.();
+    const numberDigitsInfo = options?.numberDigitsInfo ?? "1.2-2";
+    const locale = options?.locale ?? this.#locale;
+    const currency = options?.currency ?? "\u20AC";
+    const currencyCode = options?.currencyCode ?? "EUR";
+    return formatCurrency(value, locale, currency, currencyCode, numberDigitsInfo) || "";
   }
   /**
    * Formats a given number according to specified formatting options.
@@ -4392,14 +4375,10 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {string} - The formatted number as a string.
    */
   numberFormatter(value, extras) {
-    let format = {
-      numberDigitsInfo: "1.2-2",
-      locale: this.#locale
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras());
-    }
-    return formatNumber(Number(value), format.locale, format.numberDigitsInfo) || "";
+    const options = extras?.();
+    const numberDigitsInfo = options?.numberDigitsInfo ?? "1.2-2";
+    const locale = options?.locale ?? this.#locale;
+    return formatNumber(Number(value), locale, numberDigitsInfo) || "";
   }
   /**
    * Formats a given number as a quantity string with optional prefix and suffix.
@@ -4410,17 +4389,13 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {string} The formatted quantity string.
    */
   quantityFormatter(value, item, extras) {
-    let format = {
-      numberDigitsInfo: "1.2-2",
-      locale: this.#locale,
-      suffix: "",
-      prefix: ""
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras(item));
-    }
-    const formattedNumber = formatNumber(Number(value), format.locale, format.numberDigitsInfo);
-    return `${format.prefix || ""}${formattedNumber}${format.suffix || ""}`.trim();
+    const options = extras?.(item);
+    const numberDigitsInfo = options?.numberDigitsInfo ?? "1.2-2";
+    const locale = options?.locale ?? this.#locale;
+    const prefix = options?.prefix ?? "";
+    const suffix = options?.suffix ?? "";
+    const formattedNumber = formatNumber(Number(value), locale, numberDigitsInfo);
+    return `${prefix}${formattedNumber}${suffix}`.trim();
   }
   /**
    * @description Formats value as title case (value => `Value`).
@@ -4438,14 +4413,10 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * @returns {SafeHtml} - The formatted HTML string with the appropriate icon.
    */
   booleanWithIconFormatter(value, extras) {
-    let format = {
-      iconTrue: "check",
-      iconFalse: "close"
-    };
-    if (extras) {
-      format = __spreadValues(__spreadValues({}, format), extras());
-    }
-    return this.#sanitizer.bypassSecurityTrustHtml(`<span class="material-icons">${escapeHtml(value ? format.iconTrue : format.iconFalse)}</span>`);
+    const options = extras?.();
+    const iconTrue = options?.iconTrue ?? "check";
+    const iconFalse = options?.iconFalse ?? "close";
+    return this.#sanitizer.bypassSecurityTrustHtml(`<span class="material-icons">${escapeHtml(value ? iconTrue : iconFalse)}</span>`);
   }
   /**
    * Formats a value passing a custom method to format it.
@@ -4498,6 +4469,11 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
 })();
 
 // libs/shared/util/formatters/src/lib/services/data-format-factory.service.ts
+var PATH_CACHE = /* @__PURE__ */ new Map();
+function readKey(source, key) {
+  const value = source[key];
+  return isNil(value) ? "" : value;
+}
 var DataFormatFactoryService = class _DataFormatFactoryService {
   #formatter = inject(SharedUtilFormattersService);
   /**
@@ -4548,15 +4524,25 @@ var DataFormatFactoryService = class _DataFormatFactoryService {
   }
   /**
    * Retrieves a value from an object based on a dot-separated property path.
+   * It runs once per table cell, so a key with no dot is read directly and a path is split only once.
    * @param {string} property - The dot-separated path to the property.
-   * @param {T} item - The object to extract the value from.
+   * @param {T} row - The object to extract the value from.
    * @returns {FormattingOutput} The value at the specified path, or an empty string if not found.
    */
-  #getValueFromRow(property, item) {
-    return property.split(".").reduce((accObject, currentProp) => {
-      const object = accObject[currentProp];
-      return isNil(object) ? "" : object;
-    }, item);
+  #getValueFromRow(property, row) {
+    if (!property.includes(".")) {
+      return readKey(row, property);
+    }
+    let path = PATH_CACHE.get(property);
+    if (!path) {
+      path = property.split(".");
+      PATH_CACHE.set(property, path);
+    }
+    let value = row;
+    for (const key of path) {
+      value = readKey(value, key);
+    }
+    return value;
   }
   static \u0275fac = function DataFormatFactoryService_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _DataFormatFactoryService)();
@@ -6347,4 +6333,4 @@ export {
   SharedTableCellDirective,
   SharedTableUiComponent
 };
-//# sourceMappingURL=src-7ZKYEJOD.js.map
+//# sourceMappingURL=src-TEZL7RUJ.js.map
