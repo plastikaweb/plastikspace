@@ -18,7 +18,7 @@
 The ClickUp connector reached its daily limit on 2026-12-20, so no ticket was updated for the pull requests below. Compare each ticket with this list, then delete the section: state lives only in ClickUp (META-06).
 
 - #1427 and #1712, BUG-013 (`123kjkdp4uy`): #1427 merged the fix, but its test passed without it. #1712 adds the test that fails without it. Both are merged, so the ticket can close.
-- #1267, #1712 and the hand port of #1448 (closed), TECH-15 (`86cazpfwd`): #1267 merged the disabled and link states, #1712 added the link role that was missing, and the port removes the dead callback of the nasa-images header button. The ticket can close.
+- #1267, #1712 and #1727 (the hand port of #1448, closed), TECH-15 (`86cazpfwd`): #1267 merged the disabled and link states, #1712 added the link role that was missing, and the port removes the dead callback of the nasa-images header button. The ticket can close.
 - #1262, SEC-07 (`86cajqprk`): merged and reviewed with no fault found. Compare with its row in `apps/eco-store/TASKS.md` before closing.
 - #1259, SEC-08 (`86cajqprw`): merged and reviewed with no fault found. #1711 added the changelog entries of four merged fixes under this ID. Compare with its row in `apps/eco-store/TASKS.md` before closing.
 - #1509 and #1714, A11Y-021 (`123kjkdp4wx`): #1509 hid the decorative icons, and #1714 (merged) opens the account menu with the keyboard. Still missing: the cart count is not announced and the bottom navigation has no name. The ticket stays open; reopen it if a merge closed it.
@@ -33,7 +33,7 @@ The ClickUp connector reached its daily limit on 2026-12-20, so no ticket was up
 - #1725, A11Y-013 (`86cajqptn`): merged, a hand port of #1435 (closed). The skip link follows the language of the app and can be read in dark mode. Not tried with a screen reader nor in llecoop.
 - #1674, #1696 and #1700 (Dependabot, the last one merged): no ticket exists for them.
 
-Merged on 2026-12-19 and 2026-12-20 outside that review, their tickets not checked: #1688 (A11Y-012, `86cajqptj`), #1689 (META-43, `123kjkdrq8p`), #1690 (META-56 to META-62 specs, `123kjkdpqjr`), #1694 (META-48, `123kjkdrw7g`), #1691, #1705 and #1708 (META-56, `123kjkdu5pv`), #1692, #1695, #1697 to #1699, #1701, #1703 and #1704 (META-57, `123kjkdu5pw`), #1706 and #1707 (`123kjkdu71c`), #1709 and #1720 (META-63, `123kjkdu744`), #1710 (META-58, `123kjkdu5px`), #1717 (META-61, `123kjkdu5r4`) and #1723 (META-64, `123kjkdu757`).
+Merged on 2026-12-19 and 2026-12-20 outside that review, their tickets not checked: #1688 (A11Y-012, `86cajqptj`), #1689 (META-43, `123kjkdrq8p`), #1690 (META-56 to META-62 specs, `123kjkdpqjr`), #1694 (META-48, `123kjkdrw7g`), #1691, #1705 and #1708 (META-56, `123kjkdu5pv`), #1692, #1695, #1697 to #1699, #1701, #1703 and #1704 (META-57, `123kjkdu5pw`), #1706 and #1707 (`123kjkdu71c`), #1709 and #1720 (META-63, `123kjkdu744`), #1710 (META-58, `123kjkdu5px`), #1717 (META-61, `123kjkdu5r4`) #1723 (META-64, `123kjkdu757`) and #1726 (META-65, `123kjkdu758`).
 
 ## Tasks
 
