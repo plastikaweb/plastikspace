@@ -23,6 +23,8 @@
     "nx-tags:test": "node tools/scripts/test-nx-tags-check.mjs",
     "eco-conventions:check": "node tools/scripts/check-eco-conventions.cjs",
     "eco-conventions:test": "node tools/scripts/test-eco-conventions.mjs",
+    "pb-hooks:check": "node tools/scripts/check-pb-hooks.cjs",
+    "pb-hooks:test": "node tools/scripts/test-pb-hooks.mjs",
     "eco-lib": "nx g ./tools/generators:eco-lib",
     "eco-lib:test": "node tools/scripts/test-eco-lib-generator.mjs",
     "feature-map": "node tools/scripts/feature-map.cjs",

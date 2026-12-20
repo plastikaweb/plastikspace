@@ -34,7 +34,7 @@ onMailerRecordEmailChangeSend((e) => {
             }
         }
     } catch (err) {
-        console.warn("Could not fetch tenant for email-change email:", err);
+        e.app.logger().warn("on_email_change: tenant not found, the email uses the defaults", "user", record.id, "error", String(err));
     }
 
     // --- Resolve app URL ---
@@ -66,7 +66,7 @@ onMailerRecordEmailChangeSend((e) => {
                 }
             }
         } catch (err) {
-            console.warn("Could not parse generic appURL, falling back to basic:", err);
+            e.app.logger().warn("on_email_change: appURL does not parse, the link uses it as is", "appURL", appURL, "error", String(err));
         }
     }
 

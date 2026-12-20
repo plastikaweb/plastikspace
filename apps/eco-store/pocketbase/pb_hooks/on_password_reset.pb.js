@@ -73,7 +73,7 @@ onMailerRecordPasswordResetSend((e) => {
             }
         }
     } catch (err) {
-        console.warn("Could not fetch tenant for password reset email:", err);
+        e.app.logger().warn("on_password_reset: tenant not found, the email uses the defaults", "user", record.id, "error", String(err));
     }
 
     // --- Resolve the two frontends ---
@@ -111,7 +111,7 @@ onMailerRecordPasswordResetSend((e) => {
                 return `${protocol}://${subdomain}.${domain}`;
             }
         } catch (err) {
-            console.warn("Could not parse generic appURL, falling back to basic:", err);
+            e.app.logger().warn("on_password_reset: appURL does not parse, the link uses it as is", "appURL", appURL, "error", String(err));
         }
 
         return appURL;

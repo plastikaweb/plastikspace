@@ -37,9 +37,6 @@ Without that, leave them out: a guess about them costs more review time than it 
 
 - **`pb_schema.json` rules or `pb_hooks/`**: the isolation suite ran (`pb-schema-guard.yml`), and no entry was added to `KNOWN`
   in `tools/scripts/pb-tenant-isolation.policy.cjs` without the task that fixes it. A known leak with no task never gets fixed.
-- **A handler in `pb_hooks/*.pb.js`**: every helper it calls is declared inside it, every `on*` handler ends in `e.next()` or a thrown error,
-  and a caught error goes to `e.app.logger()` (`$app.logger()` in a cron), not only to `console`. PocketBase runs each handler in a context of its own,
-  so a helper declared at the top of the file is undefined there (PRV-04d, then BUG-018 in #1684), and ESLint does not read `pocketbase/`.
 - **A library in `libs/shared/` or `libs/core/`**: every app that imports it, not only the one the PR is about.
   #1688 renamed an input of the shared table; #1657 found an app-wide provider missing on two eco-store routes.
 - **`libs/core/util/api-*`**: every backend behind the `api-base` interfaces (HTTP, Firebase, PocketBase), since they share one contract.

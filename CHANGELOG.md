@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - A static check of the PocketBase hooks (META-64)
+
+### Added
+
+- **`yarn pb-hooks:check` reads every `pb_hooks/*.pb.js` before it runs**, in the pre-commit on the staged hooks and in CI: it fails on a top-level identifier read inside a handler (undefined there at run time, as in PRV-04d and BUG-018), on an `on*` handler path that ends without `e.next()` or a thrown error, and on a `catch` whose only calls go to `console`. An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before; `yarn pb-hooks:test` tests it. The `pb_hooks` item of `REVIEW.md` goes, since the check now covers it (META-64, ([#123kjkdu757](https://app.clickup.com/t/123kjkdu757)))
+
+### Changed
+
+- **The errors the hooks catch go to the PocketBase logger**, which the dashboard keeps, instead of only to `console`: sixteen catches in `cycle_cron`, `on_create_order`, `on_email_change` and `on_password_reset`. In `on_create_order`, the catch of the order items no longer shadows the event (META-64, ([#123kjkdu757](https://app.clickup.com/t/123kjkdu757)))
+
 ## [2026-12-20] - Product thumbnails are named and mark the image on screen (A11Y-019)
 
 ### Fixed

@@ -22,7 +22,7 @@ cronAdd("order_cycle_init", "59 23 * * 0", () => {
             // This is useful for getDay(), getHours() etc.
             return new Date(d.year, d.month - 1, d.day, d.hour, d.minute, d.second);
         } catch (e) {
-            console.warn(`Timezone ${tz} not supported or Intl missing, falling back to system time.`);
+            $app.logger().warn("order_cycle_init: time zone not supported or Intl missing, falling back to system time", "zone", tz, "error", String(e));
             return new Date();
         }
     };
@@ -87,7 +87,7 @@ cronAdd("order_cycle_init", "59 23 * * 0", () => {
             try {
                 logistics = JSON.parse(logisticsRaw || "{}");
             } catch (e) {
-                console.error(`Failed to parse logistics for tenant ${tenant.get("name")}:`, e);
+                $app.logger().error("order_cycle_init: logisticsConfig does not parse", "tenant", tenant.id, "error", String(e));
                 continue;
             }
 
@@ -146,7 +146,7 @@ cronAdd("order_cycle_init", "59 23 * * 0", () => {
                 existingKeys.add(`${c.get("tenant")}|${c.get("code")}`);
             }
         } catch (e) {
-            console.warn("Could not pre-fetch existing cycles, falling back to per-tenant check:", e);
+            $app.logger().warn("order_cycle_init: could not pre-fetch existing cycles, falling back to per-tenant check", "error", String(e));
         }
 
         // --- PASS 3: Create cycles, skipping any that already exist ---
@@ -173,7 +173,7 @@ cronAdd("order_cycle_init", "59 23 * * 0", () => {
         }
 
     } catch (err) {
-        console.error("Error generating order cycles: ", err);
+        $app.logger().error("order_cycle_init failed", "error", String(err));
     }
 });
 
@@ -204,10 +204,10 @@ cronAdd("order_cycle_status_watcher", "*/15 * * * *", () => {
                 }
             });
         } catch (txErr) {
-            console.error("Failed to close expired cycles:", txErr);
+            $app.logger().error("order_cycle_status_watcher: failed to close expired cycles", "error", String(txErr));
         }
     } catch (err) {
-        console.error("Error in order_cycle_status_watcher:", err);
+        $app.logger().error("order_cycle_status_watcher failed", "error", String(err));
     }
 });
 

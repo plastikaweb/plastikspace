@@ -155,6 +155,16 @@ inside Claude Code's sandbox it finds no staging keys and says so.
 
 Server-side logic is implemented as standard PocketBase JavaScript hooks.
 
+ESLint does not read `pocketbase/`; `yarn pb-hooks:check` (META-64, `tools/scripts/check-pb-hooks.cjs`) reads every `pb_hooks/*.pb.js` instead,
+in the pre-commit on the staged hooks and in CI. It fails on:
+
+- a top-level identifier read inside a handler: PocketBase runs each handler in a context of its own, so a helper declared at the top of the file
+  is undefined there (PRV-04d, BUG-018). Declare it inside the handler; a top-level function passed as the handler itself is fine;
+- an `on*` handler with a path that ends without `e.next()` or a thrown error;
+- a `catch` whose only calls go to `console`: log with `e.app.logger()` (`$app.logger()` in a cron), which the dashboard keeps. A `catch` that holds only a comment is allowed.
+
+An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before.
+
 ### Hooks
 
 - **[on_create_order.pb.js](./pocketbase/pb_hooks/on_create_order.pb.js)**: Handles order cycle linking, duplicate prevention, cart cleanup, and the NOT-01 confirmation email.
