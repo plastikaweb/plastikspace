@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - The skip link speaks the language of the app and reads in dark mode (A11Y-013)
+
+### Fixed
+
+- **The "skip to main content" button and what a screen reader announces after it follow the language of the app**, in eco-store, eco-admin and llecoop; both were fixed Catalan, and the button now reads "Saltar al contingut principal" (A11Y-013, ([#86cajqptn](https://app.clickup.com/t/86cajqptn)))
+- **The focused skip link can be read in dark mode**: its text was black on the dark surface (A11Y-013, ([#86cajqptn](https://app.clickup.com/t/86cajqptn)))
+
 ## [2026-12-20] - The breadcrumbs are a named landmark that marks the current page (A11Y-020)
 
 ### Fixed
