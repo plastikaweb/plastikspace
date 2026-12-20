@@ -166,7 +166,7 @@ const COLLECTIONS = {
   tenants: {
     // Cooperative A itself: it cannot be deleted while users point at it.
     target: world => world.tenant.A,
-    reset: () => ({ active: true, slogan: '' }),
+    reset: () => ({ active: true, slogan: '', normalizedName: 'iso-a' }),
     read: [{ allowed: anyone }],
     create: [{ body: tenantRecord, allowed: isGlobal }],
     update: [
@@ -177,6 +177,8 @@ const COLLECTIONS = {
         body: () => ({ active: true }),
         allowed: isGlobal,
       },
+      // The storefront finds a cooperative by its slug: taking another's is a platform act.
+      { label: 'slug', body: () => ({ normalizedName: 'iso-b' }), allowed: isGlobal },
     ],
     remove: [{ allowed: isGlobal }],
   },
@@ -292,6 +294,8 @@ const COLLECTIONS = {
       { body: () => ({ notes: 'changed' }), allowed: ownerOrStaffA },
       { label: 'user', body: world => ({ user: world.user.peerA }), allowed: isGlobal },
       { label: 'tenant', body: world => ({ tenant: world.tenant.B }), allowed: isGlobal },
+      { label: 'user+', body: world => ({ 'user+': world.user.peerA }), allowed: isGlobal },
+      { label: 'tenant+', body: world => ({ 'tenant+': world.tenant.B }), allowed: isGlobal },
     ],
     remove: [{ allowed: ownerOrStaffA }],
   },
@@ -393,25 +397,6 @@ const KNOWN = {
     'orders create (another tenant) by memberA',
     'orders create (paid) by memberA',
     'orders update by memberA',
-    'orders update (user) by memberA',
-    'orders update (tenant) by memberA',
-  ],
-  'SEC-10': [
-    'tenants update (active) by adminA',
-    'product_categories update (tenant) by adminA',
-    'products update (tenant) by adminA',
-    'tags update (client) by adminA',
-    'tenant_addresses update (tenant) by adminA',
-    'user_addresses update (user) by memberA',
-    'user_addresses update (user) by adminA',
-    'user_fiscal_profiles update (user) by memberA',
-    'user_fiscal_profiles update (user) by adminA',
-    'carts update (user) by memberA',
-    'carts update (user) by adminA',
-    'carts update (tenant) by memberA',
-    'carts update (tenant) by adminA',
-    'orders update (user) by adminA',
-    'orders update (tenant) by adminA',
   ],
 };
 

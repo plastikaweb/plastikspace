@@ -102,12 +102,12 @@ try {
     [
       '--schema',
       schemaWith(
-        ({ products }) =>
-          (products.updateRule = `(${products.updateRule}) && @request.body.tenant:changed = false`)
+        ({ orders }) =>
+          (orders.createRule = `(${orders.createRule}) && tenant = @request.auth.tenant`)
       ),
     ],
     1,
-    'FIXED    products update (tenant) by adminA'
+    'FIXED    orders create (another tenant) by memberA'
   );
   await expect(
     'a rule that shuts out who should get in is reported',

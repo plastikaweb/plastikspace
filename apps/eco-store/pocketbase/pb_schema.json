@@ -1013,7 +1013,7 @@
     "listRule": "tenant = null || tenant = @request.auth.tenant || @request.auth.role = \"GLOBAL_ADMIN\"",
     "viewRule": "tenant = null || tenant = @request.auth.tenant || @request.auth.role = \"GLOBAL_ADMIN\"",
     "createRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && @request.body.tenant = @request.auth.tenant && @request.body.tenant != null)",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && tenant != null)",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && tenant != null && @request.body.tenant:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && tenant != null)"
   },
   {
@@ -1341,7 +1341,7 @@
     "listRule": "",
     "viewRule": "",
     "createRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && @request.auth.tenant = @request.body.tenant)",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.tenant:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)"
   },
   {
@@ -1667,7 +1667,7 @@
     "listRule": "",
     "viewRule": "",
     "createRule": "(@request.auth.role = \"GLOBAL_ADMIN\")",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && id = @request.auth.tenant)",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && id = @request.auth.tenant && @request.body.active:changed = false && @request.body.normalizedName:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\")"
   },
   {
@@ -1942,7 +1942,7 @@
     "listRule": "",
     "viewRule": "",
     "createRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && @request.body.client = @request.auth.tenant)",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && client = @request.auth.tenant)",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && client = @request.auth.tenant && @request.body.client:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && client = @request.auth.tenant)"
   },
   {
@@ -2094,7 +2094,7 @@
     "listRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)",
     "viewRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)",
     "createRule": "user = @request.auth.id",
-    "updateRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)",
+    "updateRule": "(user = @request.auth.id && @request.body.user:changed = false) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant && @request.body.user:changed = false)",
     "deleteRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)"
   },
   {
@@ -2378,7 +2378,7 @@
     "listRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
     "viewRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
     "createRule": "@request.auth.id != \"\" && user = @request.auth.id && (@request.auth.membershipStatus = \"ACTIVE\" || (@request.auth.membershipStatus = \"TRIAL\" && @request.auth.trialEndsAt > @now))",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || (user = @request.auth.id && status = \"PENDING\")",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.user:changed = false && @request.body.tenant:changed = false) || (user = @request.auth.id && status = \"PENDING\" && @request.body.user:changed = false && @request.body.tenant:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || (user = @request.auth.id && status = \"PENDING\")"
   },
   {
@@ -2573,7 +2573,7 @@
     "listRule": "",
     "viewRule": "",
     "createRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && @request.body.tenant = @request.auth.tenant)",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.tenant:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)"
   },
   {
@@ -2837,7 +2837,7 @@
     "listRule": "(user = @request.auth.id && tenant = @request.auth.tenant) || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || \n(@request.auth.role = \"GLOBAL_ADMIN\")",
     "viewRule": "(user = @request.auth.id && tenant = @request.auth.tenant) || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || \n(@request.auth.role = \"GLOBAL_ADMIN\")",
     "createRule": "user = @request.auth.id && tenant = @request.auth.tenant && (@request.auth.membershipStatus = \"ACTIVE\" || (@request.auth.membershipStatus = \"TRIAL\" && @request.auth.trialEndsAt > @now))",
-    "updateRule": "(user = @request.auth.id && tenant = @request.auth.tenant) || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || \n(@request.auth.role = \"GLOBAL_ADMIN\")",
+    "updateRule": "(user = @request.auth.id && tenant = @request.auth.tenant && @request.body.user:changed = false && @request.body.tenant:changed = false) || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.user:changed = false && @request.body.tenant:changed = false) || \n(@request.auth.role = \"GLOBAL_ADMIN\")",
     "deleteRule": "(user = @request.auth.id && tenant = @request.auth.tenant) || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || \n(@request.auth.role = \"GLOBAL_ADMIN\")"
   },
   {
@@ -3242,7 +3242,7 @@
     "listRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)",
     "viewRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)",
     "createRule": "user = @request.auth.id",
-    "updateRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)",
+    "updateRule": "(user = @request.auth.id && @request.body.user:changed = false) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant && @request.body.user:changed = false)",
     "deleteRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && user.tenant = @request.auth.tenant)"
   },
   {
