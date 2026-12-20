@@ -59,3 +59,28 @@ test('links to one place, and one name in two parts of the page, pass', async ({
 
   expect(await controlsAlike(page)).toEqual([]);
 });
+
+test('menu triggers, pressed buttons and controls side by side pass', async ({ page }) => {
+  await page.setContent(`
+    <ul>
+      <li><button type="button" aria-haspopup="menu" aria-controls="menu-1">Accions</button></li>
+      <li><button type="button" aria-pressed="false" aria-controls="list">Només actius</button></li>
+    </ul>
+    <div><button type="button">Desa</button><button type="button">Desa</button></div>`);
+
+  expect(await controlsAlike(page)).toEqual([]);
+});
+
+test('a role=button pair in a list fails, and counts only the set', async ({ page }) => {
+  await page.setContent(`
+    <header><div role="button" tabindex="0">Elimina</div></header>
+    <ul>
+      <li><div role="button" tabindex="0">Elimina</div></li>
+      <li><div role="button" tabindex="0">Elimina</div></li>
+    </ul>`);
+
+  const findings = await controlsAlike(page);
+
+  expect(findings.map(finding => finding.rule)).toEqual([REPEATED_NAME, REPEATED_NAME]);
+  expect(findings[0].detail).toBe('2 buttons named «Elimina» in items of one set');
+});

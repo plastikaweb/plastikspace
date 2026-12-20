@@ -361,9 +361,10 @@ For eco-store that is little: without products the product page never leaves its
   the two children of their nearest common ancestor that hold them share a tag name (rows of a table, items of a list, cards of one `@for`).
   A «Tanca» in the header and another in the footer pass; so do two links to the same place.
   `toggle-without-state` fails on a button with no `aria-expanded` that has `aria-controls` or draws a disclosure chevron
-  (`expand_more`, `keyboard_arrow_down`, `unfold_more` and their pairs); a button with `aria-haspopup` is left out.
+  (`expand_more`, `keyboard_arrow_down`, `unfold_more` and their pairs); a button with `aria-haspopup`, `aria-pressed` or `aria-selected` is left out.
   Both read the accessibility tree, not the screen: a card below the fold counts.
   Neither sees a name that differs only in words that do not identify the item, nor a toggle drawn without a chevron or `aria-controls`.
+  Two `div`s that are no set, each with its own «Cancel», fail as well: such a case goes to the known violations.
   No screen of the suite draws an expandable table, so `controls-alike.spec.ts` proves the check
   on the rows of A11Y-012 (#1688) as they were and as they are.
 - **The color of a state.** `status-binding.spec.ts` reads from each application's stylesheets the variants its status binding binds

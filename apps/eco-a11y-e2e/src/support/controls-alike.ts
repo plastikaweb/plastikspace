@@ -107,10 +107,12 @@ interface AxeInPage {
  * - **Repeated name**: two buttons, or two links to different places, with the same role and
  *   name, each inside its own item of a repeated set. Their items are the two children of their
  *   nearest common ancestor that hold them, and the set is repeated when those children share a
- *   tag name: rows of a table, items of a list, cards drawn by one `@for`.
+ *   tag name: rows of a table, items of a list, cards drawn by one `@for`. Two `div`s that are no
+ *   set (a toolbar and a footer, each with its «Cancel») fail as well: list them as known.
  * - **Toggle without state**: a button with no `aria-expanded` that has `aria-controls`, or that
  *   draws a disclosure chevron (`expand_more`, `keyboard_arrow_down` and their pairs). Menu,
- *   listbox and dialog triggers (`aria-haspopup`) are left out.
+ *   listbox and dialog triggers (`aria-haspopup`), and buttons with `aria-pressed` or
+ *   `aria-selected`, are left out.
  * @returns { ControlFinding[] } What fails, in document order.
  */
 function findControlsAlike(): ControlFinding[] {
@@ -213,7 +215,10 @@ function findControlsAlike(): ControlFinding[] {
 
     for (const { element, role, name } of controls) {
       if (repeated.has(element)) {
-        const count = byName.get(`${role}|${name.toLowerCase()}`)?.length ?? 0;
+        // Only the ones in the set: a «Tanca» in the header is not one of its rows.
+        const count =
+          byName.get(`${role}|${name.toLowerCase()}`)?.filter(other => repeated.has(other.element))
+            .length ?? 0;
 
         findings.push({
           rule: 'repeated-name',
@@ -228,15 +233,19 @@ function findControlsAlike(): ControlFinding[] {
       if (
         role !== 'button' ||
         element.hasAttribute('aria-expanded') ||
+        // A pressed or selected button already says its state.
+        element.hasAttribute('aria-pressed') ||
+        element.hasAttribute('aria-selected') ||
         (popup !== null && popup !== 'false')
       ) {
         continue;
       }
 
-      const icon = element.querySelector('mat-icon');
-      const ligature = (icon?.getAttribute('fonticon') ?? icon?.textContent ?? '').trim();
+      const hasChevron = Array.from(element.querySelectorAll('mat-icon')).some(icon =>
+        DISCLOSURE_ICONS.has((icon.getAttribute('fonticon') ?? icon.textContent ?? '').trim())
+      );
 
-      if (element.hasAttribute('aria-controls') || DISCLOSURE_ICONS.has(ligature)) {
+      if (element.hasAttribute('aria-controls') || hasChevron) {
         findings.push({
           rule: 'toggle-without-state',
           target: selectorOf(element),
