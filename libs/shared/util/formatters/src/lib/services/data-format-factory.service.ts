@@ -105,12 +105,12 @@ export class DataFormatFactoryService<T extends FormattingInput<keyof T> & BaseE
    * Retrieves a value from an object based on a dot-separated property path.
    * It runs once per table cell, so a key with no dot is read directly and a path is split only once.
    * @param {string} property - The dot-separated path to the property.
-   * @param {T} item - The object to extract the value from.
+   * @param {T} row - The object to extract the value from.
    * @returns {FormattingOutput} The value at the specified path, or an empty string if not found.
    */
-  #getValueFromRow(property: string, item: T extends BaseEntity ? T : never): FormattingOutput {
+  #getValueFromRow(property: string, row: T extends BaseEntity ? T : never): FormattingOutput {
     if (!property.includes('.')) {
-      return readKey(item, property);
+      return readKey(row, property);
     }
 
     let path = PATH_CACHE.get(property);
@@ -120,7 +120,7 @@ export class DataFormatFactoryService<T extends FormattingInput<keyof T> & BaseE
       PATH_CACHE.set(property, path);
     }
 
-    let value: unknown = item;
+    let value: unknown = row;
 
     for (const key of path) {
       value = readKey(value, key);
