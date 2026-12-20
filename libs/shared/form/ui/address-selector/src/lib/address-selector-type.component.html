@@ -15,11 +15,13 @@
         [address]="address"
         [selected]="isSelected"
         [disabled]="formControl.disabled"
+        [detailsId]="`address-details-${address.id}`"
         (selectionChange)="onChange(address)">
         <mat-radio-button
           indicator
-          class="hidden"
+          class="sr-only"
           [aria-label]="address.name"
+          [aria-describedby]="`address-details-${address.id}`"
           [value]="address"
           [checked]="isSelected"
           [id]="`address-${address.id}`"></mat-radio-button>
@@ -31,6 +33,7 @@
             type="button"
             color="tertiary"
             class="absolute right-4 bottom-4 font-black tracking-widest uppercase"
+            [attr.aria-label]="('cart.shipping.address.edit' | translate) + ': ' + address.name"
             (click)="onEdit(address, $event)">
             {{ 'cart.shipping.address.edit' | translate }}
           </button>

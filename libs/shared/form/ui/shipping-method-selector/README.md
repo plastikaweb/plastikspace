@@ -52,7 +52,6 @@ const fields: FormlyFieldConfig[] = [
         {
           value: 'pickup',
           icon: 'store',
-          title: 'Pickup',
           subtitle: 'Free - Ready in 2h',
           theme: 'primary',
           iconBgColor: 'bg-neutral-400',
@@ -60,7 +59,6 @@ const fields: FormlyFieldConfig[] = [
         {
           value: 'delivery',
           icon: 'local_shipping',
-          title: 'Delivery',
           subtitle: 'From €5.00 - 24/48h',
           theme: 'secondary',
           iconBgColor: 'bg-tertiary-500',
@@ -73,8 +71,9 @@ const fields: FormlyFieldConfig[] = [
 
 Notes:
 
-- The component is designed to present a card-like selectable UI for each option.
-  The underlying `mat-radio-button` is hidden visually; selection is performed through the card interaction. If your tests or styles rely on the visible radio input, adapt them accordingly.
+- Each option is a card with a `mat-radio-button` that is visually hidden (`sr-only`). The radio is
+  what the keyboard and screen readers use; a click on the card is a shortcut for mouse and touch.
+  The radio is named by `cart.shipping.method.<type>.title` and described by the cost.
 - The visual icon is placed inside a container with the CSS class `shipping-method-icon` to allow theme-specific background and icon color overrides.
 
 ## API Reference
@@ -91,7 +90,6 @@ Notes:
 | :------------ | :------- | :---------- | :-------------------------------------------------------------------------------- |
 | `value`       | `string` |             | Unique value identifier for the option.                                           |
 | `icon`        | `string` |             | Material icon name to display.                                                    |
-| `title`       | `string` |             | Main title text for the option.                                                   |
 | `subtitle`    | `string` |             | Secondary text (e.g., price, delivery time).                                      |
 | `theme`       | `string` | `undefined` | Optional semantic theme for the option (e.g. `primary`, `secondary`, `tertiary`). |
 | `iconColor`   | `string` | `undefined` | Optional CSS class for the icon color.                                            |
@@ -100,8 +98,6 @@ Notes:
 Notes:
 
 - The visual representation uses a circular icon container (`.shipping-method-icon`) to make the option more prominent. Use `iconBgColor` and `iconColor` to adjust visuals via utility classes.
-- The actual `mat-radio-button` input is visually hidden; selection is intended to be driven by the card click.
-  If you depend on a visible radio input in automated tests or CSS selectors, update them to account for the hidden input or select by the option value instead.
 
 ## Running unit tests
 
