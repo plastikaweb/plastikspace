@@ -24,6 +24,7 @@
     [attr.aria-label]="buttonConfig().ariaLabel"
     [matTooltip]="buttonConfig().tooltip || buttonConfig().ariaLabel"
     [attr.href]="isDisabled ? null : linkHref()"
+    [attr.role]="isDisabled ? 'link' : null"
     [attr.tabindex]="isDisabled ? -1 : null"
     [attr.aria-disabled]="isDisabled ? 'true' : null"
     [attr.data-test]="buttonConfig().dataTestId">

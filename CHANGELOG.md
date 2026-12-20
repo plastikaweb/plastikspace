@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - A disabled link button is still a link (TECH-15)
+
+### Fixed
+
+- **A disabled link button keeps the link role**: without its `href` it was no longer a link to a screen reader, and its `aria-label` was not allowed there (TECH-15, ([#86cazpfwd](https://app.clickup.com/t/86cazpfwd)))
+
 ## [2026-12-20] - Comparing entries checks that both objects have the key (BUG-013)
 
 ### Fixed
