@@ -76,6 +76,9 @@
 | **META-60** | Cloud sessions: `yarn check`, a cloud environment and a Stop hook that sends Claude back while it fails | `123kjkdu5pz` |
 | **META-61** | The Bash sandbox against this repo's tools: Nx daemon sockets and commits in a worktree | `123kjkdu5r4` |
 | **META-62** | Repo hygiene: 399 remote branches and leftover worktrees | `123kjkdu5r6` |
+| **META-64** | A static check over `pb_hooks`: helpers inside the handler, `e.next()`, no swallowed errors | `123kjkdu757` |
+| **META-65** | Committed regression tests for PocketBase hooks and rule branches | `123kjkdu758` |
+| **META-66** | The eco a11y suite flags repeated controls that share one accessible name | `123kjkdu759` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -341,3 +344,15 @@ ClickUp `123kjkdu5r4`. Found while testing META-56 (2026-12-19), with and withou
 ### META-62 — Repo hygiene
 
 ClickUp `123kjkdu5r6`. From the same review. The remote lists 399 branches, most of them of merged or closed PRs. Two folders under `.claude/worktrees/` (`status-pairs`, about 2.1 GB, and `meta-13-docs`) are no longer registered worktrees, and two sibling checkouts sit on merged branches. META-56's rules do not refuse deleting a remote branch other than `main` and `develop`; with the stale ones gone, a deletion is easier to notice. The owner turns on "Automatically delete head branches" or writes down why not, deletes the branches of merged or closed PRs from a list reviewed first, and removes the leftover worktrees after checking each for unpushed work. Claude deletes neither branches nor worktrees.
+
+### META-64 — A static check over `pb_hooks`
+
+ClickUp `123kjkdu757`. From the META-58 mining. ESLint ignores `apps/eco-store/pocketbase/`, so nothing reads a hook before it runs, and the same runtime mistake shipped twice: a helper declared at the top of the file is undefined inside the handler, because PocketBase runs each handler in a context of its own (PRV-04d with `isValidNif`, then BUG-018 in #1684, where the handler also had no `e.next()` and the error went only to `console.log`). A script in `tools/scripts/`, with its test, parses each `*.pb.js` and fails on a top-level identifier referenced inside a hook callback (passing a top-level function as the handler itself stays allowed), an `on*` handler path that ends without `e.next()` or a thrown error, and a `catch` that only calls `console.log`. It runs in the pre-commit on staged hooks and in CI; an exception needs a comment with its reason on the line before. When it lands, the `pb_hooks` bullet of `REVIEW.md` goes. No current hook fails it.
+
+### META-65 — Regression tests for PocketBase hooks and rule branches
+
+ClickUp `123kjkdu758`. From the META-58 mining. What #1659 and #1660 (B-35, B-36) and #1684 (BUG-018) proved about hooks and rule branches stayed outside the repo: 77 + 37 rule-branch checks and a temporary script. META-44's suite checks access per actor and collection, not response fields, acting on behalf of a member, server-owned fields, final states or hook side effects, where those bugs were. A scenario runner on the suite's throwaway PocketBase (never :8090) runs requests as named actors and checks status and fields. First scenarios: one default address after BUG-018's case; B-35's create in another member's name refused, `user` absent from the create response, `processedAt` and `repliedAt` not writable by a client, a resolved request final; B-36's restore and purge behaviour. It runs where the isolation suite runs; a scenario that fails today is listed as known with its task, and the run fails when it starts passing. Reverting the BUG-018 fix must make its scenario fail. `REVIEW.md` then narrows its "read those yourself" to what the scenarios do not cover.
+
+### META-66 — Repeated controls with one accessible name
+
+ClickUp `123kjkdu759`. From the META-58 mining. axe has no rule for sibling controls that share one accessible name, and the repo shipped it twice: the shared table's expand buttons, all "expand row" and without `aria-expanded` (#1688, A11Y-012), and the mini-cart remove buttons (A11Y-018, open). A check in `apps/eco-a11y-e2e`, on every screen and viewport the suite visits, fails on two or more visible buttons or links with the same name in different rows or items of one list, table or grid, and on a control that toggles a region without `aria-expanded`. Known failures go in `known-violations.ts` with their task, A11Y-018 first. Reverting the A11Y-012 fix must make the suite fail. When it lands, the repeated-name example leaves the WCAG bullet of `REVIEW.md`.
