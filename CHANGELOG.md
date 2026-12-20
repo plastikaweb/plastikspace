@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - One emptiness check for objects and arrays (TECH-14)
+
+### Changed
+
+- **The emptiness checks of the tenant store, the PocketBase list parameters and the llecoop filters use `isEmpty`**, so they no longer build a key or entry array to read its length (TECH-14, ([#86cajqptd](https://app.clickup.com/t/86cajqptd)))
+- **`isEmpty` reads the length of an array and reports an object without a prototype as empty when it has no keys**; a class instance is still never empty (TECH-14, ([#86cajqptd](https://app.clickup.com/t/86cajqptd)))
+
 ## [2026-12-20] - Lighter formatting of table cells (TECH-13)
 
 ### Changed

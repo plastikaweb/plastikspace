@@ -32,6 +32,36 @@ describe('Object Util', () => {
     it('should return false if array is not empty', () => {
       expect(isEmpty([1, 2])).toBeFalsy();
     });
+
+    it('should return true if parameter is null or undefined', () => {
+      expect(isEmpty(null)).toBeTruthy();
+      expect(isEmpty(undefined)).toBeTruthy();
+    });
+
+    it('should check the own keys of an object without a prototype', () => {
+      const bare = Object.create(null);
+
+      expect(isEmpty(bare)).toBeTruthy();
+
+      bare.key = 1;
+
+      expect(isEmpty(bare)).toBeFalsy();
+    });
+
+    it('should return false for class instances, even without own keys', () => {
+      class Empty {}
+
+      expect(isEmpty(new Date())).toBeFalsy();
+      expect(isEmpty(new Map())).toBeFalsy();
+      expect(isEmpty(new Empty())).toBeFalsy();
+    });
+
+    it('should return false for primitives and functions', () => {
+      expect(isEmpty('')).toBeFalsy();
+      expect(isEmpty(0)).toBeFalsy();
+      expect(isEmpty(false)).toBeFalsy();
+      expect(isEmpty(() => null)).toBeFalsy();
+    });
   });
 
   describe('isString method', () => {
