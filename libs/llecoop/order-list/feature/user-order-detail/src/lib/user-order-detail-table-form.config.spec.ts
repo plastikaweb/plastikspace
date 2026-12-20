@@ -2,7 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LlecoopOrderProduct } from '@plastik/llecoop/entities';
-import { llecoopOrderListStore, llecoopUserOrderStore } from '@plastik/llecoop/order-list/data-access';
+import {
+  llecoopOrderListStore,
+  llecoopUserOrderStore,
+} from '@plastik/llecoop/order-list/data-access';
 import { LlecoopProductBaseUnitTextPipe } from '@plastik/llecoop/product/product-base-unit-text';
 import { LlecoopProductUnitSuffixPipe } from '@plastik/llecoop/product/product-unit-suffix';
 import { LlecoopProductUnitStepPipe } from '@plastik/llecoop/product/product-unit-step';
@@ -21,13 +24,19 @@ describe('LlecoopUserOrderDetailFormTableConfig', () => {
         LlecoopProductBaseUnitTextPipe,
         LlecoopProductUnitSuffixPipe,
         LlecoopProductUnitStepPipe,
-        { provide: llecoopOrderListStore, useValue: { currentOrderCount: () => 0, currentOrderAvailableProducts: () => [] } },
-        { provide: llecoopUserOrderStore, useValue: { orderProductsSorting: () => null, orderProductsPagination: () => null } },
+        {
+          provide: llecoopOrderListStore,
+          useValue: { currentOrderCount: () => 0, currentOrderAvailableProducts: () => [] },
+        },
+        {
+          provide: llecoopUserOrderStore,
+          useValue: { orderProductsSorting: () => null, orderProductsPagination: () => null },
+        },
         { provide: DEFAULT_TABLE_CONFIG, useValue: { columnProperties: [] } },
         {
           provide: DomSanitizer,
           useValue: {
-            bypassSecurityTrustHtml: (val: string) => val,
+            bypassSecurityTrustHtml: (html: string) => html,
           },
         },
       ],
@@ -39,7 +48,7 @@ describe('LlecoopUserOrderDetailFormTableConfig', () => {
 
   it('should escape XSS in unit.base for priceWithIva column', () => {
     const tableDef = runInInjectionContext(injector, () => service.getTableDefinition());
-    const priceColumn = tableDef.columnProperties().find(c => c.key === 'priceWithIva');
+    const priceColumn = tableDef.columnProperties().find(column => column.key === 'priceWithIva');
     const execute = priceColumn?.formatting?.execute;
 
     const mockProduct = {
@@ -52,6 +61,7 @@ describe('LlecoopUserOrderDetailFormTableConfig', () => {
     } as LlecoopOrderProduct;
 
     const result = execute!('10', mockProduct) as string;
+
     expect(result).toContain('&lt;img src&#x3D;x onerror&#x3D;alert(1)&gt;');
     expect(result).not.toContain('<img src=x onerror=alert(1)>');
   });

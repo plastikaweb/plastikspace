@@ -24,7 +24,7 @@ describe('LlecoopUserOrderResumeTableConfig', () => {
         {
           provide: DomSanitizer,
           useValue: {
-            bypassSecurityTrustHtml: (val: string) => val,
+            bypassSecurityTrustHtml: (html: string) => html,
           },
         },
       ],
@@ -36,7 +36,7 @@ describe('LlecoopUserOrderResumeTableConfig', () => {
 
   it('should escape XSS in unit.base', () => {
     const tableDef = runInInjectionContext(injector, () => service.getTableDefinition());
-    const nameColumn = tableDef.columnProperties().find(c => c.key === 'name');
+    const nameColumn = tableDef.columnProperties().find(column => column.key === 'name');
     const execute = nameColumn?.formatting?.execute;
 
     const mockProduct = {
@@ -49,6 +49,7 @@ describe('LlecoopUserOrderResumeTableConfig', () => {
     } as LlecoopOrderProduct;
 
     const result = execute!('', mockProduct) as string;
+
     expect(result).toContain('&lt;img src&#x3D;x onerror&#x3D;alert(1)&gt;');
     expect(result).not.toContain('<img src=x onerror=alert(1)>');
   });
