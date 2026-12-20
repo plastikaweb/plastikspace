@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The theme, language and sort menus tell a screen reader which option is chosen**: their items are radio menu items with a checked state, and each menu has a name. Until now only bold text, opacity or a check icon showed it (A11Y-015, ([#123kjkdgyje](https://app.clickup.com/t/123kjkdgyje)))
 
+## [2026-12-20] - One formatter per file type in the editor (META-63)
+
+### Changed
+
+- **Format on save runs Prettier for every file type Prettier checks**: `.vscode/settings.json` gives JSON, JSONC, CSS, SCSS (open as `tailwindcss`), Markdown, JavaScript and YAML the Prettier formatter that TypeScript and HTML already had, in place of the built-in JSON and CSS formatters and markdownlint, so a save writes what `yarn format:check` expects. It also sets `files.insertFinalNewline` and `files.trimFinalNewlines`, so a saved `.claude/settings.json` keeps its final newline, and keeps trailing spaces in Markdown, as `.editorconfig` says (META-63, ([#123kjkdu744](https://app.clickup.com/t/123kjkdu744)))
+
 ## [2026-12-20] - Address and delivery method are native radio buttons (A11Y-017)
 
 ### Fixed
