@@ -214,10 +214,10 @@ describe('Object Util', () => {
     });
 
     it('should return false if key exists only as inherited property on second object', () => {
-      const proto = { a: 1 };
+      const proto = { key: 1 };
       const currWithInheritedOnly = Object.create(proto);
 
-      expect(areObjectEntriesEqual({ a: 1 }, currWithInheritedOnly)).toBe(false);
+      expect(areObjectEntriesEqual({ key: 1 }, currWithInheritedOnly)).toBe(false);
     });
   });
 
