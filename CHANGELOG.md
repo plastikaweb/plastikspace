@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`apps/eco-a11y-e2e` fails on two buttons or links with one name in different items of a list, table or grid, and on a toggle without `aria-expanded`**, on every screen and viewport it audits, as axe has no rule for either. `controls-alike.spec.ts` proves it on the expandable rows of A11Y-012 (#1688) as they were and as they are. The cart summary now holds two products. It found two the suite lets through until their task: the «Afegir» button of every catalogue card and the «Eliminar element de la cistella» button of every cart line (META-66, ([#123kjkdu759](https://app.clickup.com/t/123kjkdu759)))
 
+## [2026-12-20] - The price of a product is formatted once (TECH-16)
+
+### Changed
+
+- **The price shown on product cards, in the cart and on the product page no longer builds a number formatter, nor its seven style strings, on every change detection pass**: the formatter is created once and the rest are `computed()` signals that run again only when the price or the size change. The page looks the same (TECH-16, ([#123kjkdgyjm](https://app.clickup.com/t/123kjkdgyjm)))
+
 ## [2026-12-20] - Scenarios for what the PocketBase hooks write and return (META-65)
 
 ### Added
