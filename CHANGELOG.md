@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A signed-in member can open the account menu of the mobile bar with the keyboard**: the item was a link with no destination, which Tab skipped. It is now a button that says it opens a menu and whether it is open (A11Y-021, ([#123kjkdp4wx](https://app.clickup.com/t/123kjkdp4wx)))
 - **The icons of the mobile bar are hidden from screen readers**, so the cart item no longer reads its name twice (A11Y-021, ([#123kjkdp4wx](https://app.clickup.com/t/123kjkdp4wx)))
 
+## [2026-12-20] - An update can no longer move a record to another owner or cooperative (SEC-10)
+
+### Fixed
+
+- **Update rules pin the fields that say whose a record is**: outside `GLOBAL_ADMIN`, an update that changes `user` on `user_addresses`, `user_fiscal_profiles`, `carts` and `orders`, `tenant` on `carts`, `products`, `product_categories`, `tenant_addresses` and `orders`, `client` on `tags`, or `active` and the storefront slug `normalizedName` on `tenants` is refused (`@request.body.<field>:changed = false`, which also catches the `user+` and `tenant+` relation modifiers); sending the same value still works. It also stops an update from clearing another member's default address through the `single_default_address` hook. The tenant-isolation suite lists 17 fewer open leaks, 15 of SEC-10 and 2 of SEC-09 (SEC-10, ([#123kjkdp22v](https://app.clickup.com/t/123kjkdp22v)))
+
 ## [2026-12-20] - A disabled link button is still a link (TECH-15)
 
 ### Fixed
