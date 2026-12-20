@@ -148,7 +148,7 @@ describe('InputSearchTypeComponent', () => {
       component.field.props!.resetSearch = true;
       component.formControl.setValue('a');
       // This bare control has no Formly validators: set the error that `minLength` gives in an app.
-      component.formControl.setErrors({ minlength: true });
+      component.formControl.setErrors({ minLength: true });
       component['syncControl']();
       fixture.detectChanges();
 
