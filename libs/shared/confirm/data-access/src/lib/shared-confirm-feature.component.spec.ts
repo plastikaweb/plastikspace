@@ -93,12 +93,14 @@ describe('SharedConfirmFeatureComponent', () => {
       changingThisBreaksApplicationSecurity: 'bypass',
       toString: () => '<span>Safe Message</span>',
     };
+
     await setup({
       ...defaultData,
       message: fakeSafeHtml,
     });
 
     const rendered = messageOf();
+
     expect(rendered).toBe(fakeSafeHtml.toString());
   });
 
@@ -109,11 +111,12 @@ describe('SharedConfirmFeatureComponent', () => {
     });
 
     const rendered = messageOf();
+
     expect(rendered).not.toContain('<img');
     expect(rendered).toContain('&lt;img');
   });
 
-  it('should preserve numbers unescaped to retain ICU pluralization functionality', async () => {
+  it('should pass numeric params through unescaped', async () => {
     await setup(
       {
         ...defaultData,
@@ -125,6 +128,7 @@ describe('SharedConfirmFeatureComponent', () => {
     );
 
     const rendered = messageOf();
+
     expect(rendered).toContain('There are 123 items');
   });
 });

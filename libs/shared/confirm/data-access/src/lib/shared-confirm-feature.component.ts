@@ -41,7 +41,7 @@ export class SharedConfirmFeatureComponent {
 
     const params = this.data.params;
     // SECURITY (XSS): Escape user-controlled parameters to prevent Reflected XSS.
-    // Numbers are preserved unescaped to retain ICU pluralization functionality in ngx-translate.
+    // Numbers cannot carry markup, so they are passed through as they are.
     // All other types (including arrays/objects) are stringified and HTML-escaped.
     const escapedParams = params
       ? Object.fromEntries(
@@ -49,6 +49,7 @@ export class SharedConfirmFeatureComponent {
             if (typeof value === 'number') {
               return [key, value];
             }
+
             return [key, escapeHtml(String(value ?? ''))];
           })
         )
