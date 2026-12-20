@@ -86,6 +86,12 @@ graph LR
 The workflow at `.github/workflows/pocketbase-schema.yml` runs automatically on pushes to `develop` with changes in `apps/eco-store/pocketbase/**`, and on a manual run; both sync the schema and the hooks to staging.
 It exports nothing: to pull the staging schema, with its data and files, into the repo, run `POCKETBASE_ENV=staging yarn eco-store:pb:export` from your terminal ("Credentials" below).
 
+The hooks go up with the PocketHost CLI (`pockethost`, 5.x, pinned by version and SHA-256 in the workflow), which replaced SFTP before PocketHost closed it on 2027-02-06.
+A deploy makes the instance's code match the folder it runs in, and the repo holds only `pb_hooks/`, while each schema sync writes migration files into the instance's `pb_migrations/`.
+So the workflow pulls the instance's code after the sync, swaps in the repo's `pb_hooks/` and deploys that folder, without a restart; it stops before the deploy when the pull brings no `pb_migrations/`.
+A hook deleted from the repo is deleted from staging too.
+The token is `POCKETHOST_TOKEN` in the `staging` environment ("Deploy + read", limited to `eco-botiga`), and it expires: a failing deploy step after a green sync usually means a new token is due.
+
 ---
 
 ### Local sync with pb_schema.json
