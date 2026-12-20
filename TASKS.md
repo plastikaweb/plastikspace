@@ -26,6 +26,8 @@ The ClickUp connector reached its daily limit on 2026-12-20, so no ticket was up
 - #1715, TECH-13 (`86cajqpt6`): merged, a hand port of #1217 (closed). The optional extras of its row in `apps/eco-store/TASKS.md` were not done: the `sortingDataAccessor` split from #1491 and the pre-sanitized icon cache from #1438 and #1468. Decide on them before closing.
 - #1716, TECH-14 (`86cajqptd`): merged, a hand port of #1247. The 13 checks of its row in `apps/eco-store/TASKS.md` use `isEmpty`, and the optional hardening is in. One of the llecoop checks sits in `user-order/cart/data-access/src/user-order-fire.service.ts`, which its library does not export and which does not compile.
 - #1718, A11Y-014 (`86cazpfv6`): merged, a hand port of #1266 (closed). The clear button of the search field is no longer disabled while the term is too short.
+- #1719, A11Y-017 (`123kjkdgyjg`): merged, a hand port of #1325 (closed). The address and the delivery method are chosen with native radio buttons, so both work from the keyboard. Not tried with a screen reader.
+- #1721, A11Y-015 (`123kjkdgyje`): merged, a hand port of #1330 (closed). The theme, language and sort menus tell a screen reader which option is chosen. Not tried with a screen reader. Found and not fixed: choosing a sort option drops the focus to the page body.
 - #1674 and #1696 (Dependabot): no ticket exists for them.
 
 Merged on 2026-12-19 and 2026-12-20 outside that review, their tickets not checked: #1688 (A11Y-012, `86cajqptj`), #1689 (META-43, `123kjkdrq8p`), #1694 (META-48, `123kjkdrw7g`), #1691, #1705 and #1708 (META-56, `123kjkdu5pv`), #1692, #1695, #1697 to #1699, #1701, #1703 and #1704 (META-57, `123kjkdu5pw`), #1706 and #1707 (`123kjkdu71c`), #1710 (META-58, `123kjkdu5px`).
