@@ -11,6 +11,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Update rules pin the fields that say whose a record is**: outside `GLOBAL_ADMIN`, an update that changes `user` on `user_addresses`, `user_fiscal_profiles`, `carts` and `orders`, `tenant` on `carts`, `products`, `product_categories`, `tenant_addresses` and `orders`, `client` on `tags`, or `active` and the storefront slug `normalizedName` on `tenants` is refused (`@request.body.<field>:changed = false`, which also catches the `user+` and `tenant+` relation modifiers); sending the same value still works. It also stops an update from clearing another member's default address through the `single_default_address` hook. The tenant-isolation suite lists 17 fewer open leaks, 15 of SEC-10 and 2 of SEC-09 (SEC-10, ([#123kjkdp22v](https://app.clickup.com/t/123kjkdp22v)))
 
+## [2026-12-20] - Comparing entries checks that both objects have the key (BUG-013)
+
+### Fixed
+
+- **Two objects with different keys are no longer equal when the values are `undefined`**: `areObjectEntriesEqual` now requires every key of the first object to be an own key of the second (BUG-013, ([#123kjkdp4uy](https://app.clickup.com/t/123kjkdp4uy)))
+
+## [2026-12-20] - Disabled state of the shared button (TECH-15)
+
+### Fixed
+
+- **The shared button follows a `disabled` given as an Observable**, which used to leave it always disabled. A disabled link button loses its `href`, leaves the tab order and looks disabled, and the icons of the button are hidden from screen readers (TECH-15, ([#86cazpfwd](https://app.clickup.com/t/86cazpfwd)))
+
+## [2026-12-20] - The confirm dialog escapes its parameters (SEC-07)
+
+### Fixed
+
+- **Every parameter of a confirm dialog message is escaped unless it is a number**, not only strings, so an array or an object can no longer carry markup. A message given as `SafeHtml` is shown as it is instead of going through translation (SEC-07, ([#86cajqprk](https://app.clickup.com/t/86cajqprk)))
+
+## [2026-12-20] - llecoop order tables escape the product unit (SEC-08)
+
+### Fixed
+
+- **The unit text of a product is escaped** in the two llecoop order tables that build their cells as trusted HTML (SEC-08, ([#86cajqprw](https://app.clickup.com/t/86cajqprw)))
+
 ## [2026-12-19] - Edits that are hard to undo ask first (META-48)
 
 ### Added
