@@ -23,6 +23,7 @@ The ClickUp connector reached its daily limit on 2026-12-20, so no ticket was up
 - #1259, SEC-08 (`86cajqprw`): merged and reviewed with no fault found. Compare with its row in `apps/eco-store/TASKS.md` before closing.
 - #1509 and #1714, A11Y-021 (`123kjkdp4wx`): #1509 hid the decorative icons, and #1714 (merged) opens the account menu with the keyboard. Still missing: the cart count is not announced and the bottom navigation has no name. The ticket stays open; reopen it if a merge closed it.
 - #1713, SEC-10 (`123kjkdp22v`): merged after this list was written and not reviewed for it. Compare with its row in `apps/eco-store/TASKS.md`.
+- #1715, TECH-13 (`86cajqpt6`): merged, a hand port of #1217 (closed). The optional extras of its row in `apps/eco-store/TASKS.md` were not done: the `sortingDataAccessor` split from #1491 and the pre-sanitized icon cache from #1438 and #1468. Decide on them before closing.
 - #1674 and #1696 (Dependabot): no ticket exists for them.
 
 Merged on 2026-12-19 and 2026-12-20 outside that review, their tickets not checked: #1688 (A11Y-012, `86cajqptj`), #1689 (META-43, `123kjkdrq8p`), #1694 (META-48, `123kjkdrw7g`), #1691, #1705 and #1708 (META-56, `123kjkdu5pv`), #1692, #1695, #1697 to #1699, #1701, #1703 and #1704 (META-57, `123kjkdu5pw`), #1706 and #1707 (`123kjkdu71c`), #1710 (META-58, `123kjkdu5px`).
