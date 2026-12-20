@@ -7,10 +7,15 @@
   [matMenuTriggerFor]="themeToggle">
   <mat-icon>{{ matThemeToggleService.selectedTheme().icon }}</mat-icon>
 </button>
-<mat-menu #themeToggle="matMenu">
-  @for (theme of matThemeToggleService.getThemes(); track $index) {
-    <button type="button" mat-menu-item (click)="matThemeToggleService.setTheme(theme.id)">
-      @let selected = theme.id === matThemeToggleService.selectedTheme().id;
+<mat-menu #themeToggle="matMenu" [aria-label]="'common.theme.toggleAriaLabel' | translate">
+  @for (theme of matThemeToggleService.getThemes(); track theme.id) {
+    @let selected = theme.id === matThemeToggleService.selectedTheme().id;
+    <button
+      type="button"
+      mat-menu-item
+      role="menuitemradio"
+      [attr.aria-checked]="selected"
+      (click)="matThemeToggleService.setTheme(theme.id)">
       <mat-icon
         matMenuItemIcon
         [class.text-on-surface-variant]="selected"

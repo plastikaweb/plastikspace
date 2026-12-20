@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Each thumbnail of a product is named in the language of the store, counting from 1**: it was read in English ("thumbnail 0") whatever the language (A11Y-019, ([#123kjkdp4wv](https://app.clickup.com/t/123kjkdp4wv)))
 - **The thumbnail of the image on screen is marked as the current one for a screen reader**, not only by its border and opacity (A11Y-019, ([#123kjkdp4wv](https://app.clickup.com/t/123kjkdp4wv)))
 
+## [2026-12-20] - Selection menus announce the chosen option (A11Y-015)
+
+### Fixed
+
+- **The theme, language and sort menus tell a screen reader which option is chosen**: their items are radio menu items with a checked state, and each menu has a name. Until now only bold text, opacity or a check icon showed it (A11Y-015, ([#123kjkdgyje](https://app.clickup.com/t/123kjkdgyje)))
+
 ## [2026-12-20] - One formatter per file type in the editor (META-63)
 
 ### Changed

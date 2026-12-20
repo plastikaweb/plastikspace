@@ -8,10 +8,15 @@
   <mat-icon>language</mat-icon>
 </button>
 
-<mat-menu #menu="matMenu">
+<mat-menu #menu="matMenu" [aria-label]="'shared.translation.selectLanguage' | translate">
   @for (lang of languages(); track lang) {
-    <button type="button" mat-menu-item (click)="onSelect(lang)">
-      @let selected = lang === current();
+    @let selected = lang === current();
+    <button
+      type="button"
+      mat-menu-item
+      role="menuitemradio"
+      [attr.aria-checked]="selected"
+      (click)="onSelect(lang)">
       <mat-icon
         matMenuItemIcon
         [class.text-on-surface-variant]="selected"

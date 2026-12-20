@@ -116,6 +116,11 @@ A todo list of accessibility actions and related information can be found in the
 ### ARIA
 
 - Use `aria-label`, `aria-labelledby` when needed to add meaning to links, svg images, tables and buttons.
+- In a menu that chooses one of several options, each item is `role="menuitemradio"` with
+  `[attr.aria-checked]` set to `true` or `false`, and the `mat-menu` has an `aria-label`. Bold text,
+  opacity or a check icon say it only to the eye, and `aria-current` marks where the user is, not what
+  they chose (A11Y-015). Examples: the theme toggle, the sort selector, the language switcher and the
+  compact filter bar.
 
 ### Reduced motion
 
