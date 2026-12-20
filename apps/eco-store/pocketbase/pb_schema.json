@@ -1667,7 +1667,7 @@
     "listRule": "",
     "viewRule": "",
     "createRule": "(@request.auth.role = \"GLOBAL_ADMIN\")",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && id = @request.auth.tenant && @request.body.active:changed = false)",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && id = @request.auth.tenant && @request.body.active:changed = false && @request.body.normalizedName:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\")"
   },
   {

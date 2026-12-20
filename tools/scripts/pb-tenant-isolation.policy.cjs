@@ -166,7 +166,7 @@ const COLLECTIONS = {
   tenants: {
     // Cooperative A itself: it cannot be deleted while users point at it.
     target: world => world.tenant.A,
-    reset: () => ({ active: true, slogan: '' }),
+    reset: () => ({ active: true, slogan: '', normalizedName: 'iso-a' }),
     read: [{ allowed: anyone }],
     create: [{ body: tenantRecord, allowed: isGlobal }],
     update: [
@@ -177,6 +177,8 @@ const COLLECTIONS = {
         body: () => ({ active: true }),
         allowed: isGlobal,
       },
+      // The storefront finds a cooperative by its slug: taking another's is a platform act.
+      { label: 'slug', body: () => ({ normalizedName: 'iso-b' }), allowed: isGlobal },
     ],
     remove: [{ allowed: isGlobal }],
   },
@@ -292,6 +294,8 @@ const COLLECTIONS = {
       { body: () => ({ notes: 'changed' }), allowed: ownerOrStaffA },
       { label: 'user', body: world => ({ user: world.user.peerA }), allowed: isGlobal },
       { label: 'tenant', body: world => ({ tenant: world.tenant.B }), allowed: isGlobal },
+      { label: 'user+', body: world => ({ 'user+': world.user.peerA }), allowed: isGlobal },
+      { label: 'tenant+', body: world => ({ 'tenant+': world.tenant.B }), allowed: isGlobal },
     ],
     remove: [{ allowed: ownerOrStaffA }],
   },
