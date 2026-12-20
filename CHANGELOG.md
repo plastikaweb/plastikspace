@@ -15,6 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The errors the hooks catch go to the PocketBase logger**, which the dashboard keeps, instead of only to `console`: sixteen catches in `cycle_cron`, `on_create_order`, `on_email_change` and `on_password_reset`. In `on_create_order`, the catch of the order items no longer shadows the event (META-64, ([#123kjkdu757](https://app.clickup.com/t/123kjkdu757)))
 
+## [2026-12-20] - Product thumbnails are named and mark the image on screen (A11Y-019)
+
+### Fixed
+
+- **Each thumbnail of a product is named in the language of the store, counting from 1**: it was read in English ("thumbnail 0") whatever the language (A11Y-019, ([#123kjkdp4wv](https://app.clickup.com/t/123kjkdp4wv)))
+- **The thumbnail of the image on screen is marked as the current one for a screen reader**, not only by its border and opacity (A11Y-019, ([#123kjkdp4wv](https://app.clickup.com/t/123kjkdp4wv)))
+
+## [2026-12-20] - Selection menus announce the chosen option (A11Y-015)
+
+### Fixed
+
+- **The theme, language and sort menus tell a screen reader which option is chosen**: their items are radio menu items with a checked state, and each menu has a name. Until now only bold text, opacity or a check icon showed it (A11Y-015, ([#123kjkdgyje](https://app.clickup.com/t/123kjkdgyje)))
+
 ## [2026-12-20] - One formatter per file type in the editor (META-63)
 
 ### Changed

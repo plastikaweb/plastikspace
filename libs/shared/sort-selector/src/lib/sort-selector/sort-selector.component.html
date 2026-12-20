@@ -25,15 +25,20 @@
   <mat-icon class="scale-90!">{{ currentSortIcon() }}</mat-icon>
 </button>
 
-<mat-menu #sortMenu="matMenu" class="sort-selector">
+<mat-menu
+  #sortMenu="matMenu"
+  class="sort-selector"
+  [aria-label]="translationPrefix() + '.label' | translate">
   @for (option of options() | keyvalue: orderBy(); track option.key) {
     @for (value of option.value; track value) {
+      @let selected =
+        currentSort().active === option.key && currentSort().direction === value.direction;
       <button
         type="button"
         mat-menu-item
+        role="menuitemradio"
+        [attr.aria-checked]="selected"
         (click)="onSortChange({ active: option.key, direction: value.direction })">
-        @let selected =
-          currentSort().active === option.key && currentSort().direction === value.direction;
         <mat-icon
           matMenuItemIcon
           [class.text-on-surface-variant]="selected"
