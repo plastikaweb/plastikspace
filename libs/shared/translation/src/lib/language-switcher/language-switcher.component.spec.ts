@@ -1,6 +1,6 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { LanguageSwitcherComponent } from './language-switcher.component';
 
 describe('LanguageSwitcherComponent', () => {
@@ -9,8 +9,8 @@ describe('LanguageSwitcherComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LanguageSwitcherComponent, BrowserAnimationsModule],
-      providers: [provideTranslateService()],
+      imports: [LanguageSwitcherComponent],
+      providers: [provideZonelessChangeDetection(), provideTranslateService()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LanguageSwitcherComponent);
@@ -33,6 +33,21 @@ describe('LanguageSwitcherComponent', () => {
     const icon = compiled.querySelector('mat-icon');
 
     expect(icon?.textContent).toContain('language');
+  });
+
+  it('should tell which language of the menu is chosen', async () => {
+    fixture.nativeElement.querySelector('button').click();
+    await fixture.whenStable();
+
+    const items = Array.from(document.querySelectorAll('[mat-menu-item]'));
+
+    expect(items.map(element => element.getAttribute('role'))).toEqual(
+      Array(2).fill('menuitemradio')
+    );
+    expect(items.map(element => element.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(document.querySelector('[role="menu"]')?.getAttribute('aria-label')).toBe(
+      'shared.translation.selectLanguage'
+    );
   });
 
   it('should emit languageChange when a language is selected', () => {

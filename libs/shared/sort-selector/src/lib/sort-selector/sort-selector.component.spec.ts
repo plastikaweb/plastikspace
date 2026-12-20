@@ -54,6 +54,26 @@ describe('SortSelectorComponent', () => {
     expect(text).toContain('products.sort.nameAsc');
   });
 
+  it('should tell which option of the menu is chosen', async () => {
+    fixture.nativeElement.querySelector('button').click();
+    await fixture.whenStable();
+
+    const items = Array.from(document.querySelectorAll('[mat-menu-item]'));
+
+    expect(items.map(element => element.getAttribute('role'))).toEqual(
+      Array(4).fill('menuitemradio')
+    );
+    expect(items.map(element => element.getAttribute('aria-checked'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+    ]);
+    expect(document.querySelector('[role="menu"]')?.getAttribute('aria-label')).toBe(
+      'products.sort.label'
+    );
+  });
+
   it('should emit sortChange on manual change', () => {
     const emitted: SortConfig[] = [];
     const sub = component.sortChange.subscribe(v => emitted.push(v));
