@@ -2,13 +2,14 @@ import fs from 'fs';
 import path from 'path';
 import PocketBase from 'pocketbase';
 import { fileURLToPath } from 'url';
-import { loadDotEnv } from './load-environment.js';
+import { loadDotEnv, loadStagingEnv } from './load-environment.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load environment variables from .env if it exists
+// The local credentials from .env; the staging ones, for pulling missing files, from .env.staging.
 loadDotEnv();
+loadStagingEnv();
 
 // Target environments
 const LOCAL_URL = process.env.POCKETBASE_LOCAL_URL || 'http://127.0.0.1:8090';
@@ -18,7 +19,9 @@ console.log(`🔧 Target Environment: Local (${LOCAL_URL})`);
 if (STAGING_URL) {
   console.log(`🌐 Source for missing files: Staging (${STAGING_URL})`);
 } else {
-  console.log('ℹ️  POCKETBASE_STAGING_URL not defined. Staging file pull disabled.');
+  console.log(
+    'ℹ️  POCKETBASE_STAGING_URL not defined (apps/eco-store/.env.staging). Staging file pull disabled.'
+  );
 }
 
 const LOCAL_ADMIN_EMAIL = process.env.POCKETBASE_DEV_ADMIN_EMAIL;

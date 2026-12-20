@@ -30,6 +30,8 @@ This library provides the core layout shell for the Eco Store application. It or
 The layout is composed of:
 
 - **Header**: Contains the Logo/Title (via `TenantLogoComponent` and `TenantLinkComponent`), search bar (lazy loaded), and the Store Window status.
+  A member on trial also sees a badge there, on large screens: it carries the `warning` status variant while the trial runs and `error` once it is over,
+  as the trial banner of the profile, and takes its colors from the status binding.
 - **Tenant Logo/Link**: Reusable components for consistent branding and home navigation.
 - **User Avatar**: Reusable component `UserAvatarComponent` that handles displaying user avatar or initials.
 - **Menu**: Navigation menu with role-based icons:

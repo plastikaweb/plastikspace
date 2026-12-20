@@ -1,0 +1,63 @@
+@let item = request();
+
+<h2 mat-dialog-title>{{ titleKey() | translate: { name: item.name } }}</h2>
+
+<mat-dialog-content>
+  <p class="reply-note">{{ recipientKey() | translate: { email: item.email } }}</p>
+
+  @if (otherLanguage(); as other) {
+    <p class="reply-note">
+      {{
+        'requests.reply.languageNote'
+          | translate: { language: ('requests.language.' + other | translate | lowercase) }
+      }}
+    </p>
+  }
+
+  @if (kind() === 'message' && item.message) {
+    <section class="reply-message" aria-labelledby="eco-admin-request-reply-message">
+      <h3 id="eco-admin-request-reply-message">
+        {{ 'requests.reply.theirMessage' | translate }}
+      </h3>
+      <!-- It scrolls, so the keyboard must reach it (WCAG 2.1.1). -->
+      <!-- In the language the person wrote in, for a screen reader's voice (WCAG 3.1.2). -->
+      <p
+        role="group"
+        tabindex="0"
+        aria-labelledby="eco-admin-request-reply-message"
+        [attr.lang]="item.language || null">
+        {{ item.message }}
+      </p>
+    </section>
+  }
+
+  <p class="reply-note">{{ 'requests.reply.mailNote' | translate }}</p>
+
+  <plastik-shared-form-feature
+    [fields]="fields()"
+    [model]="seed()"
+    [submitConfig]="submitConfig()"
+    (changeEvent)="onChange($event)"
+    (validChange)="isValid.set($event)" />
+
+  <!-- Always there, and filled later: a region born with its text is often not announced. -->
+  <div role="status">
+    @if (isDayMissingFromText()) {
+      <p class="reply-note">{{ 'requests.reply.dayNotInText' | translate }}</p>
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" mat-dialog-close>
+    {{ 'requests.reply.cancel' | translate }}
+  </button>
+  <button
+    disabledInteractive
+    matButton="filled"
+    type="button"
+    [disabled]="!canSend()"
+    (click)="send()">
+    {{ 'requests.reply.send' | translate }}
+  </button>
+</mat-dialog-actions>

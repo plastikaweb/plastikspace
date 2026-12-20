@@ -1,0 +1,10 @@
+{
+  "name": "eco-entities",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/eco/entities/src",
+  "prefix": "eco",
+  "projectType": "library",
+  "tags": ["scope:eco", "type:entity"],
+  "// targets": "to see all targets run: nx show project eco-entities --web",
+  "targets": {}
+}

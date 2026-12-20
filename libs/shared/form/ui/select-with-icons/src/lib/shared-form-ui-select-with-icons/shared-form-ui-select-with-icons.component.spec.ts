@@ -36,11 +36,13 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
 
   it('should render the label', () => {
     const label = fixture.nativeElement.querySelector('mat-label');
+
     expect(label.textContent).toContain('Status');
   });
 
   it('should not show selection trigger when no value is selected', () => {
     const trigger = fixture.nativeElement.querySelector('mat-select-trigger div');
+
     expect(trigger).toBeNull();
   });
 
@@ -50,8 +52,9 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
     await fixture.whenStable();
 
     const trigger = fixture.nativeElement.querySelector('mat-select-trigger div');
+
     expect(trigger).toBeTruthy();
-    expect(trigger.classList).toContain('select-type-warning');
+    expect(trigger.getAttribute('data-status')).toBe('warning');
     expect(trigger.querySelector('mat-icon').textContent).toContain('pending');
     expect(trigger.querySelector('span').textContent).toContain('Pending');
   });
@@ -59,18 +62,20 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
   it('should render all options with icons', async () => {
     // Open the select to render options
     const select = fixture.nativeElement.querySelector('mat-select');
+
     select.click();
     fixture.detectChanges();
     await fixture.whenStable();
 
     const options = document.querySelectorAll('mat-option');
+
     expect(options.length).toBe(2);
 
-    expect(options[0].classList).toContain('select-type-warning');
+    expect(options[0].getAttribute('data-status')).toBe('warning');
     expect(options[0].querySelector('mat-icon').textContent).toContain('pending');
     expect(options[0].querySelector('span').textContent).toContain('Pending');
 
-    expect(options[1].classList).toContain('select-type-success');
+    expect(options[1].getAttribute('data-status')).toBe('success');
     expect(options[1].querySelector('mat-icon').textContent).toContain('check_circle');
     expect(options[1].querySelector('span').textContent).toContain('Delivered');
   });

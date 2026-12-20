@@ -1,0 +1,51 @@
+@let item = row();
+
+<h2 mat-dialog-title>{{ titleKey() | translate: { email: item.email } }}</h2>
+
+<mat-dialog-content>
+  @if (!isSettled()) {
+    @if (isNote()) {
+      <plastik-shared-form-feature
+        [disableForm]="isBusy()"
+        [fields]="noteForm.getConfig()"
+        [model]="seed()"
+        [submitConfig]="noteForm.getSubmitFormConfig?.() ?? null"
+        (changeEvent)="onNoteChange($event)"
+        (validChange)="isNoteValid.set($event)" />
+    } @else {
+      <p class="row-dialog-body">{{ bodyKey() | translate: { email: item.email } }}</p>
+    }
+  }
+
+  <!-- Both always there, and filled later: a region born with its text is often not announced. -->
+  <div role="status">
+    @if (isBusy()) {
+      <mat-progress-bar
+        mode="indeterminate"
+        [attr.aria-label]="'allowlist.dialog.saving' | translate" />
+      <p class="cdk-visually-hidden">{{ 'allowlist.dialog.saving' | translate }}</p>
+    }
+  </div>
+  <div role="alert">
+    @if (alertKey(); as key) {
+      <p class="row-dialog-body">{{ key | translate: { email: item.email } }}</p>
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (!isSettled()) {
+    <button disabledInteractive matButton type="button" [disabled]="isBusy()" (click)="dismiss()">
+      {{ 'allowlist.dialog.cancel' | translate }}
+    </button>
+  }
+  <button
+    disabledInteractive
+    matButton="filled"
+    type="button"
+    [class.is-destructive]="action() === 'delete' && !isSettled()"
+    [disabled]="!canSubmit()"
+    (click)="submit()">
+    {{ primaryKey() | translate }}
+  </button>
+</mat-dialog-actions>

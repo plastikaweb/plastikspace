@@ -1,65 +1,29 @@
-@use '@angular/material' as mat;
-
 .select-with-icons-panel {
   --mat-option-label-text-weight: 800;
 }
 
-.select-type-warning {
-  --mat-option-focus-state-layer-color: light-dark(var(--warning-50), var(--warning-800));
-  --mat-option-label-text-color: light-dark(var(--warning-800), var(--warning-300));
-  --mat-select-enabled-trigger-text-color: light-dark(var(--warning-800), var(--warning-800));
-  color: light-dark(var(--warning-800), var(--warning-300)) !important;
+/* An option, and the chosen one in the trigger, that has a type carries it as a status variant in
+   `data-status`. It names no color: the status binding (the application's token source) gives it
+   every one. At rest it shows the variant as text on the panel or on the field (`--status-ink`).
+   Under the pointer or with the focus, an option takes the fill of the variant and the text that
+   reads on it. The chosen option at rest keeps Material's selection colors. Its icon takes the
+   color of the text beside it in every state, the chosen one included: the binding says so for
+   every element that carries a variant. An option with no type keeps Material's colors
+   throughout. */
+.select-with-icons-item[data-status] {
+  --mat-option-label-text-color: var(--status-ink);
+  --mat-option-hover-state-layer-color: var(--status-bg);
+  --mat-option-focus-state-layer-color: var(--status-bg);
+  color: var(--mat-option-label-text-color);
 
-  .mat-pseudo-checkbox-minimal.mat-pseudo-checkbox-checked::after {
-    --mat-pseudo-checkbox-minimal-selected-checkmark-color: light-dark(
-      var(--warning-800),
-      var(--warning-300)
-    ) !important;
+  &.mat-mdc-option:hover:not(.mdc-list-item--disabled),
+  &.mat-mdc-option:focus,
+  &.mat-mdc-option-active {
+    --mat-option-label-text-color: var(--status-fg);
+
+    /* The mark of the chosen option stands on the same fill. */
+    .mat-pseudo-checkbox {
+      --mat-pseudo-checkbox-minimal-selected-checkmark-color: var(--status-fg);
+    }
   }
-
-  @include mat.icon-overrides(
-    (
-      color: light-dark(var(--warning-800), var(--warning-300)),
-    )
-  );
-}
-
-.select-type-success {
-  --mat-option-focus-state-layer-color: light-dark(var(--success-50), var(--success-800));
-  --mat-option-label-text-color: light-dark(var(--success-800), var(--success-300));
-  --mat-select-enabled-trigger-text-color: light-dark(var(--success-800), var(--success-800));
-  color: light-dark(var(--success-800), var(--success-300)) !important;
-
-  .mat-pseudo-checkbox-minimal.mat-pseudo-checkbox-checked::after {
-    --mat-pseudo-checkbox-minimal-selected-checkmark-color: light-dark(
-      var(--success-800),
-      var(--success-300)
-    ) !important;
-  }
-
-  @include mat.icon-overrides(
-    (
-      color: light-dark(var(--success-800), var(--success-300)),
-    )
-  );
-}
-
-.select-type-error {
-  --mat-option-focus-state-layer-color: light-dark(var(--error-50), var(--error-800));
-  --mat-option-label-text-color: light-dark(var(--error-800), var(--error-300));
-  --mat-select-enabled-trigger-text-color: light-dark(var(--error-800), var(--error-800));
-  color: light-dark(var(--error-800), var(--error-300)) !important;
-
-  .mat-pseudo-checkbox-minimal.mat-pseudo-checkbox-checked::after {
-    --mat-pseudo-checkbox-minimal-selected-checkmark-color: light-dark(
-      var(--error-800),
-      var(--error-300)
-    ) !important;
-  }
-
-  @include mat.icon-overrides(
-    (
-      color: light-dark(var(--error-800), var(--error-300)),
-    )
-  );
 }

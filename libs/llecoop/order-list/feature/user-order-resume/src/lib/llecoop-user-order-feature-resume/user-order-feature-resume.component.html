@@ -72,7 +72,7 @@
 
   @defer {
     <plastik-shared-table
-      [data]="tableDefinition.getData?.() || []"
+      [rows]="tableDefinition.getData?.() || []"
       [caption]="tableDefinition.caption || ''"
       [columnProperties]="tableDefinition.columnProperties() || []"
       [resultsLength]="tableDefinition?.count() || 0"

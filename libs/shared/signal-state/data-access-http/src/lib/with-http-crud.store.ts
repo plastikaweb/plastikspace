@@ -62,7 +62,7 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
       _storeNotificationService: inject(notificationStore),
     })),
     withMethods(store => {
-      const showNotification = (type: 'SUCCESS' | 'ERROR', message: string): void => {
+      const showNotification = (type: 'success' | 'error', message: string): void => {
         store._storeNotificationService.show({
           type,
           message,
@@ -96,7 +96,7 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
                   error: error => {
                     updateState(store, `[${featureName}] loadList error`);
                     showNotification(
-                      'ERROR',
+                      'error',
                       (error as Error | HttpErrorResponse).message ?? `${featureName}.list.error`
                     );
                   },
@@ -110,6 +110,7 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
           pipe(
             switchMap(id => {
               updateState(store, `[${featureName}] getOne`);
+
               return store._apiService.getOne(id).pipe(
                 tapResponse<T>({
                   next: item => {
@@ -127,7 +128,7 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
                   error: error => {
                     updateState(store, `[${featureName}] getOne error`);
                     showNotification(
-                      'ERROR',
+                      'error',
                       (error as Error | HttpErrorResponse).message ?? `${featureName}.getOne.error`
                     );
                   },
@@ -141,6 +142,7 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
           pipe(
             switchMap(data => {
               updateState(store, `[${featureName}] create`);
+
               return store._apiService.create(data).pipe(
                 tapResponse<T>({
                   next: createdItem => {
@@ -154,12 +156,12 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
                         count: store.count() + 1,
                       }
                     );
-                    showNotification('SUCCESS', `${featureName}.create.success`);
+                    showNotification('success', `${featureName}.create.success`);
                   },
                   error: error => {
                     updateState(store, `[${featureName}] create error`);
                     showNotification(
-                      'ERROR',
+                      'error',
                       (error as Error | HttpErrorResponse).message ?? `${featureName}.create.error`
                     );
                   },
@@ -173,6 +175,7 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
           pipe(
             switchMap(({ id, data }) => {
               updateState(store, `[${featureName}] update`);
+
               return store._apiService.update(id, data).pipe(
                 tapResponse<T | void>({
                   next: updatedItem => {
@@ -186,12 +189,12 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
                         })
                       );
                     }
-                    showNotification('SUCCESS', `${featureName}.update.success`);
+                    showNotification('success', `${featureName}.update.success`);
                   },
                   error: error => {
                     updateState(store, `[${featureName}] update error`);
                     showNotification(
-                      'ERROR',
+                      'error',
                       (error as Error | HttpErrorResponse).message ?? `${featureName}.update.error`
                     );
                   },
@@ -205,6 +208,7 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
           pipe(
             switchMap(id => {
               updateState(store, `[${featureName}] delete`);
+
               return store._apiService.delete(id).pipe(
                 tapResponse<unknown>({
                   next: () => {
@@ -218,12 +222,12 @@ export function withHttpCrud<T extends BaseEntity, S extends DataCrud<T, HttpLis
                           store.selectedItemId() === id ? null : store.selectedItemId(),
                       }
                     );
-                    showNotification('SUCCESS', `${featureName}.delete.success`);
+                    showNotification('success', `${featureName}.delete.success`);
                   },
                   error: error => {
                     updateState(store, `[${featureName}] delete error`);
                     showNotification(
-                      'ERROR',
+                      'error',
                       (error as Error | HttpErrorResponse).message ?? `${featureName}.delete.error`
                     );
                   },

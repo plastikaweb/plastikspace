@@ -25,7 +25,7 @@ export class LlecoopUserOrderDetailFacadeService implements DetailItemViewFacade
 
   model = this.#userOrderStore.selectedItem;
 
-  viewExtraActions = signal<ExtraFormAction<LlecoopUserOrder>[]>([
+  readonly viewExtraActions = signal<ExtraFormAction<LlecoopUserOrder>[]>([
     {
       text: formatCurrency(0, 'ca-ES', '€'),
       icon: 'shopping_basket',
@@ -35,7 +35,7 @@ export class LlecoopUserOrderDetailFacadeService implements DetailItemViewFacade
     },
   ]);
 
-  viewConfig = computed(() => ({
+  readonly viewConfig = computed(() => ({
     ...this.#view,
     title: this.model() ? `Comanda #${this.model()?.name}` : 'Nova comanda',
   }));
@@ -45,6 +45,7 @@ export class LlecoopUserOrderDetailFacadeService implements DetailItemViewFacade
   onFormTemporaryChange({ totalPrice }: Partial<LlecoopUserOrder>): void {
     this.viewExtraActions.update(actions => {
       let total = actions.filter(action => action.id === 'total')[0] as ExtraFormTextAction;
+
       if (total) {
         total = {
           ...total,
@@ -59,6 +60,7 @@ export class LlecoopUserOrderDetailFacadeService implements DetailItemViewFacade
   onSubmit(item: Partial<LlecoopUserOrder>): void {
     if (this.model()?.id) {
       this.#userOrderStore.update({ item });
+
       return;
     }
 

@@ -53,7 +53,7 @@ export function withHttpGetList<T extends BaseEntity, S extends DataGetList<T, H
     withMethods(store => {
       const showErrorNotification = (error: Error | HttpErrorResponse): void => {
         store._storeNotificationService.show({
-          type: 'ERROR',
+          type: 'error',
           message: error.message ?? `${featureName}.list.error`,
           action: 'notification.close-short',
           duration: 5000,

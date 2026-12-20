@@ -13,6 +13,10 @@
 
 ### Key Types
 
+- **`StatusVariant`** (`STATUS_VARIANTS`): the design system's variants for whatever shows a state, `neutral`, `info`, `success`, `warning` and `error`.
+  Presentation only: a consumer maps its own states onto them. The application's token source binds each one to its colors
+  (eco: `libs/eco/styles`, «Showing a state»). `AlertType` is that list less `neutral`, and so is the `NotificationType` of
+  `@plastik/shared/notification/entities`.
 - **`PocketBaseUserRoles`**: Defines user role types for the application:
   - `PARTNER`: Partner user role
   - `GLOBAL_ADMIN`: Global administrator with full system access

@@ -1,0 +1,22 @@
+@use '@angular/material' as mat;
+
+.row-dialog-body {
+  margin: 0;
+  line-height: 1.5;
+  /* An address has no spaces: a long one must wrap inside the dialog. */
+  overflow-wrap: anywhere;
+}
+
+mat-progress-bar {
+  margin-top: 1rem;
+}
+
+/* Deleting is the one write with no way back, and the only one drawn in the error role. */
+.is-destructive {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-error),
+      filled-label-text-color: var(--mat-sys-on-error),
+    )
+  );
+}

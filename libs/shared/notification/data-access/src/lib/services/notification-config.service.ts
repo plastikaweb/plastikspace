@@ -20,7 +20,7 @@ export class NotificationConfigService {
    * @returns { Notification } A notification object.
    */
   getInstance({
-    type = 'ERROR',
+    type = 'error',
     message = '',
     ...extras
   }: Partial<Notification> = {}): Notification {
@@ -32,6 +32,7 @@ export class NotificationConfigService {
       type,
       message,
     };
+
     return this.#notification;
   }
 }

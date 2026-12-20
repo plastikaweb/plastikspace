@@ -1,0 +1,29 @@
+<header class="members-head">
+  <span class="members-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+  <div class="members-title">
+    <h1 tabindex="-1" [id]="titleId">{{ 'shell.nav.socis' | translate }}</h1>
+    <p>
+      {{ (isAllowlist() ? 'members.subtitle.allowlist' : 'members.subtitle.members') | translate }}
+    </p>
+  </div>
+</header>
+
+<nav
+  class="members-tabs"
+  mat-stretch-tabs="false"
+  mat-tab-nav-bar
+  [attr.aria-label]="'members.tabs.label' | translate"
+  [tabPanel]="tabPanel">
+  <a class="members-tab" mat-tab-link routerLink="." [active]="!isAllowlist()">
+    <mat-icon aria-hidden="true">groups</mat-icon>
+    {{ 'shell.nav.socis' | translate }}
+  </a>
+  <a class="members-tab" mat-tab-link routerLink="llista-blanca" [active]="isAllowlist()">
+    <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+    {{ 'members.tabs.allowlist' | translate }}
+  </a>
+</nav>
+
+<mat-tab-nav-panel #tabPanel class="members-panel">
+  <router-outlet (activate)="onActivate($event)" />
+</mat-tab-nav-panel>

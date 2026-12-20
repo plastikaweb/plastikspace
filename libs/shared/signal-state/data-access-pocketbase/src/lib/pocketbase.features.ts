@@ -65,13 +65,13 @@ export function withPocketBaseListFeature<
     })),
     withComputed(({ pagination, sort, filter }) => ({
       formattedParams: computed(() => {
-        const s = sort();
+        const sortConfig = sort();
         const filterEntries = Object.entries(filter())
           .filter(([, value]) => value != null && value !== '')
           .map(([key, value]) => `${key}='${value}'`);
 
         return {
-          sort: s.direction === 'desc' ? `-${s.active}` : s.active,
+          sort: sortConfig.direction === 'desc' ? `-${sortConfig.active}` : sortConfig.active,
           ...pagination(),
           ...(filterEntries.length > 0 ? { filter: filterEntries.join(' && ') } : {}),
         };
@@ -90,7 +90,8 @@ export function withPocketBaseListFeature<
         getList: rxMethod<{ params: ReturnType<typeof store.formattedParams> } | null>(
           pipe(
             filter(
-              (val): val is { params: ReturnType<typeof store.formattedParams> } => val !== null
+              (params): params is { params: ReturnType<typeof store.formattedParams> } =>
+                params !== null
             ),
             distinctUntilChanged((prev, curr) => {
               return areObjectEntriesEqual(prev.params, curr.params);
@@ -116,11 +117,12 @@ export function withPocketBaseListFeature<
                   },
                   error: error => {
                     const message = error.message ?? `${featureName}.list.error`;
+
                     updateState(store, `[${featureName}] getList error`, {
                       isLoading: false,
                       error: message,
                     });
-                    store._notificationService.create(message, 'ERROR', {
+                    store._notificationService.create(message, 'error', {
                       groupKey: `${featureName}:list`,
                     });
                   },
@@ -143,6 +145,7 @@ export function withPocketBaseListFeature<
                 params: store.formattedParams(),
               };
             }
+
             return null;
           })
         );
@@ -177,23 +180,24 @@ export function withPocketBaseGetOneFeature<
       return {
         async getOne(id: IdType<T>): Promise<void> {
           updateState(store, `[${featureName}] getOne`);
-          const item = await firstValueFrom(store._apiService.getOne(id)).catch(() => null);
+          const result = await firstValueFrom(store._apiService.getOne(id)).catch(() => null);
 
-          if (!item) {
-            store._notificationService.create(`${featureName}.getOne.notFound`, 'ERROR', {
+          if (!result) {
+            store._notificationService.create(`${featureName}.getOne.notFound`, 'error', {
               groupKey: `${featureName}:getOne`,
             });
+
             return;
           }
 
           updateState(
             store,
             `[${featureName}] getOne success`,
-            setEntity(item, {
+            setEntity(result, {
               selectId: entity => entity.id || '',
             }),
             {
-              selectedItemId: item.id as IdType<T>,
+              selectedItemId: result.id as IdType<T>,
             }
           );
         },

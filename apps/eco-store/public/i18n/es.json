@@ -61,7 +61,8 @@
         "url": "El formato de la URL no es correcto",
         "phone": "El formato del teléfono no es correcto",
         "invalid-username": "Nombre de usuario inválido",
-        "zip": "Formato de código postal no válido"
+        "zip": "Formato de código postal no válido",
+        "nif": "NIF no válido"
       },
       "charactersCount": "{count, plural, one {carácter} other {caracteres}}",
       "password": "Contraseña",
@@ -84,7 +85,9 @@
       "categoryIcon": "{category} icono",
       "closeSidenav": "Cerrar menú lateral",
       "openSidenav": "Abrir menú lateral",
-      "ecoIcon": "Icono ecológico"
+      "ecoIcon": "Icono ecológico",
+      "expandRow": "Desplegar la fila {name}",
+      "collapseRow": "Plegar la fila {name}"
     },
     "paginator": {
       "firstPage": "Primera página",
@@ -101,7 +104,15 @@
     },
     "image": {
       "crop": {
-        "title": "Edita tu imagen"
+        "title": "Edita tu imagen",
+        "zoom": "Zoom de la imagen",
+        "zoomIn": "Acercar la imagen",
+        "zoomOut": "Alejar la imagen",
+        "move": "Mover la imagen",
+        "moveUp": "Mover la imagen hacia arriba",
+        "moveDown": "Mover la imagen hacia abajo",
+        "moveLeft": "Mover la imagen a la izquierda",
+        "moveRight": "Mover la imagen a la derecha"
       },
       "upload": {
         "title": "Sube una imagen",
@@ -120,7 +131,9 @@
         "notImage": "El archivo seleccionado no es una imagen",
         "read": "Ha ocurrido un error al leer la imagen"
       }
-    }
+    },
+    "actions": "Acciones",
+    "details": "Detalles"
   },
   "auth": {
     "common": {
@@ -136,9 +149,22 @@
       "password": "Contraseña",
       "rememberMe": "Recordar sesión",
       "recoverAccess": "¿Has olvidado la contraseña?",
-      "newUserQuestion": "¿Aún no eres socia?",
-      "createAccount": "Si eres socia, regístrate aquí",
-      "submit": "Iniciar sesión"
+      "join": {
+        "question": "¿Aún no eres socia?",
+        "invite": "Escríbenos y te explicaremos cómo hacerte socia:",
+        "subject": "Quiero hacerme socia"
+      },
+      "submit": "Iniciar sesión",
+      "error": {
+        "wrong": {
+          "title": "No hemos podido iniciar la sesión.",
+          "body": "El correo electrónico o la contraseña no son correctos. Revísalos y vuelve a intentarlo."
+        },
+        "secondStep": {
+          "title": "No hemos podido iniciar la sesión.",
+          "body": "Esta cuenta pide un segundo paso de verificación que aún no está disponible."
+        }
+      }
     },
     "forgotPassword": {
       "title": "¿Has olvidado la contraseña?",
@@ -155,19 +181,29 @@
       "backToLogin": "Volver al inicio de sesión"
     },
     "resetPassword": {
-      "title": "Restablecer contraseña",
+      "title": "Elige una contraseña nueva",
       "description": "Escribe la nueva contraseña para tu cuenta.",
-      "passwordLabel": "Contraseña",
-      "passwordPlaceholder": "Contraseña",
-      "passwordConfirmLabel": "Confirmar contraseña",
-      "passwordConfirmPlaceholder": "Confirmar contraseña",
+      "passwordLabel": "Contraseña nueva",
+      "passwordPlaceholder": "Contraseña nueva",
+      "passwordConfirmLabel": "Repite la contraseña",
+      "passwordConfirmPlaceholder": "Repite la contraseña",
       "passwordsDoNotMatch": "Las contraseñas no coinciden",
-      "submitButton": "Restablecer contraseña",
-      "success": "Contraseña restablecida correctamente. Ya puedes iniciar sesión.",
-      "error": "Error al restablecer la contraseña. Inténtalo de nuevo.",
+      "submitButton": "Guardar la contraseña",
+      "loading": "Guardando la contraseña...",
       "passwordError": "La contraseña debe tener al menos 8 caracteres",
       "passwordMatchError": "Las contraseñas no coinciden",
-      "errorInvalidToken": "Token de restablecimiento de contraseña inválido"
+      "errorInvalidToken": "Token de restablecimiento de contraseña inválido",
+      "passwordHint": "Debe tener 8 caracteres como mínimo",
+      "done": {
+        "title": "Contraseña cambiada",
+        "description": "Ya puedes iniciar la sesión con la contraseña nueva.",
+        "action": "Iniciar sesión"
+      },
+      "expired": {
+        "title": "Este enlace ya no sirve",
+        "description": "Ha caducado o ya se ha usado. Pide otro y te lo enviaremos al correo.",
+        "action": "Pedir otro enlace"
+      }
     },
     "confirmEmailChange": {
       "title": "Confirmar el cambio de correo",
@@ -199,19 +235,7 @@
       "opensIn": "Abre en",
       "cancelled": "No disponible",
       "closedOpensAt": "Cerrado. Abre el {date} a las {time}",
-      "closedMessage": "La tienda está cerrada. No puedes modificar tu carrito.",
-      "statusBanner": {
-        "closedTitle": "Tienda en mode consulta",
-        "closedDescription": "Los pedidos abren el día {date} a las {time}",
-        "openingSoonTitle": "¡Preparad las cestas!",
-        "openingSoonDescription": "Estamos a punto de abrir la ventana de pedidos.",
-        "closingSoonTitle": "¡La tienda cerrará pronto!",
-        "closingSoonDescription": "Haz tu pedido antes de las {time}.",
-        "closedManuallyTitle": "Cierre temporal",
-        "cancelledTitle": "Servicio no disponible",
-        "cancelledDescription": "Esta tienda está desactivada actualmente. Contacta con soporte para más información.",
-        "dismiss": "Cerrar aviso del estado de la tienda"
-      }
+      "closedMessage": "La tienda está cerrada. No puedes modificar tu carrito."
     },
     "menu": {
       "home": "Inicio",
@@ -579,12 +603,13 @@
       "pickup": "Recogida en la tienda"
     },
     "status": {
-      "delivered": "ENTREGADO",
-      "cancelled": "CANCELADO",
-      "pending": "PENDIENTE",
-      "confirmed": "CONFIRMADO",
-      "preparing": "PREPARANDO",
-      "ready": "LISTO"
+      "pending": "Pendiente",
+      "confirmed": "Confirmado",
+      "preparing": "En preparación",
+      "ready": "Listo",
+      "delivered": "Entregado",
+      "cancelled": "Cancelado",
+      "expired": "Caducado"
     },
     "filter": {
       "all": "TODAS",
@@ -682,7 +707,8 @@
     "avatar": {
       "title": "Avatar",
       "description": "Personaliza tu perfil con una imagen de avatar.",
-      "recommended": "Formato cuadrado, mínimo 200x200px, máximo 2.5 MB, formatos JPG, WEBP o PNG."
+      "recommended": "Formato cuadrado, mínimo 200x200px, máximo 2.5 MB, formatos JPG, WEBP o PNG.",
+      "upload": "Sube una imagen para tu perfil"
     },
     "addresses": {
       "title": "Mis direcciones",
@@ -784,6 +810,39 @@
         "requested": "No se ha podido solicitar el cambio de correo. Inténtalo de nuevo.",
         "sameEmail": "El nuevo correo debe ser diferente del actual.",
         "invalidNewEmail": "El correo no es válido o ya está en uso."
+      }
+    },
+    "fiscalData": {
+      "title": "Datos fiscales",
+      "description": "Datos para la facturación: solo hace falta si necesitas factura.",
+      "form": {
+        "fiscalName": {
+          "label": "Nombre fiscal o razón social",
+          "placeholder": "Nombre completo o razón social"
+        },
+        "nif": {
+          "label": "NIF / NIE / CIF",
+          "placeholder": "12345678Z"
+        },
+        "address": {
+          "label": "Domicilio fiscal",
+          "placeholder": "Calle y número"
+        },
+        "city": {
+          "label": "Población",
+          "placeholder": "Tu población"
+        },
+        "zip": {
+          "label": "Código postal",
+          "placeholder": "08000"
+        },
+        "submit": "Guardar datos fiscales"
+      },
+      "success": {
+        "save": "Datos fiscales guardados correctamente."
+      },
+      "error": {
+        "save": "No se han podido guardar los datos fiscales."
       }
     },
     "success": {

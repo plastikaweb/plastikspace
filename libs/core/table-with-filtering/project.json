@@ -1,16 +1,10 @@
 {
   "name": "core-table-with-filtering",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/core/layouts/feature/table-with-filtering/src",
+  "sourceRoot": "libs/core/table-with-filtering/src",
   "prefix": "plastik",
   "projectType": "library",
   "tags": ["type:feature", "scope:core"],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/vitest:test"
-    }
-  }
+  "// targets": "to see all targets run: nx show project core-table-with-filtering --web",
+  "targets": {}
 }

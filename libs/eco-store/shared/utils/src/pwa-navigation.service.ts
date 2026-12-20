@@ -1,6 +1,6 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
@@ -23,9 +23,10 @@ export class PwaNavigationService {
           typeof window !== 'undefined' &&
           'standalone' in window.navigator &&
           window.navigator['standalone'];
+
         return result.matches || isIosStandalone;
       })
     ),
     { initialValue: false }
-  );
+  ) as Signal<boolean>;
 }

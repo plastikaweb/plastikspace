@@ -113,7 +113,7 @@ export const llecoopUserOrderStore = signalStore(
                 error: error => {
                   store._storeNotificationService.create(
                     `No s'ha pogut carregar la teva comanda actual: ${error}`,
-                    'ERROR'
+                    'error'
                   );
                 },
               })
