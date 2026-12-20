@@ -1,27 +1,30 @@
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
 
 /**
- * @description Check if an array or object are empty. Uses an early-exit `for...in`
- * loop instead of `Object.entries(obj).length` to avoid the O(N) array allocation.
+ * @description Check if an array, a plain object or a prototype-less object is empty. Reads the
+ * length of an array and leaves an object at its first own key, so no key or entry array is built.
+ * Any other value, a class instance included, is never empty, except `null` and `undefined`.
  * @param {unknown} obj Object parameter passed.
  * @returns {boolean}.
  */
 export function isEmpty(obj: unknown): boolean {
   if (obj === null || obj === undefined) return true;
 
-  const constructor = (obj as object).constructor;
+  if (Array.isArray(obj)) return obj.length === 0;
 
-  if (constructor === Array || constructor === Object) {
-    for (const key in obj as object) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        return false;
-      }
+  if (typeof obj !== 'object') return false;
+
+  const prototype = Object.getPrototypeOf(obj);
+
+  if (prototype !== null && prototype !== Object.prototype) return false;
+
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      return false;
     }
-
-    return true;
   }
 
-  return false;
+  return true;
 }
 
 /**

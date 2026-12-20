@@ -11,6 +11,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Nx runs in the Bash sandbox without its daemon**: `.claude/settings.json` sets `NX_DAEMON=false`, `NX_ISOLATE_PLUGINS=false` and `NX_NO_CLOUD=true`, so a sandboxed `yarn nx test` no longer waits about 70 s on a socket the sandbox refuses (2 s instead), and `git commit` runs outside the sandbox, where its pre-commit can start PocketBase. The commands that write the index work sandboxed in a worktree entered with `EnterWorktree` (META-61, ([#123kjkdu5r4](https://app.clickup.com/t/123kjkdu5r4)))
 
+## [2026-12-20] - One emptiness check for objects and arrays (TECH-14)
+
+### Changed
+
+- **The emptiness checks of the tenant store, the PocketBase list parameters and the llecoop filters use `isEmpty`**, so they no longer build a key or entry array to read its length (TECH-14, ([#86cajqptd](https://app.clickup.com/t/86cajqptd)))
+- **`isEmpty` reads the length of an array and reports an object without a prototype as empty when it has no keys**; a class instance is still never empty (TECH-14, ([#86cajqptd](https://app.clickup.com/t/86cajqptd)))
+
+## [2026-12-20] - Lighter formatting of table cells (TECH-13)
+
+### Changed
+
+- **The shared formatters do less work per table cell**: a key with no dot is read directly, a dotted path is split once and cached, and the formatter options are no longer merged into a new object on every call (TECH-13, ([#86cajqpt6](https://app.clickup.com/t/86cajqpt6)))
+
+## [2026-12-20] - The mobile navigation bar, screen reader and keyboard (A11Y-021)
+
+### Fixed
+
+- **A signed-in member can open the account menu of the mobile bar with the keyboard**: the item was a link with no destination, which Tab skipped. It is now a button that says it opens a menu and whether it is open (A11Y-021, ([#123kjkdp4wx](https://app.clickup.com/t/123kjkdp4wx)))
+- **The icons of the mobile bar are hidden from screen readers**, so the cart item no longer reads its name twice (A11Y-021, ([#123kjkdp4wx](https://app.clickup.com/t/123kjkdp4wx)))
+
 ## [2026-12-20] - An update can no longer move a record to another owner or cooperative (SEC-10)
 
 ### Fixed

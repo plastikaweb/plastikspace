@@ -36,9 +36,7 @@
     </eco-mobile-nav-item>
   } @else {
     <eco-mobile-nav-item
-      #menuTrigger="matMenuTrigger"
-      [active]="menuTrigger.menuOpen"
-      [matMenuTriggerFor]="userMenuComponent.menu()"
+      [menu]="userMenuComponent.menu()"
       [label]="userProfileStore.userFirstName()">
       <eco-user-avatar
         avatarClass="size-8 ring-1 ring-neutral-200"
