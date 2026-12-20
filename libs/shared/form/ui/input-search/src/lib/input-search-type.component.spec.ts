@@ -147,8 +147,12 @@ describe('InputSearchTypeComponent', () => {
     it('should keep the clear button enabled for a below-minLength term so it can be cleared', () => {
       component.field.props!.resetSearch = true;
       component.formControl.setValue('a');
+      // This bare control has no Formly validators: set the error that `minLength` gives in an app.
+      component.formControl.setErrors({ minlength: true });
       component['syncControl']();
       fixture.detectChanges();
+
+      expect(component.formControl.status).toBe('INVALID');
 
       const clearButton = fixture.nativeElement.querySelector('.reset-search-button');
 
