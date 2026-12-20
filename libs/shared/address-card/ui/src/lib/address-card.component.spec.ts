@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddressCardComponent } from './address-card.component';
 import { UserContact } from '@plastik/core/entities';
+import { provideTranslateService } from '@ngx-translate/core';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 
 describe('AddressCardComponent', () => {
@@ -10,11 +11,9 @@ describe('AddressCardComponent', () => {
   const mockAddress: UserContact = {
     id: '1',
     name: 'Home',
-    fullName: 'Carlos Matheu',
     address: 'Main Street 123',
     zip: '08001',
     city: 'Barcelona',
-    country: 'Spain',
     phone: '123456789',
     default: true,
   };
@@ -22,6 +21,7 @@ describe('AddressCardComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AddressCardComponent],
+      providers: [provideTranslateService()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddressCardComponent);
@@ -58,10 +58,40 @@ describe('AddressCardComponent', () => {
     expect(cardElement.classList.contains('opacity-50')).toBe(true);
   });
 
-  it('should compute fullAriaLabel correctly', () => {
-    fixture.detectChanges();
+  it('should leave the keyboard to the projected control', () => {
     const cardElement = fixture.nativeElement.querySelector('.address-card');
 
-    expect(cardElement.getAttribute('aria-label')).toBe('Home, Main Street 123, 08001 Barcelona');
+    expect(cardElement.hasAttribute('tabindex')).toBe(false);
+    expect(cardElement.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it.each([
+    ['disabled', true],
+    ['interactive', false],
+  ])('should not emit on a click when %s is %s', (input, value) => {
+    fixture.componentRef.setInput(input, value);
+    fixture.detectChanges();
+    const emitSpy = vi.spyOn(component.selectionChange, 'emit');
+
+    fixture.nativeElement.querySelector('.address-card').click();
+
+    expect(emitSpy).not.toHaveBeenCalled();
+  });
+
+  it('should say in words that the address is the default one', () => {
+    const hidden = fixture.nativeElement.querySelector('.sr-only');
+
+    expect(hidden.textContent).toContain('profile.addresses.form.default.label');
+  });
+
+  it('should put detailsId on the element that describes the address', () => {
+    fixture.componentRef.setInput('detailsId', 'details-1');
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.querySelector('#details-1').textContent;
+
+    expect(text).toContain('Main Street 123');
+    expect(text).toContain('123456789');
+    expect(text).toContain('profile.addresses.form.default.label');
   });
 });

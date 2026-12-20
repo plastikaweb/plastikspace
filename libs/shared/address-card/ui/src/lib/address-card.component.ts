@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
 import { UserContact } from '@plastik/core/entities';
 
 /**
@@ -8,10 +9,12 @@ import { UserContact } from '@plastik/core/entities';
  *
  * A presentational component for displaying a user address.
  * Use content projection to add specific functionality (slots: [indicator], [actions]).
+ * The card takes no focus: an interactive one needs a form control in [indicator], such as a radio
+ * button that is visually hidden, for keyboard and screen reader users.
  */
 @Component({
   selector: 'plastik-address-card',
-  imports: [MatCardModule, MatIconModule],
+  imports: [MatCardModule, MatIconModule, TranslatePipe],
   templateUrl: './address-card.component.html',
   styleUrl: './address-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,21 +36,18 @@ export class AddressCardComponent {
   readonly disabled = input<boolean>(false);
 
   /**
-   * Whether the card acts as an interactive selector with hover effects.
+   * Whether a click on the card selects it, with hover effects.
    */
   readonly interactive = input<boolean>(true);
 
   /**
-   * Event emitted when the card is clicked or activated.
+   * Id for the element with the address lines, for the projected control to reference in
+   * `aria-describedby`.
+   */
+  readonly detailsId = input<string>();
+
+  /**
+   * Event emitted when the card is clicked.
    */
   readonly selectionChange = output<void>();
-
-  /** Computed aria-label with full address context for screen readers. */
-  protected readonly fullAriaLabel = computed(() => {
-    const a = this.address();
-
-    return [a.name, a.address, [a.zip, a.city].filter(Boolean).join(' ')]
-      .filter(Boolean)
-      .join(', ');
-  });
 }

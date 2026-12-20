@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - Address and delivery method are native radio buttons (A11Y-017)
+
+### Fixed
+
+- **The delivery method and the address of an order are chosen with real radio buttons**: each group is one Tab stop, the arrow keys and Space choose, and a screen reader announces the role, the checked state, the cost of a method and the address lines. Enter no longer selects a card (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+- **A disabled address card can no longer be selected from the keyboard, and Enter on "Edit address" no longer selects the address too** (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+- **The default address is said in words**, not only shown with a star (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+- **Each "Edit address" button is announced with the name of its address** (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+
 ## [2026-12-20] - A search term that is too short can be cleared (A11Y-014)
 
 ### Fixed

@@ -18,7 +18,7 @@ import {
 /**
  * Builds shipping method options from tenant store, filtering only fully configured methods.
  * @param { InstanceType<typeof ecoStoreTenantStore> } tenantStore - Tenant store instance
- * @returns { ShippingMethodOption[] } Array of shipping method options with icons, titles, and costs
+ * @returns { ShippingMethodOption[] } Array of shipping method options with icons and costs
  */
 function buildShippingMethodOptions(
   tenantStore: InstanceType<typeof ecoStoreTenantStore>
@@ -37,7 +37,6 @@ function buildShippingMethodOptions(
       return {
         type: option.type,
         icon: option.type === 'pickup' ? 'store' : 'local_shipping',
-        title: `cart.steps.shipping.method.${option.type}.title`,
         theme: 'neutral',
         cost:
           option.tiers?.find((tier: { cost: number }) => tier.cost === 0)?.min ?? option.cost ?? 0,

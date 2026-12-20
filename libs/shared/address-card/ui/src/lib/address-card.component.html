@@ -1,16 +1,12 @@
 <mat-card
-  #card
   appearance="raised"
   class="address-card group relative transition-all"
-  [attr.tabindex]="interactive() ? 0 : null"
-  [class.make-it-focusable]="interactive()"
+  [class.make-it-focusable-within]="interactive()"
   [class.cursor-pointer]="interactive()"
   [class.selected]="selected()"
   [class.opacity-50]="disabled()"
   [class.pointer-events-none]="disabled()"
-  [attr.aria-label]="fullAriaLabel()"
-  (click)="interactive() && selectionChange.emit()"
-  (keydown.enter)="interactive() && selectionChange.emit()">
+  (click)="interactive() && !disabled() && selectionChange.emit()">
   <mat-card-content class="flex! flex-row items-center justify-start gap-4">
     <ng-content select="[indicator]"></ng-content>
 
@@ -25,7 +21,9 @@
           {{ address().name }}
         </h3>
       </div>
-      <div class="text-on-surface-variant grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+      <div
+        class="text-on-surface-variant grid grid-cols-1 gap-4 text-sm md:grid-cols-2"
+        [attr.id]="detailsId() ?? null">
         <div class="grid grid-cols-[auto_1fr] items-center gap-2">
           <mat-icon class="text-on-surface-variant scale-90">location_on</mat-icon>
           <div>
@@ -38,6 +36,9 @@
             <mat-icon class="text-on-surface-variant scale-90">phone</mat-icon>
             <span class="text-on-surface-variant mt-1">{{ address().phone }}</span>
           </div>
+        }
+        @if (address().default) {
+          <span class="sr-only">{{ 'profile.addresses.form.default.label' | translate }}</span>
         }
       </div>
     </div>
