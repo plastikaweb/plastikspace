@@ -30,3 +30,21 @@ export const MONTH_BUTTON_NAME: KnownViolation = {
   target: /mat-calendar-period-button/,
   reason: "2.5.3: «DES. 2026» is named «Tria el mes i l'any». A11Y-030.",
 };
+
+// Found when the suite learned to tell repeated controls apart (META-66, 2026-12-20). No task
+// fixes them yet: the owner picks one.
+
+/** Every product card of the catalogue has an «Afegir» button, with no product in its name. */
+export const CATALOGUE_ADD: KnownViolation = {
+  rule: 'repeated-name',
+  target: /button\.add-button/,
+  reason: '2.4.6, 4.1.2: every card adds to the cart with a button named «Afegir». Task to open.',
+};
+
+/** Every line of the cart has a remove button with the same name, as A11Y-018 had in llecoop. */
+export const CART_REMOVE: KnownViolation = {
+  rule: 'repeated-name',
+  target: /button\.cart-delete-button/,
+  reason:
+    '2.4.6, 4.1.2: every cart line is removed by «Eliminar element de la cistella». Task to open.',
+};

@@ -323,7 +323,7 @@ Pa11y loads a URL and audits what is there.
 For eco-store that is little: without products the product page never leaves its loading screen, the cart pages redirect with an empty cart, and nothing is signed in.
 `apps/eco-a11y-e2e` (META-40) audits each screen in the state a user sees it instead:
 
-- **Screens.** eco-store: the catalogue, the catalogue sorted 75 a page, a product page, the cart summary with a product, the delivery step after signing in,
+- **Screens.** eco-store: the catalogue, the catalogue sorted 75 a page, a product page, the cart summary with two products, the delivery step after signing in,
   the sign-in and password recovery screens, the two ends of a password reset (the password changed, a link that no longer works),
   the personal details form, and the catalogue with the PWA install sheet open.
   eco-admin: the sign-in screen, its code step (the code sent, a wrong code), the first screen after signing in, the two ends of a password reset,
@@ -356,6 +356,16 @@ For eco-store that is little: without products the product page never leaves its
   The sign-in screens check 3.3.8 (`autocomplete` tokens, paste allowed), and so does the code step (`one-time-code`, the numeric keyboard, paste allowed),
   which also checks that its waiting text reads like the text over the field: axe measures no contrast on a control that is off.
   The personal details form checks 1.3.5, and the delivery step 3.3.7 (home delivery offers the saved address).
+- **Controls a screen reader user cannot tell apart** (META-66, `src/support/controls-alike.ts`), on every screen of the audit, as axe has no rule for them.
+  `repeated-name` fails on two buttons, or two links to different places, with the same role and accessible name, each in its own item of a repeated set:
+  the two children of their nearest common ancestor that hold them share a tag name (rows of a table, items of a list, cards of one `@for`).
+  A «Tanca» in the header and another in the footer pass; so do two links to the same place.
+  `toggle-without-state` fails on a button with no `aria-expanded` that has `aria-controls` or draws a disclosure chevron
+  (`expand_more`, `keyboard_arrow_down`, `unfold_more` and their pairs); a button with `aria-haspopup` is left out.
+  Both read the accessibility tree, not the screen: a card below the fold counts.
+  Neither sees a name that differs only in words that do not identify the item, nor a toggle drawn without a chevron or `aria-controls`.
+  No screen of the suite draws an expandable table, so `controls-alike.spec.ts` proves the check
+  on the rows of A11Y-012 (#1688) as they were and as they are.
 - **The color of a state.** `status-binding.spec.ts` reads from each application's stylesheets the variants its status binding binds
   (`libs/eco/styles`, «Showing a state») and paints each one twice: on its own fill, and as text alone (`--status-ink`) on each surface role
   from `surface` to `surface-container-high`. It fails under 4.5:1 (1.4.3), on a fill or a text that is not opaque, on a variant with nothing bound,
@@ -363,7 +373,8 @@ For eco-store that is little: without products the product page never leaves its
   Each sample holds an icon, which must take the color of the text while the icons around the samples are given another.
   A chip, a banner, a notification and an option of a list paint with those colors, so the state colors are checked in light and in dark
   whether or not a screen of the suite shows them.
-- **Known violations.** A failure found before its fix is listed as a `KnownViolation` in `src/support/known-violations.ts`, never in a spec: one rule, the nodes it hits, the criterion and the task.
+- **Known violations.** A failure found before its fix is listed as a `KnownViolation` in `src/support/known-violations.ts`, never in a spec:
+  one rule (an axe rule, or `repeated-name` or `toggle-without-state`), the nodes it hits, the criterion and the task.
   An edit to that file asks for confirmation (lane 3 of `tools/risk-lanes.json`, META-48).
   It passes and shows in the report as `known violation`; once fixed, the report says `known violation not found`, and the entry goes.
   A whole rule is never switched off.
