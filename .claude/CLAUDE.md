@@ -46,7 +46,7 @@ It also asks before an edit of a lane 3 file (META-48). `tools/risk-lanes.json` 
 
 **Deny rules (META-56).** `permissions.deny` in `.claude/settings.json` refuses, in every permission mode and before the auto-mode classifier, what loses work or reaches past a pull request:
 
-- a hard reset, and the commands that drop uncommitted work: `checkout -- <paths>`, `checkout .`, `restore`, `clean`, `stash clear` and a `stash drop` with no entry named;
+- a hard reset, and the commands that drop uncommitted work: `checkout -- <paths>`, `checkout .`, `switch --discard-changes`, `restore`, `clean`, `stash clear` and a `stash drop` with no entry named;
 - any git option `-f` or `--force`, `--force-with-lease` included, so the owner pushes rebases; a `+` refspec; a push that names `main` or `develop`; `push --mirror`, `--all` and `--prune`;
 - merging a pull request, by `gh`, the REST API or GraphQL, and dispatching a workflow (`pocketbase-schema.yml` would sync any branch's schema to staging);
 - every deploy: the llecoop, firebase, wrangler and Nx ones, `eco-store:cf:deploy`, `eco-store:pb:push-gen`, and any command with `POCKETBASE_ENV=staging`;

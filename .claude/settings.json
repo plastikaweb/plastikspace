@@ -77,6 +77,7 @@
       "Bash(git checkout .*)",
       "Bash(git restore *)",
       "Bash(git clean *)",
+      "Bash(git * --discard-changes*)",
       "Bash(git stash clear*)",
       "Bash(git stash drop)",
       "Bash(git * --force*)",
