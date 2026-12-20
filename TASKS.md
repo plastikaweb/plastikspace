@@ -20,7 +20,7 @@ The ClickUp connector reached its daily limit on 2026-12-20, so no ticket was up
 - #1427 and #1712, BUG-013 (`123kjkdp4uy`): #1427 merged the fix, but its test passed without it. #1712 adds the test that fails without it. Both are merged, so the ticket can close.
 - #1267, #1712 and the hand port of #1448 (closed), TECH-15 (`86cazpfwd`): #1267 merged the disabled and link states, #1712 added the link role that was missing, and the port removes the dead callback of the nasa-images header button. The ticket can close.
 - #1262, SEC-07 (`86cajqprk`): merged and reviewed with no fault found. Compare with its row in `apps/eco-store/TASKS.md` before closing.
-- #1259, SEC-08 (`86cajqprw`): merged and reviewed with no fault found. Compare with its row in `apps/eco-store/TASKS.md` before closing.
+- #1259, SEC-08 (`86cajqprw`): merged and reviewed with no fault found. #1711 added the changelog entries of four merged fixes under this ID. Compare with its row in `apps/eco-store/TASKS.md` before closing.
 - #1509 and #1714, A11Y-021 (`123kjkdp4wx`): #1509 hid the decorative icons, and #1714 (merged) opens the account menu with the keyboard. Still missing: the cart count is not announced and the bottom navigation has no name. The ticket stays open; reopen it if a merge closed it.
 - #1713, SEC-10 (`123kjkdp22v`): merged after this list was written and not reviewed for it. Compare with its row in `apps/eco-store/TASKS.md`.
 - #1715, TECH-13 (`86cajqpt6`): merged, a hand port of #1217 (closed). The optional extras of its row in `apps/eco-store/TASKS.md` were not done: the `sortingDataAccessor` split from #1491 and the pre-sanitized icon cache from #1438 and #1468. Decide on them before closing.
@@ -31,9 +31,9 @@ The ClickUp connector reached its daily limit on 2026-12-20, so no ticket was up
 - #1722, A11Y-019 (`123kjkdp4wv`): merged, a hand port of #1385 (closed). Each thumbnail of a product is named in the language of the store and the one on screen carries `aria-current`. Not tried with a screen reader. Found and not fixed (from reading the code): the selected thumbnail is not reset when the page moves to a related product.
 - #1724, A11Y-020 (`123kjkdp4ww`): merged, a hand port of #1425 (closed). The breadcrumbs are a navigation landmark with a name of their own and mark the page on screen with `aria-current`. Not tried with a screen reader.
 - #1725, A11Y-013 (`86cajqptn`): merged, a hand port of #1435 (closed). The skip link follows the language of the app and can be read in dark mode. Not tried with a screen reader nor in llecoop.
-- #1674 and #1696 (Dependabot): no ticket exists for them.
+- #1674, #1696 and #1700 (Dependabot, the last one merged): no ticket exists for them.
 
-Merged on 2026-12-19 and 2026-12-20 outside that review, their tickets not checked: #1688 (A11Y-012, `86cajqptj`), #1689 (META-43, `123kjkdrq8p`), #1694 (META-48, `123kjkdrw7g`), #1691, #1705 and #1708 (META-56, `123kjkdu5pv`), #1692, #1695, #1697 to #1699, #1701, #1703 and #1704 (META-57, `123kjkdu5pw`), #1706 and #1707 (`123kjkdu71c`), #1709 and #1720 (META-63, `123kjkdu744`), #1710 (META-58, `123kjkdu5px`), #1717 (META-61, `123kjkdu5r4`) and #1723 (META-64, `123kjkdu757`).
+Merged on 2026-12-19 and 2026-12-20 outside that review, their tickets not checked: #1688 (A11Y-012, `86cajqptj`), #1689 (META-43, `123kjkdrq8p`), #1690 (META-56 to META-62 specs, `123kjkdpqjr`), #1694 (META-48, `123kjkdrw7g`), #1691, #1705 and #1708 (META-56, `123kjkdu5pv`), #1692, #1695, #1697 to #1699, #1701, #1703 and #1704 (META-57, `123kjkdu5pw`), #1706 and #1707 (`123kjkdu71c`), #1709 and #1720 (META-63, `123kjkdu744`), #1710 (META-58, `123kjkdu5px`), #1717 (META-61, `123kjkdu5r4`) and #1723 (META-64, `123kjkdu757`).
 
 ## Tasks
 
