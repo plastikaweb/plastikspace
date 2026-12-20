@@ -34,30 +34,30 @@ const LOADER_IMG_ACCESSOR = {
 })
 export class InputImgLoaderComponent implements ControlValueAccessor {
   protected readonly cdr = inject(ChangeDetectorRef);
-  protected isDragOver = signal<boolean>(false);
+  protected readonly isDragOver = signal<boolean>(false);
   protected readonly bytesToSize = inject(BytesToSizePipe);
 
-  value = signal<string | null>(null);
-  disabled = signal<boolean>(false);
+  readonly value = signal<string | null>(null);
+  readonly disabled = signal<boolean>(false);
 
-  folder = input<string>('');
-  title = input<string>();
-  progress = input<number>(0);
-  upload = input<InputImgLoaderProps['upload']>();
-  maxSize = input<number>(1 * 1024 * 1024);
-  minHeight = input<number>(1024);
-  minWidth = input<number>(1024);
-  fileUrl = input<string | null>(null);
-  cdnUrl = input<string>();
-  dimensions = input<ImageDimensions>();
-  lcpImage = input<boolean>(false);
-  isLoading = linkedSignal({
+  readonly folder = input<string>('');
+  readonly title = input<string>();
+  readonly progress = input<number>(0);
+  readonly upload = input<InputImgLoaderProps['upload']>();
+  readonly maxSize = input<number>(1 * 1024 * 1024);
+  readonly minHeight = input<number>(1024);
+  readonly minWidth = input<number>(1024);
+  readonly fileUrl = input<string | null>(null);
+  readonly cdnUrl = input<string>();
+  readonly dimensions = input<ImageDimensions>();
+  readonly lcpImage = input<boolean>(false);
+  readonly isLoading = linkedSignal({
     source: this.progress,
     computation: (progress: number) => progress > 0,
   });
 
-  protected imgHeight = computed(() => this.dimensions()?.height);
-  protected imgWidth = computed(() => this.dimensions()?.width);
+  protected readonly imgHeight = computed(() => this.dimensions()?.height);
+  protected readonly imgWidth = computed(() => this.dimensions()?.width);
 
   constructor() {
     effect(() => {
@@ -72,6 +72,7 @@ export class InputImgLoaderComponent implements ControlValueAccessor {
   writeValue(value: string | null): void {
     if (!value) {
       this.value.set(null);
+
       return;
     }
 
@@ -100,6 +101,7 @@ export class InputImgLoaderComponent implements ControlValueAccessor {
   async onSelectFile(event: Event): Promise<void> {
     const files = (event.target as HTMLInputElement).files;
     const file = files?.[0];
+
     if (!file) return;
 
     try {
@@ -126,8 +128,10 @@ export class InputImgLoaderComponent implements ControlValueAccessor {
   private validateImageDimensions(file: File): Promise<void> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
+
       reader.onload = () => {
         const image = new Image();
+
         image.onload = () => {
           if (image.height < this.minHeight() || image.width < this.minWidth()) {
             reject(
@@ -164,6 +168,7 @@ export class InputImgLoaderComponent implements ControlValueAccessor {
   onDrop(event: DragEvent) {
     event.preventDefault();
     const files = event.dataTransfer?.files;
+
     if (files && files.length > 0) {
       this.onSelectFile({ target: { files } } as unknown as Event);
     }

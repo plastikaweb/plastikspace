@@ -1,7 +1,7 @@
 import { FormlyFieldConfig } from '@ngx-formly/core';
 import { TranslateService } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
-import { FormSelectOption } from '@plastik/core/entities';
+import { FormSelectOption, UserContact } from '@plastik/core/entities';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { EcoStoreTenantLogisticsDeliveryType, SlotDays } from '@plastik/eco-store/entities';
 import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
@@ -51,6 +51,15 @@ export function createMethodField(
 }
 
 /**
+ * Picks the address to auto-fill, preferring the default one.
+ * @param { UserContact[] } addresses - Candidate addresses for the delivery method.
+ * @returns { UserContact | null } The address to auto-fill, or null when there are none.
+ */
+export function pickDefaultShippingAddress(addresses: UserContact[]): UserContact | null {
+  return addresses.find(a => a.default) ?? addresses[0] ?? null;
+}
+
+/**
  * Creates address selector field with dynamic address list based on method.
  * @param { FieldDependencies } deps - Field dependencies object
  * @returns { FormlyFieldConfig[] } Array of Formly field configurations for address selection
@@ -83,24 +92,39 @@ export function createAddressField(deps: FieldDependencies): FormlyFieldConfig[]
               method === 'pickup'
                 ? tenantStore.tenantAddressesContacts()
                 : userProfileStore.getUserContacts();
+
             if (field.props) {
               field.props['addresses'] = addresses;
             }
+
             return addresses;
           };
 
-          getAddressesForMethod(field.model.method as EcoStoreTenantLogisticsDeliveryType);
+          const initialAddresses = getAddressesForMethod(
+            field.model.method as EcoStoreTenantLogisticsDeliveryType
+          );
+
+          // The cart may already carry a chosen address; only resolve a default
+          // when nothing is selected yet, so we never clobber the user's pick.
+          if (!field.formControl?.value) {
+            const initialAddress = pickDefaultShippingAddress(initialAddresses);
+
+            if (initialAddress) {
+              field.formControl?.patchValue(initialAddress);
+            }
+          }
 
           return field.options?.fieldChanges?.pipe(
             filter(e => e.type === 'valueChanges' && e.field?.key === 'method'),
             tap(({ value: method }) => {
               const newAddresses = getAddressesForMethod(method);
 
-              const defaultAddress = newAddresses.find(a => a.default) || newAddresses[0] || null;
+              const defaultAddress = pickDefaultShippingAddress(newAddresses);
 
               if (defaultAddress) {
                 field.formControl?.patchValue(defaultAddress);
                 const parentGroup = field.parent?.formControl;
+
                 if (parentGroup) {
                   parentGroup.get('day')?.patchValue(null);
                   parentGroup.get('time')?.patchValue(null);
@@ -146,6 +170,7 @@ export function createSlotLabelFields(deps: FieldDependencies): FormlyFieldConfi
             field.model.method ?? 'pickup',
             field.model.address?.id
           );
+
           return config?.type !== 'slots';
         },
       },
@@ -167,7 +192,9 @@ export function createSlotLabelFields(deps: FieldDependencies): FormlyFieldConfi
             field.model.method ?? 'pickup',
             field.model.address?.id
           );
+
           if (!tiersOrInstructions) return false;
+
           return tiersOrInstructions.type === 'slots';
         },
       },
@@ -192,6 +219,7 @@ export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
             field.model.method ?? 'pickup',
             field.model.address?.id
           );
+
           return config?.type !== 'slots';
         },
       },
@@ -221,6 +249,7 @@ export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
                 addressId: string | null = null
               ): FormSelectOption[] => {
                 const options = tenantStore.getTenantDeliveryOptionSlotsDays(method, addressId);
+
                 return options.map((option: FormSelectOption) => ({
                   ...option,
                   label: translateService.instant(`common.weekdays.${option.label}`),
@@ -229,6 +258,7 @@ export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
 
               const updateOptions = (model: unknown) => {
                 const { method, address } = model as { method?: string; address?: { id: string } };
+
                 if (field.props && method && address) {
                   field.props['options'] = getTranslatedOptions(
                     method as EcoStoreTenantLogisticsDeliveryType,
@@ -277,6 +307,7 @@ export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
                   address?: { id: string };
                   day?: SlotDays;
                 };
+
                 if (field.props && method && address && day) {
                   field.props['options'] = tenantStore.getTenantDeliveryOptionSlotsTimes(
                     method as EcoStoreTenantLogisticsDeliveryType,
@@ -322,6 +353,7 @@ export function createInstructionsField(deps: FieldDependencies): FormlyFieldCon
             field.model.method ?? 'pickup',
             field.model.address?.id
           );
+
           return config?.type !== 'instructions';
         },
         'props.text': (field: FormlyFieldConfig) => {
@@ -331,6 +363,7 @@ export function createInstructionsField(deps: FieldDependencies): FormlyFieldCon
             method as 'pickup' | 'delivery',
             addressId
           );
+
           return tiersOrInstructions?.instructions || '';
         },
       },

@@ -48,19 +48,19 @@ export function withPocketBaseCrud<
       return {
         /**
          * @description Create a new record in PocketBase and update the local entity store.
-         * @param {Partial<T>} data - The record data.
+         * @param {Partial<T>} record - The record data.
          * @param {RecordOptions} options - Optional PocketBase record options.
          * @param { {success: boolean, error: boolean } } showNotification - Whether to show notifications.
          * @returns {Promise<T>} The created record.
          */
         async create(
-          data: Partial<T>,
+          record: Partial<T>,
           options?: RecordOptions,
           showNotification = { success: true, error: true }
         ): Promise<T | void> {
           updateState(store, `[${featureName}] create`);
           try {
-            const createdItem = await firstValueFrom(store._apiService.create(data, options));
+            const createdItem = await firstValueFrom(store._apiService.create(record, options));
 
             updateState(
               store,
@@ -74,9 +74,11 @@ export function withPocketBaseCrud<
 
                 // Re-sort ids based on current sort config to maintain UI consistency
                 const { active, direction } = state.sort;
-                newIds.sort((a, b) => {
-                  const entityA = newEntityMap[a];
-                  const entityB = newEntityMap[b];
+
+                newIds.sort((id1, id2) => {
+                  const entityA = newEntityMap[id1];
+                  const entityB = newEntityMap[id2];
+
                   if (!entityA || !entityB) return 0;
 
                   const valA = entityA[active as keyof T];
@@ -84,6 +86,7 @@ export function withPocketBaseCrud<
 
                   if (valA < valB) return direction === 'asc' ? -1 : 1;
                   if (valA > valB) return direction === 'asc' ? 1 : -1;
+
                   return 0;
                 });
 
@@ -97,15 +100,17 @@ export function withPocketBaseCrud<
             );
 
             if (showNotification.success) {
-              store._notificationService.create(`${featureName}.create.success`, 'SUCCESS', {
+              store._notificationService.create(`${featureName}.create.success`, 'success', {
                 groupKey: `${featureName}:create`,
               });
             }
+
             return createdItem;
           } catch (error) {
             const message = (error as ClientResponseError).message ?? `${featureName}.create.error`;
+
             if (showNotification.error) {
-              store._notificationService.create(message, 'ERROR', {
+              store._notificationService.create(message, 'error', {
                 groupKey: `${featureName}:create`,
               });
             }
@@ -115,20 +120,21 @@ export function withPocketBaseCrud<
         /**
          * @description Update an existing record in PocketBase and update the local entity store.
          * @param {IdType<T>} id - The record ID.
-         * @param {Partial<T>} data - The record data.
+         * @param {Partial<T>} record - The record data.
          * @param {RecordOptions} options - Optional PocketBase record options.
          * @param { {success: boolean, error: boolean } } showNotification - Whether to show notifications.
          * @returns {Promise<T>} The updated record.
          */
         async update(
           id: IdType<T>,
-          data: Partial<T>,
+          record: Partial<T>,
           options?: RecordOptions,
           showNotification = { success: true, error: true }
         ): Promise<T | void> {
           updateState(store, `[${featureName}] update`);
           try {
-            const updatedItem = await firstValueFrom(store._apiService.update(id, data, options));
+            const updatedItem = await firstValueFrom(store._apiService.update(id, record, options));
+
             if (updatedItem) {
               updateState(
                 store,
@@ -140,15 +146,17 @@ export function withPocketBaseCrud<
               );
             }
             if (showNotification.success) {
-              store._notificationService.create(`${featureName}.update.success`, 'SUCCESS', {
+              store._notificationService.create(`${featureName}.update.success`, 'success', {
                 groupKey: `${featureName}:update`,
               });
             }
+
             return updatedItem as T;
           } catch (error) {
             const message = (error as ClientResponseError).message ?? `${featureName}.update.error`;
+
             if (showNotification.error) {
-              store._notificationService.create(message, 'ERROR', {
+              store._notificationService.create(message, 'error', {
                 groupKey: `${featureName}:update`,
               });
             }
@@ -173,18 +181,21 @@ export function withPocketBaseCrud<
               selectedItemId: store.selectedItemId() === id ? null : store.selectedItemId(),
             });
             if (showNotification.success) {
-              store._notificationService.create(`${featureName}.delete.success`, 'SUCCESS', {
+              store._notificationService.create(`${featureName}.delete.success`, 'success', {
                 groupKey: `${featureName}:delete`,
               });
             }
+
             return true;
           } catch (error) {
             const message = (error as ClientResponseError).message ?? `${featureName}.delete.error`;
+
             if (showNotification.error) {
-              store._notificationService.create(message, 'ERROR', {
+              store._notificationService.create(message, 'error', {
                 groupKey: `${featureName}:delete`,
               });
             }
+
             return false;
           }
         },

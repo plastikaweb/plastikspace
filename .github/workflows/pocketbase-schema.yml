@@ -7,15 +7,18 @@ on:
       - 'apps/eco-store/pocketbase/**'
       - 'apps/eco-store/scripts/**'
 
+  # A manual run syncs too. The staging export runs from the owner's terminal
+  # (apps/eco-store/POCKETBASE.md); its job here never ran and went in META-57.
   workflow_dispatch:
-    inputs:
-      action:
-        description: 'Action to perform'
-        required: true
-        type: choice
-        options:
-          - sync
-          - export
+
+# Checkout only: the sync and the hooks deploy use their own secrets (META-57).
+permissions:
+  contents: read
+
+# Two runs at once could deploy hooks from a pull the other one is replacing.
+concurrency:
+  group: pocketbase-staging
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -23,17 +26,18 @@ env:
 
 jobs:
   sync-schema:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'sync')
     runs-on: ubuntu-latest
+    # Deploy secrets live in the staging environment, limited to develop (META-57).
+    environment: staging
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Enable Corepack
         run: corepack enable
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
@@ -43,51 +47,45 @@ jobs:
       - name: Sync Schema to PocketBase
         run: node apps/eco-store/scripts/sync-pocketbase-schema.js
         env:
+          # The script has no default target (META-37).
+          POCKETBASE_ENV: staging
           POCKETBASE_STAGING_ADMIN_EMAIL: ${{ secrets.POCKETBASE_STAGING_ADMIN_EMAIL }}
           POCKETBASE_STAGING_ADMIN_PASSWORD: ${{ secrets.POCKETBASE_STAGING_ADMIN_PASSWORD }}
 
-      - name: Deploy Hooks to PocketBase via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.POCKETBASE_STAGING_SFTP_HOST }}
-          username: ${{ secrets.POCKETBASE_STAGING_SFTP_USERNAME }}
-          password: ${{ secrets.POCKETBASE_STAGING_SFTP_PASSWORD }}
-          local-dir: ./apps/eco-store/pocketbase/pb_hooks/
-          server-dir: /eco-botiga/pb_hooks/
-
-  export-schema:
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'export'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Export Schema from PocketBase
-        run: node apps/eco-store/scripts/export-pocketbase-schema.js
+      # PocketHost closes SFTP on 2027-02-06; its CLI replaces it. The instance runs PocketOne,
+      # which only the 5.x CLI serves. Pinned by version and SHA-256 (the release's checksums.txt).
+      - name: Install the PocketHost CLI
         env:
-          POCKETBASE_STAGING_ADMIN_EMAIL: ${{ secrets.POCKETBASE_STAGING_ADMIN_EMAIL }}
-          POCKETBASE_STAGING_ADMIN_PASSWORD: ${{ secrets.POCKETBASE_STAGING_ADMIN_PASSWORD }}
-
-      - name: Commit changes
+          PH_VERSION: 5.0.0-alpha.13
+          PH_SHA256: 010d7409b9fb4e3335df1a0e08de72c6eac78e873f875712e48088eba6e6a73a
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add apps/eco-store/pocketbase/pb_schema.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update PocketBase schema [skip ci]"
+          zip="pockethost_${PH_VERSION}_linux_amd64.zip"
+          curl -fsSL -o "$RUNNER_TEMP/$zip" "https://github.com/pockethost/pockethost/releases/download/v${PH_VERSION}/$zip"
+          echo "$PH_SHA256  $RUNNER_TEMP/$zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$zip" -d "$RUNNER_TEMP/pockethost-cli"
+          echo "$RUNNER_TEMP/pockethost-cli" >> "$GITHUB_PATH"
 
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: ${{ github.ref }}
+      # A deploy makes the instance's code match the folder it runs in, and the repo holds only
+      # pb_hooks: deployed alone, it would remove the pb_migrations that each schema sync writes
+      # on the instance. So the step pulls the instance's code (after the sync above), swaps in
+      # the repo's pb_hooks, and deploys that. pb_data is never pulled or sent. No --restart:
+      # the migrations it sends are the instance's own.
+      - name: Deploy Hooks to PocketHost
+        timeout-minutes: 10
+        env:
+          POCKETHOST_TOKEN: ${{ secrets.POCKETHOST_TOKEN }}
+          STAGING_URL: https://eco-botiga.pockethost.io
+        run: |
+          pockethost --version
+          dir="$RUNNER_TEMP/staging-code"
+          mkdir -p "$dir"
+          cd "$dir"
+          pockethost pull "$STAGING_URL"
+          if [ -z "$(ls -A pb_migrations 2>/dev/null)" ]; then
+            echo "::error::The pull brought no pb_migrations: a deploy would remove them from staging. Nothing deployed."
+            exit 1
+          fi
+          rm -rf pb_hooks
+          cp -R "$GITHUB_WORKSPACE/apps/eco-store/pocketbase/pb_hooks" pb_hooks
+          pockethost deploy "$STAGING_URL" --dry-run
+          pockethost deploy "$STAGING_URL"

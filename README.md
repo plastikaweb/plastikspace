@@ -41,7 +41,7 @@
   - **Firebase:** Real-time DB, Auth, and Cloud Functions (llecoop)
   - **PocketBase:** Lightweight Go backend (eco-store)
   - **GraphQL:** Apollo Client integration (plastikaweb)
-- **Quality Assurance:** Vitest, Cypress, Pa11y (Accessibility), ESLint
+- **Quality Assurance:** Vitest, Cypress, Playwright with axe and Pa11y (Accessibility), ESLint
 
 ---
 
@@ -82,6 +82,7 @@ For more details, see the [🏛️ NX Architecture Guide](documentation/nx-archi
 - **Node.js**: v22 (see `.nvmrc`)
 - **Yarn**: v4+
 - **rimraf**: `npm install -g rimraf` (required for clean scripts)
+- **gitleaks**: `brew install gitleaks` (the pre-commit scans every commit for secrets and stops without it)
 
 ### Installation
 
@@ -99,6 +100,17 @@ For more details, see the [🏛️ NX Architecture Guide](documentation/nx-archi
    ```
 
    > 💡 **Intelligent Setup**: This command is the recommended way to start the repository. It performs a full workspace cleanup, installs dependencies, and checks for the PocketBase binary used in eco-store app.
+
+3. **Local parallelism (optional)**
+
+   Nx runs 3 tasks at a time. On a machine with cores to spare, create `.env.local` (ignored by git, loaded by Nx) in the repository root:
+
+   ```bash
+   NX_PARALLEL=8
+   VITEST_MAX_WORKERS=2
+   ```
+
+   Those values suit 18 cores. Keep the product of both within the core count: Vitest otherwise starts one worker per core but one in **each** project. Never set `VITEST_MAX_WORKERS=1`, the specs fail with it.
 
 ---
 
@@ -140,6 +152,7 @@ Some apps require a backend to be running. These commands start both:
 
 | Application                                   | Stack                | Description                         |
 | :-------------------------------------------- | :------------------- | :---------------------------------- |
+| [**eco-admin**](apps/eco-admin/README.md)     | PocketBase, Signals  | Administration panel for eco-store. |
 | [**eco-store**](apps/eco-store/README.md)     | PocketBase, Signals  | Modern e-commerce showcase.         |
 | [**llecoop**](apps/llecoop/README.md)         | Firebase, NgRx       | Collaborative shopping application. |
 | [**nasa-images**](apps/nasa-images/README.md) | Public API, Material | NASA imagery explorer.              |
@@ -212,6 +225,7 @@ Reusable features and UI components.
 - [**pagination-util**](libs/shared/pagination/util/README.md)
 - [**sort-selector**](libs/shared/sort-selector/README.md)
 - [**shared-chip**](libs/shared/chip/ui/README.md)
+- [**shared-filter-bar**](libs/shared/filter-bar/ui/README.md)
 - [**shared-alert**](libs/shared/alert/ui/README.md)
 - [**translation**](libs/shared/translation/README.md)
 
@@ -223,6 +237,7 @@ Reusable features and UI components.
 - [**countdown**](libs/shared/countdown/util/README.md)
 - [**view-transition**](libs/shared/util/view-transition/README.md)
 - [**highlight**](libs/shared/util/highlight/README.md)
+- [**swipe-to-close**](libs/shared/util/swipe-to-close/README.md)
 
 ---
 

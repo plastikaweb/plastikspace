@@ -6,6 +6,7 @@
     - [Option A: Tailwind CSS v4 (Modern Apps - e.g. eco-store)](#option-a-tailwind-css-v4-modern-apps---eg-eco-store)
     - [Option B: Tailwind CSS v3 (Legacy Apps)](#option-b-tailwind-css-v3-legacy-apps)
     - [General Tailwind Best Practices](#general-tailwind-best-practices)
+    - [The color of a state (eco apps)](#the-color-of-a-state-eco-apps)
   - [Material configuration](#material-configuration)
     - [1. Create an m3 theme](#1-create-an-m3-theme)
     - [2. Configure your application theme variables](#2-configure-your-application-theme-variables)
@@ -36,6 +37,10 @@ Newer applications use **Tailwind CSS v4** which relies entirely on CSS variable
 Please refer to its [documentation](../libs/core/styles/util/tailwind4/README.md) for IDE intellisense instructions.
 
 - Each application must provide its own CSS variable definitions in a theme file (e.g., `apps/my-app/src/styles/my-app-theme.css`).
+
+- Applications of one product family share a single theme file kept in a styles-only library, so no app reads another app's folder.
+  `eco-store` and `eco-admin` both load [`eco_tokens`](../libs/eco/styles/src/_eco_tokens.css) from [`libs/eco/styles`](../libs/eco/styles/README.md).
+  Its README explains the `includePaths` entry and the `implicitDependencies` line each consuming app needs.
 
 A simple app theme example looks like this:
 
@@ -130,9 +135,29 @@ If you are repeating styling (applying the same list of tailwindCSS classes to a
 }
 ```
 
+### The color of a state (eco apps)
+
+A component that shows a state (a chip, a banner, a notification, a label) never chooses its color.
+It takes a `StatusVariant` (`@plastik/core/entities`: `neutral`, `info`, `success`, `warning`, `error`), puts it on an element as `data-status`,
+and paints with what the status binding gives that variant:
+
+| In a template        | In a stylesheet      | What it is                                                         |
+| -------------------- | -------------------- | ------------------------------------------------------------------ |
+| `bg-status-bg`       | `var(--status-bg)`   | The fill.                                                          |
+| `text-status-fg`     | `var(--status-fg)`   | The text and the icon on that fill.                                |
+| `border-status-edge` | `var(--status-edge)` | The edge: transparent, except for `tertiary`.                      |
+| `text-status-ink`    | `var(--status-ink)`  | The variant as text alone, on a surface, with no fill of its own.  |
+
+The binding is one block of `libs/eco/styles/src/_eco_tokens.css`, the only place that names a variant next to a color;
+its [README](../libs/eco/styles/README.md#showing-a-state) has the details and the three checks that hold it.
+Do not read a `--status-<variant>-*` token, a palette step or a Material role to color a state, do not give one of the four properties a value
+(`yarn eco-conventions:check` fails on both), and do not add a class per variant: a domain state is mapped onto a variant in TypeScript,
+where the state is defined. Text that stands on a surface instead of on the fill reads the ink, not `--status-fg`.
+An icon (`mat-icon`) inside the element takes the color of that text with no rule of its own: the binding sets it.
+
 ## Material configuration
 
-The project uses Angular Material v20 which brings several improvements and changes:
+The project uses Angular Material (its version is in `package.json`), which brings several improvements and changes:
 
 - Enhanced Theming system with better CSS custom properties support
 - Improved accessibility features
@@ -255,6 +280,14 @@ Try to overwrite them by using [CSS specificity](https://developer.mozilla.org/e
 ```
 
 ### Bad practices to avoid
+
+> **Prefer Material roles to a palette shade with a `dark:` twin.**
+
+In the eco apps, `dark:` matches the same scheme as `light-dark()` and the roles (`@custom-variant dark` in `libs/eco/styles/src/_eco_tokens.css`):
+the dark theme chosen in the toggle (`html.dark`), or the OS in dark mode when the default «system» theme is on (`html` without `.light`).
+Until A11Y-026 it matched only `.dark`, so with the system in dark mode every `dark:` shade stayed light on a dark surface: a chip at 1.12:1 (A11Y-022), the cart category label at 1.22:1, the «kg» unit at 1.17:1.
+A palette shade with no `dark:` twin (`text-primary-700`) never switches at all: the avatar initials were 1.36:1 in dark mode.
+Material roles (`bg-sys-primary-container`, `text-sys-on-primary-container`) switch on their own; reach for a shade and its `dark:` twin only where no role fits.
 
 > **Do not break components CSS encapsulation!**
 

@@ -1,0 +1,10 @@
+{
+  "name": "pocketbase-user-fiscal-profiles-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/pocketbase-user-fiscal-profiles/data-access/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:data-access"],
+  "// targets": "to see all targets run: nx show project pocketbase-user-fiscal-profiles-data-access --web",
+  "targets": {}
+}

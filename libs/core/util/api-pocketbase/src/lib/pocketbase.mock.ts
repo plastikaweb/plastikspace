@@ -19,9 +19,16 @@ export const mockPocketBase = {
       token: 'test-token',
     }),
     requestPasswordReset: vi.fn().mockResolvedValue(true),
+    requestOTP: vi.fn().mockResolvedValue({ otpId: 'test-otp-id' }),
+    authWithOTP: vi.fn().mockResolvedValue({
+      record: { id: '123', email: 'test@test.com' },
+      token: 'test-token',
+    }),
   }),
   authStore: {
     clear: vi.fn(),
+    // A plain function, so a mock reset cannot strip the unsubscribe callback it returns.
+    onChange: (): (() => void) => () => undefined,
     isValid: true,
     record: { id: '123', email: 'test@test.com' } as Record<string, unknown>,
   },

@@ -26,7 +26,7 @@ export const isLoggedGuard: CanActivateFn = async () => {
       ) {
         store.show(
           notificationService.getInstance({
-            type: 'ERROR',
+            type: 'error',
             message:
               'Estàs registrat al sistema però el teu compte no està validat. Revisa el teu correu per verificar-lo',
             action: 'tancar',

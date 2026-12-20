@@ -23,7 +23,10 @@ This component provides a Material Select field that renders icons alongside lab
 ### Features
 
 - **Icon Integration**: Displays Material Icons for each option.
-- **Semantic Styling**: Applies status-aware colors (success, warning, error, etc.) to the trigger and options.
+- **Semantic Styling**: an option with a `type` carries it as a status variant in `data-status`, in the list and in the trigger.
+  At rest it shows the variant as text (`--status-ink`); under the pointer or with the focus it takes the fill of the variant and the text that reads on it.
+  The chosen option at rest keeps Material's selection colors. Every color comes from the status binding of the application's token source
+  (eco: `libs/eco/styles`, «Showing a state»): the stylesheet names none, and an option with no type keeps Material's.
 - **Formly Integration**: Registered as a `select-with-icons` type for easy use in Formly schemas.
 - **Performance**: Built using Angular Signals and `OnPush` change detection.
 

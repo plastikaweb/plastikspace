@@ -16,6 +16,17 @@
       "options": {
         "parser": "angular"
       }
+    },
+    {
+      "files": [
+        "apps/eco-admin/TASKS.md",
+        "apps/eco-admin/REQUIREMENTS.md",
+        "apps/eco-store/TASKS.md",
+        "./TASKS.md"
+      ],
+      "options": {
+        "proseWrap": "never"
+      }
     }
   ]
 }

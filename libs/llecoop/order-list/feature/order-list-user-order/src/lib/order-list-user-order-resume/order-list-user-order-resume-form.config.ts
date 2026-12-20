@@ -16,14 +16,16 @@ export class OrderListUserOrderResumeFormConfig {
   readonly #store = inject(llecoopOrderListStore);
   readonly #tableColumnProperties = inject(OrderListUserOrderResumeTableConfig);
 
-  userOrderData = signal<LlecoopUserOrder | null>(null);
+  readonly userOrderData = signal<LlecoopUserOrder | null>(null);
 
   readonly #userOrderCartEditable = computed(() => {
     const orderListId = this.userOrderData()?.orderListId;
+
     if (!orderListId) {
       return false;
     }
     const orderList = this.#store.getItemById(orderListId);
+
     if (!orderList) {
       return false;
     }

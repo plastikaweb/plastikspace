@@ -44,7 +44,7 @@ export class CustomComponent {
 
   constructor() {
     const config = this.notificationService.getInstance({
-      type: 'ERROR',
+      type: 'error',
       message: 'Error!',
       action: 'Close',
       duration: 2500,
@@ -67,7 +67,7 @@ export class FeatureComponent {
 
   showError(error: Error | string) {
     this.notificationStore.show({
-      type: 'ERROR',
+      type: 'error',
       message: error instanceof Error ? error.message : error,
       action: 'Close',
       preserve: true,
@@ -92,7 +92,7 @@ export class MyComponent {
   private readonly notificationService = inject(StoreNotificationService);
 
   onSuccess() {
-    this.notificationService.create('Success message!', 'SUCCESS');
+    this.notificationService.create('Success message!', 'success');
   }
 }
 ```

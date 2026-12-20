@@ -1,0 +1,10 @@
+{
+  "name": "eco-admin-tenant-context",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/eco-admin/core/tenant-context/src",
+  "prefix": "eco-admin",
+  "projectType": "library",
+  "tags": ["scope:eco-admin", "type:data-access"],
+  "// targets": "to see all targets run: nx show project eco-admin-tenant-context --web",
+  "targets": {}
+}

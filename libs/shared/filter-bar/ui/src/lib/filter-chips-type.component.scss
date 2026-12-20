@@ -1,0 +1,14 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+/* The choices are pills, and the chosen one is filled, with no check mark. */
+.filter-chips {
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: 9999px,
+    )
+  );
+}

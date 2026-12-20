@@ -2,7 +2,6 @@ import { DEFAULT_CURRENCY_CODE, inject, provideEnvironmentInitializer } from '@a
 import { ActivatedRouteSnapshot, Route } from '@angular/router';
 
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslateService } from '@ngx-translate/core';
 import { MatPaginatorIntlService } from '@plastik/core/paginator';
@@ -36,10 +35,6 @@ export const layoutRoutes: Route[] = [
         provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
         useValue: { appearance: 'outline' },
       },
-      {
-        provide: MAT_ICON_DEFAULT_OPTIONS,
-        useValue: { fontSet: 'material-symbols-outlined' },
-      },
     ],
     children: [
       {
@@ -60,12 +55,15 @@ export const layoutRoutes: Route[] = [
               const id = route.paramMap.get('id');
               const ordersStore = inject(ecoStoreOrdersStore);
               const translate = inject(TranslateService);
+
               if (id) {
                 const orderNumber = ordersStore.entityMap()[id]?.orderNumber;
+
                 if (orderNumber !== undefined) {
                   return translate.instant('orders.detail.title', { orderNumber });
                 }
               }
+
               return '';
             },
             loadChildren: () =>

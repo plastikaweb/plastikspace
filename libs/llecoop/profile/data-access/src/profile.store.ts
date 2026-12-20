@@ -59,7 +59,7 @@ export const llecoopProfileStore = signalStore(
                 if (store._activeConnection()) {
                   store._storeNotificationService.create(
                     `No s'ha pogut carregar el perfil: ${error}`,
-                    'ERROR'
+                    'error'
                   );
                 }
               },
@@ -78,13 +78,13 @@ export const llecoopProfileStore = signalStore(
             tapResponse({
               next: () => {
                 store._activityStore.setActivity(false);
-                store._storeNotificationService.create(`S'ha actualitzat el perfil`, 'SUCCESS');
+                store._storeNotificationService.create(`S'ha actualitzat el perfil`, 'success');
               },
               error: error => {
                 store._activityStore.setActivity(false);
                 store._storeNotificationService.create(
                   `No s'ha pogut actualitzar el perfil: ${error}`,
-                  'ERROR'
+                  'error'
                 );
               },
             })

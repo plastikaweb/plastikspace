@@ -33,9 +33,11 @@ export abstract class EcoStoreTenantBaseService {
     if (cachedData) {
       try {
         const tenant = JSON.parse(cachedData) as EcoStoreTenant;
+
         this.tenant.set(tenant);
         // Refresh in background without awaiting
         this.fetchTenant(slug, cacheKey);
+
         return;
       } catch {
         if (isPlatformBrowser(this.platformId)) {
@@ -62,7 +64,7 @@ export abstract class EcoStoreTenantBaseService {
       }
     } catch (error) {
       if (!this.tenant()) {
-        throw new Error(`❌ Tenant '${slug}' not found or inactive: ${error}`);
+        throw new Error(`❌ Tenant '${slug}' not found or inactive: ${error}`, { cause: error });
       }
     }
   }

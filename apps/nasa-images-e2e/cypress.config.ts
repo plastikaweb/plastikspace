@@ -8,8 +8,8 @@ export default defineConfig({
     ...nxE2EPreset(__filename, {
       cypressDir: 'src',
       webServerCommands: {
-        default: 'nx run nasa-images:serve:development',
-        production: 'nx run nasa-images:serve:production',
+        default: 'npx nx run nasa-images:serve:development',
+        production: 'npx nx run nasa-images:serve:production',
       },
       ciWebServerCommand: 'nx run nasa-images:serve-static',
     }),
@@ -19,6 +19,7 @@ export default defineConfig({
     setupNodeEvents(on, config) {
       config.defaultCommandTimeout = 120000;
       config.requestTimeout = 120000;
+
       return config;
     },
     // Please ensure you use `cy.origin()` when navigating between domains and remove this option.
