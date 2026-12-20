@@ -181,6 +181,9 @@ ngOnInit(): void {
 - Angular CDK keyboard focus class: `.cdk-keyboard-focused`.
 - Angular Material buttons: `.mat-mdc-button:focus-visible` (and variants).
 - Custom elements that opt-in with the class `.make-it-focusable:focus-visible`.
+- A card with `.make-it-focusable-within` that holds a visually hidden radio button: the card draws
+  the ring while the radio has keyboard focus. Use it instead of giving the card a `tabindex` and a
+  role: the native radio already has them, with arrow keys.
 
 #### How to make an element focusable
 

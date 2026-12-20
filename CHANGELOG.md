@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Format on save runs Prettier for every file type Prettier checks**: `.vscode/settings.json` gives JSON, JSONC, CSS, SCSS (open as `tailwindcss`), Markdown, JavaScript and YAML the Prettier formatter that TypeScript and HTML already had, in place of the built-in JSON and CSS formatters and markdownlint, so a save writes what `yarn format:check` expects. It also sets `files.insertFinalNewline` and `files.trimFinalNewlines`, so a saved `.claude/settings.json` keeps its final newline, and keeps trailing spaces in Markdown, as `.editorconfig` says (META-63, ([#123kjkdu744](https://app.clickup.com/t/123kjkdu744)))
 
+## [2026-12-20] - Address and delivery method are native radio buttons (A11Y-017)
+
+### Fixed
+
+- **The delivery method and the address of an order are chosen with real radio buttons**: each group is one Tab stop, the arrow keys and Space choose, and a screen reader announces the role, the checked state, the cost of a method and the address lines. Enter no longer selects a card (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+- **A disabled address card can no longer be selected from the keyboard, and Enter on "Edit address" no longer selects the address too** (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+- **The default address is said in words**, not only shown with a star (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+- **Each "Edit address" button is announced with the name of its address** (A11Y-017, ([#123kjkdgyjg](https://app.clickup.com/t/123kjkdgyjg)))
+
 ## [2026-12-20] - A search term that is too short can be cleared (A11Y-014)
 
 ### Fixed

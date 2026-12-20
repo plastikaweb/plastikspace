@@ -1,6 +1,6 @@
 @use '@angular/material' as mat;
 
-//********* FOCUS *********/
+/********* FOCUS *********/
 
 /**
  * Global focus styles for keyboard navigation.
@@ -54,6 +54,15 @@
       &::after {
         display: none !important;
         content: none !important;
+      }
+    }
+
+    /* A card with a visually hidden radio draws the focus ring of that radio. */
+    .make-it-focusable-within:has(input[type='radio']:focus-visible) {
+      anchor-name: --focus-element !important;
+
+      mat-radio-button {
+        anchor-name: none !important;
       }
     }
 

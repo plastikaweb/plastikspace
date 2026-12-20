@@ -29,13 +29,11 @@ describe('ShippingMethodSelectorTypeComponent', () => {
           {
             type: 'delivery',
             icon: 'local_shipping',
-            title: 'Delivery',
             cost: 5,
           },
           {
             type: 'pickup',
             icon: 'store',
-            title: 'Pickup',
             cost: 0,
           },
         ],
@@ -86,6 +84,52 @@ describe('ShippingMethodSelectorTypeComponent', () => {
     const badges = fixture.nativeElement.querySelectorAll('mat-card-subtitle span');
 
     expect(badges[0].textContent).toContain('cart.shipping.freeFrom');
+  });
+
+  it('should offer native radios, named by the method and described by its cost', () => {
+    const radios: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('mat-radio-button')];
+    const textOf = (input: HTMLInputElement, attribute: string) =>
+      fixture.nativeElement.querySelector(`#${input.getAttribute(attribute)}`)?.textContent ?? '';
+    const input = radios[0].querySelector('input') as HTMLInputElement;
+
+    expect(radios[0].classList).not.toContain('hidden');
+    expect(textOf(input, 'aria-labelledby')).toContain('cart.shipping.method.delivery.title');
+    expect(textOf(input, 'aria-describedby')).toContain('cart.shipping.freeFrom');
+  });
+
+  it('should leave the keyboard to the radios', () => {
+    const cards: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('mat-card')];
+
+    expect(cards.some(card => card.hasAttribute('tabindex'))).toBe(false);
+    expect(fixture.nativeElement.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('should update the form control from a radio', () => {
+    fixture.nativeElement.querySelectorAll('input[type="radio"]')[1].click();
+
+    expect(component.formControl.value).toBe('pickup');
+  });
+
+  it('should disable the radios with the control', () => {
+    component.formControl.disable();
+    fixture.detectChanges();
+
+    const inputs: HTMLInputElement[] = [
+      ...fixture.nativeElement.querySelectorAll('input[type="radio"]'),
+    ];
+
+    expect(inputs.every(input => input.disabled)).toBe(true);
+  });
+
+  it('should not set the value again when the chosen method is clicked', () => {
+    const card = fixture.nativeElement.querySelector('mat-card');
+
+    card.click();
+    const setValue = vi.spyOn(component.formControl, 'setValue');
+
+    card.click();
+
+    expect(setValue).not.toHaveBeenCalled();
   });
 
   it('should have no accessibility violations', async () => {

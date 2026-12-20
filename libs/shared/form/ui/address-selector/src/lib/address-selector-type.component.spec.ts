@@ -89,6 +89,45 @@ describe('AddressSelectorTypeComponent', () => {
     expect(onEditSpy).toHaveBeenCalledWith(component.props.addresses[0]);
   });
 
+  it('should name the edit button after its address', () => {
+    const editButton = fixture.nativeElement.querySelector('button');
+
+    expect(editButton.getAttribute('aria-label')).toBe('cart.shipping.address.edit: Home');
+  });
+
+  it('should offer a native radio, named and described by its address', () => {
+    const radio: HTMLElement = fixture.nativeElement.querySelector('mat-radio-button');
+    const input = radio.querySelector('input') as HTMLInputElement;
+    const describedBy = input.getAttribute('aria-describedby') ?? '';
+    const details = fixture.nativeElement.querySelector(`#${describedBy}`);
+
+    expect(radio.classList).not.toContain('hidden');
+    expect(input.getAttribute('aria-label')).toBe('Home');
+    expect(details?.textContent).toContain('123 Main St');
+    expect(details?.textContent).toContain('123456789');
+  });
+
+  it('should update the form control from the radio', () => {
+    fixture.nativeElement.querySelector('input[type="radio"]').click();
+
+    expect(component.formControl.value).toEqual(component.props.addresses[0]);
+  });
+
+  it('should disable the radio with the control', () => {
+    component.formControl.disable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('input[type="radio"]').disabled).toBe(true);
+  });
+
+  it('should not select the address on Enter over the edit button', () => {
+    const editButton = fixture.nativeElement.querySelector('button');
+
+    editButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    expect(component.formControl.value).toBeNull();
+  });
+
   it('should have no accessibility violations', async () => {
     await fixture.whenStable();
     const results = await axe(fixture.nativeElement);
