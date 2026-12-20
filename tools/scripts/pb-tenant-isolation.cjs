@@ -579,3 +579,15 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then(code => (process.exitCode = code));
+
+// META-65: the hook scenarios (pb-hook-scenarios.cjs) start and seed the same throwaway instance.
+module.exports = {
+  SetupError,
+  asSuperuser,
+  loadSchema,
+  records,
+  request,
+  seed,
+  startPocketBase,
+  tokenOf,
+};

@@ -246,8 +246,9 @@ The limit counts each address apart, so a sender who rotates addresses gets past
 - **🔴 HIGH RISK**: Changing field types or adding `required` fields to existing collections. Always add as optional first, populate data, then enforce.
 - **🟡 MEDIUM RISK**: Adding unique indexes or stricter validation to collections with existing data.
 
-`yarn eco-store:pb:isolation` checks the API rules and hooks of `pb_schema.json` and `pb_hooks/` on a throwaway instance (AGENTS.md "Tenant isolation").
-It reads the files, not the instance on `:8090`: export first.
+`yarn eco-store:pb:isolation` checks the API rules and hooks of `pb_schema.json` and `pb_hooks/` on a throwaway instance (AGENTS.md "Tenant isolation"),
+and `yarn eco-store:pb:scenarios` what they write and return (AGENTS.md "Hook scenarios").
+Both read the files, not the instance on `:8090`: export first.
 
 ---
 

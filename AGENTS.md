@@ -142,6 +142,16 @@ Who may do what is written in `tools/scripts/pb-tenant-isolation.policy.cjs`, fr
 A new collection, or a new relation to `tenants` or `users`, fails it until it has its entry there.
 Access that is open and should not be is listed there under `KNOWN` with its task; the change that closes it removes its lines, or the suite fails.
 
+### Hook scenarios (META-65)
+
+`yarn eco-store:pb:scenarios` (`tools/scripts/pb-hook-scenarios.cjs`) starts the same throwaway PocketBase, never the one on `:8090`,
+and runs requests as named actors, checking status and fields where the isolation suite does not look:
+one default address per member (BUG-018), a request filed in another member's name, the `user` field of a request,
+`processedAt` and `repliedAt` (server-owned), a resolved request that stays final (B-35), the revocation date of a restored invitation
+and a used invitation that cannot be deleted or readdressed (B-36), and the purge of old contact messages (AQ-12). It runs wherever the isolation suite runs.
+A scenario that fails today goes in its `KNOWN` with its task, and the run fails once it passes.
+`yarn eco-store:pb:scenarios:test` checks that each scenario fails when its fix is taken out (the BUG-018 hook before its fix included).
+
 ## Pre-commit Hook (`.husky/pre-commit`)
 
 Checks the **staged** content only; nothing unstaged enters the commit. Runs in order:
@@ -164,7 +174,8 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 `.husky/post-commit` only deletes the pre-commit's record of that export once the commit lands.
 `tasks:check`, i18n:validate, `check-eco-conventions` and `check-pb-hooks` run on a copy of the index, so they read the content being committed.
 Untracked files are never added: the hook lists them after the commit, and the pre-push warns about them.
-Markdown-only commits skip the export and i18n. The affected lint over whole projects runs in CI, not in the hooks; pre-push keeps the Nx tags check, format check, tenant isolation (when the backend changes),
+Markdown-only commits skip the export and i18n. The affected lint over whole projects runs in CI, not in the hooks;
+pre-push keeps the Nx tags check, format check, tenant isolation and the hook scenarios (when the backend changes),
 lint-delta (no new ESLint warnings in touched files), affected test and build (one Nx call, META-47) and a11y.
 ESLint in the hooks builds no TypeScript program, so the rules that need one (`no-deprecated`, `prefer-readonly`, the boolean `naming-convention` selector) only report in CI or with `yarn lint:ci` (META-13).
 `cypress/unsafe-to-chain-command` also flags chains that start at a helper function only there.
