@@ -6551,7 +6551,7 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-RDVR4XAE.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-DHIKDOMO.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
@@ -6571,7 +6571,7 @@ var headerConfig = {
     widgets: [
       {
         id: 1,
-        component: () => import("./src-UZDJFO42.js").then((c) => c.SharedButtonUiComponent),
+        component: () => import("./src-DTAUZUMG.js").then((c) => c.SharedButtonUiComponent),
         inputs: {
           buttonConfig: {
             type: "link",
