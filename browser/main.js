@@ -6571,7 +6571,7 @@ var headerConfig = {
     widgets: [
       {
         id: 1,
-        component: () => import("./src-DTAUZUMG.js").then((c) => c.SharedButtonUiComponent),
+        component: () => import("./src-UZDJFO42.js").then((c) => c.SharedButtonUiComponent),
         inputs: {
           buttonConfig: {
             type: "link",

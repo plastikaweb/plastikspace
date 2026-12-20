@@ -42,8 +42,10 @@ import {
   ɵɵadvance,
   ɵɵattribute,
   ɵɵclassMap,
+  ɵɵclassProp,
   ɵɵconditional,
   ɵɵconditionalCreate,
+  ɵɵdeclareLet,
   ɵɵdefineComponent,
   ɵɵdefinePipe,
   ɵɵelement,
@@ -58,6 +60,7 @@ import {
   ɵɵpipe,
   ɵɵpipeBind1,
   ɵɵproperty,
+  ɵɵreadContextLet,
   ɵɵreference,
   ɵɵrepeater,
   ɵɵrepeaterCreate,
@@ -65,6 +68,7 @@ import {
   ɵɵresetView,
   ɵɵrestoreView,
   ɵɵsanitizeUrl,
+  ɵɵstoreLet,
   ɵɵtemplate,
   ɵɵtemplateRefExtractor,
   ɵɵtext,
@@ -101,56 +105,59 @@ var ReturnAsObservablePipe = class _ReturnAsObservablePipe {
 })();
 
 // libs/shared/button/ui/src/lib/shared-button-ui/shared-button-ui.component.ts
-function SharedButtonUiComponent_Conditional_0_ng_container_1_Template(rf, ctx) {
+function SharedButtonUiComponent_Conditional_3_ng_container_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainer(0);
   }
 }
-function SharedButtonUiComponent_Conditional_0_Template(rf, ctx) {
+function SharedButtonUiComponent_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     const _r1 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "button", 3);
-    \u0275\u0275listener("click", function SharedButtonUiComponent_Conditional_0_Template_button_click_0_listener() {
+    \u0275\u0275listener("click", function SharedButtonUiComponent_Conditional_3_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onClick());
     });
-    \u0275\u0275template(1, SharedButtonUiComponent_Conditional_0_ng_container_1_Template, 1, 0, "ng-container", 4);
+    \u0275\u0275template(1, SharedButtonUiComponent_Conditional_3_ng_container_1_Template, 1, 0, "ng-container", 4);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    const content_r3 = \u0275\u0275reference(3);
+    const content_r3 = \u0275\u0275reference(6);
+    const isDisabled_r4 = \u0275\u0275readContextLet(0);
     \u0275\u0275classMap(`button--rounded ${ctx_r1.buttonConfig().classes || ""}`);
-    \u0275\u0275property("disabled", ctx_r1.buttonConfig().disabled)("matTooltip", ctx_r1.buttonConfig().tooltip || ctx_r1.buttonConfig().ariaLabel);
+    \u0275\u0275property("disabled", isDisabled_r4)("matTooltip", ctx_r1.buttonConfig().tooltip || ctx_r1.buttonConfig().ariaLabel);
     \u0275\u0275attribute("aria-label", ctx_r1.buttonConfig().ariaLabel)("data-test", ctx_r1.buttonConfig().dataTestId);
     \u0275\u0275advance();
     \u0275\u0275property("ngTemplateOutlet", content_r3);
   }
 }
-function SharedButtonUiComponent_Conditional_1_ng_container_1_Template(rf, ctx) {
+function SharedButtonUiComponent_Conditional_4_ng_container_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainerStart(0);
     \u0275\u0275text(1, "button content");
     \u0275\u0275elementContainerEnd();
   }
 }
-function SharedButtonUiComponent_Conditional_1_Template(rf, ctx) {
+function SharedButtonUiComponent_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "a", 2);
-    \u0275\u0275template(1, SharedButtonUiComponent_Conditional_1_ng_container_1_Template, 2, 0, "ng-container", 4);
+    \u0275\u0275elementStart(0, "a", 5);
+    \u0275\u0275template(1, SharedButtonUiComponent_Conditional_4_ng_container_1_Template, 2, 0, "ng-container", 4);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    const content_r3 = \u0275\u0275reference(3);
-    \u0275\u0275property("matTooltip", ctx_r1.buttonConfig().tooltip || ctx_r1.buttonConfig().ariaLabel)("href", ctx_r1.linkHref(), \u0275\u0275sanitizeUrl);
-    \u0275\u0275attribute("aria-label", ctx_r1.buttonConfig().ariaLabel)("data-test", ctx_r1.buttonConfig().dataTestId);
+    const content_r3 = \u0275\u0275reference(6);
+    const isDisabled_r4 = \u0275\u0275readContextLet(0);
+    \u0275\u0275classProp("opacity-50", isDisabled_r4)("cursor-not-allowed", isDisabled_r4);
+    \u0275\u0275property("matTooltip", ctx_r1.buttonConfig().tooltip || ctx_r1.buttonConfig().ariaLabel);
+    \u0275\u0275attribute("aria-label", ctx_r1.buttonConfig().ariaLabel)("href", isDisabled_r4 ? null : ctx_r1.linkHref(), \u0275\u0275sanitizeUrl)("tabindex", isDisabled_r4 ? -1 : null)("aria-disabled", isDisabled_r4 ? "true" : null)("data-test", ctx_r1.buttonConfig().dataTestId);
     \u0275\u0275advance();
     \u0275\u0275property("ngTemplateOutlet", content_r3);
   }
 }
-function SharedButtonUiComponent_ng_template_2_For_1_Conditional_0_Template(rf, ctx) {
+function SharedButtonUiComponent_ng_template_5_For_1_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "span");
     \u0275\u0275text(1);
@@ -159,41 +166,41 @@ function SharedButtonUiComponent_ng_template_2_For_1_Conditional_0_Template(rf, 
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const element_r4 = \u0275\u0275nextContext().$implicit;
+    const element_r5 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 3, \u0275\u0275pipeBind1(2, 1, element_r4.content)));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 3, \u0275\u0275pipeBind1(2, 1, element_r5.content)));
   }
 }
-function SharedButtonUiComponent_ng_template_2_For_1_Conditional_1_Template(rf, ctx) {
+function SharedButtonUiComponent_ng_template_5_For_1_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "svg-icon", 5);
+    \u0275\u0275element(0, "svg-icon", 6);
     \u0275\u0275pipe(1, "returnAsObservable");
     \u0275\u0275pipe(2, "ngrxPush");
     \u0275\u0275pipe(3, "returnAsObservable");
     \u0275\u0275pipe(4, "ngrxPush");
   }
   if (rf & 2) {
-    let tmp_13_0;
     let tmp_14_0;
-    const element_r4 = \u0275\u0275nextContext().$implicit;
-    \u0275\u0275property("src", ((tmp_13_0 = \u0275\u0275pipeBind1(2, 4, \u0275\u0275pipeBind1(1, 2, element_r4.content))) == null ? null : tmp_13_0.iconPath) || "")("svgClass", ((tmp_14_0 = \u0275\u0275pipeBind1(4, 8, \u0275\u0275pipeBind1(3, 6, element_r4.content))) == null ? null : tmp_14_0.svgClass) || "");
+    let tmp_15_0;
+    const element_r5 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275property("src", ((tmp_14_0 = \u0275\u0275pipeBind1(2, 4, \u0275\u0275pipeBind1(1, 2, element_r5.content))) == null ? null : tmp_14_0.iconPath) || "")("svgClass", ((tmp_15_0 = \u0275\u0275pipeBind1(4, 8, \u0275\u0275pipeBind1(3, 6, element_r5.content))) == null ? null : tmp_15_0.svgClass) || "");
   }
 }
-function SharedButtonUiComponent_ng_template_2_For_1_Template(rf, ctx) {
+function SharedButtonUiComponent_ng_template_5_For_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, SharedButtonUiComponent_ng_template_2_For_1_Conditional_0_Template, 4, 5, "span");
-    \u0275\u0275conditionalCreate(1, SharedButtonUiComponent_ng_template_2_For_1_Conditional_1_Template, 5, 10, "svg-icon", 5);
+    \u0275\u0275conditionalCreate(0, SharedButtonUiComponent_ng_template_5_For_1_Conditional_0_Template, 4, 5, "span");
+    \u0275\u0275conditionalCreate(1, SharedButtonUiComponent_ng_template_5_For_1_Conditional_1_Template, 5, 10, "svg-icon", 6);
   }
   if (rf & 2) {
-    const element_r4 = ctx.$implicit;
-    \u0275\u0275conditional(element_r4.type === "text" ? 0 : -1);
+    const element_r5 = ctx.$implicit;
+    \u0275\u0275conditional(element_r5.type === "text" ? 0 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(element_r4.type === "icon" ? 1 : -1);
+    \u0275\u0275conditional(element_r5.type === "icon" ? 1 : -1);
   }
 }
-function SharedButtonUiComponent_ng_template_2_Template(rf, ctx) {
+function SharedButtonUiComponent_ng_template_5_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275repeaterCreate(0, SharedButtonUiComponent_ng_template_2_For_1_Template, 2, 2, null, null, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(0, SharedButtonUiComponent_ng_template_5_For_1_Template, 2, 2, null, null, \u0275\u0275repeaterTrackByIndex);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
@@ -234,16 +241,21 @@ var SharedButtonUiComponent = class _SharedButtonUiComponent {
   static \u0275fac = function SharedButtonUiComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _SharedButtonUiComponent)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SharedButtonUiComponent, selectors: [["plastik-shared-button"]], inputs: { buttonConfig: [1, "buttonConfig"] }, outputs: { sendAction: "sendAction" }, decls: 4, vars: 2, consts: [["content", ""], ["type", "button", "matButton", "", 3, "class", "disabled", "matTooltip"], ["target", "_blank", "rel", "noopener noreferrer", 1, "block", 3, "matTooltip", "href"], ["type", "button", "matButton", "", 3, "click", "disabled", "matTooltip"], [4, "ngTemplateOutlet"], [3, "src", "svgClass"]], template: function SharedButtonUiComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SharedButtonUiComponent, selectors: [["plastik-shared-button"]], inputs: { buttonConfig: [1, "buttonConfig"] }, outputs: { sendAction: "sendAction" }, decls: 7, vars: 7, consts: [["content", ""], ["type", "button", "matButton", "", 3, "class", "disabled", "matTooltip"], ["target", "_blank", "rel", "noopener noreferrer", 1, "block", 3, "opacity-50", "cursor-not-allowed", "matTooltip"], ["type", "button", "matButton", "", 3, "click", "disabled", "matTooltip"], [4, "ngTemplateOutlet"], ["target", "_blank", "rel", "noopener noreferrer", 1, "block", 3, "matTooltip"], ["aria-hidden", "true", 3, "src", "svgClass"]], template: function SharedButtonUiComponent_Template(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275conditionalCreate(0, SharedButtonUiComponent_Conditional_0_Template, 2, 7, "button", 1);
-      \u0275\u0275conditionalCreate(1, SharedButtonUiComponent_Conditional_1_Template, 2, 5, "a", 2);
-      \u0275\u0275template(2, SharedButtonUiComponent_ng_template_2_Template, 2, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
+      \u0275\u0275declareLet(0);
+      \u0275\u0275pipe(1, "returnAsObservable");
+      \u0275\u0275pipe(2, "ngrxPush");
+      \u0275\u0275conditionalCreate(3, SharedButtonUiComponent_Conditional_3_Template, 2, 7, "button", 1);
+      \u0275\u0275conditionalCreate(4, SharedButtonUiComponent_Conditional_4_Template, 2, 11, "a", 2);
+      \u0275\u0275template(5, SharedButtonUiComponent_ng_template_5_Template, 2, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
     }
     if (rf & 2) {
-      \u0275\u0275conditional(ctx.buttonConfig().type === "button" ? 0 : -1);
+      \u0275\u0275storeLet(\u0275\u0275pipeBind1(2, 4, \u0275\u0275pipeBind1(1, 2, ctx.buttonConfig().disabled)) || false);
+      \u0275\u0275advance(3);
+      \u0275\u0275conditional(ctx.buttonConfig().type === "button" ? 3 : -1);
       \u0275\u0275advance();
-      \u0275\u0275conditional(ctx.buttonConfig().type === "link" ? 1 : -1);
+      \u0275\u0275conditional(ctx.buttonConfig().type === "link" ? 4 : -1);
     }
   }, dependencies: [
     NgTemplateOutlet,
@@ -267,12 +279,14 @@ var SharedButtonUiComponent = class _SharedButtonUiComponent {
       MatTooltipModule,
       AngularSvgIconModule,
       ReturnAsObservablePipe
-    ], changeDetection: ChangeDetectionStrategy.OnPush, template: `@if (buttonConfig().type === 'button') {
+    ], changeDetection: ChangeDetectionStrategy.OnPush, template: `@let isDisabled = (buttonConfig().disabled | returnAsObservable | ngrxPush) || false;
+
+@if (buttonConfig().type === 'button') {
   <button
     type="button"
     matButton
     [class]="\`button--rounded \${buttonConfig().classes || ''}\`"
-    [disabled]="buttonConfig().disabled"
+    [disabled]="isDisabled"
     [attr.aria-label]="buttonConfig().ariaLabel"
     [matTooltip]="buttonConfig().tooltip || buttonConfig().ariaLabel"
     [attr.data-test]="buttonConfig().dataTestId"
@@ -286,9 +300,13 @@ var SharedButtonUiComponent = class _SharedButtonUiComponent {
     class="block"
     target="_blank"
     rel="noopener noreferrer"
+    [class.opacity-50]="isDisabled"
+    [class.cursor-not-allowed]="isDisabled"
     [attr.aria-label]="buttonConfig().ariaLabel"
     [matTooltip]="buttonConfig().tooltip || buttonConfig().ariaLabel"
-    [href]="linkHref()"
+    [attr.href]="isDisabled ? null : linkHref()"
+    [attr.tabindex]="isDisabled ? -1 : null"
+    [attr.aria-disabled]="isDisabled ? 'true' : null"
     [attr.data-test]="buttonConfig().dataTestId">
     <ng-container *ngTemplateOutlet="content">button content</ng-container>
   </a>
@@ -301,6 +319,7 @@ var SharedButtonUiComponent = class _SharedButtonUiComponent {
     }
     @if (element.type === 'icon') {
       <svg-icon
+        aria-hidden="true"
         [src]="(element.content | returnAsObservable | ngrxPush)?.iconPath || ''"
         [svgClass]="(element.content | returnAsObservable | ngrxPush)?.svgClass || ''"></svg-icon>
     }
@@ -315,4 +334,4 @@ var SharedButtonUiComponent = class _SharedButtonUiComponent {
 export {
   SharedButtonUiComponent
 };
-//# sourceMappingURL=src-DTAUZUMG.js.map
+//# sourceMappingURL=src-UZDJFO42.js.map
