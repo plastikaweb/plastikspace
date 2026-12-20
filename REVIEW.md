@@ -17,8 +17,11 @@ because neither can be undone once a member's data has left:
    whether an email belongs to a member, a create rule that lets one person file a request in another member's name,
    and a field only the server may set (the RGPD dates `processedAt` and `repliedAt`) left writable by the client. #1659 had all four.
 
-`yarn eco-store:pb:isolation` (META-44) tests access per actor and collection in CI.
-It does not test response fields, acting on behalf of a member or hook side effects: read those yourself.
+`yarn eco-store:pb:isolation` (META-44) tests access per actor and collection in CI, and `yarn eco-store:pb:scenarios` (META-65)
+the last three cases above on `tenant_requests`, a resolved request staying final, the default address, the invitation rules and hook,
+and the purge of old contact messages.
+Read the rest yourself: response fields and server-owned fields of other collections, and the side effects of the other hooks
+(mail on a reply or a planned deletion, orders, email and password changes, the order cycle cron).
 
 ## Important only with evidence
 
@@ -35,8 +38,9 @@ Without that, leave them out: a guess about them costs more review time than it 
 
 ## When this changes, check that
 
-- **`pb_schema.json` rules or `pb_hooks/`**: the isolation suite ran (`pb-schema-guard.yml`), and no entry was added to `KNOWN`
-  in `tools/scripts/pb-tenant-isolation.policy.cjs` without the task that fixes it. A known leak with no task never gets fixed.
+- **`pb_schema.json` rules or `pb_hooks/`**: the isolation suite and the hook scenarios ran (`pb-schema-guard.yml`), and no entry
+  was added to `KNOWN` in `tools/scripts/pb-tenant-isolation.policy.cjs` or `tools/scripts/pb-hook-scenarios.cjs` without the task
+  that fixes it. A known failure with no task never gets fixed.
 - **A library in `libs/shared/` or `libs/core/`**: every app that imports it, not only the one the PR is about.
   #1688 renamed an input of the shared table; #1657 found an app-wide provider missing on two eco-store routes.
 - **`libs/core/util/api-*`**: every backend behind the `api-base` interfaces (HTTP, Firebase, PocketBase), since they share one contract.

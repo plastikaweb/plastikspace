@@ -109,7 +109,7 @@ A PR into develop that changes `pb_schema.json` without eco code (Markdown does 
 
 Pushing to `develop` triggers `.github/workflows/pocketbase-schema.yml`, which syncs the schema to staging (PocketHost).
 
-After changing a rule, a hook or a collection, run `yarn eco-store:pb:isolation` (on the exported schema). A new collection, or a new relation to `tenants` or `users`, needs its entry in `tools/scripts/pb-tenant-isolation.policy.cjs`.
+After changing a rule, a hook or a collection, run `yarn eco-store:pb:isolation` and `yarn eco-store:pb:scenarios` (on the exported schema). A new collection, or a new relation to `tenants` or `users`, needs its entry in `tools/scripts/pb-tenant-isolation.policy.cjs`.
 
 ### Conventions
 

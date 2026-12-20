@@ -16,7 +16,9 @@ name: PocketBase schema guard
 #
 # The tenant-isolation job (META-44) runs the API rules and hooks case by case on a
 # throwaway PocketBase (tools/scripts/pb-tenant-isolation.cjs), and then its own test.
-# No label acknowledges a failure.
+# On another throwaway instance it then runs the hook scenarios (META-65,
+# tools/scripts/pb-hook-scenarios.cjs: response fields, server-owned fields, final
+# states, hook side effects) and their test. No label acknowledges a failure.
 
 on:
   pull_request:
@@ -26,6 +28,8 @@ on:
       - 'apps/eco-store/pocketbase/**'
       - 'tools/scripts/pb-tenant-isolation*.cjs'
       - 'tools/scripts/test-pb-tenant-isolation.mjs'
+      - 'tools/scripts/pb-hook-scenarios.cjs'
+      - 'tools/scripts/test-pb-hook-scenarios.mjs'
       - 'tools/scripts/eco-test-user.cjs'
       - 'tools/scripts/check-pb-schema-change.cjs'
       - 'tools/scripts/test-pb-schema-check.sh'
@@ -220,3 +224,11 @@ jobs:
 
       - name: Check that the suite can fail
         run: node tools/scripts/test-pb-tenant-isolation.mjs
+
+      - name: Check the hook scenarios
+        if: ${{ !cancelled() }}
+        run: node tools/scripts/pb-hook-scenarios.cjs
+
+      - name: Check that the scenarios can fail
+        if: ${{ !cancelled() }}
+        run: node tools/scripts/test-pb-hook-scenarios.mjs

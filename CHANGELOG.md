@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - Scenarios for what the PocketBase hooks write and return (META-65)
+
+### Added
+
+- **`yarn eco-store:pb:scenarios` runs requests as named actors on the throwaway PocketBase of the isolation suite and checks status and fields**: one default address per member (BUG-018), a request in another member's name refused, the `user` field shown only to the cooperative's admins, `processedAt` and `repliedAt` written by the server only, a resolved request final (B-35), the revocation date kept on restore and a used invitation that cannot be deleted or readdressed (B-36), and the purge of old contact messages (AQ-12). The pre-push and the `tenant-isolation` job of `pb-schema-guard.yml` run it; `yarn eco-store:pb:scenarios:test` checks that each scenario fails without its fix. `REVIEW.md` now leaves to the reviewer only what the scenarios do not cover (META-65, ([#123kjkdu758](https://app.clickup.com/t/123kjkdu758)))
+
 ## [2026-12-20] - A static check of the PocketBase hooks (META-64)
 
 ### Added

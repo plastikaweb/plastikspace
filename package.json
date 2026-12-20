@@ -125,6 +125,8 @@
     "eco-store:pb:diff": "git diff apps/eco-store/pocketbase/pb_schema.json",
     "eco-store:pb:isolation": "node tools/scripts/pb-tenant-isolation.cjs",
     "eco-store:pb:isolation:test": "node tools/scripts/test-pb-tenant-isolation.mjs",
+    "eco-store:pb:scenarios": "node tools/scripts/pb-hook-scenarios.cjs",
+    "eco-store:pb:scenarios:test": "node tools/scripts/test-pb-hook-scenarios.mjs",
     "eco-store:pocketbase:run": "cd apps/eco-store/pocketbase && ./pocketbase serve",
     "eco-store:pocketbase:stop": "pkill -f 'pocketbase serve' || true",
     "eco-store:watch-scss": "chokidar 'apps/eco-store/src/styles/_*.scss' -c 'touch apps/eco-store/src/styles/styles.scss'",
