@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - Nx and commits in the Claude Code sandbox (META-61)
+
+### Changed
+
+- **Nx runs in the Bash sandbox without its daemon**: `.claude/settings.json` sets `NX_DAEMON=false`, `NX_ISOLATE_PLUGINS=false` and `NX_NO_CLOUD=true`, so a sandboxed `yarn nx test` no longer waits about 70 s on a socket the sandbox refuses (2 s instead), and `git commit` runs outside the sandbox, where its pre-commit can start PocketBase. The commands that write the index work sandboxed in a worktree entered with `EnterWorktree` (META-61, ([#123kjkdu5r4](https://app.clickup.com/t/123kjkdu5r4)))
+
 ## [2026-12-20] - One emptiness check for objects and arrays (TECH-14)
 
 ### Changed

@@ -140,11 +140,15 @@
   },
   "env": {
     "NX_WORKSPACE_ROOT_PATH": "",
-    "NX_DEFAULT_OUTPUT_STYLE": "static"
+    "NX_DEFAULT_OUTPUT_STYLE": "static",
+    "NX_DAEMON": "false",
+    "NX_ISOLATE_PLUGINS": "false",
+    "NX_NO_CLOUD": "true"
   },
   "sandbox": {
     "excludedCommands": [
       "gh *",
+      "git commit *",
       "git fetch *",
       "git pull *",
       "git push *",
