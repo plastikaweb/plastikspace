@@ -1,13 +1,28 @@
-<a
-  matButton
-  type="button"
-  class="py-7!"
-  routerLinkActive="active"
-  [routerLinkActiveOptions]="routerLinkActiveOptions()"
-  [disabled]="disabled()"
-  [routerLink]="routerLink()">
+@if (menu(); as panel) {
+  <button
+    #trigger="matMenuTrigger"
+    matButton
+    type="button"
+    class="py-7!"
+    [class.active]="trigger.menuOpen"
+    [matMenuTriggerFor]="panel">
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+} @else {
+  <a
+    matButton
+    class="py-7!"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="routerLinkActiveOptions()"
+    [disabled]="disabled()"
+    [routerLink]="routerLink()">
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+}
+
+<ng-template #content>
   <div class="flex flex-col items-center justify-center">
     <ng-content></ng-content>
     {{ label() }}
   </div>
-</a>
+</ng-template>

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-20] - The mobile navigation bar, screen reader and keyboard (A11Y-021)
+
+### Fixed
+
+- **A signed-in member can open the account menu of the mobile bar with the keyboard**: the item was a link with no destination, which Tab skipped. It is now a button that says it opens a menu and whether it is open (A11Y-021, ([#123kjkdp4wx](https://app.clickup.com/t/123kjkdp4wx)))
+- **The icons of the mobile bar are hidden from screen readers**, so the cart item no longer reads its name twice (A11Y-021, ([#123kjkdp4wx](https://app.clickup.com/t/123kjkdp4wx)))
+
 ## [2026-12-20] - A disabled link button is still a link (TECH-15)
 
 ### Fixed
