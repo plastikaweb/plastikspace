@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import {
   effect,
   ErrorHandler,
@@ -44,7 +44,7 @@ export const appConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideFirebaseApp(() => initializeApp(environment.firebase, 'llecoop')),
     provideAuth(() => {
       const auth = getAuth(getApp('llecoop'));

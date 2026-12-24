@@ -1,7 +1,7 @@
 import { provideAngularSvgIcon } from 'angular-svg-icon';
 
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ApplicationConfig, isDevMode, provideZonelessChangeDetection } from '@angular/core';
 import { MAT_SNACK_BAR_DEFAULT_OPTIONS } from '@angular/material/snack-bar';
 import { provideRouter, TitleStrategy } from '@angular/router';
@@ -33,7 +33,7 @@ import { headerConfig, viewConfig } from './cms-layout-config';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideRouter(routes),
     provideTranslateService(),
     provideStore(routerReducers, {

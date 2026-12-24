@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-24] - Angular 22 and Nx 24.2 (TECH-20)
+
+### Changed
+
+- **Every app runs on Angular 22.3 and Nx 24.2.1, migrated with `nx migrate`**: the framework goes from 21.2.27 to 22.3.4, CDK and Material from 21.2.14 to 22.3.5, the CLI, build and SSR packages from 21.2.32 to 22.3.2, NgRx from 21.1.0 to 22.0.1, ngrx-toolkit to 22.0.0, angular-eslint to 22.9.0 and TypeScript from 5.9.3 to 6.0.3, which Angular 22.3 requires (`>=6.0 <6.1`). SWC, Analog, Vitest (4.1.9), Cypress (15.21.2) and zone.js (0.16.4) move with them, every version exact. CI stays on Node 22: Angular 22 asks for 22.22.3 or later, and `node-version: 22` resolves to 22.24 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The apps behave as they did on Angular 21 where version 22 changes a default**: eco-store keeps its hydration with `withNoIncrementalHydration()`, llecoop, nasa-images and plastikaweb keep the XHR backend of `HttpClient` with `withXhr()`, and 52 safe navigations (`?.`) in 26 templates are wrapped in `$safeNavigationMigration()`, which keeps their `null` result where Angular 22 returns `undefined`. The eco-store server build declares `platform: "neutral"` in place of `experimentalPlatform` (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The eco-store SSR server does not trust `x-forwarded-host` nor `x-forwarded-proto`**: the migration proposed `trustProxyHeaders` for both, but the server is a Cloudflare Worker that resolves the cooperative from the request URL, and a forwarded host sent by the client could render one cooperative's page under another's address and cache it at the edge. Angular 22 strips those headers by default; under `wrangler dev`, a forwarded host is dropped with one warning and a host outside `allowedHosts` gets a 400 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The TypeScript 6 settings live once, in `tsconfig.base.json`**: `strict: false`, as TypeScript 6 turns it on by default, `noUncheckedSideEffectImports: false` and `ignoreDeprecations: "6.0"`, instead of in each of the 197 project configs (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The eco-admin initial bundle may reach 1 MB, up from 900 kB**: the form field of Material 22 imports `@angular/forms/signals` (42.7 kB), and eco-admin loads the form field on its first screen through `MAT_FORM_FIELD_DEFAULT_OPTIONS`, so its initial bundle grows from 877 kB to 940 kB. eco-store keeps its 900 kB limit, with 894 kB used (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The Cypress and Playwright plugins of Nx 24.2 install neither the Cypress binary nor the browsers** (`installBinary` and `installBrowsers` set to `false` in `nx.json`), as before; ESLint loads the NgRx rules from `@ngrx/eslint-plugin`, as NgRx 22 drops its `/v9` entry point. The docs name Angular 22 and Nx 24.2.1 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **ngx-colors goes to 4.0.3, which the colour picker of the shared form field needs on Angular 22**: 3.6 injected `ComponentFactoryResolver`, which Angular 22 removes, and crashed. 4.0.3 keeps its module, trigger and inputs (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The spec of the auth screen renders the deferred theme toggle before it checks the page**: on Angular 22, `whenStable()` can resolve before the bindings of an `@defer (on idle)` block apply, and axe found an icon button without a name. The spec also finds the back button by its label (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+
+### Removed
+
+- **The Cypress component-testing support files of `nasa-images-e2e`**: no component test used them, and they stopped the Angular migrations at 22.1 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+
 ## [2026-12-24] - The dependency audit passes again (TECH-19)
 
 ### Security

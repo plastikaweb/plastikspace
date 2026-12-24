@@ -11,7 +11,7 @@
   [maxSize]="props.maxSize?.() ?? maxSize"
   [minHeight]="props.minHeight?.() ?? minHeight"
   [minWidth]="props.minWidth?.() ?? minWidth"
-  [cdnUrl]="props.cdnUrl?.()"
+  [cdnUrl]="$safeNavigationMigration(props.cdnUrl?.())"
   [dimensions]="dimensions"
   [lcpImage]="props.lcpImage?.() ?? lcpImage"></plastik-input-img-loader>
 

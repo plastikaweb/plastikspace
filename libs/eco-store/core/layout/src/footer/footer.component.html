@@ -7,7 +7,7 @@
       @if (tenant()?.logo) {
         <plastik-img-container
           class="h-6 w-6 object-cover opacity-80"
-          [src]="tenant() | pocketBaseImageUrl: tenant()?.logo"
+          [src]="tenant() | pocketBaseImageUrl: $safeNavigationMigration(tenant()?.logo)"
           [title]="tenant()?.name || ('store.title' | translate)"
           [dimensions]="{ width: 24, height: 24 }"></plastik-img-container>
       } @else {

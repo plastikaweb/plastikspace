@@ -23,7 +23,7 @@
 
 **Eco-Admin** is the administration panel of the eco platform: the place where the team of a cooperative runs its store, and where the platform team runs the cooperatives.
 
-It is a client-rendered single-page application (no SSR, no service worker) built with **Angular 21** (zoneless, signals, standalone) on the **PocketBase** instance it shares with [eco-store](../eco-store/README.md).
+It is a client-rendered single-page application (no SSR, no service worker) built with **Angular 22** (zoneless, signals, standalone) on the **PocketBase** instance it shares with [eco-store](../eco-store/README.md).
 It is served from its own origin, and it takes the cooperative from the signed-in account, never from the domain.
 
 The application is being built row by row (`TASKS.md`, phases AP-0 and AP-1). Today it has the login and password-recovery screens, the application shell (the side navigation and the top bar), the requests inbox of Sol·licituds, with its replies (AP-1 1.1 and 1.1b), and the member allowlist under Socis (AP-1 1.4). Every other section shows a provisional view until its own lands.

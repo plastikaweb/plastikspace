@@ -18,7 +18,7 @@
             class="text-sys-primary flex items-center gap-2 text-sm font-bold"
             [uppercase]="false">
             <mat-icon class="scale-[0.8]" aria-hidden="true">{{ roleIcon() }}</mat-icon>
-            {{ `users.role.${user?.role}` | translate }}
+            {{ `users.role.${$safeNavigationMigration(user?.role)}` | translate }}
           </plastik-shared-chip>
           <p class="text-sys-on-surface/60 text-sm font-medium tracking-wide">
             {{ 'profile.memberSince' | translate: { date: user.created | date: 'dd MMM yyyy' } }}

@@ -14,7 +14,7 @@ This document explains the Server-Side Rendering (SSR) implementation and config
 
 ## Overview
 
-Eco-Store uses **Angular SSR** (part of Angular 21) to improve SEO and initial load performance. The application is deployed as a **Cloudflare Worker** that handles both server-side rendering and static asset serving.
+Eco-Store uses **Angular SSR** (part of Angular 22) to improve SEO and initial load performance. The application is deployed as a **Cloudflare Worker** that handles both server-side rendering and static asset serving.
 
 ## Architecture
 

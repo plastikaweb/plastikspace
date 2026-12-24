@@ -10,7 +10,7 @@
 // cypress/unsafe-to-chain-command (e2e configs) also skips chains that start at a helper function.
 // `yarn lint:profiles` checks both profiles.
 import nx from '@nx/eslint-plugin';
-import ngrxConfigs from '@ngrx/eslint-plugin/v9';
+import ngrxConfigs from '@ngrx/eslint-plugin';
 import angular from 'angular-eslint';
 import jsdoc from 'eslint-plugin-jsdoc';
 import globals from 'globals';
