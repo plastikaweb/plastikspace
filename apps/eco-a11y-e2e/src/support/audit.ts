@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expectControlsTellApart, OWN_RULES } from './controls-alike';
 
 /** WCAG 2.2 AA as axe tags it: every A and AA rule up to 2.2. */
 export const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -9,7 +10,7 @@ export const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa
  * It names the rule and the nodes, never a whole rule on a whole page.
  */
 export interface KnownViolation {
-  /** The axe rule id. */
+  /** The axe rule id, or one of the suite's own (`OWN_RULES` in `controls-alike.ts`). */
   rule: string;
   /** Matched against each failing node's selector and opening tag. */
   target: RegExp;
@@ -19,8 +20,8 @@ export interface KnownViolation {
 
 /**
  * The audit every screen gets.
- * Axe with the WCAG 2.2 AA rules, the icons drawn whole and, in the light projects, the 2.4.11
- * walk with Tab: where focus lands does not depend on the color scheme.
+ * Axe with the WCAG 2.2 AA rules, the controls told apart, the icons drawn whole and, in the light
+ * projects, the 2.4.11 walk with Tab: where focus lands does not depend on the color scheme.
  * @param { Page } page - The page, in the state the user sees it.
  * @param { TestInfo } testInfo - The running test.
  * @param { KnownViolation[] } known - The violations that may stay for now.
@@ -37,7 +38,8 @@ export async function audit(
 
 /**
  * The audit of a state that a key press would end, such as an open menu, which closes on Tab.
- * Axe with the WCAG 2.2 AA rules and the icons drawn whole, without the walk with Tab.
+ * Axe with the WCAG 2.2 AA rules, the controls told apart and the icons drawn whole, without the
+ * walk with Tab.
  * @param { Page } page - The page, in the state the user sees it.
  * @param { TestInfo } testInfo - The running test.
  * @param { KnownViolation[] } known - The violations that may stay for now.
@@ -49,7 +51,12 @@ export async function auditInPlace(
 ): Promise<void> {
   await loadingOverlayGone(page);
   await animationsDone(page);
-  await expectNoAxeViolations(page, testInfo, known);
+  await expectNoAxeViolations(
+    page,
+    testInfo,
+    known.filter(entry => !OWN_RULES.includes(entry.rule))
+  );
+  await expectControlsTellApart(page, testInfo, known);
   await expectIconsDrawnWhole(page);
 }
 
