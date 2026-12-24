@@ -121,6 +121,14 @@
       "severity": "high",
       "issue": "decode-uri-component vulnerable to denial of service via quadratic replacement of percent-encoded runs"
     },
+    "domutils GHSA-42h4-gpjh-8xhf": {
+      "severity": "high",
+      "issue": "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()"
+    },
+    "domutils GHSA-67qx-9g9r-35qr": {
+      "severity": "high",
+      "issue": "domutils: Nested feed items multiply media objects in getFeed()"
+    },
     "extract-zip GHSA-7pqw-9j4j-h8q3": {
       "severity": "high",
       "issue": "extract-zip allows arbitrary file writes through symlink archive entries"
@@ -284,6 +292,10 @@
     "node-forge GHSA-rhr8-3pm8-cq29": {
       "severity": "high",
       "issue": "Forge: ASN.1 resource exhaustion via BIT STRING decoding in asn1.fromDer"
+    },
+    "parse5 GHSA-wp8c-jm64-5g84": {
+      "severity": "high",
+      "issue": "parse5: denial of service through incorrect low-surrogate pairing"
     },
     "piscina GHSA-67c8-pqhq-4rmx": {
       "severity": "critical",
