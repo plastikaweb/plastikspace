@@ -11,10 +11,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LayoutObserverService } from '@plastik/core/cms-layout/data-access';
-import { BreadcrumbItem, EcoStoreBreadcrumbsComponent } from '@plastik/eco-store/breadcrumbs';
 import { NavigationService } from '@plastik/core/router-state';
+import { BreadcrumbItem, EcoStoreBreadcrumbsComponent } from '@plastik/eco-store/breadcrumbs';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { EcoStoreProductWithCategoryName } from '@plastik/eco-store/entities';
 import { EcoStoreSharedFavoriteButtonComponent } from '@plastik/eco-store/favorite-button';
@@ -31,7 +31,7 @@ import { map } from 'rxjs';
 @Component({
   selector: 'eco-eco-store-product-feature',
   imports: [
-    TranslateModule,
+    TranslatePipe,
     MatIconModule,
     MatButtonModule,
     SharedChipComponent,
@@ -99,7 +99,10 @@ export default class EcoStoreProductFeatureComponent {
 
     if (!selectedId) return null;
 
-    return this.#productsStore.productsWithTranslatedText().find(p => p.id === selectedId) || null;
+    return (
+      this.#productsStore.productsWithTranslatedText().find(product => product.id === selectedId) ||
+      null
+    );
   });
 
   readonly storeQuantity = computed(() => {
@@ -206,12 +209,14 @@ export default class EcoStoreProductFeatureComponent {
 
     // Get products from same category, excluding current product
     const sameCategory = allProducts.filter(
-      p => p.categorySlug === currentProduct.categorySlug && p.id !== currentProduct.id
+      product =>
+        product.categorySlug === currentProduct.categorySlug && product.id !== currentProduct.id
     );
 
     // If not enough in same category, add other products
     const otherProducts = allProducts.filter(
-      p => p.id !== currentProduct.id && p.categorySlug !== currentProduct.categorySlug
+      product =>
+        product.id !== currentProduct.id && product.categorySlug !== currentProduct.categorySlug
     );
     const combined = [...sameCategory, ...otherProducts];
 

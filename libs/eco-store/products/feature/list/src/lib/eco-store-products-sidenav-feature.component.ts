@@ -4,7 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListItem, MatNavList } from '@angular/material/list';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LocalizedFields } from '@plastik/core/entities';
 import { ecoStoreProductCategoriesStore } from '@plastik/eco-store/product-categories/data-access';
 import { ALL_PRODUCTS_ICON } from '@plastik/eco-store/shared/tokens';
@@ -14,7 +14,7 @@ import { filter, map, startWith } from 'rxjs';
   selector: 'eco-store-products-sidenav-feature',
   imports: [
     MatCardModule,
-    TranslateModule,
+    TranslatePipe,
     MatNavList,
     MatListItem,
     MatIconModule,

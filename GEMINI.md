@@ -8,7 +8,7 @@ This file provides comprehensive guidance to the Gemini CLI agent for working wi
 
 ### Core Tech Stack
 
-- **Framework:** [Angular 21](https://angular.io/) (Standalone, Signals, Hydration, OnPush).
+- **Framework:** [Angular 22](https://angular.io/) (Standalone, Signals, Hydration, OnPush).
 - **Monorepo Tooling:** [Nx](https://nx.dev/) for high-performance task execution and architectural enforcement.
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/) & Angular Material (M3).
 - **State Management:** [NgRx Signal Store](https://ngrx.io/guide/signals/signal-store).

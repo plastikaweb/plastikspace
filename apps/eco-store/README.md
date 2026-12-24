@@ -22,7 +22,7 @@
 
 **Eco-Store** is a modern consumer cooperative platform designed for sustainable shopping. It features a community-driven commerce model with role-based member management.
 
-Built with **Angular 21** (Signals, Standalone, Control Flow) and **PocketBase**.
+Built with **Angular 22** (Signals, Standalone, Control Flow) and **PocketBase**.
 
 ## Quick Start
 

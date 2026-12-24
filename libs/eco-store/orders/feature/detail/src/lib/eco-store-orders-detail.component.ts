@@ -5,9 +5,8 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { CartProductCardComponent } from '@plastik/eco-store/cart';
 import { BreadcrumbItem, EcoStoreBreadcrumbsComponent } from '@plastik/eco-store/breadcrumbs';
-import { EcoStoreHeroHeaderComponent } from '@plastik/eco-store/hero-header';
+import { CartProductCardComponent } from '@plastik/eco-store/cart';
 import {
   EcoStoreProductWithCategoryName,
   ORDER_DELIVERY_ICON_MAP,
@@ -17,6 +16,7 @@ import {
   ORDER_STATUS_OPTIONS,
   ORDER_STATUS_TYPE_MAP,
 } from '@plastik/eco-store/entities';
+import { EcoStoreHeroHeaderComponent } from '@plastik/eco-store/hero-header';
 import { EcoStoreSharedNoResultsComponent } from '@plastik/eco-store/no-results';
 import { ecoStoreOrdersStore } from '@plastik/eco-store/orders/data-access';
 import { EcoStorePriceSummaryComponent } from '@plastik/eco-store/price-summary';
@@ -51,7 +51,7 @@ export class EcoStoreOrdersDetailComponent {
 
   // TODO: Make this reactive if language switching within the same view session is required.
   // Using a simple signal for now to avoid SSR stabilization issues.
-  protected readonly currentLanguage = signal(this.#translate.getCurrentLang());
+  protected readonly currentLanguage = signal(this.#translate.getCurrentLang() ?? 'ca');
 
   protected readonly isLoading = computed(() => this.#ordersStore.isLoading());
   protected readonly order = computed(() => {
@@ -119,20 +119,20 @@ export class EcoStoreOrdersDetailComponent {
 
     if (!order) return [];
 
-    return order.items.map(item => ({
+    return order.items.map(orderItem => ({
       product: {
-        id: item.productId,
-        name: this.getItemName(item.name, lang),
-        categoryName: this.getItemName(item.categoryName, lang),
-        priceWithIva: item.lockedPrice,
-        iva: (item.taxRate ?? 0.1) * 100,
-        unitType: item.unitType,
+        id: orderItem.productId,
+        name: this.getItemName(orderItem.name, lang),
+        categoryName: this.getItemName(orderItem.categoryName, lang),
+        priceWithIva: orderItem.lockedPrice,
+        iva: (orderItem.taxRate ?? 0.1) * 100,
+        unitType: orderItem.unitType,
         unitBase: 1,
         images: [], // Images are not in the snapshot
         categorySlug: '', // Slug not in snapshot
         normalizedName: '', // Normalized name not in snapshot
       } as unknown as EcoStoreProductWithCategoryName,
-      quantity: item.requestedQuantity,
+      quantity: orderItem.requestedQuantity,
     }));
   });
 

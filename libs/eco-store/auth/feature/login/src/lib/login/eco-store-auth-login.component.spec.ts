@@ -3,7 +3,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FormlyModule } from '@ngx-formly/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { AUTH_FORM_FACADE, AUTH_LOGIN_ERRORS, AuthFormMessage } from '@plastik/auth/entities';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { mockPocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access/testing';
@@ -39,8 +39,9 @@ describe('EcoStoreAuthLoginComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EcoStoreAuthLoginComponent, TranslateModule.forRoot(), FormlyModule.forRoot()],
+      imports: [EcoStoreAuthLoginComponent, FormlyModule.forRoot()],
       providers: [
+        provideTranslateService(),
         provideEnvironmentPocketBaseTranslationMock(),
         provideRouter([]),
         { provide: AUTH_FORM_FACADE, useValue: authFacadeMock },

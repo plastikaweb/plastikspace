@@ -3,13 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SharedImgContainerComponent } from '@plastik/shared/img-container';
 import { PwaInstallService } from '../../services/pwa-install.service';
 
 @Component({
   selector: 'plastik-pwa-prompt',
-  imports: [MatButtonModule, MatIconModule, TranslateModule, SharedImgContainerComponent],
+  imports: [MatButtonModule, MatIconModule, TranslatePipe, SharedImgContainerComponent],
   templateUrl: './pwa-prompt.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

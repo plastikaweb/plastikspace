@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { mockPocketBase } from '@plastik/core/api-pocketbase/testing';
 import { provideEnvironmentPocketBaseMock } from '@plastik/core/environments/testing';
@@ -25,8 +25,9 @@ describe('EcoStoreOrdersDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EcoStoreOrdersDetailComponent, TranslateModule.forRoot()],
+      imports: [EcoStoreOrdersDetailComponent],
       providers: [
+        provideTranslateService(),
         provideZonelessChangeDetection(),
         provideRouter([]),
         ...provideEnvironmentPocketBaseMock(),

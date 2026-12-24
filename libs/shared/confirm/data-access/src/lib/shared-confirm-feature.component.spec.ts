@@ -2,7 +2,7 @@ import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { SharedConfirmFeatureComponent } from './shared-confirm-feature.component';
 
@@ -30,8 +30,9 @@ describe('SharedConfirmFeatureComponent', () => {
     translations: Record<string, string> = { 'test.message': 'Hello {{name}}' }
   ): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [SharedConfirmFeatureComponent, TranslateModule.forRoot()],
+      imports: [SharedConfirmFeatureComponent],
       providers: [
+        provideTranslateService(),
         provideZonelessChangeDetection(),
         {
           provide: DIALOG_DATA,

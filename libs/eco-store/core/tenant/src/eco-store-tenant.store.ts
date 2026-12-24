@@ -337,7 +337,7 @@ export const ecoStoreTenantStore = signalStore(
 
       if (!tenant) return '';
 
-      const currentLanguage = store._translateService.getCurrentLang();
+      const currentLanguage = store._translateService.getCurrentLang() ?? '';
       const translateInstructions = (instructions: string | LocalizedFields<string>) =>
         typeof instructions === 'string'
           ? instructions

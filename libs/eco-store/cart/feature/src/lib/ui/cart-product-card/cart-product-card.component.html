@@ -14,7 +14,7 @@
     @if (showImage()) {
       <plastik-img-container
         class="hover:border-primary-500 hover:border-sys-primary min-w-[100px] cursor-pointer overflow-hidden rounded-lg transition-all duration-100 hover:contrast-120"
-        [src]="product | pocketBaseImageUrl: product.images?.[0]"
+        [src]="product | pocketBaseImageUrl: $safeNavigationMigration(product.images?.[0])"
         [title]="product.name"
         [lcpImage]="isLcpImage()"
         [dimensions]="{ width: 100, height: 100 }"

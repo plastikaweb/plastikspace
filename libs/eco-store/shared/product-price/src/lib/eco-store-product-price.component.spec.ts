@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, vi } from 'vitest';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { EcoStoreProductPriceComponent } from './eco-store-product-price.component';
 
 describe('EcoStoreProductPriceComponent', () => {
@@ -9,7 +9,8 @@ describe('EcoStoreProductPriceComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EcoStoreProductPriceComponent, TranslateModule.forRoot()],
+      imports: [EcoStoreProductPriceComponent],
+      providers: [provideTranslateService()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EcoStoreProductPriceComponent);

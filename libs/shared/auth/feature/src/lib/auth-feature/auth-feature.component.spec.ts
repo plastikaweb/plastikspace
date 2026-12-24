@@ -1,6 +1,11 @@
 import { IMAGE_LOADER } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -20,6 +25,8 @@ const ALERT = 'plastik-shared-alert';
 const FORM = 'plastik-shared-form-feature';
 const OUTCOME = '[role="group"]';
 const OUTCOME_LINK = `${OUTCOME} a.mat-mdc-unelevated-button`;
+// The theme toggle is an icon button too: name the way back by its label.
+const BACK = 'button[matIconButton][aria-label="auth.common.back"]';
 
 @Component({
   imports: [AuthFeatureComponent],
@@ -106,11 +113,18 @@ describe('AuthFeatureComponent', () => {
         ...(screenDefaults ? [{ provide: AUTH_SCREEN_DEFAULTS, useValue: screenDefaults }] : []),
         ...(hasFacade ? [{ provide: AUTH_FORM_FACADE, useValue: facade }] : []),
       ],
+      // The theme toggle is deferred `on idle`: render it here, so no test catches it half drawn.
+      deferBlockBehavior: DeferBlockBehavior.Manual,
     }).compileComponents();
 
     const fixture = TestBed.createComponent(hostType);
 
     host = fixture.nativeElement;
+    await fixture.whenStable();
+
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     await fixture.whenStable();
 
     return fixture;
@@ -245,12 +259,12 @@ describe('AuthFeatureComponent', () => {
     it('should be offered only when the application says so', async () => {
       const fixture = await mount(BareHostComponent);
 
-      expect(host.querySelector('button[matIconButton]')).toBeNull();
+      expect(host.querySelector(BACK)).toBeNull();
 
       canGoBack.set(true);
       await fixture.whenStable();
 
-      const button = host.querySelector<HTMLButtonElement>('button[matIconButton]');
+      const button = host.querySelector<HTMLButtonElement>(BACK);
 
       button?.click();
 
@@ -261,7 +275,7 @@ describe('AuthFeatureComponent', () => {
       canGoBack.set(true);
 
       const fixture = await mount(BareHostComponent);
-      const button = fixture.debugElement.query(By.css('button[matIconButton]'));
+      const button = fixture.debugElement.query(By.css(BACK));
       const ariaLabel = button.nativeElement.getAttribute('aria-label');
 
       expect(ariaLabel).toBe('auth.common.back');

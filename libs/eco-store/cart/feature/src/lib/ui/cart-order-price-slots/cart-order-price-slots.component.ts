@@ -2,13 +2,13 @@ import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { StatusVariant } from '@plastik/core/entities';
 import { EcoStoreTenantLogisticsDeliveryTier } from '@plastik/eco-store/entities';
 
 @Component({
   selector: 'eco-cart-order-price-slots',
-  imports: [CurrencyPipe, MatProgressBarModule, TranslateModule, MatIcon],
+  imports: [CurrencyPipe, MatProgressBarModule, TranslatePipe, MatIcon],
   templateUrl: './cart-order-price-slots.component.html',
   styleUrl: './cart-order-price-slots.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,13 +20,13 @@ export class CartOrderPriceSlotsComponent {
   readonly sortedTiersAsc = computed(() =>
     this.tiers()
       .slice()
-      .sort((a, b) => a.min - b.min)
+      .sort((first, second) => first.min - second.min)
   );
 
   readonly sortedTiersDesc = computed(() =>
     this.tiers()
       .slice()
-      .sort((a, b) => b.min - a.min)
+      .sort((first, second) => second.min - first.min)
   );
 
   readonly currentTier = computed(() => {

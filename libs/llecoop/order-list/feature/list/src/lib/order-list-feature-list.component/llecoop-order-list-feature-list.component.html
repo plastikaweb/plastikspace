@@ -7,7 +7,7 @@
   @defer {
     <h2 class="h4 gap-sub flex content-center items-center">
       <mat-icon class="size-[40px] text-[40px]">{{ viewConfig?.icon }}</mat-icon>
-      <span>{{ viewConfig?.title | titlecase }}</span>
+      <span>{{ $safeNavigationMigration(viewConfig?.title) | titlecase }}</span>
     </h2>
 
     <div class="gap-sm flex flex-row items-center justify-end">
@@ -41,8 +41,8 @@
     [caption]="tableDefinition.caption || ''"
     [columnProperties]="tableDefinition.columnProperties() || []"
     [resultsLength]="tableDefinition?.count() || 0"
-    [sort]="tableDefinition.sort?.()"
-    [pagination]="tableDefinition?.pagination()"
+    [sort]="$safeNavigationMigration(tableDefinition.sort?.())"
+    [pagination]="$safeNavigationMigration(tableDefinition?.pagination())"
     [actions]="tableDefinition.actions || {}"
     [noPagination]="tableDefinition.noPagination || false"
     [extraRowStyles]="tableDefinition.extraRowStyles"
@@ -67,7 +67,7 @@
         [caption]="totalTableDefinition.caption || ''"
         [columnProperties]="totalTableDefinition.columnProperties() || []"
         [resultsLength]="totalTableDefinition?.count() || 0"
-        [sort]="totalTableDefinition.sort?.()"
+        [sort]="$safeNavigationMigration(totalTableDefinition.sort?.())"
         [noPagination]="true">
       </plastik-shared-table>
     </div>

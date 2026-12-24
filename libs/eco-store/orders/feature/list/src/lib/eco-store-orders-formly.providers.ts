@@ -8,6 +8,7 @@ import {
   registerFormFieldGroupTranslateExtension,
   registerFormFieldTranslateExtension,
   registerValidatorsTranslateExtension,
+  withSelectPanelWidth,
 } from '@plastik/shared/form/util';
 
 /**
@@ -16,7 +17,12 @@ import {
  */
 export function provideEcoStoreOrdersFormly(): EnvironmentProviders {
   return makeEnvironmentProviders([
-    provideFormlyCore([withFormlyFormField(), withFormlyFieldInput(), withFormlyFieldSelect()]),
+    provideFormlyCore([
+      withFormlyFormField(),
+      withFormlyFieldInput(),
+      withFormlyFieldSelect(),
+      withSelectPanelWidth(),
+    ]),
     {
       provide: FORMLY_CONFIG,
       multi: true,

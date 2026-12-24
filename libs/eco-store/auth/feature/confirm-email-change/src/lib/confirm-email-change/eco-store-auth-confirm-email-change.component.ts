@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AUTH_FORM_FACADE } from '@plastik/auth/entities';
 import { AuthFeatureComponent } from '@plastik/auth/feature';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
 
 @Component({
   selector: 'eco-store-auth-confirm-email-change',
-  imports: [TranslateModule, AuthFeatureComponent, SharedFormFeatureComponent],
+  imports: [TranslatePipe, AuthFeatureComponent, SharedFormFeatureComponent],
   templateUrl: './eco-store-auth-confirm-email-change.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

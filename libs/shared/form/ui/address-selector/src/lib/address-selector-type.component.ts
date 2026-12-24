@@ -6,7 +6,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { FieldType, FieldTypeConfig, FormlyModule } from '@ngx-formly/core';
 
 import { MatInputModule } from '@angular/material/input';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AddressCardComponent } from '@plastik/shared/address-card/ui';
 import { AddressSelectorProps } from './address-selector-props';
 
@@ -19,7 +19,7 @@ import { AddressSelectorProps } from './address-selector-props';
     FormlyModule,
     ReactiveFormsModule,
     MatInputModule,
-    TranslateModule,
+    TranslatePipe,
     AddressCardComponent,
   ],
   templateUrl: './address-selector-type.component.html',

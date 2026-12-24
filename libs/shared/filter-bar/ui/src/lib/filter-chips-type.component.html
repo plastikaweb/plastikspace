@@ -35,7 +35,7 @@
     hideSingleSelectionIndicator
     [attr.aria-label]="props.label || null"
     [disabled]="formControl.disabled"
-    [value]="current?.value"
+    [value]="$safeNavigationMigration(current?.value)"
     (change)="onChipChange($event)">
     @for (option of choices; track option.value) {
       <!-- The chosen chip takes the focus the menu button had. -->

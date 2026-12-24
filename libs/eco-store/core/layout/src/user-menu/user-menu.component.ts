@@ -4,7 +4,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenu, MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { EcoUserAvatarComponent } from '../user-avatar/user-avatar.component';
 
@@ -15,7 +15,7 @@ import { EcoUserAvatarComponent } from '../user-avatar/user-avatar.component';
     MatDividerModule,
     MatIconModule,
     RouterLink,
-    TranslateModule,
+    TranslatePipe,
     EcoUserAvatarComponent,
     DatePipe,
   ],

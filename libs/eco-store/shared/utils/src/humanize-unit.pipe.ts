@@ -11,15 +11,15 @@ export class HumanizeUnitPipe implements PipeTransform {
   transform(value: number | null | undefined, unitType: ProductUnitType): string {
     if (value === null || value === undefined || Number.isNaN(value)) return '';
 
-    const lang = this.translate.getCurrentLang?.();
+    const lang = this.translate.getCurrentLang?.() ?? undefined;
     // avoid unwanted line break
     const spacer = '\u00A0';
 
-    const format = (n: number) =>
+    const format = (number: number) =>
       new Intl.NumberFormat(lang, {
         maximumFractionDigits: 2,
-        minimumFractionDigits: n % 1 === 0 ? 0 : 2,
-      }).format(n);
+        minimumFractionDigits: number % 1 === 0 ? 0 : 2,
+      }).format(number);
 
     switch (unitType) {
       case 'volume':

@@ -7,7 +7,7 @@ import { FieldType, FieldTypeConfig, FormlyModule } from '@ngx-formly/core';
 
 import { CurrencyPipe } from '@angular/common';
 import { MatInputModule } from '@angular/material/input';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   ShippingMethodOption,
   ShippingMethodSelectorProps,
@@ -19,7 +19,7 @@ import {
     MatRadioModule,
     MatIconModule,
     MatCardModule,
-    TranslateModule,
+    TranslatePipe,
     FormlyModule,
     ReactiveFormsModule,
     MatInputModule,

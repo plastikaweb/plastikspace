@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FormConfig, StatusVariant } from '@plastik/core/entities';
 import { EcoStoreTenant, EcoStoreTenantWindowStatus } from '@plastik/eco-store/entities';
 import { StoreWindowComponent } from '@plastik/eco-store/store-window';
@@ -29,7 +29,7 @@ import { EcoTenantLinkComponent } from '../tenant-link/tenant-link.component';
     MatIcon,
     MatButtonModule,
     MatTooltipModule,
-    TranslateModule,
+    TranslatePipe,
     StoreWindowComponent,
     EcoTenantLinkComponent,
     MatThemeToggleComponent,

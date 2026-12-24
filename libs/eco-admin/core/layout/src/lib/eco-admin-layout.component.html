@@ -27,8 +27,8 @@
   </mat-sidenav>
 
   <mat-sidenav-content class="shell-body">
-    <!-- Never inert under the open drawer: its header is «menu», and Material gives the focus back to
-         it as the drawer closes. The drawer is a modal dialog with a focus trap meanwhile. -->
+    <!-- Inert under the open drawer: Material sets it, and takes it off as the drawer closes, before it
+         gives the focus back to «menu», in the header of this content. -->
     <eco-admin-nav-panel
       [attr.id]="railId"
       [animated]="shell.railAnimated()"

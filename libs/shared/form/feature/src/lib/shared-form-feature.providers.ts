@@ -7,6 +7,7 @@ import {
   phoneValidator,
   registerValidatorsMessageExtension,
   urlValidator,
+  withSelectPanelWidth,
 } from '@plastik/shared/form/util';
 
 /**
@@ -25,6 +26,7 @@ export function provideFormlyConfig(): EnvironmentProviders {
         ],
       },
       ...withFormlyMaterial(),
+      withSelectPanelWidth(),
     ]),
     {
       provide: FORMLY_CONFIG,

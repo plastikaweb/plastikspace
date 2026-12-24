@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { axe } from 'vitest-axe';
 import { ShippingUnavailableComponent } from './shipping-unavailable.component';
 
@@ -10,8 +10,8 @@ describe('ShippingUnavailableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ShippingUnavailableComponent, TranslateModule.forRoot()],
-      providers: [provideRouter([])],
+      imports: [ShippingUnavailableComponent],
+      providers: [provideTranslateService(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ShippingUnavailableComponent);

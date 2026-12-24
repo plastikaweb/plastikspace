@@ -56,7 +56,7 @@ export function createMethodField(
  * @returns { UserContact | null } The address to auto-fill, or null when there are none.
  */
 export function pickDefaultShippingAddress(addresses: UserContact[]): UserContact | null {
-  return addresses.find(a => a.default) ?? addresses[0] ?? null;
+  return addresses.find(address => address.default) ?? addresses[0] ?? null;
 }
 
 /**
@@ -209,6 +209,8 @@ export function createSlotLabelFields(deps: FieldDependencies): FormlyFieldConfi
  */
 export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
   const { tenantStore, cartStore, translateService } = deps;
+  const isDayDisabled = (field: FormlyFieldConfig) => !field.model?.method || !field.model?.address;
+  const isTimeDisabled = (field: FormlyFieldConfig) => !field.model?.day;
 
   return [
     {
@@ -239,8 +241,7 @@ export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
             },
           },
           expressions: {
-            'props.disabled': (field: FormlyFieldConfig) =>
-              !field.model?.method || !field.model?.address,
+            'props.disabled': isDayDisabled,
           },
           hooks: {
             onInit: (field: FormlyFieldConfig) => {
@@ -293,11 +294,11 @@ export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
             addonRight: {
               icon: 'access_time',
               type: 'icon',
-              classes: 'text-primary-600! ! fill-primary-600! ',
+              classes: 'text-sys-primary! fill-sys-primary!',
             },
           },
           expressions: {
-            'props.disabled': (field: FormlyFieldConfig) => !field.model?.day,
+            'props.disabled': isTimeDisabled,
           },
           hooks: {
             onInit: (field: FormlyFieldConfig) => {
@@ -343,6 +344,16 @@ export function createSlotFields(deps: FieldDependencies): FormlyFieldConfig[] {
  */
 export function createInstructionsField(deps: FieldDependencies): FormlyFieldConfig[] {
   const { tenantStore } = deps;
+  const instructionsText = (field: FormlyFieldConfig) => {
+    const method = field.model.method ?? 'pickup';
+    const addressId = field.model.address?.id;
+    const tiersOrInstructions = tenantStore.getTiersOrInstructions(
+      method as 'pickup' | 'delivery',
+      addressId
+    );
+
+    return tiersOrInstructions?.instructions || '';
+  };
 
   return [
     {
@@ -356,16 +367,7 @@ export function createInstructionsField(deps: FieldDependencies): FormlyFieldCon
 
           return config?.type !== 'instructions';
         },
-        'props.text': (field: FormlyFieldConfig) => {
-          const method = field.model.method ?? 'pickup';
-          const addressId = field.model.address?.id;
-          const tiersOrInstructions = tenantStore.getTiersOrInstructions(
-            method as 'pickup' | 'delivery',
-            addressId
-          );
-
-          return tiersOrInstructions?.instructions || '';
-        },
+        'props.text': instructionsText,
       },
       props: {
         text: '',

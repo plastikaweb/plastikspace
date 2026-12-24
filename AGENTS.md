@@ -24,7 +24,7 @@
 
 # Plastikspace
 
-Personal Nx monorepo (Angular 21, Tailwind 4, NgRx Signal Store) with 4 apps + e2e + ~130 libs.
+Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e2e + ~130 libs.
 
 ## Quick Reference
 

@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { CanDeactivateComponent } from '@plastik/core/can-deactivate';
 import { UserContactForm } from '@plastik/core/entities';
@@ -34,7 +34,7 @@ import { ecoStoreProfileAddressesFeatureFormConfig } from './eco-store-profile-a
     MatIconModule,
     MatTooltipModule,
     SharedFormFeatureModule,
-    TranslateModule,
+    TranslatePipe,
     RouterLink,
   ],
   templateUrl: './eco-store-profile-addresses-feature.component.html',
@@ -48,7 +48,7 @@ export class EcoStoreProfileAddressesFeatureComponent implements CanDeactivateCo
   protected readonly profileStore = inject(pocketBaseUserProfileStore);
   protected readonly formConfig = ecoStoreProfileAddressesFeatureFormConfig();
   protected readonly isNewRoute = toSignal(
-    this.#route.url.pipe(map(segments => segments.some(s => s.path === 'nova'))),
+    this.#route.url.pipe(map(segments => segments.some(segment => segment.path === 'nova'))),
     { initialValue: false }
   );
   protected readonly editId = toSignal(this.#route.paramMap.pipe(map(params => params.get('id'))), {
@@ -58,7 +58,7 @@ export class EcoStoreProfileAddressesFeatureComponent implements CanDeactivateCo
     const id = this.editId();
 
     if (!id) return null;
-    const address = this.profileStore.getUserContacts().find(a => a.id === id);
+    const address = this.profileStore.getUserContacts().find(contact => contact.id === id);
 
     return address
       ? ({
@@ -79,11 +79,11 @@ export class EcoStoreProfileAddressesFeatureComponent implements CanDeactivateCo
       isSynced: this.profileStore.addressesLoaded(),
       count: this.profileStore.getUserContacts().length,
     }),
-    computation: s => {
-      if (s.isSyncing && !s.isSynced) {
-        const count = s.count > 0 ? s.count : 0;
+    computation: ({ count, isSynced, isSyncing }) => {
+      if (isSyncing && !isSynced) {
+        const skeletonCount = count > 0 ? count : 3;
 
-        return Array(count).fill(0);
+        return Array(skeletonCount).fill(0);
       }
 
       return [];

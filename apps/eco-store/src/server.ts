@@ -58,9 +58,9 @@ async function resolveBranding(hostname: string): Promise<TenantBranding | null>
 
     if (!res.ok) return null;
 
-    const data = (await res.json()) as { items?: TenantRecord[] };
+    const result = (await res.json()) as { items?: TenantRecord[] };
 
-    return tenantRecordToBranding(data.items?.[0], POCKETBASE_URL);
+    return tenantRecordToBranding(result.items?.[0], POCKETBASE_URL);
   } catch {
     // Timeout / network / JSON failures fall back to the generic identity.
     return null;
@@ -126,11 +126,11 @@ function applySecurityHeaders(response: Response, isLocalDev: boolean): Response
  * @returns {Request} The request with a trailing slash appended to its pathname.
  */
 function withTrailingSlash(req: Request): Request {
-  const u = new URL(req.url);
+  const url = new URL(req.url);
 
-  u.pathname = u.pathname + '/';
+  url.pathname = url.pathname + '/';
 
-  return new Request(u.toString(), req);
+  return new Request(url.toString(), req);
 }
 
 /**

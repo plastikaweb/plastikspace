@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { SharedFormFeatureModule } from '@plastik/shared/form';
 import { accessSecurityEmailFormConfig } from './access-security-email-form.config';
@@ -11,7 +11,7 @@ import {
 
 @Component({
   selector: 'eco-eco-store-profile-access-security-feature',
-  imports: [SharedFormFeatureModule, TranslateModule, MatIconModule],
+  imports: [SharedFormFeatureModule, TranslatePipe, MatIconModule],
   templateUrl: './eco-store-profile-access-security-feature.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

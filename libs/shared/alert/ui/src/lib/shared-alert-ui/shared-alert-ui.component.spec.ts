@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { AlertType } from '@plastik/core/entities';
 import { axe } from 'vitest-axe';
 import { SharedAlertUiComponent } from './shared-alert-ui.component';
@@ -26,7 +26,8 @@ describe('SharedAlertUiComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedAlertUiComponent, TranslateModule.forRoot()],
+      imports: [SharedAlertUiComponent],
+      providers: [provideTranslateService()],
     }).compileComponents();
   });
 

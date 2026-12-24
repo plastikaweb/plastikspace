@@ -3,7 +3,7 @@ import localeCa from '@angular/common/locales/ca';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { EcoStoreOrder } from '@plastik/eco-store/entities';
 import { axe } from 'vitest-axe';
 import { OrderCardComponent } from './order-card.component';
@@ -53,8 +53,9 @@ describe('OrderCardComponent', () => {
     vi.spyOn(TranslateService.prototype, 'getCurrentLang').mockReturnValue('ca');
 
     await TestBed.configureTestingModule({
-      imports: [OrderCardComponent, TranslateModule.forRoot()],
+      imports: [OrderCardComponent],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         {
           provide: DomSanitizer,
