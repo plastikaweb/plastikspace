@@ -319,6 +319,9 @@
     "vitest-axe": "^0.1.0",
     "wrangler": "^4.87.0"
   },
+  "resolutions": {
+    "nx-cloud/axios": "^1.21.0"
+  },
   "config": {
     "commitizen": {
       "path": "node_modules/cz-customizable"

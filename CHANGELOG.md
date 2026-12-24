@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-24] - The dependency audit passes again (TECH-19)
+
+### Security
+
+- **The dependency audit of CI no longer fails every pull request on five high advisories published after its baseline**: axios goes to 1.23.0 through a resolution (`nx-cloud` pins 1.20.0), http-cache-semantics to 4.3.0 and the parse5 of `@angular/cdk` to 8.1.1. Two domutils advisories and the parse5 7 one join the baseline, as no release in range fixes them: they come only through `beasties` in the Angular build, which reads the HTML the build writes, and through `cheerio` in `pa11y-ci`; no app ships them (TECH-19, ([#123kjkduf2p](https://app.clickup.com/t/123kjkduf2p)))
+
 ## [2026-12-20] - The accessibility suite fails on controls a screen reader user cannot tell apart (META-66)
 
 ### Added
