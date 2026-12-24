@@ -5,7 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AUTH_FORM_FACADE } from '@plastik/auth/entities';
 import { AuthFeatureComponent } from '@plastik/auth/feature';
 import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
@@ -19,7 +19,7 @@ import { SharedFormFeatureComponent } from '@plastik/shared/form';
     MatButtonModule,
     MatCheckboxModule,
     MatIconModule,
-    TranslateModule,
+    TranslatePipe,
     RouterLink,
     AuthFeatureComponent,
   ],

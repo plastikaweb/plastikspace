@@ -18,7 +18,7 @@ import {
   MockedOrderListStore,
   MockedUserOrderStore,
 } from '@plastik/llecoop/order-list/data-access';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { MatThemeToggleService } from '@plastik/shared/mat-theme-toggle';
 import { llecoopProfileStore } from '@plastik/llecoop/profile/data-access';
 
@@ -30,8 +30,9 @@ describe('CmsLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CmsLayoutComponent, AngularSvgIconModule.forRoot(), TranslateModule.forRoot()],
+      imports: [CmsLayoutComponent, AngularSvgIconModule.forRoot()],
       providers: [
+        provideTranslateService(),
         provideZonelessChangeDetection(),
         provideRouter([]),
         provideMockStore({}),

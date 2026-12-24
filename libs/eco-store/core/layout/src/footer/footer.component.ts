@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EcoStoreTenant } from '@plastik/eco-store/entities';
 import { PocketBaseImageUrlPipe } from '@plastik/eco-store/shared/utils';
 import { SharedImgContainerComponent } from '@plastik/shared/img-container';
@@ -11,7 +11,7 @@ import { SharedImgContainerComponent } from '@plastik/shared/img-container';
   imports: [
     MatIcon,
     MatButtonModule,
-    TranslateModule,
+    TranslatePipe,
     SharedImgContainerComponent,
     PocketBaseImageUrlPipe,
   ],

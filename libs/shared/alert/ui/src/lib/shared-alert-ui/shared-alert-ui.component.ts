@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ALERT_ICONS, AlertType } from '@plastik/core/entities';
 
 @Component({
   selector: 'plastik-shared-alert',
-  imports: [MatIconModule, MatButtonModule, MatTooltipModule, TranslateModule],
+  imports: [MatIconModule, MatButtonModule, MatTooltipModule, TranslatePipe],
   templateUrl: './shared-alert-ui.component.html',
   styleUrl: './shared-alert-ui.component.scss',
   host: {

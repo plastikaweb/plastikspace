@@ -11,7 +11,7 @@ import {
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer, Meta } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { POCKETBASE_WITH_TRANSLATION_ENVIRONMENT } from '@plastik/core/environments';
 import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
 import { activityStore } from '@plastik/shared/activity/data-access';
@@ -26,7 +26,7 @@ import { SkipLinkComponent } from '@plastik/shared/skip-link';
     RouterOutlet,
     SharedActivityUiOverlayComponent,
     SharedNotificationUiHotToastComponent,
-    TranslateModule,
+    TranslatePipe,
     SkipLinkComponent,
   ],
   selector: 'eco-root',

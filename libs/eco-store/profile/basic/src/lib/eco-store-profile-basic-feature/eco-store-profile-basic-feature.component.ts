@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { PocketBaseUser } from '@plastik/core/entities';
 import { SharedFormFeatureModule } from '@plastik/shared/form';
@@ -7,7 +7,7 @@ import { ecoStoreProfileFeatureFormConfig } from './eco-store-profile-feature-fo
 
 @Component({
   selector: 'eco-eco-store-profile-basic-feature',
-  imports: [SharedFormFeatureModule, TranslateModule],
+  imports: [SharedFormFeatureModule, TranslatePipe],
   templateUrl: './eco-store-profile-basic-feature.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,21 +1,26 @@
 import type { Page } from '@playwright/test';
 import { audit, expectCredentialsCanBeFilled } from './support/audit';
-import { RATING_LINK, STORE_KNOWN } from './support/known-violations';
+import { CART_REMOVE, CATALOGUE_ADD, RATING_LINK, STORE_KNOWN } from './support/known-violations';
 import { refusePassword } from './support/pocketbase';
-import { MEMBER, MEMBER_ADDRESS, RESET_LINK } from './support/records';
+import { MEMBER, MEMBER_ADDRESS, PRODUCTS, RESET_LINK } from './support/records';
 import { expect, startSession, STORE, test } from './support/test';
 
 /**
- * Adds the first product of the catalogue to the cart of a visitor, through its button.
+ * Adds the first products of the catalogue to the cart of a visitor, through their buttons.
  * @param { Page } page - The page of the test.
+ * @param { number } count - How many products, in catalogue order.
  */
-async function addFirstProductToCart(page: Page): Promise<void> {
+async function addProductsToCart(page: Page, count = 1): Promise<void> {
   await page.goto(`${STORE}/botiga`);
-  // The favourites button is also named «Afegir …»: the cart button is exactly «Afegir».
-  await page.getByRole('button', { name: 'Afegir', exact: true }).first().click();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('el-llevat-cart-v1')))
-    .toContain('prodperes00001');
+
+  for (const product of PRODUCTS.slice(0, count)) {
+    // The favourites button is also named «Afegir …»: the cart button is exactly «Afegir», and
+    // a product already in the cart shows its quantity instead.
+    await page.getByRole('button', { name: 'Afegir', exact: true }).first().click();
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('el-llevat-cart-v1')))
+      .toContain(product.id);
+  }
 }
 
 test.describe('eco-store, signed out', () => {
@@ -23,14 +28,14 @@ test.describe('eco-store, signed out', () => {
     await page.goto(`${STORE}/botiga`);
     await expect(page.getByRole('heading', { name: 'Peres conferència' })).toBeVisible();
 
-    await audit(page, testInfo, STORE_KNOWN);
+    await audit(page, testInfo, [...STORE_KNOWN, CATALOGUE_ADD]);
   });
 
   test('the catalogue sorted by price, 75 a page', async ({ page }, testInfo) => {
     await page.goto(`${STORE}/botiga?perPage=75&page=0&active=priceWithIva&direction=desc`);
     await expect(page.getByRole('heading', { name: 'Pomes golden' })).toBeVisible();
 
-    await audit(page, testInfo, STORE_KNOWN);
+    await audit(page, testInfo, [...STORE_KNOWN, CATALOGUE_ADD]);
   });
 
   test('a product page', async ({ page }, testInfo) => {
@@ -41,13 +46,14 @@ test.describe('eco-store, signed out', () => {
     await audit(page, testInfo, [...STORE_KNOWN, RATING_LINK]);
   });
 
-  test('the cart summary with a product in it', async ({ page }, testInfo) => {
-    await addFirstProductToCart(page);
+  // Two lines, so that a control each line repeats can be told apart (META-66).
+  test('the cart summary with two products in it', async ({ page }, testInfo) => {
+    await addProductsToCart(page, 2);
     await page.goto(`${STORE}/cistella/resum`);
     await expect(page).toHaveURL(/\/cistella\/resum$/);
     await expect(page.getByText('Peres conferència').first()).toBeVisible();
 
-    await audit(page, testInfo, STORE_KNOWN);
+    await audit(page, testInfo, [...STORE_KNOWN, CART_REMOVE]);
   });
 
   test('the sign-in screen', async ({ page }, testInfo) => {
@@ -120,7 +126,7 @@ test.describe('eco-store, signed out', () => {
   test('the delivery step, after signing in, offers the saved address', async ({
     page,
   }, testInfo) => {
-    await addFirstProductToCart(page);
+    await addProductsToCart(page);
     await startSession(page, MEMBER);
     await page.goto(`${STORE}/cistella/enviament`);
     await expect(page).toHaveURL(/\/cistella\/enviament$/);

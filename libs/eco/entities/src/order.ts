@@ -4,8 +4,6 @@ import {
   UserContact,
 } from '@plastik/core/entities';
 import { SharedChipType } from '@plastik/shared/entities';
-import { latinize } from '@plastik/shared/latinize';
-import { EcoStoreCartItem } from './cart';
 import { ProductUnitType } from './product';
 import { EcoStoreTenantLogisticsDeliveryType, SlotDays, TimeRange } from './tenant';
 
@@ -144,32 +142,4 @@ export const generateOrderNumber = (tenantNormalizedName: string): string => {
     .padStart(3, '0');
 
   return `${tenantNormalizedName.toUpperCase()}-${timestamp}-${random}`;
-};
-
-/**
- * Converts a cart item into an order item snapshot, locking in the current price.
- * @param {EcoStoreCartItem} cartItem - The cart item to convert.
- * @returns {EcoStoreOrderItemSnapshot} An order item snapshot with locked pricing data.
- */
-export const toOrderItemSnapshot = (cartItem: EcoStoreCartItem): EcoStoreOrderItemSnapshot => {
-  const name = cartItem.product.name;
-  const searchName =
-    typeof name === 'object' && name !== null
-      ? Object.values(name as unknown as LocalizedFields<string>)
-          .map(value => latinize(value).toLowerCase())
-          .join(' ')
-      : latinize(name).toLowerCase();
-
-  return {
-    productId: cartItem.product.id,
-    name: cartItem.product.name,
-    searchName,
-    categoryName: cartItem.product.categoryName,
-    unitType: cartItem.product.unitType,
-    lockedPrice: cartItem.product.priceWithIva,
-    taxRate: cartItem.product.iva,
-    requestedQuantity: cartItem.quantity,
-    isAvailable: cartItem.product.inStock,
-    lineTotal: cartItem.quantity * cartItem.product.priceWithIva,
-  };
 };

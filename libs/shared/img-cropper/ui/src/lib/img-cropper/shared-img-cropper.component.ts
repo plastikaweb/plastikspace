@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BytesToSizePipe } from '@plastik/shared/bytes-to-size';
 import {
   CropperPosition,
@@ -58,7 +58,7 @@ export interface ImgCropperConfig {
     MatSliderModule,
     MatTooltipModule,
     ImageCropperComponent,
-    TranslateModule,
+    TranslatePipe,
     NgTemplateOutlet,
   ],
   providers: [BytesToSizePipe],

@@ -9,13 +9,12 @@ import {
   untracked,
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
 
 export type ImageDimensions = { width: number; height: number } | undefined;
 
 @Component({
   selector: 'plastik-img-container',
-  imports: [NgOptimizedImage, MatIcon, TranslateModule, NgTemplateOutlet],
+  imports: [NgOptimizedImage, MatIcon, NgTemplateOutlet],
   templateUrl: './shared-img-container.component.html',
   styleUrl: './shared-img-container.component.scss',
   host: {

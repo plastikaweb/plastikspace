@@ -31,10 +31,10 @@ Without that, leave them out: a guess about them costs more review time than it 
 - **Money and stock.** An order total or tax the client can set, or that differs from what `on_create_order.pb.js` recomputes;
   a product sold while `inStock` is false.
 - **A route without its guard.** The route's `guards` and `access` in `tools/feature-map.json` must match who should reach it.
-- **A WCAG 2.2 AA regression the axe suite misses.** The ones this repo has shipped: repeated controls that share one accessible name,
-  or expand without `aria-expanded` (#1688); focus lost when a component changes form (#1667); text that drops below 4.5:1
-  during an animation (#1682); a control out of reach or overlapped at 320 px (#1664).
-  A violation that `apps/eco-a11y-e2e` already reports is CI's, not the review's.
+- **A WCAG 2.2 AA regression the axe suite misses.** The ones this repo has shipped: focus lost when a component changes form (#1667);
+  text that drops below 4.5:1 during an animation (#1682); a control out of reach or overlapped at 320 px (#1664).
+  A violation that `apps/eco-a11y-e2e` already reports is CI's, not the review's. Since META-66 that includes repeated
+  controls that share one accessible name and toggles without `aria-expanded` (#1688), but only on the screens it visits.
 
 ## When this changes, check that
 

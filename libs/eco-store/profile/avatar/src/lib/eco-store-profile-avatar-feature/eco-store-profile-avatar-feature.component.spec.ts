@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { SharedConfirmDialogService } from '@plastik/shared/confirm';
 import { of } from 'rxjs';
@@ -22,8 +22,9 @@ describe('EcoStoreProfileAvatarFeatureComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EcoStoreProfileAvatarFeatureComponent, TranslateModule.forRoot()],
+      imports: [EcoStoreProfileAvatarFeatureComponent],
       providers: [
+        provideTranslateService(),
         { provide: SharedConfirmDialogService, useValue: mockConfirmService },
         { provide: pocketBaseUserProfileStore, useValue: mockProfileStore },
       ],

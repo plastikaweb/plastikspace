@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EcoStoreProduct } from '@plastik/eco-store/entities';
 import { HumanizeUnitPipe } from '@plastik/eco-store/shared/utils';
 import { SharedChipComponent } from '@plastik/shared/chip/ui';
@@ -8,7 +8,7 @@ type UnitIconName = 'balance' | 'water_drop' | 'package_2';
 
 @Component({
   selector: 'eco-store-unit-chip',
-  imports: [SharedChipComponent, TranslateModule, HumanizeUnitPipe],
+  imports: [SharedChipComponent, TranslatePipe, HumanizeUnitPipe],
   templateUrl: './eco-store-unit-chip.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

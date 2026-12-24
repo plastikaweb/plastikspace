@@ -17,7 +17,7 @@ import { FormGroup, FormGroupDirective, ReactiveFormsModule } from '@angular/for
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FormlyFieldConfig, FormlyFormOptions, FormlyModule } from '@ngx-formly/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SubmitFormConfig } from '@plastik/core/entities';
 import { FORM_DISABLE_TOKEN } from '@plastik/shared/form/util';
 import { deepClone } from '@plastik/shared/objects';
@@ -25,7 +25,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'plastik-shared-form-feature',
-  imports: [ReactiveFormsModule, FormlyModule, MatButtonModule, MatIconModule, TranslateModule],
+  imports: [ReactiveFormsModule, FormlyModule, MatButtonModule, MatIconModule, TranslatePipe],
   templateUrl: './shared-form-feature.component.html',
   styleUrl: './shared-form-feature.component.scss',
   host: {

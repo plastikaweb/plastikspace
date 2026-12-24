@@ -1,7 +1,7 @@
 @if (tenant()?.logo) {
   <plastik-img-container
     class="dark:bg-surface-container relative block h-8 w-8 shrink-0 rounded-lg shadow-sm transition-all dark:p-0.5 dark:ring-1 dark:ring-white/10"
-    [src]="tenant() | pocketBaseImageUrl: tenant()?.logo"
+    [src]="tenant() | pocketBaseImageUrl: $safeNavigationMigration(tenant()?.logo)"
     [title]="''"
     [dimensions]="{ height: 32, width: 32 }"
     [thumbSizes]="[60, 200]"

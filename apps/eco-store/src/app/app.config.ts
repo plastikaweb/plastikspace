@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { IMAGE_LOADER, registerLocaleData } from '@angular/common';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import localeCa from '@angular/common/locales/ca';
 import {
   ApplicationConfig,
@@ -14,12 +14,13 @@ import {
   provideClientHydration,
   withEventReplay,
   withHttpTransferCacheOptions,
+  withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import {
   provideRouter,
   TitleStrategy,
   withComponentInputBinding,
-  withExperimentalAutoCleanupInjectors,
+  withAutoCleanupInjectors,
   withInMemoryScrolling,
   withRouterConfig,
   withViewTransitions,
@@ -66,7 +67,8 @@ export const appConfig: ApplicationConfig = {
         includePostRequests: false,
         filter: req =>
           req.method === 'GET' && (req.url.includes('/i18n/') || req.url.includes('api/')),
-      })
+      }),
+      withNoIncrementalHydration()
     ),
     provideZonelessChangeDetection(),
     provideRouter(
@@ -75,7 +77,7 @@ export const appConfig: ApplicationConfig = {
         skipInitialTransition: true,
       }),
       withComponentInputBinding(),
-      withExperimentalAutoCleanupInjectors(),
+      withAutoCleanupInjectors(),
       withRouterConfig({
         onSameUrlNavigation: 'reload',
       }),
@@ -85,12 +87,12 @@ export const appConfig: ApplicationConfig = {
       })
     ),
     providePocketBaseWithTranslationsEnv(environment),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
     provideNotificationConfig({ maxConcurrent: MAX_CONCURRENT_NOTIFICATIONS }),
-    // usePopover: false — the v6 native-popover container relies on a single showPopover()
-    // call in afterNextRender; when it doesn't land (zoneless + dynamic attach) the container
-    // stays display:none forever and every toast is invisible. The classic fixed overlay
-    // (z-index 9999) has no such dependency.
+    // usePopover: false — the native-popover container relies on a single showPopover() call in
+    // afterNextRender (seen in v6, same code in v7); when it doesn't land (zoneless + dynamic
+    // attach) the container stays display:none forever and every toast is invisible. The classic
+    // fixed overlay (z-index 9999) has no such dependency.
     provideHotToastConfig({
       visibleToasts: MAX_CONCURRENT_NOTIFICATIONS,
       stacking: 'vertical',
@@ -101,6 +103,7 @@ export const appConfig: ApplicationConfig = {
       loader: provideTranslateHttpLoader({
         prefix: '/i18n/',
         suffix: '.json',
+        failOnError: true,
       }),
       compiler: provideTranslateCompiler(TranslateFormatJsCompiler),
       fallbackLang: environment.defaultLanguage,
@@ -133,7 +136,7 @@ export const appConfig: ApplicationConfig = {
       try {
         await firstValueFrom(translate.use(langToUse));
       } catch {
-        // Translation load failures are surfaced through the global ErrorHandlerService.
+        // The app starts anyway: ngx-translate logs a warning and shows the fallback language.
       }
 
       activity.setActivity(true);

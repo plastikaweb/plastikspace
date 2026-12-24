@@ -1,5 +1,5 @@
 import { DOCUMENT, registerLocaleData } from '@angular/common';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import localeCa from '@angular/common/locales/ca';
 import {
   ApplicationConfig,
@@ -16,7 +16,7 @@ import {
   TitleStrategy,
   provideRouter,
   withComponentInputBinding,
-  withExperimentalAutoCleanupInjectors,
+  withAutoCleanupInjectors,
   withInMemoryScrolling,
   withRouterConfig,
   withViewTransitions,
@@ -55,15 +55,15 @@ export const appConfig: ApplicationConfig = {
       appRoutes,
       withViewTransitions({ skipInitialTransition: true }),
       withComponentInputBinding(),
-      withExperimentalAutoCleanupInjectors(),
+      withAutoCleanupInjectors(),
       withRouterConfig({ onSameUrlNavigation: 'reload' }),
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'top' })
     ),
     providePocketBaseWithTranslationsEnv(environment),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
     provideNotificationConfig({ maxConcurrent: MAX_CONCURRENT_NOTIFICATIONS }),
-    // usePopover: false — hot-toast v6 defaults to a native-popover container that stays
-    // `display: none` without zones, so the toasts would never show.
+    // usePopover: false — hot-toast defaults to a native-popover container that stayed
+    // `display: none` without zones in v6, so no toast showed; v7 opens it the same way.
     provideHotToastConfig({
       visibleToasts: MAX_CONCURRENT_NOTIFICATIONS,
       stacking: 'vertical',
@@ -71,7 +71,7 @@ export const appConfig: ApplicationConfig = {
     }),
     { provide: POCKETBASE_INSTANCE, useFactory: pocketBaseFactory },
     provideTranslateService({
-      loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
+      loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', failOnError: true }),
       compiler: provideTranslateCompiler(TranslateFormatJsCompiler),
       fallbackLang: environment.defaultLanguage,
       lang: initialLanguage,
@@ -86,7 +86,7 @@ export const appConfig: ApplicationConfig = {
         // The first screen waits for its texts, so no translation key is ever painted.
         await firstValueFrom(translate.use(initialLanguage));
       } catch {
-        // A translation file that fails to load is reported through ErrorHandlerService.
+        // The app starts anyway: ngx-translate logs a warning and shows the fallback language.
       }
     }),
     { provide: LOCALE_ID, useValue: 'ca' },

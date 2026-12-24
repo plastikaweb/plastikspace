@@ -21,7 +21,11 @@
       <p class="cdk-visually-hidden">
         {{
           (run?.isWaiting ? 'allowlist.add.waiting' : 'allowlist.add.adding')
-            | translate: { done: run?.sent, total: run?.total }
+            | translate
+              : {
+                  done: $safeNavigationMigration(run?.sent),
+                  total: $safeNavigationMigration(run?.total),
+                }
         }}
       </p>
     } @else if (isOverCap()) {

@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EcoStoreProduct } from '@plastik/eco-store/entities';
 import { EcoStoreUnitChipComponent } from './eco-store-unit-chip.component';
 
@@ -14,7 +14,7 @@ const PRICE_FORMATTER = new Intl.NumberFormat('ca-ES', {
 
 @Component({
   selector: 'eco-store-product-price',
-  imports: [TranslateModule, CurrencyPipe, EcoStoreUnitChipComponent],
+  imports: [TranslatePipe, CurrencyPipe, EcoStoreUnitChipComponent],
   template: `
     <div role="text" [class]="containerClass()">
       <!-- Text for screen readers: natural and complete reading -->

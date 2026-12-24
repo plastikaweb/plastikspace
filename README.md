@@ -6,7 +6,7 @@
 
 ## Modern Angular Experimentation Lab
 
-### A personal multi-repository to explore Nx, Angular 21, and cutting-edge web technologies
+### A personal multi-repository to explore Nx, Angular 22, and cutting-edge web technologies
 
 <div align="center">
 
@@ -15,7 +15,7 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/plastikaweb/plastikspace)
 
 ![Nx](https://img.shields.io/badge/nx-143055?style=for-the-badge&logo=nx&logoColor=white)
-![Angular 21](https://img.shields.io/badge/angular-21-%23DD0031.svg?style=for-the-badge&logo=angular&logoColor=white)
+![Angular 22](https://img.shields.io/badge/angular-22-%23DD0031.svg?style=for-the-badge&logo=angular&logoColor=white)
 ![TailwindCSS 4](https://img.shields.io/badge/tailwindcss-4-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![Signals](https://img.shields.io/badge/NgRx-Signals-%23593d88.svg?style=for-the-badge&logo=redux&logoColor=white)
 ![Firebase](https://img.shields.io/badge/firebase-a08021?style=for-the-badge&logo=firebase&logoColor=ffcd34)
@@ -33,7 +33,7 @@
 
 ## 🚀 Tech Stack Highlights
 
-- **Framework:** [Angular 21](https://angular.io/) (Standalone Components, Signals, SSR, Hydration)
+- **Framework:** [Angular 22](https://angular.io/) (Standalone Components, Signals, SSR, Hydration)
 - **Monorepo Tooling:** [Nx](https://nx.dev/) (Project Graph, Distributed Task Execution)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
 - **State Management:** [NgRx Signal Store](https://ngrx.io/guide/signals/signal-store)

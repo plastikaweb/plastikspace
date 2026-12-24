@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { FormlyModule } from '@ngx-formly/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ecoStoreOrdersStore } from '@plastik/eco-store/orders/data-access';
 import { SharedConfirmDialogService } from '@plastik/shared/confirm';
 import { InputSearchTypeComponent } from '@plastik/shared/form/input-search';
@@ -41,7 +41,6 @@ describe('EcoStoreOrdersListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         EcoStoreOrdersListComponent,
-        TranslateModule.forRoot(),
         FormlyModule.forRoot({
           types: [
             { name: 'input-search', component: InputSearchTypeComponent },
@@ -50,6 +49,7 @@ describe('EcoStoreOrdersListComponent', () => {
         }),
       ],
       providers: [
+        provideTranslateService(),
         provideRouter([]),
         { provide: ecoStoreOrdersStore, useValue: mockOrdersStore },
         { provide: SharedConfirmDialogService, useValue: mockConfirmService },

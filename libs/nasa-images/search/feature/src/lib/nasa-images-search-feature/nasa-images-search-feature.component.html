@@ -29,7 +29,7 @@
       [caption]="table?.caption || ''"
       [columnProperties]="table?.columnProperties() || []"
       [resultsLength]="table?.count() || 0"
-      [pagination]="table?.pagination()"
+      [pagination]="$safeNavigationMigration(table?.pagination())"
       (changePagination)="onChangePagination($event)">
       @if (obs.isActiveSearch) {
         <plastik-nasa-images-search-ui-no-results noResults>

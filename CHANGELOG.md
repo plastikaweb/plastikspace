@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-24] - Angular 22 and Nx 24.2 (TECH-20)
+
+### Changed
+
+- **Every app runs on Angular 22.3 and Nx 24.2.1, migrated with `nx migrate`**: the framework goes from 21.2.27 to 22.3.4, CDK and Material from 21.2.14 to 22.3.5, the CLI, build and SSR packages from 21.2.32 to 22.3.2, NgRx from 21.1.0 to 22.0.1, ngrx-toolkit to 22.0.0, angular-eslint to 22.9.0 and TypeScript from 5.9.3 to 6.0.3, which Angular 22.3 requires (`>=6.0 <6.1`). SWC, Analog, Vitest (4.1.9), Cypress (15.21.2) and zone.js (0.16.4) move with them, every version exact. CI stays on Node 22: Angular 22 asks for 22.22.3 or later, and `node-version: 22` resolves to 22.24 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The apps behave as they did on Angular 21 where version 22 changes a default**: eco-store keeps its hydration with `withNoIncrementalHydration()`, llecoop, nasa-images and plastikaweb keep the XHR backend of `HttpClient` with `withXhr()`, and 52 safe navigations (`?.`) in 26 templates are wrapped in `$safeNavigationMigration()`, which keeps their `null` result where Angular 22 returns `undefined`. The eco-store server build declares `platform: "neutral"` in place of `experimentalPlatform` (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The eco-store SSR server does not trust `x-forwarded-host` nor `x-forwarded-proto`**: the migration proposed `trustProxyHeaders` for both, but the server is a Cloudflare Worker that resolves the cooperative from the request URL, and a forwarded host sent by the client could render one cooperative's page under another's address and cache it at the edge. Angular 22 strips those headers by default; under `wrangler dev`, a forwarded host is dropped with one warning and a host outside `allowedHosts` gets a 400 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The TypeScript 6 settings live once, in `tsconfig.base.json`**: `strict: false`, as TypeScript 6 turns it on by default, `noUncheckedSideEffectImports: false` and `ignoreDeprecations: "6.0"`, instead of in each of the 197 project configs (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The eco-admin initial bundle may reach 1 MB, up from 900 kB**: the form field of Material 22 imports `@angular/forms/signals` (42.7 kB), and eco-admin loads the form field on its first screen through `MAT_FORM_FIELD_DEFAULT_OPTIONS`, so its initial bundle grows from 877 kB to 953 kB, 12 kB of them from ngx-translate 18. eco-store keeps its 900 kB limit, with 897 kB used (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The Cypress and Playwright plugins of Nx 24.2 install neither the Cypress binary nor the browsers** (`installBinary` and `installBrowsers` set to `false` in `nx.json`), as before; ESLint loads the NgRx rules from `@ngrx/eslint-plugin`, as NgRx 22 drops its `/v9` entry point. The docs name Angular 22 and Nx 24.2.1 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **ngx-colors goes to 4.0.3, which the colour picker of the shared form field needs on Angular 22**: 3.6 injected `ComponentFactoryResolver`, which Angular 22 removes, and crashed. 4.0.3 keeps its module, trigger and inputs (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The spec of the auth screen renders the deferred theme toggle before it checks the page**: on Angular 22, `whenStable()` can resolve before the bindings of an `@defer (on idle)` block apply, and axe found an icon button without a name. The spec also finds the back button by its label (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The forms run on ngx-formly 11, which gives each route its own configuration**: in 7.1, a type, wrapper or message that one route registered reached every route visited after it; in 11, a route that sets up formly sees only what it registers itself, and nothing of its parent's. The select fields set their panel width with the new `withSelectPanelWidth()`, as the template of version 11 clears the default of Material. The three packages are pinned to 11.4.1, as the Material one asks for that exact core (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The notifications run on hot-toast 7 and overview 8.1**: the close button is announced in the language of the app («Tanca», «Cierra») instead of "Close", and the line that counts down now stops while the toast is hovered or focused, as its time already did (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **ngx-translate goes to 18.2, which drops `TranslateModule`**: components import `TranslatePipe` and specs call `provideTranslateService()`. The loaders set `failOnError: true`, so a language file that does not load is still an error and not an empty language, and the page title now follows a language switch, except on the order detail page, which sets a title already translated. `toOrderItemSnapshot` moves from the entities library to the cart's, which takes the 11 kB character map of `latinize` out of the first load of eco-store and keeps it under its limit. `documentation/i18n.md` describes the setup as it is (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **llecoop runs on AngularFire 22 and Firebase 12**: AngularFire takes `firebase` as a peer, so it is now a direct dependency, and the initial bundle may reach 2 MB, up from 1.75 MB (Firestore adds 223 kB) (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The unit tests run on Analog 3.2.1, and the tooling follows**: ng-mocks 14.18.7, typescript-eslint 8.77.0, date-fns 4.4.0 and ngx-image-cropper 9.1.7 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The eco apps leave the functions that Angular 22 deprecates**: `withAutoCleanupInjectors()` replaces its experimental name, and `withFetch()` goes, as fetch is already the default backend of `HttpClient` (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+- **The addresses page of the eco-store profile draws three placeholder cards while it loads**: it drew none, as the number of addresses is not known before the first read (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+
+### Fixed
+
+- **The day and time selects of the cart's shipping form show their icons on the first visit**: they appeared only when a route that registers the add-ons, such as the login, had been visited before. The time icon takes its color from the theme, as its classes were malformed (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+
+### Removed
+
+- **The Cypress component-testing support files of `nasa-images-e2e`**: no component test used them, and they stopped the Angular migrations at 22.1 (TECH-20, ([#123kjkduf80](https://app.clickup.com/t/123kjkduf80)))
+
+## [2026-12-24] - The dependency audit passes again (TECH-19)
+
+### Security
+
+- **The dependency audit of CI no longer fails every pull request on five high advisories published after its baseline**: axios goes to 1.23.0 through a resolution (`nx-cloud` pins 1.20.0), http-cache-semantics to 4.3.0 and the parse5 of `@angular/cdk` to 8.1.1. Two domutils advisories and the parse5 7 one join the baseline, as no release in range fixes them: they come only through `beasties` in the Angular build, which reads the HTML the build writes, and through `cheerio` in `pa11y-ci`; no app ships them (TECH-19, ([#123kjkduf2p](https://app.clickup.com/t/123kjkduf2p)))
+
+## [2026-12-20] - The accessibility suite fails on controls a screen reader user cannot tell apart (META-66)
+
+### Added
+
+- **`apps/eco-a11y-e2e` fails on two buttons or links with one name in different items of a list, table or grid, and on a toggle without `aria-expanded`**, on every screen and viewport it audits, as axe has no rule for either. `controls-alike.spec.ts` proves it on the expandable rows of A11Y-012 (#1688) as they were and as they are. The cart summary now holds two products. It found two the suite lets through until their task: the «Afegir» button of every catalogue card and the «Eliminar element de la cistella» button of every cart line (META-66, ([#123kjkdu759](https://app.clickup.com/t/123kjkdu759)))
+
 ## [2026-12-20] - The price of a product is formatted once (TECH-16)
 
 ### Changed

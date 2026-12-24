@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SortConfig, SortMenuItem, SortMenuOptions } from '@plastik/core/entities';
 
 type SortSelectorKeyValueFn = (
@@ -20,7 +20,7 @@ type SortSelectorKeyValueFn = (
     MatMenuModule,
     MatIconModule,
     MatTooltipModule,
-    TranslateModule,
+    TranslatePipe,
     KeyValuePipe,
   ],
   templateUrl: './sort-selector.component.html',

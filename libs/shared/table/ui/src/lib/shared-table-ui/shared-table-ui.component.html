@@ -59,7 +59,7 @@
                 }
                 @case ('INPUT') {
                   @if (column.isEditableConfig?.(row); as editable) {
-                    @let attributes = editable?.attributes;
+                    @let attributes = $safeNavigationMigration(editable?.attributes);
                     <div [class]="'my-sub leading-6 ' + (column.cssClasses?.[1] || '')">
                       @if (isText(editable)) {
                         <mat-form-field
@@ -234,10 +234,18 @@
                 <button
                   type="button"
                   matIconButton
-                  [routerLink]="action.value?.link ? action.value?.link(element) : [element.id]"
+                  [routerLink]="
+                    action.value?.link
+                      ? $safeNavigationMigration(action.value?.link(element))
+                      : [element.id]
+                  "
                   [attr.aria-label]="action.value?.description(element) || ''"
                   [matTooltip]="action.value?.description(element) || ''"
-                  [disabled]="action.value?.disabled ? action.value?.disabled(element) : false"
+                  [disabled]="
+                    action.value?.disabled
+                      ? $safeNavigationMigration(action.value?.disabled(element))
+                      : false
+                  "
                   (click)="$event.stopPropagation()">
                   <mat-icon>edit</mat-icon>
                 </button>
@@ -247,9 +255,14 @@
                   matIconButton
                   [attr.aria-label]="action.value?.description(element) || ''"
                   [matTooltip]="action.value?.description(element) || ''"
-                  [disabled]="action.value?.disabled ? action.value?.disabled(element) : false"
+                  [disabled]="
+                    action.value?.disabled
+                      ? $safeNavigationMigration(action.value?.disabled(element))
+                      : false
+                  "
                   (click)="
-                    $event.stopPropagation(); getChangedData.emit(action.value?.execute(element))
+                    $event.stopPropagation();
+                    getChangedData.emit($safeNavigationMigration(action.value?.execute(element)))
                   ">
                   <mat-icon>delete</mat-icon>
                 </button>
@@ -259,7 +272,11 @@
                   matIconButton
                   [attr.aria-label]="action.value?.description(element) || ''"
                   [matTooltip]="action.value?.description(element) || ''"
-                  [disabled]="action.value?.disabled ? action.value?.disabled(element) : false"
+                  [disabled]="
+                    action.value?.disabled
+                      ? $safeNavigationMigration(action.value?.disabled(element))
+                      : false
+                  "
                   (click)="$event.stopPropagation(); onDelete($event, element)">
                   <mat-icon>delete</mat-icon>
                 </button>
@@ -269,8 +286,16 @@
                   matIconButton
                   [attr.aria-label]="action.value?.description(element) || ''"
                   [matTooltip]="action.value?.description(element) || ''"
-                  [disabled]="action.value?.disabled ? action.value?.disabled(element) : false"
-                  [routerLink]="action.value?.link ? action.value?.link(element) : null"
+                  [disabled]="
+                    action.value?.disabled
+                      ? $safeNavigationMigration(action.value?.disabled(element))
+                      : false
+                  "
+                  [routerLink]="
+                    action.value?.link
+                      ? $safeNavigationMigration(action.value?.link(element))
+                      : null
+                  "
                   (click)="$event.stopPropagation(); action.value?.execute?.(element)">
                   <mat-icon>{{ action.value?.icon(element) }}</mat-icon>
                 </button>
@@ -369,8 +394,8 @@
   <mat-paginator
     #matPaginator
     class="mt-md justify-end"
-    [pageIndex]="pagination()?.pageIndex"
-    [pageSize]="pagination()?.pageSize"
+    [pageIndex]="$safeNavigationMigration(pagination()?.pageIndex)"
+    [pageSize]="$safeNavigationMigration(pagination()?.pageSize)"
     [length]="resultsLength()"
     (page)="onChangePagination($event)">
   </mat-paginator>

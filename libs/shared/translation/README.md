@@ -29,7 +29,7 @@ import { LanguageSwitcherComponent } from '@plastik/shared/translation';
   template: `
     <plastik-language-switcher
       [languages]="['ca', 'es', 'en']"
-      [current]="translateService.currentLang"
+      [current]="translateService.getCurrentLang() ?? ''"
       (languageChange)="onLanguageChange($event)" />
   `,
 })

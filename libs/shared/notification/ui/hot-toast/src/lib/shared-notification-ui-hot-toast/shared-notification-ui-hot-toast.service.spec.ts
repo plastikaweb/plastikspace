@@ -1,5 +1,6 @@
 import { provideZonelessChangeDetection, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { describe, expect, it, vi } from 'vitest';
 import { Subject } from 'rxjs';
@@ -14,6 +15,7 @@ describe('SharedNotificationUiHotToastService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideTranslateService(),
         SharedNotificationUiHotToastService,
         { provide: HotToastService, useValue: { show, close: vi.fn() } },
       ],

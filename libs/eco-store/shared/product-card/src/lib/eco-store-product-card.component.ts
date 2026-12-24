@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EcoStoreProductWithCategoryName } from '@plastik/eco-store/entities';
 import { EcoStoreSharedFavoriteButtonComponent } from '@plastik/eco-store/favorite-button';
 import { EcoStoreProductCategoryLabelComponent } from '@plastik/eco-store/product-category-label';
@@ -14,7 +14,7 @@ import { SharedImgContainerComponent } from '@plastik/shared/img-container';
 @Component({
   selector: 'eco-store-product-card',
   imports: [
-    TranslateModule,
+    TranslatePipe,
     MatCardModule,
     MatButtonModule,
     EcoStoreProductQuantityComponent,

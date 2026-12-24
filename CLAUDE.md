@@ -28,7 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-Plastikspace is a personal Nx monorepo: Angular 21 apps over Firebase, PocketBase and HTTP or GraphQL backends (apps under [Applications](#applications); `yarn nx show projects` lists every project). ESLint module constraints enforce strict architectural boundaries. Read versions in `package.json`, never from memory.
+Plastikspace is a personal Nx monorepo: Angular 22 apps over Firebase, PocketBase and HTTP or GraphQL backends (apps under [Applications](#applications); `yarn nx show projects` lists every project). ESLint module constraints enforce strict architectural boundaries. Read versions in `package.json`, never from memory.
 
 - **Repository**: <https://github.com/plastikaweb/plastikspace>. **Main branch**: `develop`, also Nx's `defaultBase` (many tools assume `main`; this workspace does not). **Package manager**: Yarn 4; one-time setup in `README.md`.
 - Working in `apps/eco-store/` or `libs/eco-store/*`: read `apps/eco-store/CLAUDE.md` alongside this file.
@@ -67,11 +67,11 @@ POCKETBASE_ENV=development yarn eco-store:pb:sync   # push pb_schema.json to the
 
 ## Applications
 
-- **eco-store** (Angular 21, PocketBase): multi-tenant storefront for consumer cooperatives.
-- **eco-admin** (Angular 21, PocketBase): its admin panel (AP-0 scaffold). It shares the eco-store PocketBase and its `users` auth collection; a CSR SPA (no SSR) served from its own origin. Docs: `apps/eco-admin/{REQUIREMENTS,TASKS,DESIGN-BRIEF,DESIGN-REVIEWS}.md`.
-- **nasa-images** (Angular 21, NASA API): image gallery with search.
-- **plastikaweb** (Angular 21, GraphQL with Apollo): personal portfolio, a static site.
-- **llecoop** (Angular 21, Firebase), with **llecoop-firebase** and **llecoop-triggers** (Firebase Functions): discontinued, kept only as Firebase reference code. Keep it compiling and green, with no visual checks.
+- **eco-store** (Angular 22, PocketBase): multi-tenant storefront for consumer cooperatives.
+- **eco-admin** (Angular 22, PocketBase): its admin panel (AP-0 scaffold). It shares the eco-store PocketBase and its `users` auth collection; a CSR SPA (no SSR) served from its own origin. Docs: `apps/eco-admin/{REQUIREMENTS,TASKS,DESIGN-BRIEF,DESIGN-REVIEWS}.md`.
+- **nasa-images** (Angular 22, NASA API): image gallery with search.
+- **plastikaweb** (Angular 22, GraphQL with Apollo): personal portfolio, a static site.
+- **llecoop** (Angular 22, Firebase), with **llecoop-firebase** and **llecoop-triggers** (Firebase Functions): discontinued, kept only as Firebase reference code. Keep it compiling and green, with no visual checks.
 
 Which tasks exist, their status, priority, order and blocks live only in ClickUp; the TASKS docs and eco-admin REQUIREMENTS hold what each task specifies, with its ClickUp ID, and `yarn tasks:check` fails on state in a TASKS doc (META-06). Read one task with `yarn task <ID>`, never the whole file: eco-admin TASKS is 150 KB.
 
@@ -134,7 +134,7 @@ ESLint reports each rule at its line (lint-staged in the pre-commit, the Stop ho
 
 ### Playwright accessibility suite (eco apps)
 
-`apps/eco-a11y-e2e` (META-40) checks eco-store and eco-admin screen by screen, in the state a user sees them (a product loaded, a cart with products, signed in), at 320 px light, 320 px dark and 1280 px: axe with every WCAG 2.2 AA rule, plus 2.4.11 (a walk with Tab), 3.3.7 and 3.3.8. `yarn eco-a11y:e2e` builds both apps and runs it in the system Chrome; PocketBase is answered from `src/support/records.ts`, so it needs no PocketBase. A failure the suite already knows is listed by rule and node in `src/support/known-violations.ts`, with the task that fixes it. The pre-push runs it when Nx finds it affected, and `eco-a11y.yml` after each CI run on `develop`; it replaced Pa11y in both apps. Details in `documentation/accessibility.md`.
+`apps/eco-a11y-e2e` (META-40) checks eco-store and eco-admin screen by screen, in the state a user sees them (a product loaded, a cart with products, signed in), at 320 px light, 320 px dark and 1280 px: axe with every WCAG 2.2 AA rule, plus 2.4.11 (a walk with Tab), 3.3.7, 3.3.8, and the repeated controls a screen reader user cannot tell apart (META-66: sibling items with one name, toggles without `aria-expanded`). `yarn eco-a11y:e2e` builds both apps and runs it in the system Chrome; PocketBase is answered from `src/support/records.ts`, so it needs no PocketBase. A failure the suite already knows is listed by rule and node in `src/support/known-violations.ts`, with the task that fixes it. The pre-push runs it when Nx finds it affected, and `eco-a11y.yml` after each CI run on `develop`; it replaced Pa11y in both apps. Details in `documentation/accessibility.md`.
 
 ## Angular & TypeScript Conventions
 
@@ -148,7 +148,7 @@ ESLint enforces most Angular rules ("Code Quality Rules" above); the few it does
 
 ## Styling
 
-- Tailwind CSS 4, Angular Material 21 and SCSS; the theme in `libs/core/styles`, PostCSS in `.postcssrc.json`; conventions in `documentation/css-styles.md`.
+- Tailwind CSS 4, Angular Material 22 and SCSS; the theme in `libs/core/styles`, PostCSS in `.postcssrc.json`; conventions in `documentation/css-styles.md`.
 - **Eco conventions** (META-15): `yarn eco-conventions:check` (pre-commit on the staged files it reads, and CI) reads the templates and styles of `libs/eco*` and `apps/eco-*`. Errors: an `<input>`, `<select>` or `<textarea>` without `matInput` or `matNativeControl`; a hex color or a `--mat-sys-*` declaration outside the token sources (`libs/eco/styles/src/_eco_tokens.css` and the eco-store `*-theme.css` files); and, in `libs/shared` and `libs/core` too, what only the status binding may write (`status-token`): a `--status-*` name other than the four bound properties, or a value for one of them, outside `_eco_tokens.css`. An exception needs `/* eco:check allow <rule>: <reason> */` (`<!-- ... -->` in a template) on the line before.
 - **The color of a state** (AP-0 0.6e): a component takes a `StatusVariant` (`@plastik/core/entities`), puts it on an element as `data-status` and paints with `bg-status-bg text-status-fg border-status-edge` (`--status-bg`, `--status-fg`, `--status-edge` in a stylesheet), or with `text-status-ink` (`--status-ink`) where the variant shows as text with no fill under it. An icon inside takes the color of that text with no rule of its own. One block of `_eco_tokens.css` binds each variant to its colors; no component names a variant next to a color (`documentation/css-styles.md`).
 
