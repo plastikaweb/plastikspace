@@ -51,7 +51,7 @@ The library is tagged `scope:eco`, `type:entity`. Only `scope:eco-store`, `scope
 - Status maps: `ORDER_STATUS_ICON_MAP`, `ORDER_STATUS_LABEL_MAP`, `ORDER_STATUS_TYPE_MAP`, `ORDER_STATUS_OPTIONS`.
   Seven states, `EXPIRED` included and the legacy `PAID` left out, drawn as the frozen `Eco Admin DS` §06 draws them in both apps.
 - Delivery maps: `ORDER_DELIVERY_ICON_MAP`, `ORDER_DELIVERY_LABEL_MAP`
-- Helpers: `generateOrderNumber`, `toOrderItemSnapshot`
+- Helper: `generateOrderNumber`
 
 ### `order-cycle.ts`
 
@@ -87,7 +87,6 @@ eco-admin translates every key, in `ca` and `es`. The spec checks the cycle, pay
 
 - [`@plastik/core/entities`](../../core/entities/README.md): the PocketBase base entities (`BasePocketBaseEntityWithTenantRef`, `UserContact`, …).
 - `@plastik/shared/entities`: `SharedChipType`, used by the order status maps.
-- `@plastik/shared/latinize`: `latinize`, used by `generateOrderNumber`.
 
 ## Running unit tests
 

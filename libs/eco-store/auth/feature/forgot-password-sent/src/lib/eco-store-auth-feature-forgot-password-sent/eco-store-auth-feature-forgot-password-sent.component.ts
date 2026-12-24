@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthFeatureComponent } from '@plastik/auth/feature';
 import { activityStore } from '@plastik/shared/activity/data-access';
 
@@ -12,7 +12,7 @@ import { activityStore } from '@plastik/shared/activity/data-access';
  */
 @Component({
   selector: 'eco-store-auth-forgot-password-sent',
-  imports: [TranslateModule, MatButtonModule, MatIconModule, RouterLink, AuthFeatureComponent],
+  imports: [TranslatePipe, MatButtonModule, MatIconModule, RouterLink, AuthFeatureComponent],
   templateUrl: './eco-store-auth-feature-forgot-password-sent.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

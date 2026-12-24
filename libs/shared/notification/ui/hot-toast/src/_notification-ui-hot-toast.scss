@@ -15,8 +15,15 @@
     --hot-toast-shadow:
       inset 0 2px 1px rgba(255, 255, 255, 0.5), /* top glow */ 0 2px 4px rgba(0, 0, 0, 0.12) !important;
 
+    /* The line draws the time that is left, so it stops when the library stops the time: in every
+       toast while the pointer is over one, and in the toast that has the focus inside. */
     .shrink-line-animation {
       background: currentColor;
+      animation-play-state: var(--hot-toast-exit-animation-state, running);
+    }
+
+    &:is(:focus, :focus-within) .shrink-line-animation {
+      animation-play-state: var(--hot-toast-animation-state, paused);
     }
 
     /* The mark of the close button: the library draws it as a black image at half opacity, which

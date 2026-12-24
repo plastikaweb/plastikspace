@@ -7,9 +7,11 @@ import { withFormlyFieldSelect } from '@ngx-formly/material/select';
 import { withFormlyFieldTextArea } from '@ngx-formly/material/textarea';
 import { TranslateService } from '@ngx-translate/core';
 import {
+  provideFormlyAddons,
   registerFormFieldGroupTranslateExtension,
   registerFormFieldTranslateExtension,
   registerValidatorsTranslateExtension,
+  withSelectPanelWidth,
 } from '@plastik/shared/form/util';
 
 /**
@@ -24,7 +26,10 @@ export function provideEcoStoreCartFormly(): EnvironmentProviders {
       withFormlyFieldTextArea(),
       withFormlyFieldRadio(),
       withFormlyFieldSelect(),
+      withSelectPanelWidth(),
     ]),
+    // The day and time selects of the shipping form have an icon in `addonRight`.
+    provideFormlyAddons(),
     {
       provide: FORMLY_CONFIG,
       multi: true,

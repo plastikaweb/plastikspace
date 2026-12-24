@@ -1,4 +1,5 @@
 import { inject, Injectable, TemplateRef } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import {
   CreateHotToastRef,
   HotToastService,
@@ -12,6 +13,7 @@ import { Notification } from '@plastik/shared/notification/entities';
 })
 export class SharedNotificationUiHotToastService {
   readonly #toast = inject(HotToastService);
+  readonly #translate = inject(TranslateService);
 
   /**
    * @description Shows a notification using hot-toast and returns its ref for in-place updates.
@@ -58,6 +60,8 @@ export class SharedNotificationUiHotToastService {
       // `--hot-toast-color`.
       attributes: { 'data-status': type },
       dismissible: !!action,
+      // The close button shows a mark only: this is its name, «Close» in the library.
+      closeLabel: this.#translate.instant('common.close'),
     };
 
     // The store-assigned stable id lets hot-toast track this toast and keep it under visibleToasts.

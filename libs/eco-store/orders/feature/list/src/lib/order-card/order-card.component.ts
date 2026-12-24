@@ -5,7 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LocalizedFields } from '@plastik/core/entities';
 import {
   EcoStoreOrder,
@@ -29,7 +29,7 @@ import { HighlightPipe } from '@plastik/shared/util/highlight';
     MatTooltipModule,
     MatIconModule,
     SharedChipComponent,
-    TranslateModule,
+    TranslatePipe,
     HighlightPipe,
   ],
   templateUrl: './order-card.component.html',
@@ -39,7 +39,7 @@ import { HighlightPipe } from '@plastik/shared/util/highlight';
 export class OrderCardComponent {
   readonly order = input.required<EcoStoreOrder>();
   readonly highlight = input<string | null>(null);
-  protected readonly currentLanguage = inject(TranslateService).getCurrentLang();
+  protected readonly currentLanguage = inject(TranslateService).getCurrentLang() ?? 'ca';
 
   readonly viewDetail = output<void>();
   readonly delete = output<[EcoStoreOrder['id'], EcoStoreOrder['orderNumber']]>();
@@ -58,7 +58,9 @@ export class OrderCardComponent {
   );
 
   protected readonly itemNames = computed(() =>
-    this.order().items.map(item => (item.name as LocalizedFields<string>)[this.currentLanguage])
+    this.order().items.map(
+      orderItem => (orderItem.name as LocalizedFields<string>)[this.currentLanguage]
+    )
   );
 
   protected deleteOrder(): void {

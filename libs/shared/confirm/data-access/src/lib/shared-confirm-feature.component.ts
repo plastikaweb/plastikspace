@@ -11,13 +11,13 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { escapeHtml } from '@plastik/shared/objects';
 
 @Component({
   selector: 'plastik-shared-confirm-feature',
-  imports: [MatDialogModule, MatButtonModule, MatIconModule, TranslateModule, RouterLink],
+  imports: [MatDialogModule, MatButtonModule, MatIconModule, TranslatePipe, RouterLink],
   templateUrl: './shared-confirm-feature.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

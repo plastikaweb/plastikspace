@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SortConfig } from '@plastik/core/entities';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { EcoStoreProductWithCategoryName, ProductCategory } from '@plastik/eco-store/entities';
@@ -23,7 +23,7 @@ import { distinctUntilChanged, map } from 'rxjs';
 @Component({
   selector: 'eco-store-products-feature',
   imports: [
-    TranslateModule,
+    TranslatePipe,
     EcoStoreProductCardComponent,
     PaginationComponent,
     PocketbasePaginationNavigationDirective,
@@ -59,14 +59,14 @@ export default class EcoStoreProductsFeatureComponent {
       entities: this.#categoriesStore.entities(),
       totalProducts: this.#categoriesStore.totalProducts(),
     }),
-    computation: s => {
-      if (s.isLoading) {
-        const selectedCategoryCount = s.category
-          ? s.entities.find(c => c.category === s.category)?.totalProducts || 0
-          : s.totalProducts;
+    computation: source => {
+      if (source.isLoading) {
+        const selectedCategoryCount = source.category
+          ? source.entities.find(entity => entity.category === source.category)?.totalProducts || 0
+          : source.totalProducts;
 
-        const remaining = selectedCategoryCount - s.page * s.perPage;
-        const count = Math.max(0, Math.min(s.perPage, remaining));
+        const remaining = selectedCategoryCount - source.page * source.perPage;
+        const count = Math.max(0, Math.min(source.perPage, remaining));
 
         return Array(count).fill(0);
       }

@@ -29,7 +29,6 @@ import {
   NewEcoStoreOrder,
   SlotDays,
   TimeRange,
-  toOrderItemSnapshot,
 } from '@plastik/eco-store/entities';
 import { EcoStoreProductsApiService } from '@plastik/eco-store/products/data-access';
 import { getPocketBaseImageUrl } from '@plastik/eco-store/shared/utils';
@@ -39,6 +38,7 @@ import { StoreNotificationService } from '@plastik/shared/notification/data-acce
 import { withResetEntities } from '@plastik/signal-state/reset';
 import { catchError, firstValueFrom, of, take } from 'rxjs';
 import { EcoStoreCartsApiService } from './eco-store-carts-api.service';
+import { toOrderItemSnapshot } from './order-item-snapshot';
 
 export interface EcoStoreCartState {
   address: UserContact | null;

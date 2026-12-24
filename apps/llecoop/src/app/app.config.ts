@@ -88,6 +88,7 @@ export const appConfig = {
       loader: provideTranslateHttpLoader({
         prefix: '/i18n/',
         suffix: '.json',
+        failOnError: true,
       }),
       fallbackLang: 'ca',
       lang: 'ca',

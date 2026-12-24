@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { EcoStoreHeroHeaderComponent } from '@plastik/eco-store/hero-header';
 import { SharedChipComponent } from '@plastik/shared/chip/ui';
@@ -14,7 +14,7 @@ import { TrialBannerComponent } from '../trial-banner/trial-banner.component';
 @Component({
   selector: 'eco-eco-store-profile-feature',
   imports: [
-    TranslateModule,
+    TranslatePipe,
     RouterOutlet,
     MatIconModule,
     SharedChipComponent,
@@ -66,11 +66,11 @@ export class EcoStoreProfileFeatureComponent {
   });
 
   #getDeepestSnapshotData() {
-    let s = this.#route.snapshot;
+    let snapshot = this.#route.snapshot;
 
-    while (s.firstChild) s = s.firstChild;
+    while (snapshot.firstChild) snapshot = snapshot.firstChild;
 
-    return s.data ?? {};
+    return snapshot.data ?? {};
   }
 
   onBecomeMember(): void {

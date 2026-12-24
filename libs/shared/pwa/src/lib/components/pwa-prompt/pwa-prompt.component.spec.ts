@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIcon, MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 import { PwaInstallService } from '../../services/pwa-install.service';
 import { PwaPromptComponent } from './pwa-prompt.component';
@@ -55,8 +55,9 @@ describe('PwaPromptComponent', () => {
     mockPwaService.installPwa.mockResolvedValue('accepted');
 
     await TestBed.configureTestingModule({
-      imports: [PwaPromptComponent, MatIconModule, TranslateModule.forRoot()],
+      imports: [PwaPromptComponent, MatIconModule],
       providers: [
+        provideTranslateService(),
         { provide: PwaInstallService, useValue: mockPwaService },
         { provide: MatBottomSheetRef, useValue: mockBottomSheetRef },
         { provide: MAT_BOTTOM_SHEET_DATA, useValue: mockData },

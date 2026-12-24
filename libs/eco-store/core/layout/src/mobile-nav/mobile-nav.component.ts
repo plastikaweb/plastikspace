@@ -3,7 +3,7 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { EcoUserAvatarComponent } from '../user-avatar/user-avatar.component';
@@ -17,7 +17,7 @@ import { MobileNavItemComponent } from './mobile-nav-item.component';
     RouterModule,
     MatIconModule,
     MatButtonModule,
-    TranslateModule,
+    TranslatePipe,
     MobileNavItemComponent,
     EcoUserMenuComponent,
     MatBadgeModule,

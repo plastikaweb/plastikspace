@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AlertType } from '@plastik/core/entities';
 import { SharedAlertUiComponent } from '@plastik/shared/alert/ui';
 import { differenceInDays } from 'date-fns';
 
 @Component({
   selector: 'eco-trial-banner',
-  imports: [SharedAlertUiComponent, MatButtonModule, TranslateModule],
+  imports: [SharedAlertUiComponent, MatButtonModule, TranslatePipe],
   templateUrl: './trial-banner.component.html',
   styleUrl: './trial-banner.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

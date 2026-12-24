@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { FieldTypeConfig, FormlyFieldProps } from '@ngx-formly/core';
 import { FieldType } from '@ngx-formly/material/form-field';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { StatusVariant } from '@plastik/core/entities';
 
 interface CustomLabelProps extends FormlyFieldProps {
@@ -28,7 +28,7 @@ const CHECK_STATUS: Record<NonNullable<CustomLabelProps['isValid']>, StatusVaria
 
 @Component({
   selector: 'plastik-shared-form-ui-custom-label',
-  imports: [MatIconModule, TranslateModule],
+  imports: [MatIconModule, TranslatePipe],
   templateUrl: './shared-form-ui-custom-label.component.html',
   styleUrl: './shared-form-ui-custom-label.component.scss',
   host: {

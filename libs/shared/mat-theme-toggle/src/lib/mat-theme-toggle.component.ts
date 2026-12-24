@@ -3,13 +3,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatThemeToggleService } from './mat-theme-toggle.service';
 
 @Component({
   selector: 'plastik-mat-theme-toggle',
-  imports: [MatIconModule, MatButtonModule, MatMenuModule, MatTooltipModule, TranslateModule],
+  imports: [MatIconModule, MatButtonModule, MatMenuModule, MatTooltipModule, TranslatePipe],
   templateUrl: './mat-theme-toggle.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

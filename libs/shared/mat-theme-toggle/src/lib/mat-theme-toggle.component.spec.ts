@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { MatThemeToggleComponent } from './mat-theme-toggle.component';
 import { MatThemeToggleService } from './mat-theme-toggle.service';
@@ -11,8 +11,8 @@ describe('MatThemeToggleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MatThemeToggleComponent, TranslateModule.forRoot()],
-      providers: [provideZonelessChangeDetection()],
+      imports: [MatThemeToggleComponent],
+      providers: [provideTranslateService(), provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MatThemeToggleComponent);

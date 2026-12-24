@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { UserFiscalProfileForm } from '@plastik/core/entities';
 import { SharedFormFeatureModule } from '@plastik/shared/form';
@@ -11,7 +11,7 @@ import { ecoStoreProfileFiscalDataFeatureFormConfig } from './eco-store-profile-
  */
 @Component({
   selector: 'eco-eco-store-profile-fiscal-data-feature',
-  imports: [SharedFormFeatureModule, TranslateModule],
+  imports: [SharedFormFeatureModule, TranslatePipe],
   templateUrl: './eco-store-profile-fiscal-data-feature.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -34,9 +34,9 @@ export class EcoStoreProfileFiscalDataFeatureComponent {
 
   /**
    * Persists the fiscal profile (create or update).
-   * @param {UserFiscalProfileForm} data - The submitted form model.
+   * @param {UserFiscalProfileForm} profileData - The submitted form model.
    */
-  onSubmit(data: UserFiscalProfileForm): void {
-    this.#profileStore.saveFiscalProfile(data);
+  onSubmit(profileData: UserFiscalProfileForm): void {
+    this.#profileStore.saveFiscalProfile(profileData);
   }
 }

@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FieldTypeConfig, FormlyModule } from '@ngx-formly/core';
 import { FieldType } from '@ngx-formly/material/form-field';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'plastik-input-password-with-visibility-type',
@@ -17,7 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
     MatTooltipModule,
     FormlyModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
   ],
   templateUrl: './input-password-with-visibility-type.component.html',
   styleUrls: ['./input-password-with-visibility-type.component.scss'],

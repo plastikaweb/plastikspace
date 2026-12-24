@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EcoStoreTenantLogisticsDeliveryType } from '@plastik/eco-store/entities';
 import { SharedAlertUiComponent } from '@plastik/shared/alert/ui';
 
@@ -17,7 +17,7 @@ import { SharedAlertUiComponent } from '@plastik/shared/alert/ui';
     MatButtonModule,
     MatIconModule,
     SharedAlertUiComponent,
-    TranslateModule,
+    TranslatePipe,
   ],
   templateUrl: './eco-store-price-summary.component.html',
   styleUrl: './eco-store-price-summary.component.scss',

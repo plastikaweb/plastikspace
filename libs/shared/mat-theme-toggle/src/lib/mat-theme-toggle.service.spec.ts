@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { MatThemeToggleService } from './mat-theme-toggle.service';
 
@@ -17,8 +17,11 @@ describe('MatThemeToggleService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
-      providers: [MatThemeToggleService, provideZonelessChangeDetection()],
+      providers: [
+        provideTranslateService(),
+        MatThemeToggleService,
+        provideZonelessChangeDetection(),
+      ],
     });
     service = TestBed.inject(MatThemeToggleService);
   });
@@ -53,8 +56,7 @@ describe('MatThemeToggleService and the browser bar', () => {
    */
   function setup(): MatThemeToggleService {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
-      providers: [provideZonelessChangeDetection()],
+      providers: [provideTranslateService(), provideZonelessChangeDetection()],
     });
 
     return TestBed.inject(MatThemeToggleService);
