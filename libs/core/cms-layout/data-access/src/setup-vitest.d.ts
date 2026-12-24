@@ -1,9 +1,8 @@
+import 'jasmine-marbles';
 import 'vitest';
 import { AxeMatchers } from 'vitest-axe/matchers';
 
-/* eslint-disable @typescript-eslint/no-empty-object-type, @typescript-eslint/no-empty-interface, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 declare module 'vitest' {
-  interface Assertion<T = any> extends AxeMatchers {}
-  interface AsymmetricMatchersContaining extends AxeMatchers {}
+  // jasmine-marbles declares its matchers for Jest, whose types Vitest 5 no longer reads.
+  interface Matchers<R> extends AxeMatchers, jest.Matchers<R> {}
 }
-/* eslint-enable @typescript-eslint/no-empty-object-type, @typescript-eslint/no-empty-interface, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
