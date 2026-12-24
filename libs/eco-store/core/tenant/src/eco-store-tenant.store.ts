@@ -22,6 +22,7 @@ import { isEmpty, isNil } from '@plastik/shared/objects';
 import { lastValueFrom, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { injectIsBuildTimeRender } from './eco-store-build-time-render';
+import { deliveryCost } from './eco-store-delivery-cost';
 import { EcoStoreTenantAddressService } from './eco-store-tenant-address.service';
 import { EcoStoreTenantBaseService } from './eco-store-tenant-base.service';
 import { getTenantNextOpenDate, getTenantWindowStatus } from '@plastik/eco/util';
@@ -227,7 +228,9 @@ export const ecoStoreTenantStore = signalStore(
 
       if (!tenant) return null;
 
-      const option = tenant.logisticsConfig?.options?.find(option => option.type === type);
+      // The cart amounts read this on every page, so settings written by hand must not make it throw.
+      const options = tenant.logisticsConfig?.options;
+      const option = Array.isArray(options) ? options.find(option => option?.type === type) : null;
 
       return option?.enabled ? option : null;
     },
@@ -290,40 +293,7 @@ export const ecoStoreTenantStore = signalStore(
     },
 
     getTenantDeliveryOptionCost(type: EcoStoreTenantLogisticsDeliveryType, amount: number): number {
-      const deliveryOption = this.getTenantDeliveryOption(type);
-      const cost = deliveryOption?.cost;
-      const tiers = deliveryOption?.tiers;
-
-      if (!isNil(cost) && !tiers) {
-        return cost || 0;
-      }
-      if (tiers) {
-        const applicableTier = tiers.find(tier => amount >= tier.min);
-
-        return applicableTier?.cost || 0;
-      }
-
-      return 0;
-    },
-
-    getTenantDeliveryPriceForFreeShipping(
-      type: EcoStoreTenantLogisticsDeliveryType,
-      amount: number
-    ): number {
-      const deliveryOption = this.getTenantDeliveryOption(type);
-      const tiers = deliveryOption?.tiers;
-
-      if (tiers && tiers.length > 0) {
-        const freeTier = tiers.find(tier => tier.cost === 0);
-
-        if (freeTier) {
-          const remaining = freeTier.min - amount;
-
-          return remaining > 0 ? remaining : 0;
-        }
-      }
-
-      return 0;
+      return deliveryCost(this.getTenantDeliveryOption(type), amount);
     },
 
     getTenantDeliveryPriceTiers() {

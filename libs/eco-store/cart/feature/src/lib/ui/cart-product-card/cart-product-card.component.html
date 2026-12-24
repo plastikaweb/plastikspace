@@ -68,7 +68,7 @@
         (quantityChange)="quantityChange.emit({ quantity: $event, product })" />
       <p
         class="col-start-1! row-start-1! justify-self-start! text-2xl font-bold @xl:col-span-1! @xl:col-start-2! @xl:row-start-1! @xl:justify-self-end!">
-        {{ product.priceWithIva * item().quantity | currency: 'EUR' : 'symbol' : '1.2-2' }}
+        {{ lineTotal() | currency: 'EUR' : 'symbol' : '1.2-2' }}
       </p>
       <button
         matIconButton
@@ -81,7 +81,7 @@
       </button>
     } @else {
       <p class="text-2xl font-bold whitespace-nowrap">
-        {{ product.priceWithIva * item().quantity | currency: 'EUR' : 'symbol' : '1.2-2' }}
+        {{ lineTotal() | currency: 'EUR' : 'symbol' : '1.2-2' }}
       </p>
     }
   </mat-card-actions>

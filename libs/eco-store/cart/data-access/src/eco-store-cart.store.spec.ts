@@ -71,7 +71,7 @@ describe('ecoStoreCartStore', () => {
         },
         {
           provide: TranslateService,
-          useValue: { instant: vi.fn() },
+          useValue: { instant: vi.fn(), getCurrentLang: vi.fn().mockReturnValue('ca') },
         },
         {
           provide: LiveAnnouncer,
@@ -197,7 +197,7 @@ describe('ecoStoreCartStore', () => {
     const mockAddress1 = { id: 'addr1', name: 'Address 1' } as any;
     const mockAddress2 = { id: 'addr2', name: 'Address 2' } as any;
 
-    // Cart must have items, otherwise _recalculatePrices() resets logistics state.
+    // Cart must have items, otherwise _resetWhenEmpty() resets logistics state.
     store.addToCart(mockProduct, 1);
     // Update address
     store.updateLogistics({ address: mockAddress1 });
@@ -221,7 +221,7 @@ describe('ecoStoreCartStore', () => {
   it('should reset time when day changes', () => {
     const { store } = setup();
 
-    // Cart must have items, otherwise _recalculatePrices() resets logistics state.
+    // Cart must have items, otherwise _resetWhenEmpty() resets logistics state.
     store.addToCart(mockProduct, 1);
     store.updateLogistics({ day: 'monday' as any });
     store.updateLogistics({ time: '08:00' as any });
@@ -264,7 +264,7 @@ describe('ecoStoreCartStore', () => {
 
     mockEcoStoreTenantStore.getTenantDeliveryOptionSlotsDays.mockReturnValue([]);
 
-    // Cart must have items, otherwise _recalculatePrices() resets logistics state.
+    // Cart must have items, otherwise _resetWhenEmpty() resets logistics state.
     store.addToCart(mockProduct, 1);
     store.updateLogistics({ address: mockAddress, method: mockMethod });
 
@@ -278,7 +278,7 @@ describe('ecoStoreCartStore', () => {
 
     mockEcoStoreTenantStore.getTenantDeliveryOptionSlotsDays.mockReturnValue(['monday']);
 
-    // Cart must have items, otherwise _recalculatePrices() resets logistics state.
+    // Cart must have items, otherwise _resetWhenEmpty() resets logistics state.
     store.addToCart(mockProduct, 1);
     store.updateLogistics({ address: mockAddress, method: mockMethod });
 
@@ -290,15 +290,27 @@ describe('ecoStoreCartStore', () => {
     expect(store.isShippingOk()).toBe(true);
   });
 
-  it('should reset state when last item is removed', () => {
+  it.each<[string, (store: InstanceType<typeof ecoStoreCartStore>) => void]>([
+    ['last item is removed', store => store.removeFromCart(mockProduct.id)],
+    ['last item goes down to 0', store => store.addToCart(mockProduct, 0)],
+    ['cart is cleared', store => store.clearCart()],
+  ])('should reset state when %s', (_when, emptyCart) => {
     const { store } = setup();
 
     store.addToCart(mockProduct, 1);
     store.updateLogistics({ method: 'pickup' as any });
     expect(store.method()).toBe('pickup');
 
-    store.removeFromCart(mockProduct.id);
+    emptyCart(store);
     expect(store.itemsCount()).toBe(0);
+    expect(store.method()).toBeNull();
+  });
+
+  it('should not keep a delivery method chosen with an empty cart', () => {
+    const { store } = setup();
+
+    store.updateLogistics({ method: 'delivery' });
+
     expect(store.method()).toBeNull();
   });
 
@@ -585,6 +597,189 @@ describe('ecoStoreCartStore', () => {
       for (const call of mockNotificationService.create.mock.calls) {
         expect(call[2]).toEqual({ groupKey: `cart:${mockProduct.id}` });
       }
+    });
+  });
+
+  describe('BUG-022: amounts and delivery cost', () => {
+    const tenant = mockEcoStoreTenantStore.tenant();
+    const savedCart = {
+      ids: [mockProduct.id],
+      entityMap: { [mockProduct.id]: { product: mockProduct, quantity: 2 } },
+    };
+
+    const setDeliveryTiers = (tiers: { min: number; cost: number }[]) =>
+      mockEcoStoreTenantStore.tenant.set({
+        ...tenant,
+        logisticsConfig: {
+          options: [...tenant.logisticsConfig.options, { type: 'delivery', enabled: true, tiers }],
+        },
+      });
+
+    const amountsOf = (store: InstanceType<typeof ecoStoreCartStore>) => ({
+      subtotal: store.subtotal(),
+      tax: store.tax(),
+      shipping: store.shipping(),
+      total: store.total(),
+    });
+
+    const signIn = () => {
+      mockPocketBaseUserProfileStore.isAuthenticated.set(true);
+      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as any);
+    };
+
+    const setupWithRemoteCart = (items: { product: typeof mockProduct; quantity: number }[]) =>
+      setup({
+        cartsServiceOverrides: {
+          getFirstListItem: vi.fn().mockReturnValue(
+            of({
+              id: 'remote-cart-1',
+              items,
+              shipping: 99,
+              status: 'ACTIVE',
+              deliveryMethod: 'delivery',
+              address: null,
+              day: null,
+              time: null,
+              notes: null,
+            })
+          ),
+        },
+      });
+
+    beforeEach(() => {
+      setDeliveryTiers([
+        { min: 0, cost: 10 },
+        { min: 50, cost: 5 },
+        { min: 100, cost: 0 },
+      ]);
+    });
+
+    afterEach(() => {
+      mockEcoStoreTenantStore.tenant.set(tenant);
+    });
+
+    it('charges the delivery in the same step that chooses it', () => {
+      const { store } = setup();
+
+      store.addToCart(mockProduct, 2);
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 0, total: 20 });
+
+      store.updateLogistics({ method: 'delivery' });
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 10, total: 30 });
+    });
+
+    it('changes tier in the same step that changes the quantity, up and down', () => {
+      const { store } = setup();
+
+      store.addToCart(mockProduct, 2);
+      store.updateLogistics({ method: 'delivery' });
+
+      store.addToCart(mockProduct, 5);
+      expect(amountsOf(store)).toEqual({ subtotal: 50, tax: 0, shipping: 5, total: 55 });
+
+      store.addToCart(mockProduct, 10);
+      expect(amountsOf(store)).toEqual({ subtotal: 100, tax: 0, shipping: 0, total: 100 });
+
+      store.addToCart(mockProduct, 2);
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 10, total: 30 });
+    });
+
+    it('stops charging the delivery when the customer goes back to pickup', () => {
+      const { store } = setup();
+
+      store.addToCart(mockProduct, 2);
+      store.updateLogistics({ method: 'delivery' });
+      store.updateLogistics({ method: 'pickup' });
+
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 0, total: 20 });
+    });
+
+    it('charges what the cooperative charges today for a cart saved in the account', async () => {
+      signIn();
+      const { store } = setupWithRemoteCart([{ product: mockProduct, quantity: 5 }]);
+
+      await store.loadAndMergeUserCart();
+
+      expect(store.method()).toBe('delivery');
+      expect(amountsOf(store)).toEqual({ subtotal: 50, tax: 0, shipping: 5, total: 55 });
+    });
+
+    it('charges nothing when the cart saved in the account is empty', async () => {
+      signIn();
+      const { store } = setupWithRemoteCart([]);
+
+      await store.loadAndMergeUserCart();
+
+      expect(amountsOf(store)).toEqual({ subtotal: 0, tax: 0, shipping: 0, total: 0 });
+    });
+
+    it('keeps charging the delivery chosen before signing in when the account has no cart', async () => {
+      localStorage.setItem('test-tenant-cart-v1', JSON.stringify(savedCart));
+      const { store } = setup();
+
+      TestBed.tick();
+      store.updateLogistics({ method: 'delivery' });
+      signIn();
+      await store.loadAndMergeUserCart();
+
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 10, total: 30 });
+    });
+
+    it('has the amounts of the cart that a visitor left in the browser', () => {
+      localStorage.setItem('test-tenant-cart-v1', JSON.stringify(savedCart));
+      const { store } = setup();
+
+      TestBed.tick();
+
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 0, total: 20 });
+    });
+
+    it('follows the settings of the cooperative when they change', () => {
+      const { store } = setup();
+
+      store.addToCart(mockProduct, 2);
+      store.updateLogistics({ method: 'delivery' });
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 10, total: 30 });
+
+      setDeliveryTiers([{ min: 0, cost: 3 }]);
+      expect(amountsOf(store)).toEqual({ subtotal: 20, tax: 0, shipping: 3, total: 23 });
+    });
+
+    it('adds up to the cent and reaches a tier that the bare sum misses', () => {
+      setDeliveryTiers([
+        { min: 0, cost: 10 },
+        { min: 123, cost: 4.95 },
+      ]);
+      const { store } = setup();
+
+      // 15 × 8.2 is 122.99999999999999.
+      store.addToCart({ ...mockProduct, price: 7.45, priceWithIva: 8.2, iva: 10 }, 15);
+      store.updateLogistics({ method: 'delivery' });
+
+      expect(store.itemsTotal()).toBe(123);
+      expect(amountsOf(store)).toEqual({
+        subtotal: 111.75,
+        tax: 11.25,
+        shipping: 4.95,
+        total: 127.95,
+      });
+    });
+
+    it('sends in the order, and saves in the account, the amounts that the page shows', () => {
+      const { store, mockCartsService } = setup();
+      const productWithIva = { ...mockProduct, priceWithIva: 12.1, iva: 21 };
+      const amounts = { subtotal: 50, tax: 10.5, shipping: 5, total: 65.5 };
+
+      store.addToCart(productWithIva, 1);
+      store.updateLogistics({ method: 'delivery', address: { id: 'address-1' } as any });
+      signIn();
+      store.addToCart(productWithIva, 5);
+
+      expect(amountsOf(store)).toEqual(amounts);
+      expect(store.toOrder()).toMatchObject(amounts);
+      expect(mockCartsService.create).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining(amounts)
+      );
     });
   });
 });

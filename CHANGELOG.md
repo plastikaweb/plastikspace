@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - Cart total and delivery cost in step (BUG-022)
+
+### Fixed
+
+- **The total of the shipping and confirmation steps includes the delivery cost as soon as it changes**: after crossing a delivery tier, the delivery cost came one change late and the total two, and the page sent an order confirmed then with those amounts (the server recalculates them before it stores the order). A member with no saved address who chose home delivery saw the new cost next to the old total. The eco-store cart now computes the subtotal, the IVA, the delivery cost and the total together; the delivery cost and the total came from the amounts saved before the change (BUG-022, ([#123kjkdufm1](https://app.clickup.com/t/123kjkdufm1)))
+- **The lines of the cart add up to its total**: each line is rounded to the cent before it is added, in the cart, on the product card and in the order that the page sends. With several products sold by weight, the lines could add up to a cent more or less than the total under them (BUG-022, ([#123kjkdufm1](https://app.clickup.com/t/123kjkdufm1)))
+- **A cart that is recovered pays the delivery cost of today**: signing in or reloading the page used the cost saved with the cart, even when the products or the settings of the cooperative had changed. The cart that a visitor left in the browser shows its amounts again, and not 0 €, after a reload (BUG-022, ([#123kjkdufm1](https://app.clickup.com/t/123kjkdufm1)))
+- **The delivery tiers apply in any order**: the highest tier that the products reach sets the cost. It was the first one of the list that they reached, so a list from low to high always charged its first tier. Below every tier, the fixed cost of the delivery option applies, where the page charged nothing (BUG-022, ([#123kjkdufm1](https://app.clickup.com/t/123kjkdufm1)))
+- **The bar towards free delivery shows only for home delivery with tiers**: with a fixed delivery cost and no tiers, the shipping step said that 0 € were missing for free delivery (BUG-022, ([#123kjkdufm1](https://app.clickup.com/t/123kjkdufm1)))
+- **Two misspelled classes of the delivery form (`flew-row`) say `flex-row` now**: nothing changes on screen, since a flex container is a row by default (BUG-022, ([#123kjkdufm1](https://app.clickup.com/t/123kjkdufm1)))
+
+### Removed
+
+- **Code of the eco-store that nothing used**: `getTenantDeliveryPriceForFreeShipping()` of the tenant store, `getDeliveryOffer()` of the shipping step and the text `cart.summary.freeShippingPromo` (BUG-022, ([#123kjkdufm1](https://app.clickup.com/t/123kjkdufm1)))
+
 ## [2026-12-24] - Angular 22 and Nx 24.2 (TECH-20)
 
 ### Changed

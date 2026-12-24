@@ -1,6 +1,7 @@
 import { LocalizedFields } from '@plastik/core/entities';
 import { EcoStoreCartItem, EcoStoreOrderItemSnapshot } from '@plastik/eco-store/entities';
 import { latinize } from '@plastik/shared/latinize';
+import { cartLineTotal } from './cart-amounts';
 
 /**
  * Converts a cart item into an order item snapshot, locking in the current price.
@@ -28,6 +29,6 @@ export const toOrderItemSnapshot = (cartItem: EcoStoreCartItem): EcoStoreOrderIt
     taxRate: cartItem.product.iva,
     requestedQuantity: cartItem.quantity,
     isAvailable: cartItem.product.inStock,
-    lineTotal: cartItem.quantity * cartItem.product.priceWithIva,
+    lineTotal: cartLineTotal(cartItem),
   };
 };

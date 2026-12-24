@@ -6,6 +6,7 @@ export const mockEcoStoreCartStore = {
   itemsCount: signal(0),
   subtotal: signal(100),
   tax: signal(21),
+  itemsTotal: signal(121),
   total: signal(121),
   isEmpty: signal(true),
   itemsDictionary: signal({} as Record<string, EcoStoreCartItem>),

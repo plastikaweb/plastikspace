@@ -223,7 +223,7 @@ Resolved at app init via `provideAppInitializer`. Use it for:
 - `tenant()` — full tenant record
 - `loaded()` — boolean
 - `storeStatus()` — `OPEN` / `CLOSED` / `CLOSED_MANUALLY`
-- `getTenantDeliveryOptionCost(method, total)` — shipping calculation
+- `getTenantDeliveryOptionCost(method, itemsTotal)` — delivery cost of an amount with VAT; the rule is `deliveryCost()` in the same library
 - `getTenantDeliveryOptionSlotsDays(method, addressId)` — pickup slot resolution
 
 ### User profile store (`pocketBaseUserProfileStore`)

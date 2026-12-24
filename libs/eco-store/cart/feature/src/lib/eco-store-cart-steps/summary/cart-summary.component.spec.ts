@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -22,7 +23,10 @@ describe('CartSummaryComponent', () => {
       providers: [
         provideRouter([]),
         provideTranslateService(),
-        { provide: ecoStoreCartStore, useValue: mockEcoStoreCartStore },
+        {
+          provide: ecoStoreCartStore,
+          useValue: { ...mockEcoStoreCartStore, shipping: signal(5), total: signal(126) },
+        },
         { provide: ecoStoreTenantStore, useValue: mockEcoStoreTenantStore },
         { provide: pocketBaseUserProfileStore, useValue: mockPocketBaseUserProfileStore },
         { provide: SharedConfirmDialogService, useValue: { confirm: vi.fn() } },
@@ -36,6 +40,12 @@ describe('CartSummaryComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should show the total of the products, without the delivery cost (BUG-022)', () => {
+    const amounts = fixture.nativeElement.querySelector('eco-store-price-summary').textContent;
+
+    expect(amounts.match(/€[\d.]+/g)).toEqual(['€100.00', '€21.00', '€0.00', '€121.00']);
   });
 
   it('should have no accessibility violations', async () => {
