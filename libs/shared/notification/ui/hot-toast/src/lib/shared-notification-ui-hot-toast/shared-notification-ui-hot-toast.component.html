@@ -10,10 +10,7 @@
     <div class="flex flex-row items-center justify-start gap-2 px-4 py-2">
       @if (mergedNotification()?.message) {
         <div class="font-bold">
-          {{
-            $safeNavigationMigration(mergedNotification()?.message)
-              | translate: $safeNavigationMigration(mergedNotification()?.parameters)
-          }}
+          {{ mergedNotification()?.message | translate: mergedNotification()?.parameters }}
         </div>
       }
 

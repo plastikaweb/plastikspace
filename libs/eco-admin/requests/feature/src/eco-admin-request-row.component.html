@@ -1,7 +1,7 @@
 @let item = request();
 @let title = titleKey() | translate: { name: item.name };
 @let orders = inFlightOrders();
-@let resolver = $safeNavigationMigration(item.expand?.processedBy?.name);
+@let resolver = item.expand?.processedBy?.name;
 @let ordersText =
   orders === null || !item.user
     ? ''

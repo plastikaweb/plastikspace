@@ -5,7 +5,7 @@
   class="gap-sm flex flex-col flex-wrap items-center justify-center md:flex-row md:justify-between">
   <h2 class="h4 gap-sub flex content-center items-center">
     <mat-icon class="size-[40px] text-[40px]">{{ viewConfig?.icon }}</mat-icon>
-    <span>{{ $safeNavigationMigration(viewConfig?.title) | titlecase }}</span>
+    <span>{{ viewConfig?.title | titlecase }}</span>
   </h2>
 </div>
 

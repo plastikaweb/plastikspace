@@ -622,20 +622,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular/platform-browser-dynamic@npm:22.3.4":
-  version: 22.3.4
-  resolution: "@angular/platform-browser-dynamic@npm:22.3.4"
-  dependencies:
-    tslib: "npm:^2.3.0"
-  peerDependencies:
-    "@angular/common": 22.3.4
-    "@angular/compiler": 22.3.4
-    "@angular/core": 22.3.4
-    "@angular/platform-browser": 22.3.4
-  checksum: 10c0/2f3772e43799fe779534c6c93676282a170b3704daf0068947a65573361e4d0fcfaa4318ba444e8e412a9826b55a1d6599f49e75ff18d48d24c8b9b990fcc587
-  languageName: node
-  linkType: hard
-
 "@angular/platform-browser@npm:22.3.4":
   version: 22.3.4
   resolution: "@angular/platform-browser@npm:22.3.4"
@@ -711,20 +697,6 @@ __metadata:
     "@angular/platform-server":
       optional: true
   checksum: 10c0/6d2f498655d495c5e3b94df7245e5e7de559c88dbf32046634575ca024fb9f15d12117b1288009f829fdb4b35b6a11cd90d3dba003735ef940a7c8f189acc9dc
-  languageName: node
-  linkType: hard
-
-"@angular/upgrade@npm:22.3.4":
-  version: 22.3.4
-  resolution: "@angular/upgrade@npm:22.3.4"
-  dependencies:
-    tslib: "npm:^2.3.0"
-  peerDependencies:
-    "@angular/compiler": 22.3.4
-    "@angular/core": 22.3.4
-    "@angular/platform-browser": 22.3.4
-    "@angular/platform-browser-dynamic": 22.3.4
-  checksum: 10c0/f28c4ebe97494d2bba863d8d089e9403e6f6f12179bbd4c9bc72930d74805e57d9b34617361cc5f245d1f17cf39fcd3030ea8727464de3eec30e9bfbfa70e48e
   languageName: node
   linkType: hard
 
@@ -29221,12 +29193,10 @@ __metadata:
     "@angular/material": "npm:22.3.5"
     "@angular/material-date-fns-adapter": "npm:22.3.5"
     "@angular/platform-browser": "npm:22.3.4"
-    "@angular/platform-browser-dynamic": "npm:22.3.4"
     "@angular/platform-server": "npm:22.3.4"
     "@angular/router": "npm:22.3.4"
     "@angular/service-worker": "npm:22.3.4"
     "@angular/ssr": "npm:22.3.2"
-    "@angular/upgrade": "npm:22.3.4"
     "@apollo/client": "npm:^3.13.6"
     "@axe-core/playwright": "npm:4.14.1"
     "@babel/core": "npm:^7.29.0"

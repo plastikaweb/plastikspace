@@ -18,8 +18,8 @@
 @if (src) {
   <!-- Polish: Use @for as a"key" to force re-render of NgOptimizedImage when dimensions change -->
   @for (dim of [dimensions()]; track (dim?.width ?? 0) + '-' + (dim?.height ?? 0)) {
-    @let width = $safeNavigationMigration(dim?.width);
-    @let height = $safeNavigationMigration(dim?.height);
+    @let width = dim?.width;
+    @let height = dim?.height;
     @let priority = lcpImage();
 
     @if (width && height) {

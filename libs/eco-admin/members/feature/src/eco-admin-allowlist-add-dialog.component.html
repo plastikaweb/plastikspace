@@ -23,8 +23,8 @@
           (run?.isWaiting ? 'allowlist.add.waiting' : 'allowlist.add.adding')
             | translate
               : {
-                  done: $safeNavigationMigration(run?.sent),
-                  total: $safeNavigationMigration(run?.total),
+                  done: run?.sent,
+                  total: run?.total,
                 }
         }}
       </p>

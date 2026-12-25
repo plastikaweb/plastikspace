@@ -12,7 +12,7 @@
  *   - puts back `.gitignore`, the root `eslint.config.mjs` and `nx.json`, which that generator
  *     edits in this workspace (an ignore entry, a key order) and whose change makes every project
  *     affected;
- *   - writes the alias without the `./` prefix the other aliases do not have;
+ *   - writes the alias with the `./` prefix, which TypeScript asks for where there is no `baseUrl`;
  *   - writes `eslint.config.mjs` (the root config first, the app's selector prefix) and
  *     `vite.config.mts` (`angular({ tsconfig })`, the root `vitest-setup.ts`, the `json-summary`
  *     coverage that CI reads) as the other eco libraries have them; the project keeps
@@ -299,7 +299,7 @@ async function ecoLibGenerator(tree, options) {
   }
   updateJson(tree, 'tsconfig.base.json', json => {
     const paths = json.compilerOptions.paths;
-    paths[lib.importPath] = paths[lib.importPath].map(entry => entry.replace(/^\.\//, ''));
+    paths[lib.importPath] = paths[lib.importPath].map(entry => entry.replace(/^(\.\/)?/, './'));
 
     return json;
   });

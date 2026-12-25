@@ -14,7 +14,6 @@ import {
   provideClientHydration,
   withEventReplay,
   withHttpTransferCacheOptions,
-  withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import {
   provideRouter,
@@ -67,8 +66,7 @@ export const appConfig: ApplicationConfig = {
         includePostRequests: false,
         filter: req =>
           req.method === 'GET' && (req.url.includes('/i18n/') || req.url.includes('api/')),
-      }),
-      withNoIncrementalHydration()
+      })
     ),
     provideZonelessChangeDetection(),
     provideRouter(
