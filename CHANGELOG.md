@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - A commit with no eco code no longer starts PocketBase (TECH-12)
+
+### Changed
+
+- **The pre-commit exports the PocketBase schema only when the commit stages eco code**: it did so on every commit that was not Markdown-only, though the export never entered a commit without eco code. Such a commit no longer warns that the live schema differs from the branch; `yarn eco-store:pb:export` and `yarn eco-store:pb:diff` show it (TECH-12, ([#86caf7c8y](https://app.clickup.com/t/86caf7c8y)))
+
 ## [2026-12-25] - A member no longer sees the orders of the member before them (BUG-045)
 
 ### Fixed
