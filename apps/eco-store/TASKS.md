@@ -5,7 +5,7 @@
 > Companion to:
 >
 > - **PRD v1.8** (the master) — lives at `/Volumes/Feina/Projects-modeling/eco/eco-store/ecostoreprdv1_8ca.pdf`
-> - **`apps/eco-store/POCKETBASE.md`** — backend workflow & scripts
+> - **`apps/eco-pocketbase/POCKETBASE.md`** — backend workflow & scripts
 > - **`apps/eco-store/CLAUDE.md`** — app-specific guidance for AI agents
 
 ---
@@ -276,7 +276,7 @@ PRV-05a is eco-admin work: AMBR-04 and AMBR-05 (rows 1.4 and 1.5) of `apps/eco-a
 | **PRV-04c** | Default address | — | `86c9uq88e` |  |
 | **PRV-02b** | Email change with async verification | — | `86c9uq8mt` | `libs/eco-store/profile/access-security` + `auth/feature/confirm-email-change` |
 | **PRV-02c** | In-session password change | — | `86c9uq8n9` | `libs/eco-store/profile/access-security` + `shared/auth/pocketbase/data-access` |
-| **PRV-04d** | Fiscal profile capture (NIF/NIE/CIF, server-checksummed; opt-in behind tenant flag) | — | `86c9uq8nt` | `libs/eco-store/profile/fiscal-data` + `apps/eco-store/pocketbase/pb_hooks/validate_fiscal_profile.pb.js` |
+| **PRV-04d** | Fiscal profile capture (NIF/NIE/CIF, server-checksummed; opt-in behind tenant flag) | — | `86c9uq8nt` | `libs/eco-store/profile/fiscal-data` + `apps/eco-pocketbase/pocketbase/pb_hooks/validate_fiscal_profile.pb.js` |
 | **PRV-05b-A** | Close `users` role/tenant privilege escalation (eco-admin gate G-01) | — | `123kjkdp1w7` | `users` rules in `pb_schema.json` |
 | **PRV-05b-B** | Scope tenant-admin `users` manage/update/delete to `PARTNER` | — | `123kjkdp22r` | `users` rules in `pb_schema.json` |
 | **PRV-05b** | Registration with pre-auth email | MUST | `86c9uq9vb` | Gated by tenant admin allow-list: `member_allowlist` (B-36, eco-admin `REQUIREMENTS.md` §5.7). The registration hook, as superuser, trims and lowercases the typed email before the lookup, refuses a revoked or used row, stamps `usedAt` and `user` in the transaction that creates the account, and never offers a public pre-check (a census oracle) |
