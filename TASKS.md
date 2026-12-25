@@ -80,6 +80,18 @@
 | **META-64** | A static check over `pb_hooks`: helpers inside the handler, `e.next()`, no swallowed errors | `123kjkdu757` |
 | **META-65** | Committed regression tests for PocketBase hooks and rule branches | `123kjkdu758` |
 | **META-66** | The eco a11y suite flags repeated controls that share one accessible name | `123kjkdu759` |
+| **META-72** | TypeScript `strict` in every library, and in the ones `yarn eco-lib` creates | `123kjkdug6g` |
+| **META-73** | `yarn i18n:validate`: keys held in constants and route titles, and a report of unused keys | `123kjkdug6h` |
+| **META-74** | ESLint: the zero-finding rules as errors, complexity and size limits as warnings | `123kjkdug6j` |
+| **META-75** | CSS custom properties that nothing declares: a check, and the ones in use today | `123kjkdug6k` |
+| **META-76** | `ci.yml`: cancel the superseded runs of a pull request | `123kjkdug6m` |
+| **META-77** | `task-audit`: tests, security, i18n and styles lenses, chosen by what the branch changes | `123kjkdug6n` |
+| **META-78** | Changelog fragments: one file per branch instead of the top of `CHANGELOG.md` | `123kjkdug6p` |
+| **META-79** | Written rule: a new check is seen to fail before it is trusted | `123kjkdug6q` |
+| **META-80** | `cspell` is installed and nothing runs it: use it or remove it | `123kjkdug6r` |
+| **META-81** | Signal Store conventions: loading, errors, overlapping reads and where a store splits | `123kjkdug6t` |
+| **META-82** | ESLint: warn on comments longer than five lines of prose | `123kjkdug6u` |
+| **META-83** | CI: show which tests failed in the pull request | `123kjkdug6v` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -363,3 +375,51 @@ ClickUp `123kjkdu758`. From the META-58 mining. What #1659 and #1660 (B-35, B-36
 ### META-66 — Repeated controls with one accessible name
 
 ClickUp `123kjkdu759`. From the META-58 mining. axe has no rule for sibling controls that share one accessible name, and the repo shipped it twice: the shared table's expand buttons, all "expand row" and without `aria-expanded` (#1688, A11Y-012), and the mini-cart remove buttons (A11Y-018, open). A check in `apps/eco-a11y-e2e`, on every screen and viewport the suite visits, fails on two or more visible buttons or links with the same name in different rows or items of one list, table or grid, and on a control that toggles a region without `aria-expanded`. Known failures go in `known-violations.ts` with their task, A11Y-018 first. Reverting the A11Y-012 fix must make the suite fail. When it lands, the repeated-name example leaves the WCAG bullet of `REVIEW.md`.
+
+### META-72 — TypeScript strict everywhere
+
+ClickUp `123kjkdug6g`. From the [comparison with NewWebSite](https://claude.ai/artifact/9FZcTq3EbRe3w2yZKEf1xH) (2026-12-25), like META-73 to META-83; every count was taken on `cd55bc1`. `tsconfig.base.json` has `strict: false`, and `libs/eco/util`, `libs/shared/countdown/util`, `libs/eco-admin/members/data-access` and `libs/eco-admin/members/feature` do not turn it on; `yarn eco-lib` writes libraries without it. With every strict flag on, the four compile with 0 errors. The task sets it in the four and in the generator, with its test, and adds a CI check on what each library resolves to. The base itself changes only after measuring the e2e apps and `llecoop-triggers`, which were not tried.
+
+### META-73 — The keys the i18n validator misses
+
+ClickUp `123kjkdug6h`. The validator passes while eco-store uses three keys that no file has (BUG-051): they reach the translation through a route `title` or an argument. It learns to read route titles, constant maps and string arguments that start with a namespace of the app, and must report those three on `cd55bc1`. Keys built at runtime get a test helper like NewWebSite's `keysMissingFromDictionary(keys)`. `--report-unused` lists candidates and fails nothing, since dynamic keys make false positives.
+
+### META-74 — More ESLint rules
+
+ClickUp `123kjkdug6j`. Measured over the eco apps, shared, core, plastikaweb and nasa-images, without specs or llecoop. Errors with 0 findings: `eqeqeq`, `no-eval`, `no-bitwise`, `max-depth` 4, `prefer-ngsrc`, a ban on the `@angular/animations` providers, and `no-explicit-any` and `no-unused-vars` raised from warnings. Errors after a fix: `no-else-return` (2) and `no-lonely-if` (1). Warnings held by `yarn lint:delta`: `complexity` 20 (3), `max-params` 4 (7), `max-lines` 450 (9) and `no-shadow` (14). The 13 unused `eslint-disable` comments go and `reportUnusedDisableDirectives` turns on. `curly` stays out: 122 findings against the current style. Splitting the long files is not part of it.
+
+### META-75 — CSS custom properties that nothing declares
+
+ClickUp `123kjkdug6k`. A `var()` with an undeclared name fails silently. In use today, read from the code and not seen in the browser: `--mat-sys-warning`, `--mat-sys-info` and `--mat-sys-success` in `_core_snackbar_material.scss`, declared nowhere; `--sub` and `--plastik-mdc-nested-container-*` in the shared form, date picker and table, declared only in llecoop; and `--mat-option-selected-state-icon-color`, which eco-store sets and Angular Material does not have. An `unknown-token` rule in `yarn eco-conventions:check` covers `libs/shared` and `libs/core` too; a `var()` with a fallback, or a property set from a template, is allowed.
+
+### META-76 — Cancel superseded CI runs
+
+ClickUp `123kjkdug6m`. A `concurrency` group per pull request, with `cancel-in-progress` for `pull_request` events only. The full suite on push to `develop` stays, although it takes a median of 21 minutes against 4 on pull requests: `develop` does not require a branch to be up to date before merging, and the coverage badge, `eco-a11y.yml` and the staging deploy wait for that run.
+
+### META-77 — More `task-audit` lenses
+
+ClickUp `123kjkdug6n`. The skill has three lenses (code, accessibility, PocketBase and tenants); NewWebSite has eight. Tests and security come first, then i18n and styles without what `i18n:validate` and `eco-conventions:check` already catch. The files a branch touches pick the lenses, with a maximum per run so that the cost does not grow. A lens that finds nothing useful in a replay of a merged branch is not added. META-49 and META-51 do not include it; the owner edits `.claude/skills` by hand.
+
+### META-78 — Changelog fragments
+
+ClickUp `123kjkdug6p`. Every branch edits the top of a 4,622-line `CHANGELOG.md`; between 2026-10-25 and 2026-12-25 about 25 of 246 merge commits had to combine changes in it. Each branch writes a file in `changelog.d/` named after its ClickUp ID, and `check-commit-refs.cjs` accepts it in place of the bullet. This repo cuts no versions, so when the fragments are joined is part of the task.
+
+### META-79 — A new check is seen to fail first
+
+ClickUp `123kjkdug6q`. A check that never fires looks like a clean repo; META-29 fixed a lint rule that had never fired. One sentence in `AGENTS.md`: a new lint rule, script, hook or CI step is seen to fail once on purpose, and the pull request says how.
+
+### META-80 — `cspell`, used or removed
+
+ClickUp `123kjkdug6r`. `cspell.json` and the dev dependency exist, but no script, hook or CI step calls them. Count what it reports and how much of it is a real mistake; with that number, run it on staged files with a word list for Catalan, Spanish and the domain, or remove it.
+
+### META-81 — Signal Store conventions
+
+ClickUp `123kjkdug6t`. `documentation/signal-store.md`, written from the stores of this repo: loading and errors, the answer of an overtaken read, state that outlives a sign-out (BUG-032, BUG-037 and BUG-050 come from there), and when a store splits. Each convention points to a store that follows it. Refactoring the existing stores is not part of it.
+
+### META-82 — A limit on long comments
+
+ClickUp `123kjkdug6u`. NewWebSite has a local rule, `max-comment-lines`, with its tests. How many comments it would report here is not measured: count first, then port it as a warning held by `yarn lint:delta`, or drop the idea. JSDoc tags do not count as prose.
+
+### META-83 — Failed tests in the pull request
+
+ClickUp `123kjkdug6v`. The name of a failed test is only in the log. Vitest's built-in `github-actions` reporter goes first, since it needs no new action; a JUnit report and a job summary only if that is not enough.
