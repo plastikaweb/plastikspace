@@ -2,7 +2,7 @@
 
 Read-only check that every task the repo names has its ClickUp ticket, and the reverse: which open tickets no doc names.
 
-Which tasks exist, their status, priority, order and blocks live only in ClickUp. The docs hold what each task specifies or found, with its ClickUp ID (META-06). The homes live in `tools/scripts/task-homes.json`: each pairs a ClickUp list with the docs that specify its tasks, a TASKS doc (optional) and specs. The file also holds the ID families. Keys today: `eco-store`, `eco-admin`, `eco-shared` (no doc of its own) and `plastikspace`.
+Which tasks exist, their status, priority, order and blocks live only in ClickUp. The docs hold what each task specifies or found, with its ClickUp ID (META-06). The homes live in `tools/scripts/task-homes.json`: each pairs a ClickUp list with the docs that specify its tasks, a TASKS doc (optional) and specs. The file also holds the ID families. Keys today: `eco-store`, `eco-admin`, `eco-shared` and `plastikspace`.
 
 ## What it does
 
