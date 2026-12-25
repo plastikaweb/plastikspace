@@ -214,8 +214,9 @@ function listCode(folder) {
 function readCode(file) {
   const text = fs.readFileSync(file, 'utf8');
 
+  // A space, so that the text on both sides of a comment does not join into something new.
   return file.endsWith('.html')
-    ? text.replace(/<!--[\s\S]*?-->/g, '')
+    ? text.replace(/<!--[\s\S]*?-->/g, ' ')
     : text.replace(/^\s*(?:\/\/|\/?\*).*$/gm, '');
 }
 
