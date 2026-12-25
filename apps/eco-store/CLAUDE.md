@@ -138,7 +138,7 @@ user = @request.auth.id
           && @request.auth.trialEndsAt > @now))
 ```
 
-`carts.createRule` has all of it. `orders.createRule` has the user and membership checks but **not** `tenant = @request.auth.tenant`: a member can create an order for another tenant until SEC-09 lands (`TASKS.md`). The membership part implements TRL-05 server-side on both; the frontend block (TRL-04) is for UX only. Read the live rules in `pocketbase/pb_schema.json`, not here.
+`carts.createRule` has all of it. `orders.createRule` has the user and membership checks but **not** `tenant = @request.auth.tenant`: a member can create an order for another tenant until SEC-09 lands (`libs/eco/TASKS.md`). The membership part implements TRL-05 server-side on both; the frontend block (TRL-04) is for UX only. Read the live rules in `pocketbase/pb_schema.json`, not here.
 
 The `membershipStatus` enum has exactly **4 values**: `TRIAL`, `ACTIVE`, `INACTIVE`, `SUSPENDED`. Trial expiry is gated by `trialEndsAt > @now`; status stays as `TRIAL` until manually converted.
 
