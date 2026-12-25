@@ -327,7 +327,7 @@ try {
 
 const workflow = fs.readFileSync(WORKFLOW, 'utf8');
 const syncStep = workflow.match(
-  /run: node apps\/eco-pocketbase\/scripts\/sync-pocketbase-schema\.js\n(?:\s+.*\n)*?\s+env:\n((?:\s{10}.*\n)+)/
+  /run: node apps\/eco-pocketbase\/scripts\/sync-pocketbase-schema\.js\n(?: {8}(?!env:).*\n)* {8}env:\n((?: {10}.*\n)+)/
 );
 
 check(
