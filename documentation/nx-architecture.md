@@ -227,7 +227,7 @@ What `@nx/enforce-module-boundaries` in the root `eslint.config.mjs` allows toda
 `scope:eco` (`libs/eco/*`) is the only product family: domain code shared by the apps of one product (eco-store and eco-admin) and by no other app.
 
 Every library carries both a `scope:*` and a `type:*` tag: the rules are ANDed, and a library with a scope alone cannot be imported by any app.
-`yarn nx-tags:check` enforces it on every `libs/**/project.json` (first step of the pre-push and of CI's Lint Affected step).
+`yarn nx-tags:check` enforces it on every `libs/**/project.json` (first step of the pre-push, and one of the checks of `yarn check` and of CI's Lint Affected step).
 
 ### Inferred `lint` and `test` targets
 

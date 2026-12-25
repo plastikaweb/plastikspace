@@ -162,7 +162,7 @@ yarn i18n:test        # The tests of the check itself, after a change in the scr
 
 ### In CI/CD Pipeline
 
-`ci.yml` runs both on every pull request, in its "Lint Affected" step.
+`ci.yml` runs both on every pull request, in its "Lint Affected" step, and `yarn check` runs them locally.
 
 ### Pre-commit Hook
 
