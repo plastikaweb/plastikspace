@@ -50,8 +50,7 @@ export function ecoAdminCanRetryWrite(result: EcoAdminRequestWriteResult): boole
  * `unanswered` when no answer says whether the write landed.
  */
 export type EcoAdminRequestWriteFailure =
-  | Exclude<EcoAdminRequestWriteResult, 'done' | 'unconfirmed'>
-  | 'unanswered';
+  Exclude<EcoAdminRequestWriteResult, 'done' | 'unconfirmed'> | 'unanswered';
 
 /**
  * The codes of the eco-store hook `on_request_reply.pb.js` (NOT-07) the panel tells apart. The hook

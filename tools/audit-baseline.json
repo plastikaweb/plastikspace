@@ -229,25 +229,9 @@
       "severity": "high",
       "issue": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported"
     },
-    "linkify-it GHSA-22p9-wv53-3rq4": {
-      "severity": "high",
-      "issue": "LinkifyIt#match scan loop has quadratic algorithmic complexity"
-    },
-    "linkify-it GHSA-v245-v573-v5vm": {
-      "severity": "high",
-      "issue": "linkify-it: Quadratic-complexity DoS via the `mailto:` validator scan-loop on attacker text"
-    },
     "lodash GHSA-r5fr-rjxr-66jc": {
       "severity": "high",
       "issue": "lodash vulnerable to Code Injection via `_.template` imports key names"
-    },
-    "markdown-it GHSA-gfr2-rv44-r23c": {
-      "severity": "high",
-      "issue": "markdown-it: Quadratic-time rendering of a single multi-line link reference definition with default options (regression since 14.0)"
-    },
-    "markdown-it GHSA-r7fv-28h4-cvq7": {
-      "severity": "high",
-      "issue": "markdown-it: Quadratic complexity in smartquotes with unmatched closing quotes"
     },
     "nanoid GHSA-28wg-ghj8-5hjv": {
       "severity": "high",
@@ -297,14 +281,6 @@
       "severity": "high",
       "issue": "parse5: denial of service through incorrect low-surrogate pairing"
     },
-    "piscina GHSA-67c8-pqhq-4rmx": {
-      "severity": "critical",
-      "issue": "piscina: Prototype-pollution gadget in ThreadPool.options allows RCE via execArgv / loadBalancer / env"
-    },
-    "piscina GHSA-x9g3-xrwr-cwfg": {
-      "severity": "high",
-      "issue": "piscina: Prototype Pollution Gadget → RCE via inherited options.filename"
-    },
     "postcss GHSA-6g55-p6wh-862q": {
       "severity": "high",
       "issue": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments"
@@ -341,18 +317,6 @@
       "severity": "high",
       "issue": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()"
     },
-    "sharp GHSA-f88m-g3jw-g9cj": {
-      "severity": "high",
-      "issue": "sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591"
-    },
-    "sharp GHSA-rgj7-g3m4-5g8c": {
-      "severity": "high",
-      "issue": "sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545"
-    },
-    "sharp GHSA-wq5f-xc86-pv6w": {
-      "severity": "high",
-      "issue": "sharp : Vulnerability in librsvg dependency CVE-2026-96889"
-    },
     "shell-quote GHSA-395f-4hp3-45gv": {
       "severity": "high",
       "issue": "shell-quote: Quadratic-complexity Denial of Service in `parse()` (CWE-407)"
@@ -360,10 +324,6 @@
     "shell-quote GHSA-w7jw-789q-3m8p": {
       "severity": "critical",
       "issue": "shell-quote quote() does not escape newlines in object .op values"
-    },
-    "sigstore GHSA-52v5-jr5w-gjxr": {
-      "severity": "high",
-      "issue": "sigstore's `certificateOIDs` verification constraints are silently dropped and never enforced"
     },
     "smol-toml GHSA-7w5x-hrqm-74c2": {
       "severity": "high",
@@ -536,10 +496,6 @@
     "undici GHSA-xjj6-f33q-929c": {
       "severity": "high",
       "issue": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings"
-    },
-    "webpack-dev-middleware GHSA-g84c-rxfj-3j2c": {
-      "severity": "high",
-      "issue": "webpack-dev-middleware vulnerable to Path Traversal via non-slash-terminated publicPath"
     },
     "websocket-driver GHSA-7487-9gcw-9w8w": {
       "severity": "high",

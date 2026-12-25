@@ -53,11 +53,11 @@ the "password changed" message to `/accedir` and the "link no longer works" mess
 
 Every route is guarded by `ecoAdminAnonymousGuard` and carries its title and its providers:
 
-| Route table                            | Facade under `AUTH_FORM_FACADE`          | Form under `FORM_TOKEN`     | Formly providers                                                                              |
-| -------------------------------------- | ---------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------- |
-| `ecoAdminAuthForgotPasswordRoutes`     | `PocketBaseRequestPasswordFacadeService` | `requestPasswordFormConfig` | `providePlainInputFormly()`, `provideFormlyAddons()`                                          |
-| `ecoAdminAuthForgotPasswordSentRoutes` | —                                        | —                           | —                                                                                             |
-| `ecoAdminAuthResetPasswordRoutes`      | `PocketBaseResetPasswordFacadeService`   | `resetPasswordFormConfig`   | `providePlainInputFormly()`, `providePasswordWithVisibilityFormly()`, `provideFormlyAddons()` |
+| Route table                            | Facade under `AUTH_FORM_FACADE`          | Form under `FORM_TOKEN`     | Formly providers besides `provideFormlyAddons()`                     |
+| -------------------------------------- | ---------------------------------------- | --------------------------- | -------------------------------------------------------------------- |
+| `ecoAdminAuthForgotPasswordRoutes`     | `PocketBaseRequestPasswordFacadeService` | `requestPasswordFormConfig` | `providePlainInputFormly()`                                          |
+| `ecoAdminAuthForgotPasswordSentRoutes` | —                                        | —                           | none, not even the addons                                            |
+| `ecoAdminAuthResetPasswordRoutes`      | `PocketBaseResetPasswordFacadeService`   | `resetPasswordFormConfig`   | `providePlainInputFormly()`, `providePasswordWithVisibilityFormly()` |
 
 ## What is shared and what is not
 

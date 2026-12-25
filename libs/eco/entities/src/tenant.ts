@@ -1,13 +1,7 @@
 import { BasePocketBaseEntity, LocalizedFields, UserContact } from '@plastik/core/entities';
 
 export type SlotDays =
-  | 'monday'
-  | 'tuesday'
-  | 'wednesday'
-  | 'thursday'
-  | 'friday'
-  | 'saturday'
-  | 'sunday';
+  'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
 export const DAYS_MAP: Record<SlotDays, number> = {
   monday: 1,
@@ -82,9 +76,4 @@ export type EcoStoreTenantAddress = Pick<
 - CANCELLED - currently closed by the superuser.
 */
 export type EcoStoreTenantWindowStatus =
-  | 'OPEN'
-  | 'CLOSED'
-  | 'OPENING_SOON'
-  | 'CLOSING_SOON'
-  | 'CLOSED_MANUALLY'
-  | 'CANCELLED';
+  'OPEN' | 'CLOSED' | 'OPENING_SOON' | 'CLOSING_SOON' | 'CLOSED_MANUALLY' | 'CANCELLED';
