@@ -16,12 +16,13 @@ Same conventions as `apps/eco-store/TASKS.md`: every commit/PR touching `apps/ec
 
 ## Phase AP-0 — Foundation (~6d)
 
+Row 0.4 (AREF-02) is shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 | # | Task | MoSCoW | Est. | CU | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 0.1 | Scaffold `apps/eco-admin` + `libs/eco/` + `libs/eco-admin/` skeleton, CI wiring | MUST | 1d | `123kjkdp4kk` | CSR SPA, port 4204, Cypress e2e (Playwright since META-40). Only the 4 libs AP-0 consumes; the rest of §7.3 lands per phase. `ci.yml` needed no edit (`nx affected`); deploy deferred (G-01) → row 0.9, **OPS-04** (`123kjkdqv8e`) |
 | 0.2 | AREF-08 boundaries: `scope:eco` + `scope:eco-admin` ESLint constraints + housekeeping (notification tag, list-view `sourceRoot`) | MUST | 0.5d | `123kjkdp4km` | Shipped with 0.1 — the tags are unenforced until the rows exist. Verified by a negative lint test, not by `lint --all` (which passes vacuously while `libs/eco` is empty) |
 | 0.3 | AREF-01 entity promotion → `libs/eco/entities` (re-export shim in eco-store) | MUST | 1d | `123kjkdp4kn` | Five files (`cart`, `order`, `product`, `productCategory`, `tenant`) moved byte-identical. `@plastik/eco-store/entities` is now a re-export of `@plastik/eco/entities`, so the 43 eco-store importers are untouched. **The shim has no removal date**: no row rewrites those imports to the new alias. No order-cycle type was promoted because none exists (see 0.6c) |
-| 0.4 | AREF-02 breadcrumbs → `libs/shared/breadcrumbs/ui` | SHOULD | 0.5d | `123kjkdp4kp` | eco-store-side PR. **Deferred to 0.7 (Carlos, 2026-11-11):** the frozen top bar (`Top bar.dc.html`, round 32) asks for `title / crumb`, so the shell is the first admin consumer and decides the shape the promoted component needs. Promote it with 0.7, not ahead of it. **Still deferred after 0.7 part 2 (2026-11-20):** the shell's top bar has no crumb yet; the first admin detail view is its first consumer |
 | 0.5 | AREF-06 role infra: `isTenantAdmin`/`isGlobalAdmin` computeds + `pocketBaseRoleGuard` (+ PARTNER login rejection) | MUST | 0.5d | `123kjkdp4kq` | `@plastik/auth/pocketbase/data-access`. **Roles:** the two computeds, `pocketBaseRoleGuard(roles, options?)`, and `login()` now resolves a typed outcome (`'authenticated'` · `'mfa-required'` · `'role-rejected'` · `'failed'`); with `allowedRoles` a role outside the list never reaches `isAuthenticated`. **Second factor (AQ-05):** a 401 carrying `mfaId` becomes `'mfa-required'` and a pending login in `loginChallenge`; `requestLoginCode()`, `verifyLoginCode()` and `cancelLoginChallenge()` drive the emailed code. Outcomes checked against local PocketBase 0.36 with `otp` and `mfa` on (2026-11-11); the committed schema keeps both off until B-34. **Open end, closed by 0.7b (merged 2026-11-20, PR #1564):** the storefront login handles `'mfa-required'` (REQUIREMENTS §5.3 B-34). **Consumers:** only eco-store — llecoop authenticates against Firebase and never imported this library. The 0.5d estimate predates AQ-05; with the second-factor flow the row was closer to 1–1.5d |
 | 0.6 | AREF-03 admin tenant-context store (auth-derived, TENANT_ADMIN only) | MUST | 1d | `123kjkdp4kr` | `@plastik/eco-admin/tenant-context`. `ecoAdminTenantContextStore` is a root Signal Store: state `tenant`, `status`, `hasCycles`; derived `tenantId`, `hasTenant`, `tenantName`, `isContinuous`, `hasCyclesSection`. **The tenant comes from the user record and the role:** `users.tenant` is a required field, so a GLOBAL_ADMIN carries one too and the store ignores it. A GA has no tenant context and no selector (AQ-04); the «selector GA» half of this row's old title was never built. The store follows the session by itself (loads on sign-in or on a restored session, empties on logout) and writes an answer only while its request is still the running one. `hasCyclesSection` is the «Operating modes» rule of DESIGN-BRIEF: `false` only for a continuous tenant that holds no cycle; a tenant with an order window never queries `order_cycles`. `ecoAdminTenantContextGuard` waits for the load and never blocks. Mock store under `@plastik/eco-admin/tenant-context/testing`. **Open ends:** nothing consumes the store and it has not run against a live PocketBase — eco-admin provides `POCKETBASE_INSTANCE` from 0.7 on (30 unit tests on a fake client); what the admin of a suspended tenant sees is not designed; role and tenant are read from the stored user record and are not refreshed |
 | 0.6b | AREF-09 shared token base → `libs/eco/styles`, consumed by both apps via `includePaths` | MUST | 0.5d | `123kjkdp4kt` | `apps/eco-store/src/styles/eco-store-theme.css` moved byte-identical to `libs/eco/styles/src/_eco_tokens.css` (project `eco-styles`, `scope:eco` + `type:util`, styles only: no TypeScript, no path alias, no targets). Both apps load it as `eco_tokens` after `tailwindcss` and declare `implicitDependencies: ["eco-styles"]`, because a Sass include path creates no edge in the Nx graph. The storefront's production stylesheet is byte-identical before and after the move; eco-admin ships the brand palette for the first time. **AQ-22 landed here, in its own commit** — the round-33 patch had never reached the repository (correction in 0.1.147): 26 lines, all `secondary`, so the storefront's secondary colour changes on deploy. **Open end:** nothing enforces who consumes the library; review holds the rule. Never add `apps/eco-store/src/styles` to eco-admin's `includePaths` — Nx boundaries do not cover SCSS include paths |
@@ -73,9 +74,10 @@ Target UI frozen at design round 4.1g (`DESIGN-REVIEWS.md` 0.2.7), re-opened at 
 
 ## Phase AP-3 — Catalog (~6d + AREF-07)
 
+Row 3.1 (AREF-07) is shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 | # | Task | MoSCoW | Est. | CU | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 3.1 | AREF-07 utils promotion → `libs/eco/util` | MUST | 0.5d | `123kjkdp4md` | eco-store-side PR |
 | 3.2 | APRD-01 product list + filters + inline stock (APRD-04) | MUST | 2d | `123kjkdp4me` | Real filters (category incl. globals, tags, `hidden` once B-16 lands); no «Destacat» until the field exists; §3.14 a11y; trash with DS §08 confirm |
 | 3.3 | APRD-02 product form (i18n editor, unit types, pricing) | MUST | 2d | `123kjkdp4mf` | Build against the APRD-02 field shapes pinned in round 10 (six `unitType`, numeric `unitBase`/`min`/`max`, i18n `features` list, `tags` selector, free-text `provider` — B-17), not against the mock's SPEC |
 | 3.4 | APRD-03 image manager | MUST | 1d | `123kjkdp4mg` | Protected files → tokens |
@@ -98,17 +100,16 @@ Target UI frozen at design round 4.1g (`DESIGN-REVIEWS.md` 0.2.7), re-opened at 
 
 ## Phase AP-5 — Platform, L2 (~6d)
 
+Rows 5.1 (B-07), 5.2 (B-08) and 5.7 (B-02, B-03) are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 **Superadmin frozen at design round 17.5** (`DESIGN-REVIEWS.md` 0.2.42): list + fitxa + Idiomes + 2-step wizard + dark. Build against REQUIREMENTS ATNT/AGLB (0.4.23), not the mock's SPEC. Gates: B-08, B-27+B-29 (lifecycle + birth defaults), B-28 (strip GA reads — **HIGH, before any GA credential exists in production**), AQ-02/17/18/19.
 
 | # | Task | MoSCoW | Est. | CU | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 5.1 | B-07 GA narrowing pass (rules) + sync eco-store PRV-05b/PRV-08 spec text | MUST | 1d | `123kjkdp4mu` | REQUIREMENTS §5.3; coordinated schema PR |
-| 5.2 | B-08 `users` GA exception (`TENANT_ADMIN`-only management) | MUST | 0.5d | `123kjkdp4mv` | AQ-09 |
 | 5.3 | ATNT-01/03 tenant list + active toggle | MUST | 0.5d | `123kjkdp4mw` |  |
 | 5.4 | ATNT-02 onboarding wizard | MUST | 2d | `123kjkdp4mx` | Tenant record + first TA account |
 | 5.5 | ATNT-04/06 tenant-record edit + TA account management | MUST | 1d | `123kjkdp4my` | Say on the record what a GA may change there: the scope note «Àmbit: registres de tenant» of `Vista Superadmin` left the platform rail on 2026-11-21 (row 0.7, departure 8) |
 | 5.6 | AGLB-01/02 + ACAT-03 category groups + global categories | MUST | 1d | `123kjkdp4mz` |  |
-| 5.7 | B-02 per-tenant `normalizedName` index · B-03 cross-tenant read analysis | MUST | — | `123kjkdp4n0` | B-03 is analysis first (storefront impact) |
 
 ## 🎨 Design (parallel track)
 

@@ -1,6 +1,6 @@
 # Eco Store — TASKS
 
-> **Specifications of the eco-store tasks.** Which tasks exist, their status, priority, order and blocks live only in ClickUp: the «Eco Store» list (`901521018763`), and «Eco Shared» (`1200240000011187`) for work both eco apps need, whose new tasks are specified in [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+> **Specifications of the eco-store tasks.** Which tasks exist, their status, priority, order and blocks live only in ClickUp: the «Eco Store» list (`901521018763`), and «Eco Shared» (`1200240000011187`) for work both eco apps need, whose tasks are specified in [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
 >
 > Companion to:
 >
@@ -112,6 +112,8 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 
 ## 🐛 Bugs & regressions
 
+BUG-010, BUG-011 and BUG-012 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 | ID | Title | MoSCoW | ClickUp | Notes |
 | --- | --- | --- | --- | --- |
 | **BUG-001** | Cart merge on login (BOT-05) — verification | MUST | `86c9uq8k8` | Verified 2026-07-04 — 5/5 manual tests pass on local (anonymous merge, qty sum 2+1→3, stale-price dialog + badge, logout/login clean, `el-llevat-cart-v1` storage key) |
@@ -123,9 +125,6 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 | **BUG-007** | `passwordMatch` validator inert on reset-password | SHOULD | `86cajvh93` | Shared validator destructures `newPassword`/`confirmPassword` but PRV-03's form uses `password`/`confirmPassword` → match validation never fires; mismatch only surfaces as PocketBase error |
 | **BUG-008** | user-order cart store sorts state array in place | SHOULD | `123kjkdgyjj` | `user-order-cart.store.ts:33` — `getOrderedCartItems: computed(() => cart().sort(…))` mutates the signal-store array in place (sort returns the same ref), and the reorder leaks into `persistCartData`'s localStorage write + `addItem`'s filter. Fix `[...cart()].sort(…)` + spec. Do NOT bundle the draft's `getCartTotalPrice` rounding change (display-only, can shift the shown cent). Harvest ref **promoted #1312 → #1348** (round 11: mutation fix + specs only, no rounding change; runner-up #1388). Round-11 dupes closed: #1312/#1388/#1401/#1404/#1411/#1456/#1526 (several re-bundle the rejected rounding change) |
 | **BUG-009** | `imageKitLoader` appends transforms with `&` on query-less src | COULD | `123kjkdgyjk` | `image-kit-loader.util.ts:34` unconditionally emits `&${transform}` → `image.jpg&tr=…`, an invalid URL, whenever `src` has no query string. Latent: both NgOptimizedImage call sites appear to trip the loaderParams/width guards first — verifying reachability is step 1 (if `shared-img-container` truly never reaches URL building, the loader is inert there, a separate question). Found while rejecting #1315; implement fresh |
-| **BUG-010** | `orders.tax` capped at 100 — blocks large orders | — | `123kjkdp1wa` | `orders.tax` is declared `{min: 0, max: 100}` but stores a currency **amount**, not a rate → checkout is rejected once cart VAT exceeds 100 € (~476 € subtotal at 21%). `carts.tax` is unbounded. Schema-only fix: drop `max`, keep `min: 0`. See spec below |
-| **BUG-011** | `tenant_addresses.zip` pattern has literal slashes — valid zips rejected | MUST | `123kjkdp22w` | `pb_schema.json:2466` stores `/^(0[1-9]\|[1-4]\d\|5[0-2])\d{3}$/`; PocketBase patterns are bare regex, so the slashes are matched literally and every real zip fails. The other two copies of this province-aware pattern (`user_addresses` l. 2030, `user_fiscal_profiles` l. 3211) are stored without slashes and work. Fix: drop the slashes. **Blocks** ACFG-08 (eco-admin TASKS 4.5); the tenant-isolation suite lifts the pattern in its `WORKAROUNDS`, so the SEC-10 pin test does not wait on it. B-10, BUG-011 and SEC-10 all touch `tenant_addresses`: read together |
-| **BUG-012** | `x-bypass-hooks` guard is inert in `normalize_user_name` / `on_create_order` — fix with a superuser gate | SHOULD | `123kjkdp22x` | Both hooks read `e.httpContext` (`normalize_user_name.pb.js:5`, `:29`; `on_create_order.pb.js:8`), which does not exist, so the header is silently ignored. Fix: read `e.requestEvent.request` and honour the header only when `e.requestEvent.hasSuperuserAuth()`, as `validate_fiscal_profile.pb.js` does. A path-only fix opens order-total tampering: see the PRV-04d known follow-up below |
 | **BUG-013** | `areObjectEntriesEqual` treats different keys as equal when the values are `undefined` | COULD | `123kjkdp4uy` | `libs/shared/util/objects/src/util-objects.ts:179` compares `prev[key] !== curr[key]` and the key counts, but never checks that `key` is an own key of `curr` → `areObjectEntriesEqual({ a: undefined }, { b: undefined })` is `true`. Consumers: `with-pocketbase-params.store.ts:138-140`, `pocketbase.features.ts:96`, `store-firebase-crud-feature.ts:486` (worst case: a reload skipped on a filter swap between two `undefined` keys — both mean "no filter", hence COULD). Fix: `hasOwnProperty` check on `curr` inside the loop + spec. Harvest ref Jules #1427 |
 | **BUG-014** | llecoop translates only the shared table's control keys — every other shared `\| translate` renders raw keys | SHOULD | `123kjkdp4wy` | `apps/llecoop/src/app/app.config.ts:87-93` wires `TranslateHttpLoader` (`/i18n/`, lang/fallback `ca`), and `apps/llecoop/public/i18n/ca.json` holds only the four `common.*` keys of the shared table (A11Y-012) and the two of the skip link (A11Y-013) → every other `\| translate` inside llecoop returns the key. Visible on the cms-layout theme toggle (likely — not checked in a browser). **Blocks** the hardcoded-string → i18n-key moves in shared libs (A11Y-015/018) unless their keys go into that file: today those strings show in Catalan, after the move they would show as raw keys. Options: (a) add the remaining shared `common.*` keys to that `ca.json`; (b) drop ngx-translate from llecoop and pass labels via inputs. Step 1: confirm on staging. No Jules draft covers it |
 | **BUG-015** | `phoneValidator` rejects `+34` / spaced numbers and non-Spanish mobiles | SHOULD | `123kjkdpxvy` | The shared `phoneValidator` (`libs/shared/form/util`) is `/^[6-9]\d{8}$/`; the schema has no pattern. Blocks `user_addresses.phone` (schema 9–14) and the basic-profile `users.phone` (schema unbounded, form required). Form `maxLength: 15` ≠ schema max 14 → strip spaces before persisting or move the schema max. Shared with llecoop (`validation: ['phone']`): cross-app pass. See the 2026-07-21 audit note below |
@@ -141,51 +140,6 @@ Manual test checklist (run on local, `el-llevat.test` tenant, throwaway user):
 - [x] Stale price → login → "Avís de canvi de preu" dialog + cart banner + "Pujada de preu" badge with previous price; totals recomputed
 - [x] Add → logout → login → clean state, no doubling
 - [x] Storage key uses `${tenant.normalizedName}-cart-v1` format (`el-llevat-cart-v1`); cleared after merge and on logout
-
-### BUG-010 — `orders.tax` capped at 100
-
-**Provenance.** First written 2026-08-15 as "BUG-008" in an unmerged worktree draft (eco-admin round-3 design audit, `apps/eco-admin/DESIGN-REVIEWS.md` § "Our own doc fixes", item 5); the ID was taken by the cart-sort bug in v0.48, so it is renumbered here. Line references re-verified against `develop` on 2026-10-31. **eco-store data-integrity bug — do not bundle with eco-admin design work.**
-
-**The contradiction.** `orders.tax` is declared as a percentage-shaped field but every writer treats it as a currency amount:
-
-| Where | Evidence |
-| --- | --- |
-| `pb_schema.json` → `orders.tax` | `{"type": "number", "min": 0, "max": 100}` — reads as "a percentage 0–100" |
-| `pb_schema.json` → `carts.tax` | `{"type": "number", "min": null, "max": null}` — same quantity, **no cap** |
-| `eco-store-cart.store.ts:174` | `const tax = totalWithIva - subtotal;` → euros |
-| `eco-store-cart.store.ts:475` | `tax: totalIva - subtotal` (merge path) → euros |
-| `eco-store-cart.store.ts:646` | `toOrder()` sends `tax: store.tax()` into `orders` |
-| `pb_hooks/on_create_order.pb.js:145,148` | `lineTax = lineTotal - lineSubtotal`; `totalTax += lineTax` → euros |
-| `pb_hooks/on_create_order.pb.js:180` | `order.set("tax", totalTax)` then `e.next()` → **PocketBase validates the euro amount** |
-| `pb_hooks/on_create_order.pb.js:491` | Confirmation email renders `${tax} €` |
-
-The percentage rate is stored elsewhere and is a **fraction, not a percent**: `products.iva` (unbounded) → `taxRate: cartItem.product.iva` (`order.ts:161`), rendered as `iva: (item.taxRate ?? 0.1) * 100` (`eco-store-orders-detail.component.ts:129`). Nothing in the codebase ever wants a 0–100 value in `orders.tax`.
-
-**Impact — hard checkout failure, not silent corruption.** `on_create_order.pb.js` is an `onRecordCreateRequest` hook: it recomputes totals from DB prices, sets `tax`, then calls `e.next()`, which runs field validation before persisting. Once cart VAT crosses 100 €, the create is rejected and the member sees a generic error toast with no stated cause. Server-side recomputation means the client cannot work around it.
-
-Subtotal at which the cap bites, by blended rate:
-
-| Blended VAT | Subtotal that produces 100 € tax |
-| ----------- | -------------------------------- |
-| 21%         | ~476 €                           |
-| 10%         | 1.000 €                          |
-| 4%          | 2.500 €                          |
-
-Spanish food is mostly 4% / 10%, so the ceiling is high — but a cooperative bulk order with meaningful 21% content (non-food, drinks, cleaning) reaches it.
-
-**Open verification — not done.**
-
-- [ ] `orders` sorted `-tax`, `perPage=1` on staging/prod → record the max `tax` ever written (needs superuser read)
-- [ ] If any order sits near 100 €, raise priority and check for silently failed checkouts in the PocketBase request logs
-- [ ] Confirm the failure mode is a **400 rejection**, not a silent clamp to 100 (inferred from the schema reference, not executed against a running instance). A clamp would be worse: `subtotal + tax ≠ total` in the email and order history.
-
-**Proposed fix** (schema-only; no application code changes):
-
-1. Admin UI → `orders` → `tax` → **remove `max`**, **keep `min: 0`** (`carts.tax` should arguably gain the same `min: 0` for symmetry).
-2. `yarn eco-store:pb:export` → `yarn eco-store:pb:diff` → commit `pb_schema.json`.
-3. Merge to `develop` triggers `.github/workflows/pocketbase-schema.yml`, which syncs staging.
-
-Do **not** hand-edit `pb_schema.json` — the pre-commit hook re-exports it from the live instance and would revert the edit.
 
 ---
 
@@ -362,6 +316,8 @@ TRL-07 and TRL-09 are eco-admin work: AMBR-03 (row 1.3) and AMBR-01 (row 1.2) of
 
 ## 4.6 PST — Post-order management
 
+PST-04 is shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 Schema ready. ClickUp has both cycle and 24/7 mode tasks.
 
 | ID | Description | MoSCoW | ClickUp |
@@ -370,7 +326,6 @@ Schema ready. ClickUp has both cycle and 24/7 mode tasks.
 | **PST-01b** | Cancel — 24/7 mode | SHOULD | `86c9uq9tx` |
 | **PST-02** | Modify items in active order | SHOULD | `86c9uq9u6` (modify order subtask of EST-03) |
 | **PST-03** | Return / exchange request | COULD | `86c9uqa06` |
-| **PST-04** | Order status transition on `order_cycles` window change (backend hook). Its «locked» status is `EXPIRED`, so it also writes the state of eco-admin B-21 | SHOULD | `86c9uq9nw` |
 
 ---
 
@@ -386,16 +341,12 @@ Schema ready. ClickUp has both cycle and 24/7 mode tasks.
 
 ## 4.8 NOT — Notifications
 
+NOT-02 to NOT-05, NOT-07 and NOT-08 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 | ID | Description | MoSCoW | ClickUp | Notes |
 | --- | --- | --- | --- | --- |
 | **NOT-01** | Order confirmation email | MUST | `86c9uq8h3` |  |
-| **NOT-02** | Order status change email | MUST | `86c9uq9m7` |  |
-| **NOT-03** | Restock notification | SHOULD | `123kjkdrgud` |  |
-| **NOT-04** | Cycle opened email | SHOULD | `86c9uq9md` |  |
-| **NOT-05** | Cycle closing reminder | SHOULD | `86c9uq9mu` |  |
 | **NOT-06** | Channel preferences | COULD | `86c9uq9z2` | Q-07; superseded by PRV-09 for email |
-| **NOT-07** | Request reply email (`on_request_reply.pb.js`) | MUST | `123kjkdrgtu` | Not in the PRD: the one hook eco-admin v1 needs. Contract in eco-admin `REQUIREMENTS.md` §5.6 (AREQ-07, AREQ-09). The reply to a request is no optional notification, so PRV-09 does not apply to it |
-| **NOT-08** | Reply mail: no second planned-date line when the reply already states it | COULD | `123kjkdrqae` | Not in the PRD. The eco-admin reply dialog writes the planned day into the reply (AREQ-07) and `on_request_reply.pb.js` adds it again in a line of its own, so the default acknowledgment states the date twice in consecutive lines (seen in Mailtrap, 2026-12-06). Leave the hook's line out when the reply holds the same date written the same way, in the HTML and the plain-text part; the line about the date it replaces stays. The eco-admin hints that say the mail states the date apart (`requests.reply.dateHint`, `requests.reply.dayNotInText`) and AREQ-07 change with it |
 
 ---
 
@@ -411,6 +362,8 @@ Schema ready. ClickUp has both cycle and 24/7 mode tasks.
 
 ## 4.10 EST — Order history
 
+EST-06 is shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 | ID | Description | MoSCoW | Where | ClickUp |
 | --- | --- | --- | --- | --- |
 | **EST-01** | Paginated history | MUST | `libs/eco-store/orders/feature/list` | `86c9uq8g5` |
@@ -418,7 +371,6 @@ Schema ready. ClickUp has both cycle and 24/7 mode tasks.
 | **EST-03** | Order detail page | MUST | `libs/eco-store/orders/feature/detail` | `86c9uq8gh` |
 | **EST-04** | PDF export | SHOULD | Q-08 | `86c9uq9ye` |
 | **EST-05** | Personal consumption stats | COULD |  | `86c9uq9yk` |
-| **EST-06** | Per-order statistics calculation | SHOULD | likely a hook | `86c9uq9wy` |
 
 ---
 
@@ -455,6 +407,8 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 
 ### Accessibility (WCAG 2.2 AA)
 
+A11Y-013 and A11Y-015 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 - **A11Y-001** — 200% zoom breakage [MUST · ClickUp `86c9uq8kt`]
 - **A11Y-002** — Tenant button on mobile a11y issue [MUST · ClickUp `86c9uq8kt`]
 - **A11Y-003** — Password visibility toggle: tooltip + `aria-pressed` fix + label i18n [SHOULD · ClickUp `86ca59u4d`]
@@ -467,9 +421,7 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 - **A11Y-010** — Search input keyboard support (`libs/shared/form/ui/input-search`): **Enter** triggers a full search via `(keydown.enter)`; **Escape** clears (when `resetSearch` on) + restores focus via a `viewChild` ref. The `keyup` handler moved into `onKeyup()` that **skips Enter**, so a single Enter can't fire two searches — both live consumers run `noButton: true`, where `keyup` already searched, so the naive add would have doubled every fetch. Specs assert Enter→search, Escape→reset+focus, single-fire on Enter (14 tests). Sole consumer is eco-store. Harvest from Jules #1193; supersedes PR #1199. [SHOULD · ClickUp `86caf5zxh`]
 - **A11Y-011** — Tooltips on icon-only back buttons (`libs/eco-store/shared/breadcrumbs` + `libs/eco-store/auth/feature/container`): the two remaining icon-only back buttons had an `aria-label` but no `matTooltip` (sibling to A11Y-004/005/007/008). Added `MatTooltipModule` + `[matTooltip]` mirroring each button's `aria-label` (`backAriaLabel()`; auth `auth.common.back`). Specs assert tooltip↔aria-label sync (the auth-container test drives the PWA-standalone branch via a signal-backed `isStandalone` mock). Consolidates Jules #1195 (breadcrumbs + spec) + #1196 (auth container). [SHOULD · ClickUp `86caf5zy4`]
 - **A11Y-012** — Contextual expand-row labels + actions header i18n in `SharedTableUiComponent`: expand button has hardcoded English `aria-label="expand row"` (no row context, no tooltip), expand header a confusing `aria-label="row"`/`aria-hidden`/`.invisible` combo, actions header hardcoded `Accions`. Dynamic translatable `aria-label` + `matTooltip` with row name; `common.actions` key (ca/es/en). Sibling to A11Y-004…011. Harvest ref **promoted #1216 → #1296** (round 10: contextual `aria-label` + `aria-expanded` + `matTooltip` with `{name}` param, `common.a11y.expandRow/collapseRow` keys ca/es/en, and the spec #1216 lacked). ⚠️ #1296 does NOT cover the expand-header `.invisible` combo nor the `Accions` header i18n — harvest that half from closed #1216. Round-10 dupe #1303 closed; round-9 #1233/#1241/#1250; round-7 #1208/#1213. **Round 11:** #1296 stays, no new dupes. Scope grows: more hardcoded mixed-language strings in `shared-table-ui.component.html` (`:10` "tabular data", `:19` `sortActionDescription`, `:196` "No data available", `:207` "Accions", `:344` "loading data..."), the `:278` button lacks `type="button"`, and `shared-table-ui.component.ts:315-316` announces the column key instead of its title. The table's control texts are translation keys (`common.*`), replaceable through its `controlTexts` input: every app that draws the expand or actions column has them in its translation files (`{name}` with the message format compiler, `{{name}}` without it, as in llecoop — BUG-014). The table's other texts stay in Catalan, not keys [SHOULD · ClickUp `86cajqptj`]
-- **A11Y-013** — Localize skip-link announcer: component already ships in eco-store and eco-admin `app.component` + llecoop `cms-layout`, but the `LiveAnnouncer` message is hardcoded Catalan (`'Has navegat al contingut principal'`) — wrong for es/en users. Translate keys ca/es/en; **no** second instance in `layout.component` (that part of Jules #1206 rejected). Harvest ref **promoted #1206 → #1435** (round 11: same i18n kernel on the current base); dupes #1206/#1365 closed. Fold in the visible link text too: it is hardcoded (`skip-link.html:8`) although `common.a11y.skipToContent` already exists. llecoop defines both keys in its own `ca.json`, so this does not wait for BUG-014. Not tried with a screen reader (merged in #1725) [COULD · ClickUp `86cajqptn`]
 - **A11Y-014** — Clear button in `input-search` is disabled exactly when it's needed: `[disabled]="formStatus() === 'INVALID' && !props.buttonEnabledIfValue"` (`input-search-type.component.html:40`). The button only renders inside `@if (props.resetSearch && formControl.value)` — i.e. only when there **is** a value to clear — so the disabled state can never prevent a no-op, only block a legitimate reset. **Live in the orders filter**: `eco-store-orders-filter-form.config.ts` sets `resetSearch: true` + `minLength: 2` and no `buttonEnabledIfValue`, so one typed character greys the button out and the user must clear with backspace. The header search (`app.search-form.config.ts`) sets `buttonEnabledIfValue: true` and is unaffected. Fix: drop the binding; leave the **search** button's `isDisabled()` alone. Sibling to A11Y-007/010 (same component). Harvest ref Jules #1266 (dupe #1273 closed — same change plus a stray `palette.md`). Round 11: #1266 stays; #1399 closed (false premise — the sr-only `mat-label` already names the search input) [SHOULD · ClickUp `86cazpfv6`]
-- **A11Y-015** — Selection menus expose active state only visually: `mat-theme-toggle.component.html:11`, `sort-selector.component.html:29-31`, `language-switcher.component.html:12` are single-select `mat-menu-item` lists whose active option is conveyed by classes only (`font-bold`/`opacity`/check icon) — no `aria-current`/`aria-checked` (WCAG 1.3.1 + 4.1.2). Fix all three with `[attr.aria-current]` or `role="menuitemradio"` + `aria-checked` (document the choice); `track theme.id` while there. Harvest ref Jules #1330 (only draft covering all three); round-10 dupes #1320/#1322/#1340 closed; round-11 dupes #1368/#1378/#1394/#1419/#1426/#1440/#1458/#1462/#1480/#1496/#1503 closed. **Prefer `role="menuitemradio"` + `[attr.aria-checked]`** (as #1496/#1503 do — `MatMenuItem` takes a `role` input). Drop the deprecated `provideNoopAnimations()` from #1330's specs. ⚠️ the theme toggle renders raw keys in llecoop until BUG-014. Not tried with a screen reader (merged in #1721). **Found and not fixed:** choosing a sort option drops the focus to the page body [SHOULD · ClickUp `123kjkdgyje`]
 - **A11Y-016** — Image-cropper icon-only controls had no accessible name (WCAG 4.1.2/2.4.4). Zoom out, zoom in, the error close button and the new pan buttons get an i18n `aria-label` with a matching `matTooltip`; the zoom slider thumb and the pan group are named too (`common.image.crop.*`, ca/es/en). The avatar button's hardcoded Catalan label (WCAG 2.5.3) is now `profile.avatar.upload`, which starts with the button's visible hover text in each language («Puja una imatge per al teu perfil»), and that text also shows on keyboard focus. The zoom buttons stop at the slider's 1–4 range. axe on the crop step: 0 violations. Harvest refs #1357/#1493 used as references only [SHOULD · ClickUp `123kjkdgyjf`]
 - **A11Y-017** — `AddressCardComponent` keyboard/disabled semantics: Enter-only activation (no Space — WCAG 2.1.1), no `role`, and `disabled()` is mouse-only — `pointer-events-none` blocks the pointer but `tabindex="0"` survives, so a disabled card stays focusable and Enter-activatable with no `aria-disabled`. Reachable via `address-selector-type.component.html:17`. Add role + Space (preventDefault only when interactive) + `aria-disabled`/`tabindex` gating (`null` when enabled). Harvest ref Jules #1325 — incomplete (no role, unconditional preventDefault), close both gaps; round-11 dupes #1391/#1402 closed. **Scope extended by round 11:** `address-selector-type.component.html` — `:19-25` hides a native radio (use `role="radio"` + `aria-checked` when interactive, no role when `interactive=false`), `:27-37` nests the Edit button inside the interactive card, and `fullAriaLabel` omits the phone and the default flag. `shipping-method-selector` repeats the pattern: static `tabindex` survives disabled (`:14-15`), Enter-only (`:30-31`), the label hides the cost (`:29`), `role="status"` on a static span (`:40`), hidden native radio (`:58-61`). Not tried with a screen reader (merged in #1719) [SHOULD · ClickUp `123kjkdgyjg`]
 - **A11Y-018** — Mini-cart remove buttons share one static label: `user-order-mini-cart.html:37` repeats `aria-label="Eliminar producte"` on every row → N indistinguishable buttons for SR users (WCAG 2.4.4/4.1.2, low). Per-item name (`Eliminar producte: {name}`) + `matTooltip` + missing `MatTooltipModule`; keep the template's Catalan strings — **not** i18n keys: llecoop's `ca.json` holds only the shared table's keys, so any other key renders raw unless it goes into that file (BUG-014). Harvest ref **promoted #1316 → #1373** (round 11: also drops the invalid host `role: 'listbox'` and a duplicate `MatDividerModule` import, adds a `vitest-axe` spec); dupes #1316/#1353 closed. Round-11 findings: the quantity input (`:21-27`) has no accessible name (level A — consider COULD → SHOULD); the "Anar al Cistell" button (`:54-57`) has no handler; `cart-preview.component.html:1-11` — `aria-label="Cistell"` overrides the visible total (WCAG 2.5.3) and the trigger lacks `aria-expanded`/`aria-haspopup` [COULD · ClickUp `123kjkdgyjh`]
@@ -495,9 +447,10 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 
 ### Tech debt
 
+TECH-01, TECH-26 and TECH-27 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 | ID | Description | MoSCoW | ClickUp |
 | --- | --- | --- | --- |
-| **TECH-01** | Shared util to get string from `string \| LocalizedField` | SHOULD | `86c9uq9rf` |
 | **TECH-02** | Modernize `libs/shared/*` to Angular 21 (already on develop; residual cleanup landed) | SHOULD | `86c9y6upw` |
 | **TECH-03** | Optimize `libs/shared/util/objects` (O(N²)→O(N) `reduce`, drop O(N) alloc in `isEmpty`, native `Object.values()`) | SHOULD | `86ca226tz` |
 | **TECH-04** | Optimize `libs/shared/util/latinize`: ASCII-only regex (`/[^\x00-\x7F]/g`) + fix Cyrillic `А` casing bug + add spec | SHOULD | `86ca59u10` |
@@ -518,6 +471,8 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 
 ### Security
 
+SEC-09 and SEC-10 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+
 | ID | Description | MoSCoW | ClickUp |
 | --- | --- | --- | --- |
 | **SEC-01** | XSS: `escapeHtml` in `SharedUtilFormattersService` (`defaultFormatter` + `booleanWithIconFormatter`) — HIGH | — | `86ca59u6g` |
@@ -528,8 +483,6 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 | **SEC-06** | XSS: escape dynamic values in **llecoop** list-facade `.confirm()` dialog **messages** — 6 facades (category/order-list ×3/product/user + `user-feature-table.config`) interpolate record data (names, user **emails**) into the message string; `SharedConfirmFeatureComponent` passes it through `translate.instant()` + `bypassSecurityTrustHtml`, and SEC-03 only escaped the _params_, never the message. A registered user controls their own email → executes in the admin's session — HIGH. **Done 2026-07-04** — `escapeHtml` (SEC-01) at all 7 call sites, `String()` where `name` is `string \| LocalizedFields`; escaped at call sites (the message param intentionally accepts trusted HTML). 7 specs: `<img onerror>` escaped + delete/setAdmin gated on confirm. Adversarial sweep: no other unescaped `.confirm()` message; residuals routed to SEC-07 (SafeHtml `translate.instant` TypeError) + SEC-08 (re-rated MEDIUM). Harvest ref Jules #1207 (dupes #1204/#1209 closed; #1207 closed 2026-07-05 post-merge) | MUST | `86cajqprd` |
 | **SEC-07** | XSS: `SharedConfirmFeatureComponent` non-string translate params (SEC-03 residual) — the `typeof value === 'string'` guard lets object/array params through unescaped; ngx-translate stringifies them into the `bypassSecurityTrustHtml` output. Fix: `escapeHtml(String(value ?? ''))` for all params, drop the guard; spec with an array-wrapped payload — MEDIUM. **Scope extended by SEC-06 review (2026-07-04):** the same component calls `translate.instant(this.data.message)` with no type check — a `SafeHtml` message throws `TypeError: key.split is not a function` (verified vs ngx-translate 17 + empirically), breaking the 3 admin dialogs that pass `bypassSecurityTrustHtml` messages ('Iniciar nova comanda', activate/pause, cancel); introduced in `cebf0ec1`, not SEC-03. Fix: skip `instant()` for non-string messages. Harvest ref **promoted #1218 → #1262** by round-9 triage: #1218 (`+1/-4`) implements only the params half and would have shipped the task incomplete; #1262 covers both halves with a 40-line spec. Dupes closed: #1218/#1227/#1232/#1239/#1243/#1251/#1253/#1271 (round 7: #1212). #1251/#1253 also mixed in SEC-08's config files — implement those there. **Round 11:** #1262 stays (reword its inaccurate "ICU" comment on harvest); 11 closed — dupes #1359/#1455/#1478/#1486/#1489/#1500/#1504/#1527, plus #1441/#1476/#1498, which re-wrap a `SafeHtml` message in `bypassSecurityTrustHtml` and render the "SafeValue must use [property]=binding" text. Don't trust dupe specs built on fake `SafeHtml` objects | SHOULD | `86cajqprk` |
 | **SEC-08** | Escape `LlecoopProductBaseUnitTextPipe` output before `bypassSecurityTrustHtml` in `user-order-detail-table-form.config:84` + `user-order-feature-resume-table.config:36→48` (SEC-05 residual — its spec listed `${unit}` as a sink but the shipped fix left the pipe output raw; pipe interpolates `unit.base` unvalidated, `number` typing is compile-time only). ~~LOW~~ **Re-rated MEDIUM by SEC-06 review (2026-07-04)**: verified end-to-end — the resume sink renders order-cart records **any authenticated user can write** via direct Firestore call (rules validate no field types) and admins can read any order → stored XSS in admin context. Fix at both call sites, NOT inside the pipe (also used as a plain-text binding in `ui-user-order-product-card` — would double-encode). Harvest ref **promoted #1220 → #1259** by round-9 triage: identical config changes at both sinks but adds the two spec files (+58/+55) the acceptance criteria require (ignore its stray `sentinel.md`). Dupes closed: #1220/#1235/#1236/#1248/#1254/#1257/#1264/#1269 (round 7: #1224); #1235/#1248/#1269 patch only one of the two sinks. **Round 11:** #1259 stays; 23 closed — 20 identical copies, #1510/#1511 (out-of-scope `DEFAULT_TABLE_CONFIG` hoist), #1519 (escapes inside the pipe → double-encodes `ui-user-order-product-card.component.html:31`). No other unescaped llecoop sink found | SHOULD | `86cajqprw` |
-| **SEC-09** | `orders` rules (2026-10-31 audit): a member can create a `PAID` order or one for another tenant, and can edit their own `PENDING` orders. Fix: append `&& tenant = @request.auth.tenant && @request.body.status = "PENDING" && @request.body.paymentStatus = "UNPAID"` to `orders.createRule` and drop the self branch of `orders.updateRule`. Covers eco-admin B-01 (REQUIREMENTS §5.3); touches B-33. Branch `fix/eco-store-orders-rules` | MUST | `123kjkdp22u` |
-| **SEC-10** | Pin ownership and platform fields on update rules (2026-10-31 audit): without them a member can move a record to another user or tenant. Add `@request.body.<field>:changed = false` on the non-`GLOBAL_ADMIN` branches for `user_addresses.user`, `user_fiscal_profiles.user`, `carts.user`, `carts.tenant`, `products.tenant`, `product_categories.tenant`, `tags.client`, `tenant_addresses.tenant`, `orders.tenant`, `orders.user` and `tenants.active` (ATNT-03). The tenant-isolation suite tests the `tenant_addresses` pin without BUG-011: its `WORKAROUNDS` lift the zip pattern. Refs B-07, ATNT-03, ACFG-01/02. Branch `fix/eco-store-ownership-pins` | SHOULD | `123kjkdp22v` |
 
 ### Ops / Release
 
