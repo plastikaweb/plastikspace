@@ -28,7 +28,7 @@ Both apps read the local PocketBase at `http://127.0.0.1:8090` (`environment.dev
 Once the user agrees:
 
 1. See whether PocketBase runs: `lsof -nP -iTCP:8090 -sTCP:LISTEN`.
-2. If not, start it from the main checkout: its binary and `pb_data` are gitignored, so a worktree has neither. The main checkout is the parent of `git rev-parse --path-format=absolute --git-common-dir`. Run `./pocketbase serve` in its `apps/eco-store/pocketbase` folder, in the background, outside the Bash sandbox. It is ready when the log prints `Server started`. Note the PID from `lsof`, so you can stop that process and no other.
+2. If not, start it from the main checkout: its binary and `pb_data` are gitignored, so a worktree has neither. The main checkout is the parent of `git rev-parse --path-format=absolute --git-common-dir`. Run `./pocketbase serve` in its `apps/eco-pocketbase/pocketbase` folder, in the background, outside the Bash sandbox. It is ready when the log prints `Server started`. Note the PID from `lsof`, so you can stop that process and no other.
 
 ## 3. Serve this checkout
 

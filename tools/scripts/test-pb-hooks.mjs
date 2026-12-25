@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const CHECK = path.join(import.meta.dirname, 'check-pb-hooks.cjs');
-const DIR = 'apps/eco-store/pocketbase/pb_hooks';
+const DIR = 'apps/eco-pocketbase/pocketbase/pb_hooks';
 const HOOK = `${DIR}/probe.pb.js`;
 const failures = [];
 const temps = [];

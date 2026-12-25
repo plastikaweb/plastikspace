@@ -8,7 +8,7 @@ The state of Sol·licituds, the requests inbox of eco-admin.
   stays, marked), and `release()` puts it back. A held write goes out as the session that held it, even when
   that session was closed before the snackbar did.
 - `eco-admin-request-outcome.ts`: what the server answered to a write, read from the refusal codes
-  of the NOT-07 hook (`apps/eco-store/pocketbase/pb_hooks/on_request_reply.pb.js`). A mail that went
+  of the NOT-07 hook (`apps/eco-pocketbase/pocketbase/pb_hooks/on_request_reply.pb.js`). A mail that went
   out without the write is never read as a conflict.
 - `eco-admin-request-clock.ts`: the RGPD deadline of an account deletion, the age of a request, and
   the day a planned date means.

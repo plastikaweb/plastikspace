@@ -15,7 +15,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'tools/scripts/pb-tenant-isolation.cjs');
-const SCHEMA = path.join(ROOT, 'apps/eco-store/pocketbase/pb_schema.json');
+const SCHEMA = path.join(ROOT, 'apps/eco-pocketbase/pocketbase/pb_schema.json');
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-isolation-test-'));
 // The suite makes its data folder under TMPDIR: its own, to see that it leaves nothing.
 const SCRIPT_TMP = fs.mkdtempSync(path.join(WORK, 'tmp-'));

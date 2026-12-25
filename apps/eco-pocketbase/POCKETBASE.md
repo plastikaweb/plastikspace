@@ -1,10 +1,10 @@
-# PocketBase Management - Eco-Store
+# PocketBase Management - Eco Apps
 
-This document covers best practices for managing PocketBase schema changes, JavaScript hooks, and cron jobs in the eco-store application.
+This document covers best practices for managing PocketBase schema changes, JavaScript hooks, and cron jobs of the backend that eco-store and eco-admin share.
 
 ## 📋 Table of Contents
 
-- [PocketBase Management - Eco-Store](#pocketbase-management---eco-store)
+- [PocketBase Management - Eco Apps](#pocketbase-management---eco-apps)
   - [📋 Table of Contents](#-table-of-contents)
   - [Overview](#overview)
     - [Key Components](#key-components)
@@ -31,17 +31,17 @@ This document covers best practices for managing PocketBase schema changes, Java
 
 ## Overview
 
-PocketBase serves as the backend for the eco-store application. The schema and server-side logic (hooks/cron) are managed within this repository to ensure consistency across environments.
+One PocketBase instance serves eco-store and eco-admin. The schema and server-side logic (hooks/cron) are managed within this repository to ensure consistency across environments.
 
 ### Key Components
 
 1. **Binary**: Managed via `yarn eco-store:pb:download`.
-2. **Schema**: Defined in `apps/eco-store/pocketbase/pb_schema.json`.
-3. **Hooks & Cron**: Located in `apps/eco-store/pocketbase/pb_hooks/`.
-4. **Automation**: Utilities in `apps/eco-store/scripts/` for data seeding and environment sync.
+2. **Schema**: Defined in `apps/eco-pocketbase/pocketbase/pb_schema.json`.
+3. **Hooks & Cron**: Located in `apps/eco-pocketbase/pocketbase/pb_hooks/`.
+4. **Automation**: Utilities in `apps/eco-pocketbase/scripts/` for data seeding and environment sync.
 
 ```text
-apps/eco-store/pocketbase/
+apps/eco-pocketbase/pocketbase/
 ├── pocketbase                 # Binary (gitignored)
 ├── pb_schema.json             # Schema export (committed)
 ├── pb_migrations/             # Auto-generated migrations
@@ -83,7 +83,8 @@ graph LR
 
 ### GitHub Workflow Triggers
 
-The workflow at `.github/workflows/pocketbase-schema.yml` runs automatically on pushes to `develop` with changes in `apps/eco-store/pocketbase/**`, and on a manual run; both sync the schema and the hooks to staging.
+The workflow at `.github/workflows/pocketbase-schema.yml` runs automatically on pushes to `develop` with changes in `apps/eco-pocketbase/pocketbase/**`, and on a manual run;
+both sync the schema and the hooks to staging.
 It exports nothing: to pull the staging schema, with its data and files, into the repo, run `POCKETBASE_ENV=staging yarn eco-store:pb:export` from your terminal ("Credentials" below).
 
 The hooks go up with the PocketHost CLI (`pockethost`, 5.x, pinned by version and SHA-256 in the workflow), which replaced SFTP before PocketHost closed it on 2027-02-06.
@@ -112,7 +113,7 @@ POCKETBASE_ENV=development yarn eco-store:pb:sync
 
 ## Script Reference
 
-The automation logic is located in `apps/eco-store/scripts/`.
+The automation logic is located in `apps/eco-pocketbase/scripts/`.
 
 ### Core Scripts
 

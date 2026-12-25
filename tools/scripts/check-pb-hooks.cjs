@@ -2,7 +2,7 @@
 /**
  * META-64 — a static check of the PocketBase hooks, which ESLint does not read.
  *
- * Scope: apps/eco-store/pocketbase/pb_hooks/*.pb.js. Read-only. Each file is parsed
+ * Scope: apps/eco-pocketbase/pocketbase/pb_hooks/*.pb.js. Read-only. Each file is parsed
  * by ESLint's Linter with the rules below and no config file, so the repo's ESLint
  * ignores do not apply. PocketBase runs each handler in a context of its own: what
  * the file declares at its top level does not exist there.
@@ -53,8 +53,8 @@ const path = require('path');
 const { Linter } = require('eslint');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const HOOKS_DIR = 'apps/eco-store/pocketbase/pb_hooks';
-const SCOPE = /^apps\/eco-store\/pocketbase\/pb_hooks\/[^/]+\.pb\.js$/;
+const HOOKS_DIR = 'apps/eco-pocketbase/pocketbase/pb_hooks';
+const SCOPE = /^apps\/eco-pocketbase\/pocketbase\/pb_hooks\/[^/]+\.pb\.js$/;
 const MARKER = /^(\/\/|\/\*)\s*pb-hooks:check\s+allow\s+([a-z-]+)\s*:(.*?)(\*\/)?$/;
 const EVENT_HOOK = /^on[A-Z]/;
 const RULES = ['top-level-ref', 'missing-next', 'console-only-catch'];

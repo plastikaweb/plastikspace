@@ -64,7 +64,7 @@ The library is tagged `scope:eco`, `type:entity`. Only `scope:eco-store`, `scope
   `name` of the account that used the invitation.
 - `ecoMemberAllowlistStatus(entry)`: the state of a row, derived from `usedAt` and `revoked`. A used invitation is `CONSUMED` whatever `revoked` says, then `REVOKED`, then `PENDING`.
 
-The spec checks the fields against `apps/eco-store/pocketbase/pb_schema.json`.
+The spec checks the fields against `apps/eco-pocketbase/pocketbase/pb_schema.json`.
 
 ### `status-chip.ts` and `status-families.ts`
 
@@ -81,7 +81,7 @@ A label is the translation key `<family>.status.<state>`. Icons and colours foll
   `MEMBER_ALLOWLIST_STATUS_CHIPS` (`allowlist.status.*`); the three states are derived from `usedAt`
   and `revoked`, never stored (`ecoMemberAllowlistStatus`, above)
 
-eco-admin translates every key, in `ca` and `es`. The spec checks the cycle, payment and membership states against the select values of `apps/eco-store/pocketbase/pb_schema.json`.
+eco-admin translates every key, in `ca` and `es`. The spec checks the cycle, payment and membership states against the select values of `apps/eco-pocketbase/pocketbase/pb_schema.json`.
 
 ## Dependencies
 

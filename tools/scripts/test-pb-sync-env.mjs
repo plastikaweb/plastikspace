@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * META-37: apps/eco-store/scripts/sync-pocketbase-schema.js overwrites the schema of the
+ * META-37: apps/eco-pocketbase/scripts/sync-pocketbase-schema.js overwrites the schema of the
  * instance POCKETBASE_ENV names, and refuses to run without a name it knows.
  *
  * Every run uses a copy of the script in a fixture under tmp/ (inside the repo, so `pocketbase`
- * resolves) with no src/environments: even a broken gate stops at reading the environment file,
+ * resolves), laid out as apps/ is: eco-pocketbase/scripts next to eco-store, which holds the .env
+ * files and has no src/environments. Even a broken gate stops at reading the environment file,
  * before any network call. The children get no POCKETBASE_* variable from this process.
  *
  * - Refused (exit 2, before .env is read): unset, empty, an unknown name, a wrong case, and a
@@ -29,7 +30,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const SCRIPTS = path.join(ROOT, 'apps/eco-store/scripts');
+const SCRIPTS = path.join(ROOT, 'apps/eco-pocketbase/scripts');
+/** The scripts folder and the folder of the .env files, inside a fixture. */
+const FIXTURE_SCRIPTS = 'eco-pocketbase/scripts';
+const FIXTURE_ENV = 'eco-store';
 const WORKFLOW = path.join(ROOT, '.github/workflows/pocketbase-schema.yml');
 
 const failures = [];
@@ -68,9 +72,11 @@ function check(name, passed, detail = '') {
 function makeFixture(dotEnv, stagingEnv, base = path.join(ROOT, 'tmp')) {
   fs.mkdirSync(base, { recursive: true });
   const fixture = fs.mkdtempSync(path.join(base, 'pb-sync-env-'));
-  const scripts = path.join(fixture, 'scripts');
+  const scripts = path.join(fixture, FIXTURE_SCRIPTS);
+  const envFolder = path.join(fixture, FIXTURE_ENV);
 
-  fs.mkdirSync(scripts);
+  fs.mkdirSync(scripts, { recursive: true });
+  fs.mkdirSync(envFolder);
   for (const file of [
     'sync-pocketbase-schema.js',
     'export-pocketbase-schema.js',
@@ -79,8 +85,8 @@ function makeFixture(dotEnv, stagingEnv, base = path.join(ROOT, 'tmp')) {
   ]) {
     fs.copyFileSync(path.join(SCRIPTS, file), path.join(scripts, file));
   }
-  fs.writeFileSync(path.join(fixture, '.env'), dotEnv);
-  if (stagingEnv !== undefined) fs.writeFileSync(path.join(fixture, '.env.staging'), stagingEnv);
+  fs.writeFileSync(path.join(envFolder, '.env'), dotEnv);
+  if (stagingEnv !== undefined) fs.writeFileSync(path.join(envFolder, '.env.staging'), stagingEnv);
   fs.writeFileSync(path.join(fixture, 'report-staging-reads.mjs'), REPORT_STAGING_READS);
 
   return fixture;
@@ -106,7 +112,7 @@ function envWithoutPocketBase() {
  *   Its exit status, its stderr, its stdout lines and the POCKETBASE_* variables it ended with.
  */
 function runLoader(fixture, startEnv = {}, withStaging = true) {
-  const loader = pathToFileURL(path.join(fixture, 'scripts', 'load-environment.js')).href;
+  const loader = pathToFileURL(path.join(fixture, FIXTURE_SCRIPTS, 'load-environment.js')).href;
   const code = [
     `import { loadDotEnv, loadStagingEnv } from ${JSON.stringify(loader)};`,
     withStaging ? 'loadDotEnv(); loadStagingEnv();' : 'loadDotEnv();',
@@ -142,7 +148,7 @@ function runSync(fixture, target) {
   if (target !== undefined) env.POCKETBASE_ENV = target;
   const result = spawnSync(
     process.execPath,
-    [path.join(fixture, 'scripts', 'sync-pocketbase-schema.js')],
+    [path.join(fixture, FIXTURE_SCRIPTS, 'sync-pocketbase-schema.js')],
     {
       cwd: fixture,
       env,
@@ -171,7 +177,7 @@ function readsStaging(fixture, script, target) {
     [
       '--import',
       pathToFileURL(path.join(fixture, 'report-staging-reads.mjs')).href,
-      path.join(fixture, 'scripts', script),
+      path.join(fixture, FIXTURE_SCRIPTS, script),
     ],
     { cwd: fixture, env, encoding: 'utf8', timeout: 20000 }
   );
@@ -262,7 +268,7 @@ try {
   );
 
   // A folder in its place: the read fails for any user, as Claude Code's sandbox makes it fail.
-  fs.mkdirSync(path.join(unreadable, '.env.staging'));
+  fs.mkdirSync(path.join(unreadable, FIXTURE_ENV, '.env.staging'));
   fixtures.push(staging, missing, unreadable);
 
   const localOnly = runLoader(staging, {}, false);
@@ -321,7 +327,7 @@ try {
 
 const workflow = fs.readFileSync(WORKFLOW, 'utf8');
 const syncStep = workflow.match(
-  /run: node apps\/eco-store\/scripts\/sync-pocketbase-schema\.js\n(?:\s+.*\n)*?\s+env:\n((?:\s{10}.*\n)+)/
+  /run: node apps\/eco-pocketbase\/scripts\/sync-pocketbase-schema\.js\n(?: {8}(?!env:).*\n)* {8}env:\n((?: {10}.*\n)+)/
 );
 
 check(

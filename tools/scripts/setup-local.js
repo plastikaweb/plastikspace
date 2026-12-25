@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const PB_DATA_DIR = resolve(__dirname, '../../apps/eco-store/pocketbase/pb_data');
+const PB_DATA_DIR = resolve(__dirname, '../../apps/eco-pocketbase/pocketbase/pb_data');
 
 /**
  * Main setup function for local development.

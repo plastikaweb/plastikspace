@@ -24,8 +24,8 @@ When working here, these are authoritative — consult them before assuming:
 - **PRD v1.8**, the master for functional requirements: `/Volumes/Feina/Projects-modeling/eco/eco-store/ecostoreprdv1_8ca.pdf` (outside the repo, binary, slow-changing)
 - **ClickUp**, for the work itself: which tasks exist, their status, priority, order and blocks (list «Eco Store» `901521018763`, «Eco Shared» `1200240000011187`). No doc repeats any of it (META-06)
 - **TASKS** (`apps/eco-store/TASKS.md`): what each task specifies or found, per PRD ID, with its ClickUp ID
-- **PocketBase** (`apps/eco-store/POCKETBASE.md`): schema, hooks, cron, scripts
-- **Email and SMTP** (`apps/eco-store/MAILTRAP.md`): transactional email and the Mailtrap SMTP setup (dev, staging)
+- **PocketBase** (`apps/eco-pocketbase/POCKETBASE.md`): schema, hooks, cron, scripts
+- **Email and SMTP** (`apps/eco-pocketbase/MAILTRAP.md`): transactional email and the Mailtrap SMTP setup (dev, staging)
 - **Loading strategies** (`apps/eco-store/LOADING_STRATEGIES.md`) and **SSR** (`apps/eco-store/SSR.md`)
 - **Accessibility statement**: the published one (Feb 22, 2025) claims full WCAG 2.1 AA conformance, which the META-39 audit disproves. A draft of 2026-11-24, partially conformant with WCAG 2.2 AA, waits for the owner to publish it (kept outside the repo); its known limitations follow the open A11Y tasks
 
@@ -80,11 +80,11 @@ Libraries live in `libs/eco-store/<domain>/<type>` behind `@plastik/eco-store/*`
 
 ---
 
-## PocketBase backend (specific to eco-store)
+## PocketBase backend (shared with eco-admin)
 
-> Before editing anything under `apps/eco-store/pocketbase/` (schema, hooks, migrations, API rules), invoke the `pocketbase-best-practices` skill. For collection-level work, consult the matching `rules-*` sub-rule (e.g. `rules-locked-vs-open` for new collections, `rules-cross-collection` for multi-tenant access).
+> Before editing anything under `apps/eco-pocketbase/pocketbase/` (schema, hooks, migrations, API rules), invoke the `pocketbase-best-practices` skill. For collection-level work, consult the matching `rules-*` sub-rule (e.g. `rules-locked-vs-open` for new collections, `rules-cross-collection` for multi-tenant access).
 
-The PocketBase instance lives **inside the app**: `apps/eco-store/pocketbase/`. Schema and hooks are versioned with the code. `POCKETBASE.md` maps the folder ("Key Components") and lists the hooks ("PocketBase Hooks & Cron Jobs"); each `pb_hooks/*.pb.js` loads on its own, with no single `main.pb.js`.
+The PocketBase backend, shared with eco-admin, lives in `apps/eco-pocketbase/` (META-42): schema and hooks in `pocketbase/`, the scripts in `scripts/`. Its `.env` files stay in `apps/eco-store/`. `POCKETBASE.md` maps the folder ("Key Components") and lists the hooks ("PocketBase Hooks & Cron Jobs"); each `pb_hooks/*.pb.js` loads on its own, with no single `main.pb.js`.
 
 ### Schema workflow
 

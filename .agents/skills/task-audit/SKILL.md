@@ -25,7 +25,7 @@ node tools/scripts/risk-lanes.mjs --base "$BASE"
 `--scope-only` lists the touched files (commits since the base, staged, unstaged and untracked; deleted files dropped) under `ts`, `html`, `scss`, `i18n`, `docs` and `other`. Deleted files are not reviewed, but what they leave behind is (unused i18n keys, docs that still name them). `risk-lanes.mjs` gives each changed file its risk lane (META-48, `tools/risk-lanes.json`) and says what lanes 2 and 3 ask for.
 
 - **Stacked branch** (its base is another open PR): use the parent's tip, `BASE=$(git rev-parse <parent-branch>)`, and say so. The parent's code is the parent PR's job.
-- **Fewer than 10 code files** (`ts` + `html` + `scss` + `i18n`) and no `.ts`, `.html` or `apps/eco-store/pocketbase/` file in lane 2 or 3: stop and review inline.
+- **Fewer than 10 code files** (`ts` + `html` + `scss` + `i18n`) and no `.ts`, `.html` or `apps/eco-pocketbase/pocketbase/` file in lane 2 or 3: stop and review inline.
 
 Before dispatching anything, show the user the base, the file count per group and the lenses that will run or be skipped (Step 1), with the reason for each.
 
@@ -51,11 +51,11 @@ What these report is settled: the lenses do not check it again and do not restat
 
 One message, one `audit-lens` agent (`.claude/agents/audit-lens.md`: read-only, Sonnet, medium effort) per lens that applies. Skip the others and say why.
 
-| Lens                                                       | File                   | Dispatch when                                                                                                                                                                    |
-| ---------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Code: Angular, TypeScript, forms, layering                 | `lenses/code.md`       | `ts` not empty                                                                                                                                                                   |
-| Accessibility: WCAG 2.2 AA beyond the lint and Pa11y       | `lenses/a11y.md`       | `html` not empty, or a touched `.ts` has an inline `template:`                                                                                                                   |
-| PocketBase and tenants: API rules, tenant isolation, hooks | `lenses/pocketbase.md` | a touched file under `apps/eco-store/pocketbase/`, under an eco `data-access` or `api` library, or one that calls `pb.collection(`, `pb.filter(` or builds a PocketBase `filter` |
+| Lens                                                       | File                   | Dispatch when                                                                                                                                                                         |
+| ---------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code: Angular, TypeScript, forms, layering                 | `lenses/code.md`       | `ts` not empty                                                                                                                                                                        |
+| Accessibility: WCAG 2.2 AA beyond the lint and Pa11y       | `lenses/a11y.md`       | `html` not empty, or a touched `.ts` has an inline `template:`                                                                                                                        |
+| PocketBase and tenants: API rules, tenant isolation, hooks | `lenses/pocketbase.md` | a touched file under `apps/eco-pocketbase/pocketbase/`, under an eco `data-access` or `api` library, or one that calls `pb.collection(`, `pb.filter(` or builds a PocketBase `filter` |
 
 A lens report that comes back thin on a branch with depth gets one second run with `model: "opus"`; do not raise the effort instead. A rule an agent missed that a script could check belongs in a script (META-15…18), not in a longer lens.
 

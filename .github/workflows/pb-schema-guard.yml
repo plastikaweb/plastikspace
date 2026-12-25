@@ -25,7 +25,7 @@ on:
     branches: [develop]
     types: [opened, synchronize, reopened, labeled, unlabeled]
     paths:
-      - 'apps/eco-store/pocketbase/**'
+      - 'apps/eco-pocketbase/pocketbase/**'
       - 'tools/scripts/pb-tenant-isolation*.cjs'
       - 'tools/scripts/test-pb-tenant-isolation.mjs'
       - 'tools/scripts/pb-hook-scenarios.cjs'
@@ -84,8 +84,12 @@ jobs:
           AFTER: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          SCHEMA=apps/eco-store/pocketbase/pb_schema.json
+          SCHEMA=apps/eco-pocketbase/pocketbase/pb_schema.json
           CHECK=tools/scripts/check-pb-schema-change.cjs
+          # Prints the schema a commit holds. One from before META-42 has it under eco-store.
+          schema_at() {
+            git show "$1:$SCHEMA" 2>/dev/null || git show "$1:apps/eco-store/pocketbase/pb_schema.json"
+          }
           ISSUE="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER"
           # A re-run reuses its first attempt's event: that head and those labels. Once
           # the head has moved on, it could record an old head or remove a label added
@@ -98,7 +102,7 @@ jobs:
             fi
             PR_LABELS=${LIVE#* }
           fi
-          git show "HEAD^1:$SCHEMA" > "$RUNNER_TEMP/pb_schema.base.json"
+          schema_at HEAD^1 > "$RUNNER_TEMP/pb_schema.base.json"
           git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
           # The label acknowledges the schema of the head it was added at. The run of that
           # labeled event records the head in a comment of this workflow's bot; any other
@@ -154,8 +158,8 @@ jobs:
                 else
                   git cat-file -e "$ACKED^{commit}" 2>/dev/null ||
                     git fetch --no-tags --depth=1 origin "$ACKED" 2>/dev/null || true
-                  if ! git show "$ACKED:$SCHEMA" > "$RUNNER_TEMP/pb_schema.ack.json" 2>/dev/null ||
-                    ! git show "$AFTER:$SCHEMA" > "$RUNNER_TEMP/pb_schema.after.json" ||
+                  if ! schema_at "$ACKED" > "$RUNNER_TEMP/pb_schema.ack.json" 2>/dev/null ||
+                    ! schema_at "$AFTER" > "$RUNNER_TEMP/pb_schema.after.json" ||
                     ! node "$CHECK" --compare-only \
                       --base "$RUNNER_TEMP/pb_schema.ack.json" --head "$RUNNER_TEMP/pb_schema.after.json"; then
                     STALE=--label-stale
@@ -210,14 +214,14 @@ jobs:
           PB_VERSION: '0.36.7'
           PB_SHA256: 0e4f28b0447a964dc25d82af28e682097a80457f7bc89a83d29e243e17898ef8
         run: |
-          if ! grep -qF "PB_VERSION = '$PB_VERSION'" apps/eco-store/scripts/download-pocketbase.js; then
+          if ! grep -qF "PB_VERSION = '$PB_VERSION'" apps/eco-pocketbase/scripts/download-pocketbase.js; then
             echo "::error::download-pocketbase.js names another PocketBase version than this job."
             exit 1
           fi
           ZIP="$RUNNER_TEMP/pocketbase.zip"
           curl -fsSL -o "$ZIP" "https://github.com/pocketbase/pocketbase/releases/download/v$PB_VERSION/pocketbase_${PB_VERSION}_linux_amd64.zip"
           echo "$PB_SHA256  $ZIP" | sha256sum --check -
-          unzip -o "$ZIP" pocketbase -d apps/eco-store/pocketbase
+          unzip -o "$ZIP" pocketbase -d apps/eco-pocketbase/pocketbase
 
       - name: Check tenant isolation
         run: node tools/scripts/pb-tenant-isolation.cjs

@@ -35,7 +35,7 @@ Add a line here each time a skill and the repo conflict again.
 
 `.claude/hooks/guard.sh` runs before every Edit, Write and Bash call (`.claude/settings.json`). It blocks:
 
-- edits to `apps/eco-store/pocketbase/pb_schema.json` and `yarn.lock`;
+- edits to `apps/eco-pocketbase/pocketbase/pb_schema.json` and `yarn.lock`;
 - git commands that skip the Husky hooks (`--no-verify`, `commit -n`, `HUSKY=0`, `core.hooksPath`);
 - `git commit` or `git push` piped into another command, whose exit code then hides the hook's;
 - `git commit -F` from a relative or `$TMPDIR` path, and a message commitlint rejects (`.claude/hooks/commit-msg-check.mjs`), before the pre-commit runs.

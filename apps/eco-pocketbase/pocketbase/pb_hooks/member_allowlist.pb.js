@@ -11,7 +11,7 @@
  *
  * Each helper lives inside its handler, as in tenant_requests.pb.js.
  */
-onRecordCreate((e) => {
+onRecordCreate(e => {
   e.record.set('email', e.record.getString('email').trim().toLowerCase());
 
   if (e.record.getBool('revoked')) {
@@ -21,7 +21,7 @@ onRecordCreate((e) => {
   e.next();
 }, 'member_allowlist');
 
-onRecordUpdate((e) => {
+onRecordUpdate(e => {
   e.record.set('email', e.record.getString('email').trim().toLowerCase());
 
   if (e.record.getBool('revoked') && !e.record.original().getBool('revoked')) {

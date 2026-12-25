@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - The PocketBase backend of the eco apps has its own folder (META-42)
+
+### Changed
+
+- **The backend that eco-store and eco-admin share moved from `apps/eco-store` to `apps/eco-pocketbase`**: the schema, the hooks, the scripts, `POCKETBASE.md` and `MAILTRAP.md`. The commands (`yarn eco-store:pb:*`) and the `.env` files stay as they were. A change to a hook no longer builds, tests or deploys the store. A checkout from before the move keeps its local database in the old folder: move it before starting PocketBase, or PocketBase creates an empty one (META-42, ([#123kjkdrpu6](https://app.clickup.com/t/123kjkdrpu6)))
+- **Prettier formats the PocketBase hooks**: `.prettierignore` left them out, so nine of the ten broke the repo's style and a save in the editor could rewrite a whole file. Only their layout changed, and the pre-commit and CI now keep it (META-42, ([#123kjkdrpu6](https://app.clickup.com/t/123kjkdrpu6)))
+
 ## [2026-12-25] - The eco accessibility suite waits for a slow load (META-40)
 
 ### Fixed

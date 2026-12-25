@@ -9,5 +9,7 @@
 
 /.nx/cache
 /.nx/workspace-data
-apps/eco-store/pocketbase
+# Local PocketBase data and the exported schema; the hooks are formatted like any other code
+apps/eco-pocketbase/pocketbase/*
+!apps/eco-pocketbase/pocketbase/pb_hooks
 .nx/self-healing

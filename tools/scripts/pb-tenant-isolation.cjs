@@ -29,7 +29,7 @@ const { promisify } = require('util');
 const { ACTORS, COLLECTIONS, KNOWN, WORKAROUNDS } = require('./pb-tenant-isolation.policy.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BACKEND = path.join(ROOT, 'apps/eco-store/pocketbase');
+const BACKEND = path.join(ROOT, 'apps/eco-pocketbase/pocketbase');
 const BINARY = path.join(BACKEND, process.platform === 'win32' ? 'pocketbase.exe' : 'pocketbase');
 const USER_SCRIPT = path.join(__dirname, 'eco-test-user.cjs');
 const ACTIONS = ['list', 'view', 'create', 'update', 'delete'];

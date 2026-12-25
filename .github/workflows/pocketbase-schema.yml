@@ -4,11 +4,11 @@ on:
   push:
     branches: [develop]
     paths:
-      - 'apps/eco-store/pocketbase/**'
-      - 'apps/eco-store/scripts/**'
+      - 'apps/eco-pocketbase/pocketbase/**'
+      - 'apps/eco-pocketbase/scripts/**'
 
   # A manual run syncs too. The staging export runs from the owner's terminal
-  # (apps/eco-store/POCKETBASE.md); its job here never ran and went in META-57.
+  # (apps/eco-pocketbase/POCKETBASE.md); its job here never ran and went in META-57.
   workflow_dispatch:
 
 # Checkout only: the sync and the hooks deploy use their own secrets (META-57).
@@ -45,7 +45,7 @@ jobs:
         run: yarn install --immutable
 
       - name: Sync Schema to PocketBase
-        run: node apps/eco-store/scripts/sync-pocketbase-schema.js
+        run: node apps/eco-pocketbase/scripts/sync-pocketbase-schema.js
         env:
           # The script has no default target (META-37).
           POCKETBASE_ENV: staging
@@ -86,6 +86,6 @@ jobs:
             exit 1
           fi
           rm -rf pb_hooks
-          cp -R "$GITHUB_WORKSPACE/apps/eco-store/pocketbase/pb_hooks" pb_hooks
+          cp -R "$GITHUB_WORKSPACE/apps/eco-pocketbase/pocketbase/pb_hooks" pb_hooks
           pockethost deploy "$STAGING_URL" --dry-run
           pockethost deploy "$STAGING_URL"

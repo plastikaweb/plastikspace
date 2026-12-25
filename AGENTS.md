@@ -118,7 +118,7 @@ The hook knows its own export by a record that `.husky/post-commit` deletes once
 Manual workflow:
 
 1. Make changes in PocketBase Admin UI (`http://localhost:8090/_/`)
-2. `yarn eco-store:pb:export` — exports to `apps/eco-store/pocketbase/pb_schema.json`
+2. `yarn eco-store:pb:export` — exports to `apps/eco-pocketbase/pocketbase/pb_schema.json`
 3. `yarn eco-store:pb:diff` — review changes
 4. Commit schema with code changes
 
@@ -165,7 +165,7 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 6. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
    may write (`status-token`; «Styling» in the root `CLAUDE.md`).
-7. `check-pb-hooks` (META-64) when a hook in `apps/eco-store/pocketbase/pb_hooks/` is staged: no top-level identifier read inside a handler,
+7. `check-pb-hooks` (META-64) when a hook in `apps/eco-pocketbase/pocketbase/pb_hooks/` is staged: no top-level identifier read inside a handler,
    every path of an `on*` handler ends in `e.next()` or a thrown error, and no `catch` whose only calls go to `console`.
    An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before.
 8. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.

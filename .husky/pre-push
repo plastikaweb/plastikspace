@@ -105,7 +105,7 @@ fi
 # --- TENANT ISOLATION (META-44) ---
 # The API rules and hooks of the eco PocketBase, run case by case on a throwaway instance
 # (about 15 s) when the push touches them or the suite.
-if printf '%s\n' "$NON_MD_CHANGED" | grep -qE '^(apps/eco-store/pocketbase/|tools/scripts/(pb-tenant-isolation|pb-hook-scenarios))'; then
+if printf '%s\n' "$NON_MD_CHANGED" | grep -qE '^(apps/eco-pocketbase/pocketbase/|tools/scripts/(pb-tenant-isolation|pb-hook-scenarios))'; then
   echo "🔒 Checking tenant isolation in PocketBase..."
   if ! node tools/scripts/pb-tenant-isolation.cjs; then
     echo "❌ The tenant isolation suite failed (its output is above). Push aborted."

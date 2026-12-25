@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * META-12 — pull-request guard for apps/eco-store/pocketbase/pb_schema.json.
+ * META-12 — pull-request guard for apps/eco-pocketbase/pocketbase/pb_schema.json.
  *
  * Every worktree exports the same local PocketBase (:8090) into pb_schema.json, so a
  * branch can carry schema edits that were made for another branch. On merge to
  * develop, .github/workflows/pocketbase-schema.yml applies the file to staging
- * (apps/eco-store/scripts/sync-pocketbase-schema.js). It only creates and updates:
+ * (apps/eco-pocketbase/scripts/sync-pocketbase-schema.js). It only creates and updates:
  *   - a collection is found on staging by id (a rename) or else by name; one found
  *     neither way is created, and a collection missing from the file is never deleted;
  *   - a found collection gets the file's field list, matched by field id, so a field
@@ -47,8 +47,8 @@
 
 const fs = require('fs');
 
-const SCHEMA_PATH = 'apps/eco-store/pocketbase/pb_schema.json';
-const ECO_PATH = /^(apps\/eco-(store|admin)(-e2e)?|libs\/eco(-store|-admin)?)\//;
+const SCHEMA_PATH = 'apps/eco-pocketbase/pocketbase/pb_schema.json';
+const ECO_PATH = /^(apps\/eco-(store|admin|pocketbase)(-e2e)?|libs\/eco(-store|-admin)?)\//;
 // A doc that changes next to the schema (a CLAUDE.md, a task doc) says nothing about
 // whose edits it holds, so Markdown is not eco code. .husky/pre-commit says the same.
 const isEcoCode = file => file !== SCHEMA_PATH && ECO_PATH.test(file) && !file.endsWith('.md');

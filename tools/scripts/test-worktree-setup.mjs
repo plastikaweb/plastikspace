@@ -42,9 +42,9 @@ const IGNORED = [
   'node_modules/',
   '.husky/_/',
   'apps/eco-store/.env',
-  'apps/eco-store/pocketbase/pocketbase',
-  'apps/eco-store/pocketbase/pb_data/',
-  'apps/eco-store/pocketbase/pb_migrations/',
+  'apps/eco-pocketbase/pocketbase/pocketbase',
+  'apps/eco-pocketbase/pocketbase/pb_data/',
+  'apps/eco-pocketbase/pocketbase/pb_migrations/',
 ];
 const log = name => `echo "${name}" >> "$HOOK_LOG"\n`;
 const MAIN_HOOKS = {
@@ -151,8 +151,8 @@ function fixture() {
   // The main checkout's ignored files (no pb_migrations), and the husky state before META-34.
   write(main, {
     'apps/eco-store/.env': 'FIXTURE=1\n',
-    'apps/eco-store/pocketbase/pocketbase': 'binary\n',
-    'apps/eco-store/pocketbase/pb_data/data.db': 'db\n',
+    'apps/eco-pocketbase/pocketbase/pocketbase': 'binary\n',
+    'apps/eco-pocketbase/pocketbase/pb_data/data.db': 'db\n',
   });
   fs.mkdirSync(path.join(main, 'node_modules'));
   if (!fs.existsSync(HUSKY_RUNNER)) throw new Error(`${HUSKY_RUNNER} is missing: run yarn install`);
@@ -437,15 +437,15 @@ test("the setup links the main checkout's ignored files and keeps the worktree's
     'the worktree .env changed'
   );
   for (const file of [
-    'apps/eco-store/pocketbase/pocketbase',
-    'apps/eco-store/pocketbase/pb_data',
+    'apps/eco-pocketbase/pocketbase/pocketbase',
+    'apps/eco-pocketbase/pocketbase/pb_data',
   ]) {
     const target = fs.readlinkSync(linked(file));
 
     expect(target === path.join(fx.main, file), `${file} → ${target}`);
   }
   expect(
-    !fs.existsSync(linked('apps/eco-store/pocketbase/pb_migrations')),
+    !fs.existsSync(linked('apps/eco-pocketbase/pocketbase/pb_migrations')),
     'pb_migrations appeared'
   );
   expect(result.out.includes('pb_migrations is not in the main checkout'), `output: ${result.out}`);
@@ -521,7 +521,10 @@ test('the setup can run again', () => {
 
   expect(again.status === 0, `second run exited ${again.status}:\n${again.out}`);
   expect(again.out.includes('core.hooksPath already'), `output: ${again.out}`);
-  expect(again.out.includes('Kept apps/eco-store/pocketbase/pocketbase'), `output: ${again.out}`);
+  expect(
+    again.out.includes('Kept apps/eco-pocketbase/pocketbase/pocketbase'),
+    `output: ${again.out}`
+  );
   expect(again.out.includes('core.sshCommand already'), `output: ${again.out}`);
   expect(
     commit(fx, fx.wt, 'feat: again').lines[0] === 'worktree pre-commit',
@@ -574,7 +577,7 @@ test('--hooks-only in a worktree neither links nor renames', () => {
 
   expect(result.status === 0, `setup exited ${result.status}:\n${result.out}`);
   expect(
-    !fs.existsSync(path.join(fx.wt, 'apps/eco-store/pocketbase/pocketbase')),
+    !fs.existsSync(path.join(fx.wt, 'apps/eco-pocketbase/pocketbase/pocketbase')),
     'it linked files'
   );
   expect(gitOk(fx.wt, ['branch', '--show-current']) === 'worktree-foo', 'it renamed the branch');

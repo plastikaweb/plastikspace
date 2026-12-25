@@ -32,7 +32,7 @@ const {
 } = require('./pb-tenant-isolation.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BACKEND = path.join(ROOT, 'apps/eco-store/pocketbase');
+const BACKEND = path.join(ROOT, 'apps/eco-pocketbase/pocketbase');
 const DAY_MS = 86_400_000;
 
 /**

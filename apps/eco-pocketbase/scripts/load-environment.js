@@ -7,13 +7,16 @@ import path from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+/** The app that holds the environment files and the .env files these scripts read. */
+const ECO_STORE_DIR = path.join(__dirname, '..', '..', 'eco-store');
+
 /**
  * Loads the Angular environment configuration.
  * @param {string} envName - The environment name ('development', 'staging', 'production').
  * @returns {object} - The environment configuration.
  */
 export function loadEnvironment(envName = 'staging') {
-  const envPath = path.join(__dirname, '..', 'src', 'environments', `environment.${envName}.ts`);
+  const envPath = path.join(ECO_STORE_DIR, 'src', 'environments', `environment.${envName}.ts`);
 
   try {
     // read the TypeScript file
@@ -91,7 +94,7 @@ function applyEnvLines(content, isAllowed = () => true) {
  * It reads no staging key: a script that talks to staging also calls loadStagingEnv().
  */
 export function loadDotEnv() {
-  const envPath = path.join(__dirname, '..', '.env');
+  const envPath = path.join(ECO_STORE_DIR, '.env');
 
   if (existsSync(envPath)) {
     try {
@@ -115,7 +118,7 @@ export function loadStagingEnv() {
   let stagingContent;
 
   try {
-    stagingContent = readFileSync(path.join(__dirname, '..', '.env.staging'), 'utf-8');
+    stagingContent = readFileSync(path.join(ECO_STORE_DIR, '.env.staging'), 'utf-8');
   } catch {
     // Missing, or unreadable where Claude Code runs: no staging keys, and nothing to report.
     return;

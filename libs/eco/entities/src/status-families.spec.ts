@@ -18,7 +18,7 @@ interface SchemaField {
   values?: string[];
 }
 
-const SCHEMA = 'apps/eco-store/pocketbase/pb_schema.json';
+const SCHEMA = 'apps/eco-pocketbase/pocketbase/pb_schema.json';
 
 /**
  * Walks up from the test's working directory to the checkout that holds the schema.
