@@ -114,16 +114,7 @@ export default [
   // `**/`; its last line, `**/ .wrangler/`, was a typo for `.wrangler/`. Its two paths under
   // apps/eco-store moved to that app's config.
   {
-    ignores: [
-      '**/node_modules',
-      '**/helpers',
-      '**/.cursor',
-      '**/.gemini',
-      '**/.opencode',
-      '**/.codex',
-      '**/.claude',
-      '**/.wrangler/',
-    ],
+    ignores: ['**/node_modules', '**/helpers', '**/.gemini', '**/.claude', '**/.wrangler/'],
   },
   // Not linted either: what eslintrc's root `ignorePatterns: ['**/*']` left out, since no project
   // config took it back: every file at the root, every folder beside apps/ and libs/ (dist, tmp,

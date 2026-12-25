@@ -43,10 +43,8 @@
         "yarn.lock",
         ".yarnrc.yml",
         ".mcp.json",
-        "{.cursor,.vscode}/mcp.json",
+        ".vscode/mcp.json",
         ".gemini/settings.json",
-        ".codex/config.toml",
-        "opencode.json",
         "**/.env",
         "**/.env.*"
       ]

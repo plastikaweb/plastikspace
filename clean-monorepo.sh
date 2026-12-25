@@ -18,8 +18,4 @@ rm -rf dist/
 rm -rf coverage/
 rm -rf tmp/
 
-# 4. (Optional) Delete configuration folders of other IAs if you don't use them anymore
-# rm -rf .trae/
-# rm -rf .windsurf/
-
-echo "✅ Monorepo cleaned! Now Cursor will index only the source code."
+echo "✅ Monorepo cleaned! Editors and agents now index only the source code."

@@ -65,7 +65,7 @@ const CASES = {
     '.env.local',
     'apps/llecoop-firebase/firestore.rules',
     'yarn.lock',
-    '.cursor/mcp.json',
+    '.vscode/mcp.json',
     'APPS/ECO-STORE/WRANGLER.JSONC',
   ],
   2: [
