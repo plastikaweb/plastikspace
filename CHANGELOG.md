@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - The eco accessibility suite waits for a slow load (META-40)
+
+### Fixed
+
+- **A busy machine no longer fails the eco accessibility suite while an app loads**: an assertion waits up to 15 s instead of Playwright's 5 s. The first heading of the catalogue comes after the tenant, the categories and several chunks, and took up to 9 s in a test with the processor saturated. A pre-push had failed once in `status-binding.spec.ts` at the 5 s limit, with the app still loading (META-40, ([#123kjkdu71d](https://app.clickup.com/t/123kjkdu71d)))
+
 ## [2026-12-25] - Merging develop no longer trips the task-docs guard (META-67)
 
 ### Fixed
