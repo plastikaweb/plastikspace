@@ -63,6 +63,21 @@ Choose the feature that fits your needs:
 > [!TIP]
 > Use `autoLoad: false` to prevent automatic list loading on store initialization.
 > This is useful for detail-first navigation patterns where you want to load the list only when needed.
+> It also takes a function that returns a boolean or a signal: the list loads once it is `true`.
+
+**Records that belong to somebody.** A store of the orders of a member, say, outlives the session: without more, the
+next member of the same browser sees the records of the one before. Give it the `owner` option of
+`withPocketBaseCrud`, a function that returns a signal with the id of that person, or `null` when nobody is signed in.
+When the owner changes, the store drops its records and ignores the answers to requests made for the previous owner: a
+late `create`, `update` or `delete` returns `undefined` or `false`.
+
+```typescript
+owner: () => {
+  const profile = inject(pocketBaseUserProfileStore);
+
+  return computed(() => profile.user()?.id ?? null);
+},
+```
 
 ### 2. Create a Store Feature
 

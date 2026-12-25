@@ -18,6 +18,7 @@ import { withPocketBaseGetOneFeature, withPocketBaseListFeature } from '../pocke
  * @param {Type<S>} root0.dataServiceType - The service type for data operations.
  * @param {Partial<PocketBaseGetListState>} root0.customInitialState - Custom initial state for the store.
  * @param {boolean | ((store: unknown) => boolean | (() => boolean))} root0.autoLoad - Whether to auto load the data.
+ * @param {() => () => string | null} root0.owner - A factory (it may inject) of the reader of whose records these are. When its value changes the store forgets them.
  * @returns {SignalStoreFeature} A signal store feature with CRUD operations.
  */
 export function withPocketBaseCrud<
@@ -28,11 +29,13 @@ export function withPocketBaseCrud<
   dataServiceType,
   customInitialState,
   autoLoad = true,
+  owner,
 }: {
   featureName: string;
   dataServiceType: Type<S>;
   customInitialState?: Partial<PocketBaseGetListState>;
   autoLoad?: boolean | ((store: unknown) => boolean | (() => boolean));
+  owner?: () => () => string | null;
 }) {
   return signalStoreFeature(
     isDevMode() ? withDevtools(featureName) : withDevToolsStub(featureName),
@@ -41,6 +44,7 @@ export function withPocketBaseCrud<
       dataServiceType,
       customInitialState,
       autoLoad,
+      owner,
     }),
     withPocketBaseGetOneFeature<T, S>({ featureName }),
 
@@ -51,16 +55,20 @@ export function withPocketBaseCrud<
          * @param {Partial<T>} record - The record data.
          * @param {RecordOptions} options - Optional PocketBase record options.
          * @param { {success: boolean, error: boolean } } showNotification - Whether to show notifications.
-         * @returns {Promise<T>} The created record.
+         * @returns {Promise<T | void>} The created record, or nothing if it fails or the owner has changed.
          */
         async create(
           record: Partial<T>,
           options?: RecordOptions,
           showNotification = { success: true, error: true }
         ): Promise<T | void> {
+          const session = store._syncOwner();
+
           updateState(store, `[${featureName}] create`);
           try {
             const createdItem = await firstValueFrom(store._apiService.create(record, options));
+
+            if (store._syncOwner() !== session) return;
 
             updateState(
               store,
@@ -107,6 +115,8 @@ export function withPocketBaseCrud<
 
             return createdItem;
           } catch (error) {
+            if (store._hasAnotherOwner(session)) return;
+
             const message = (error as ClientResponseError).message ?? `${featureName}.create.error`;
 
             if (showNotification.error) {
@@ -123,7 +133,7 @@ export function withPocketBaseCrud<
          * @param {Partial<T>} record - The record data.
          * @param {RecordOptions} options - Optional PocketBase record options.
          * @param { {success: boolean, error: boolean } } showNotification - Whether to show notifications.
-         * @returns {Promise<T>} The updated record.
+         * @returns {Promise<T | void>} The updated record, or nothing if it fails or the owner has changed.
          */
         async update(
           id: IdType<T>,
@@ -131,9 +141,13 @@ export function withPocketBaseCrud<
           options?: RecordOptions,
           showNotification = { success: true, error: true }
         ): Promise<T | void> {
+          const session = store._syncOwner();
+
           updateState(store, `[${featureName}] update`);
           try {
             const updatedItem = await firstValueFrom(store._apiService.update(id, record, options));
+
+            if (store._syncOwner() !== session) return;
 
             if (updatedItem) {
               updateState(
@@ -153,6 +167,8 @@ export function withPocketBaseCrud<
 
             return updatedItem as T;
           } catch (error) {
+            if (store._hasAnotherOwner(session)) return;
+
             const message = (error as ClientResponseError).message ?? `${featureName}.update.error`;
 
             if (showNotification.error) {
@@ -167,15 +183,20 @@ export function withPocketBaseCrud<
          * @description Delete a record from PocketBase and remove it from the local entity store.
          * @param {IdType<T>} id - The record ID.
          * @param { {success: boolean, error: boolean } } showNotification - Whether to show notifications.
-         * @returns {Promise<boolean>} True if the record was deleted successfully.
+         * @returns {Promise<boolean>} True if the record was deleted and the owner is still the same.
          */
         async delete(
           id: IdType<T>,
           showNotification = { success: true, error: true }
         ): Promise<boolean> {
+          const session = store._syncOwner();
+
           updateState(store, `[${featureName}] delete`);
           try {
             await firstValueFrom(store._apiService.delete(id));
+
+            if (store._syncOwner() !== session) return false;
+
             updateState(store, `[${featureName}] delete success`, removeEntity(id), {
               count: Math.max(0, store.count() - 1),
               selectedItemId: store.selectedItemId() === id ? null : store.selectedItemId(),
@@ -188,6 +209,8 @@ export function withPocketBaseCrud<
 
             return true;
           } catch (error) {
+            if (store._hasAnotherOwner(session)) return false;
+
             const message = (error as ClientResponseError).message ?? `${featureName}.delete.error`;
 
             if (showNotification.error) {

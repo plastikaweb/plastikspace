@@ -9,8 +9,8 @@ import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { EcoStoreOrder } from '@plastik/eco-store/entities';
 import { activityStore } from '@plastik/shared/activity/data-access';
 import { notificationStore } from '@plastik/shared/notification/data-access';
-import { of } from 'rxjs';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { of, Subject } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EcoStoreOrdersApiService } from './eco-store-orders-api.service';
 import { ecoStoreOrdersStore } from './eco-store-orders.store';
 
@@ -197,6 +197,94 @@ describe('ecoStoreOrdersStore', () => {
 
       expect(mockCartStoreValue.reset).not.toHaveBeenCalled();
       expect(navigateSpy).not.toHaveBeenCalled();
+      expect(mockActivityStoreValue.setActivity).toHaveBeenLastCalledWith(false);
+    });
+  });
+
+  describe('when the member changes', () => {
+    const orderOf = (member: string): EcoStoreOrder => ({
+      ...mockOrder,
+      id: `order-${member}`,
+      orderNumber: `ECO-${member}`,
+      user: member,
+    });
+
+    const listOf = (...items: EcoStoreOrder[]) =>
+      of({ items, totalItems: items.length, totalPages: 1, page: 1, perPage: 10 });
+
+    /**
+     * Puts a member in the session, without running the effects that follow it.
+     * @param {string | null} id The member, or null for a guest.
+     */
+    const signIn = (id: string | null) => {
+      mockPocketBaseUserProfileStore.user.set(id ? ({ id } as never) : null);
+      mockPocketBaseUserProfileStore.isAuthenticated.set(id !== null);
+    };
+
+    beforeEach(() => {
+      mockOrdersApiService.getList.mockReturnValue(listOf(orderOf('ana')));
+      mockOrdersApiService.create.mockReturnValue(of(mockOrder));
+      signIn('ana');
+    });
+
+    afterEach(() => {
+      signIn(null);
+      mockOrdersApiService.getList.mockReturnValue(listOf());
+    });
+
+    it('should ask for no orders while there is nobody signed in', () => {
+      signIn(null);
+      setup();
+      TestBed.tick();
+
+      expect(mockOrdersApiService.getList).not.toHaveBeenCalled();
+    });
+
+    it('should show only the orders of the new member', () => {
+      const store = setup();
+
+      TestBed.tick();
+      expect(store.entities()).toEqual([orderOf('ana')]);
+
+      mockOrdersApiService.getList.mockReturnValue(listOf(orderOf('berta')));
+      signIn('berta');
+      TestBed.tick();
+
+      expect(mockOrdersApiService.getList).toHaveBeenCalledTimes(2);
+      expect(store.entities()).toEqual([orderOf('berta')]);
+    });
+
+    it('should not open an order of the previous member from memory', () => {
+      const store = setup();
+
+      TestBed.tick();
+      expect(store.findOrder('order-ana')?.orderNumber).toBe('ECO-ana');
+
+      // The guard and the resolvers run right after the change, before any effect.
+      signIn('berta');
+
+      expect(store.findOrder('order-ana')).toBeUndefined();
+      expect(store.setSelected('order-ana')).toBe(false);
+      expect(store.selectedItemId()).toBeNull();
+    });
+
+    it('should not touch the cart of the new member when the order arrives late', async () => {
+      const answer = new Subject<EcoStoreOrder>();
+      const store = setup();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      TestBed.tick();
+      mockOrdersApiService.create.mockReturnValue(answer);
+      const creating = store.createOrder();
+
+      signIn('berta');
+      answer.next(orderOf('ana'));
+      answer.complete();
+      await creating;
+
+      expect(mockCartStoreValue.reset).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(store.entities()).toEqual([]);
       expect(mockActivityStoreValue.setActivity).toHaveBeenLastCalledWith(false);
     });
   });

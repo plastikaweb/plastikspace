@@ -57,7 +57,7 @@ export const layoutRoutes: Route[] = [
               const translate = inject(TranslateService);
 
               if (id) {
-                const orderNumber = ordersStore.entityMap()[id]?.orderNumber;
+                const orderNumber = ordersStore.findOrder(id)?.orderNumber;
 
                 if (orderNumber !== undefined) {
                   return translate.instant('orders.detail.title', { orderNumber });

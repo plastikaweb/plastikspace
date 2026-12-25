@@ -37,6 +37,11 @@ export const ecoStoreOrdersStore = signalStore(
     featureName: 'orders',
     dataServiceType: EcoStoreOrdersApiService,
     autoLoad: () => inject(pocketBaseUserProfileStore).isAuthenticated,
+    owner: () => {
+      const profileStore = inject(pocketBaseUserProfileStore);
+
+      return () => (profileStore.isAuthenticated() ? (profileStore.user()?.id ?? null) : null);
+    },
     customInitialState: {
       paginationSizeOptions: [10, 20, 40],
       pagination: {
@@ -60,10 +65,24 @@ export const ecoStoreOrdersStore = signalStore(
     },
   }),
 
+  withMethods(store => ({
+    /**
+     * @description Finds an order among those loaded in the current session. Guards, resolvers and titles use it instead of
+     * `entityMap`, which holds the orders of the previous member until the effects run.
+     * @param {IdType<EcoStoreOrder>} id The id of the order.
+     * @returns {EcoStoreOrder | undefined} The order, if it is loaded.
+     */
+    findOrder(id: IdType<EcoStoreOrder>): EcoStoreOrder | undefined {
+      store._syncOwner();
+
+      return store.entityMap()[id];
+    },
+  })),
+
   withMethods(store => {
     return {
       setSelected(id: IdType<EcoStoreOrder>): boolean {
-        const order = store.entities().find(p => p.id === id);
+        const order = store.findOrder(id);
 
         if (order) {
           updateState(store, '[orders] setSelected', { selectedItemId: order.id });

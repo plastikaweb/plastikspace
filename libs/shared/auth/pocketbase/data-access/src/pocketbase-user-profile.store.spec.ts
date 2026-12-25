@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { getState } from '@ngrx/signals';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import {
   PocketBaseUserFiscalProfile,
@@ -113,6 +114,44 @@ describe('pocketBaseUserProfileStore — checkAuth', () => {
     expect(store.addressesLoaded()).toBe(false);
   });
 
+  it('ends the session when another tab replaces it, and only checkAuth opens the new one', async () => {
+    const authStore: { isValid: boolean; record: unknown } = {
+      isValid: true,
+      record: { id: 'u1', role: 'PARTNER' },
+    };
+    const store = setup(authStore);
+
+    await store.getUserAddresses();
+    authStore.record = { id: 'u2', role: 'PARTNER' };
+    listeners.forEach(listener => listener());
+
+    // The page on screen is still the one of the first user: a form they left open must not save for the second.
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.user()).toBeNull();
+    expect(store.addresses()).toEqual([]);
+    expect(store.addressesLoaded()).toBe(false);
+
+    store.checkAuth();
+
+    expect(store.isAuthenticated()).toBe(true);
+    expect(store.user()?.id).toBe('u2');
+  });
+
+  it('keeps the session, with what it loaded, when the auth store gets a new token of the same user', async () => {
+    const authStore: { isValid: boolean; record: unknown } = {
+      isValid: true,
+      record: { id: 'u1', role: 'PARTNER' },
+    };
+    const store = setup(authStore);
+
+    await store.getUserAddresses();
+    authStore.record = { id: 'u1', role: 'PARTNER' };
+    listeners.forEach(listener => listener());
+
+    expect(store.isAuthenticated()).toBe(true);
+    expect(store.addresses()).toHaveLength(1);
+  });
+
   it('does not open a session because the auth store got a token: login checks the role first', () => {
     const authStore: { isValid: boolean; record: unknown } = { isValid: false, record: null };
     const store = setup(authStore);
@@ -162,7 +201,7 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
 
   it('requestEmailChange delegates to pb and returns true on success', async () => {
     requestEmailChange.mockResolvedValueOnce(true);
-    const store = setup();
+    const store = setup({ isValid: true, record: { id: 'u1' } });
     const ok = await store.requestEmailChange('new@mail.com');
 
     expect(requestEmailChange).toHaveBeenCalledWith('new@mail.com');
@@ -175,7 +214,7 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
 
   it('requestEmailChange returns false on error and shows the generic toast', async () => {
     requestEmailChange.mockRejectedValueOnce(new Error('boom'));
-    const store = setup();
+    const store = setup({ isValid: true, record: { id: 'u1' } });
 
     expect(await store.requestEmailChange('new@mail.com')).toBe(false);
     expect(createNotification).toHaveBeenCalledWith(
@@ -189,7 +228,7 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
       status: 400,
       data: { data: { newEmail: { code: 'validation_invalid_new_email' } } },
     });
-    const store = setup();
+    const store = setup({ isValid: true, record: { id: 'u1' } });
 
     expect(await store.requestEmailChange('used@mail.com')).toBe(false);
     expect(createNotification).toHaveBeenCalledWith(
@@ -259,7 +298,10 @@ describe('pocketBaseUserProfileStore — password change', () => {
       providers: [
         {
           provide: POCKETBASE_INSTANCE,
-          useValue: { collection: () => usersCollection, authStore: { onChange, ...authStore } },
+          useValue: {
+            collection: () => usersCollection,
+            authStore: Object.assign(authStore, { onChange }),
+          },
         },
         { provide: StoreNotificationService, useValue: { create: createNotification } },
         { provide: PocketBaseUserAddressService, useValue: {} },
@@ -287,6 +329,36 @@ describe('pocketBaseUserProfileStore — password change', () => {
     expect(store.isAuthenticated()).toBe(true);
     expect(store.user()?.id).toBe('u1');
     expect(createNotification).toHaveBeenCalledWith(
+      'profile.accessSecurity.password.success.changed',
+      'success'
+    );
+  });
+
+  it('changePassword says it changed, with no new sign-in, when the session ended meanwhile', async () => {
+    const authStore: { isValid: boolean; record?: unknown } = { isValid: true, record };
+    const authStoreMock = {
+      get isValid() {
+        return authStore.isValid;
+      },
+      get record() {
+        return authStore.record;
+      },
+    };
+    const store = setup(authStoreMock);
+
+    update.mockImplementationOnce(async () => {
+      authStore.isValid = false;
+      authStore.record = null;
+      store.checkAuth();
+
+      return { ...record };
+    });
+
+    expect(await store.changePassword(changeData)).toBe(true);
+    expect(authWithPassword).not.toHaveBeenCalled();
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.user()).toBeNull();
+    expect(createNotification).toHaveBeenCalledExactlyOnceWith(
       'profile.accessSecurity.password.success.changed',
       'success'
     );
@@ -547,6 +619,9 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
   const authWithOTP = vi.fn();
   const getFullList = vi.fn();
   const getFirstListItem = vi.fn();
+  const createNotification = vi.fn();
+  /** Every write of a member, in the services and in the users collection, waits for this answer. */
+  const write = vi.fn();
   const session: { isValid: boolean; record: unknown } = { isValid: false, record: null };
   const credentials = { email: 'soci@mail.com', password: 'test-password' };
   const member = { id: 'u1', role: 'PARTNER' };
@@ -574,7 +649,10 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
             collection: () => ({
               authWithPassword,
               authWithOTP,
+              authRefresh: vi.fn(),
+              requestEmailChange: write,
               requestOTP: () => Promise.resolve({ otpId: 'test-otp' }),
+              update: write,
             }),
             authStore: {
               onChange,
@@ -588,9 +666,24 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
             },
           },
         },
-        { provide: StoreNotificationService, useValue: { create: vi.fn() } },
-        { provide: PocketBaseUserAddressService, useValue: { getFullList } },
-        { provide: PocketBaseUserFiscalProfileService, useValue: { getFirstListItem } },
+        { provide: StoreNotificationService, useValue: { create: createNotification } },
+        {
+          provide: PocketBaseUserAddressService,
+          useValue: {
+            getFullList,
+            create: () => defer(write),
+            delete: () => defer(write),
+            update: () => defer(write),
+          },
+        },
+        {
+          provide: PocketBaseUserFiscalProfileService,
+          useValue: {
+            getFirstListItem,
+            create: () => defer(write),
+            update: () => defer(write),
+          },
+        },
       ],
     });
 
@@ -609,6 +702,8 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
   beforeEach(() => {
     session.isValid = false;
     session.record = null;
+    createNotification.mockClear();
+    write.mockReset();
     authWithPassword.mockReset().mockResolvedValue({ record: member });
     authWithOTP.mockReset().mockResolvedValue({ record: member });
     getFullList.mockReset().mockImplementation(options => of(addressesFor(options)));
@@ -719,6 +814,110 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
 
     expect(store.fiscalProfile()).toBeNull();
     expect(store.fiscalProfileLoaded()).toBe(false);
+  });
+
+  it('getUserAddresses says nothing when the next member cancels the request', async () => {
+    const answer = new Subject<unknown[]>();
+
+    replaceSession(member);
+    const store = setup();
+
+    getFullList.mockReturnValueOnce(answer);
+    const loading = store.getUserAddresses();
+
+    replaceSession(otherMember);
+    store.checkAuth();
+    await store.getUserAddresses();
+    answer.error({ isAbort: true });
+    await loading;
+
+    expect(store.addresses()).toEqual([{ id: 'address-u2' }]);
+    expect(store.addressesLoaded()).toBe(true);
+    expect(createNotification).not.toHaveBeenCalled();
+  });
+
+  describe('with a write in flight', () => {
+    type Store = ReturnType<typeof setup>;
+
+    const contact = { name: 'Soci', address: 'Carrer Major 1', default: true } as UserContactForm;
+    const passwords = { oldPassword: 'old-pw', password: 'new-pw', passwordConfirm: 'new-pw' };
+    const writes: [string, (store: Store) => Promise<boolean>][] = [
+      ['requestEmailChange', store => store.requestEmailChange('new@mail.com')],
+      ['changePassword', store => store.changePassword(passwords)],
+      ['updateAvatar', store => store.updateAvatar(new File([], 'avatar.png'))],
+      ['deleteAvatar', store => store.deleteAvatar()],
+      ['updateProfile', store => store.updateProfile({ name: 'Soci', phone: '600000000' })],
+      ['updateLanguage', store => store.updateLanguage('es')],
+      ['convertTrialToActive', store => store.convertTrialToActive()],
+      ['createAddress', store => store.createAddress(contact)],
+      ['deleteAddress', store => store.deleteAddress('address-u2')],
+      ['updateAddress', store => store.updateAddress('address-u2', contact)],
+      ['setDefaultAddress', store => store.setDefaultAddress('address-u1')],
+      [
+        'saveFiscalProfile',
+        store =>
+          store.saveFiscalProfile({ fiscalName: 'Soci', nif: '1a' } as UserFiscalProfileForm),
+      ],
+    ];
+
+    /**
+     * Starts a write of the first member and puts the second one, with their data loaded, in the session.
+     * @param {(store: Store) => Promise<boolean>} call The write.
+     * @returns {Promise<object>} The store, the pending write and how to end it.
+     */
+    async function startAndReplace(call: (store: Store) => Promise<boolean>) {
+      let succeed: (record: unknown) => void = () => undefined;
+      let fail: (error: unknown) => void = () => undefined;
+
+      write.mockReturnValue(
+        new Promise((resolve, reject) => {
+          succeed = resolve;
+          fail = reject;
+        })
+      );
+      replaceSession({ ...member, email: 'soci@mail.com' });
+      const store = setup();
+      const pending = call(store);
+
+      replaceSession(otherMember);
+      store.checkAuth();
+      expect(store.isLoading()).toBe(false);
+      await store.getUserAddresses();
+      await store.getFiscalProfile();
+
+      return { store, pending, succeed, fail, before: getState(store) };
+    }
+
+    it.each(writes)('%s sends nothing when the session has ended before it', async (_, call) => {
+      const store = setup();
+
+      // The token of another member may already be in the auth store.
+      replaceSession(otherMember);
+
+      expect(await call(store)).toBe(false);
+      expect(write).not.toHaveBeenCalled();
+    });
+
+    it.each(writes)('%s changes nothing of the new member when it succeeds', async (_, call) => {
+      const { store, pending, succeed, before } = await startAndReplace(call);
+
+      succeed({ id: 'u1', name: 'Soci' });
+
+      expect(await pending).toBe(false);
+      expect(getState(store)).toEqual(before);
+      expect(createNotification).not.toHaveBeenCalled();
+      expect(authWithPassword).not.toHaveBeenCalled();
+    });
+
+    it.each(writes)('%s changes nothing of the new member when it fails', async (_, call) => {
+      const { store, pending, fail, before } = await startAndReplace(call);
+
+      fail({ status: 400 });
+
+      expect(await pending).toBe(false);
+      expect(getState(store)).toEqual(before);
+      expect(createNotification).not.toHaveBeenCalled();
+    });
   });
 });
 

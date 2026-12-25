@@ -89,6 +89,22 @@ describe('PocketBaseAuthService', () => {
     expect(result.record).toEqual({ id: '123', email: 'test@test.com' });
   });
 
+  it('should not re-authenticate on changePassword when the session is of another user', async () => {
+    const usersCollection = mockPocketBase.collection('users');
+
+    usersCollection.update.mockResolvedValueOnce({ id: '456' });
+    usersCollection.authWithPassword.mockClear();
+
+    expect(
+      await service.changePassword('456', 'other@test.com', {
+        oldPassword: 'test-current-pw',
+        password: 'test-new-pw',
+        passwordConfirm: 'test-new-pw',
+      })
+    ).toBeNull();
+    expect(usersCollection.authWithPassword).not.toHaveBeenCalled();
+  });
+
   it('should return authModel', () => {
     expect(service.authModel).toEqual({ id: '123', email: 'test@test.com' });
     mockPocketBase.authStore.record = null as unknown as Record<string, unknown>;
@@ -151,17 +167,17 @@ describe('PocketBaseAuthService — loggedIn', () => {
     expect(service.loggedIn()).toBe(false);
   });
 
-  it('onSessionEnd calls back when the auth store changes to no valid session, and only then', () => {
+  it('onSessionChange calls back on every change of the auth store until it is stopped', () => {
     const { service, session, listeners, unsubscribe } = setup(true);
-    const onEnd = vi.fn();
-    const stop = service.onSessionEnd(onEnd);
+    const onChange = vi.fn();
+    const stop = service.onSessionChange(onChange);
 
     listeners.forEach(listener => listener());
-    expect(onEnd).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledTimes(1);
 
     session.isValid = false;
     listeners.forEach(listener => listener());
-    expect(onEnd).toHaveBeenCalledOnce();
+    expect(onChange).toHaveBeenCalledTimes(2);
 
     stop();
     expect(unsubscribe).toHaveBeenCalledOnce();
