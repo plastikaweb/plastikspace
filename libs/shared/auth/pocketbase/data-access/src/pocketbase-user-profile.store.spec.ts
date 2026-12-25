@@ -8,7 +8,7 @@ import {
 import { StoreNotificationService } from '@plastik/shared/notification/data-access';
 import { PocketBaseUserAddressService } from '@plastik/shared/pocketbase-user-addresses';
 import { PocketBaseUserFiscalProfileService } from '@plastik/shared/pocketbase-user-fiscal-profiles';
-import { defer, of, throwError } from 'rxjs';
+import { defer, of, Subject, throwError } from 'rxjs';
 import { pocketBaseUserProfileStore } from './pocketbase-user-profile.store';
 
 /**
@@ -538,6 +538,186 @@ describe('pocketBaseUserProfileStore — a session that ends with the request in
     await store.getFiscalProfile();
 
     expect(store.isAuthenticated()).toBe(false);
+    expect(store.fiscalProfileLoaded()).toBe(false);
+  });
+});
+
+describe('pocketBaseUserProfileStore — a session of another user', () => {
+  const authWithPassword = vi.fn();
+  const authWithOTP = vi.fn();
+  const getFullList = vi.fn();
+  const getFirstListItem = vi.fn();
+  const session: { isValid: boolean; record: unknown } = { isValid: false, record: null };
+  const credentials = { email: 'soci@mail.com', password: 'test-password' };
+  const member = { id: 'u1', role: 'PARTNER' };
+  const otherMember = { id: 'u2', role: 'PARTNER' };
+
+  /**
+   * The addresses the API answers with: those of the user in the filter, none for a guest.
+   * @param {object} options The options of the request.
+   * @param {string} options.filter The PocketBase filter.
+   * @returns {object[]} The addresses.
+   */
+  const addressesFor = ({ filter }: { filter: string }) =>
+    ['u1', 'u2'].filter(id => filter.includes(`"${id}"`)).map(id => ({ id: `address-${id}` }));
+
+  /**
+   * Configure the testing module with services that answer according to the user.
+   * @returns {object} The injected user profile store instance.
+   */
+  function setup() {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: POCKETBASE_INSTANCE,
+          useValue: {
+            collection: () => ({
+              authWithPassword,
+              authWithOTP,
+              requestOTP: () => Promise.resolve({ otpId: 'test-otp' }),
+            }),
+            authStore: {
+              onChange,
+              clear: vi.fn(),
+              get isValid() {
+                return session.isValid;
+              },
+              get record() {
+                return session.record;
+              },
+            },
+          },
+        },
+        { provide: StoreNotificationService, useValue: { create: vi.fn() } },
+        { provide: PocketBaseUserAddressService, useValue: { getFullList } },
+        { provide: PocketBaseUserFiscalProfileService, useValue: { getFirstListItem } },
+      ],
+    });
+
+    return TestBed.inject(pocketBaseUserProfileStore);
+  }
+
+  /**
+   * Put a session in the auth store, as a sign-in in another tab does.
+   * @param {unknown} record The user of the session.
+   */
+  function replaceSession(record: unknown): void {
+    session.isValid = true;
+    session.record = record;
+  }
+
+  beforeEach(() => {
+    session.isValid = false;
+    session.record = null;
+    authWithPassword.mockReset().mockResolvedValue({ record: member });
+    authWithOTP.mockReset().mockResolvedValue({ record: member });
+    getFullList.mockReset().mockImplementation(options => of(addressesFor(options)));
+    getFirstListItem.mockReset().mockReturnValue(of({ id: 'fiscal-u1' }));
+  });
+
+  it('login leaves the addresses to load when a guest had loaded an empty list', async () => {
+    const store = setup();
+
+    await store.getUserAddresses();
+    expect(store.addressesLoaded()).toBe(true);
+
+    await store.login(credentials);
+
+    expect(store.user()?.id).toBe('u1');
+    expect(store.addressesLoaded()).toBe(false);
+  });
+
+  it('verifyLoginCode leaves the addresses to load when a guest had loaded an empty list', async () => {
+    const store = setup();
+
+    await store.getUserAddresses();
+    authWithPassword.mockRejectedValueOnce({ status: 401, response: { mfaId: 'test-mfa' } });
+    await store.login(credentials);
+    await store.requestLoginCode();
+
+    expect(await store.verifyLoginCode('12345678')).toBe('authenticated');
+    expect(store.addressesLoaded()).toBe(false);
+  });
+
+  it('checkAuth leaves the addresses to load when the guest signed in from another tab', async () => {
+    const store = setup();
+
+    await store.getUserAddresses();
+    replaceSession(member);
+    store.checkAuth();
+
+    expect(store.isAuthenticated()).toBe(true);
+    expect(store.addressesLoaded()).toBe(false);
+  });
+
+  it('checkAuth forgets the data of a member when another one signed in from another tab', async () => {
+    replaceSession(member);
+    const store = setup();
+
+    await store.getUserAddresses();
+    await store.getFiscalProfile();
+    expect(store.addresses()).toEqual([{ id: 'address-u1' }]);
+    expect(store.fiscalProfile()).toEqual({ id: 'fiscal-u1' });
+
+    replaceSession(otherMember);
+    store.checkAuth();
+
+    expect(store.user()?.id).toBe('u2');
+    expect(store.addresses()).toEqual([]);
+    expect(store.addressesLoaded()).toBe(false);
+    expect(store.fiscalProfile()).toBeNull();
+    expect(store.fiscalProfileLoaded()).toBe(false);
+  });
+
+  it('checkAuth keeps the loaded data while the member is the same', async () => {
+    replaceSession(member);
+    const store = setup();
+
+    await store.getUserAddresses();
+    await store.getFiscalProfile();
+    replaceSession({ ...member, name: 'New name' });
+    store.checkAuth();
+
+    expect(store.user()?.name).toBe('New name');
+    expect(store.addresses()).toEqual([{ id: 'address-u1' }]);
+    expect(store.addressesLoaded()).toBe(true);
+    expect(store.fiscalProfileLoaded()).toBe(true);
+  });
+
+  it('getUserAddresses asks again when a member signs in before the guest gets the answer', async () => {
+    const guestAnswer = new Subject<unknown[]>();
+    const store = setup();
+
+    getFullList.mockReturnValueOnce(guestAnswer);
+    const loading = store.getUserAddresses();
+
+    await store.login(credentials);
+    guestAnswer.next([]);
+    guestAnswer.complete();
+    await loading;
+
+    expect(getFullList).toHaveBeenCalledTimes(2);
+    expect(store.addresses()).toEqual([{ id: 'address-u1' }]);
+    expect(store.addressesLoaded()).toBe(true);
+    expect(store.isLoading()).toBe(false);
+  });
+
+  it('getFiscalProfile drops the answer when it arrives in the session of another member', async () => {
+    const answer = new Subject<unknown>();
+
+    replaceSession(member);
+    const store = setup();
+
+    getFirstListItem.mockReturnValueOnce(answer);
+    const loading = store.getFiscalProfile();
+
+    replaceSession(otherMember);
+    store.checkAuth();
+    answer.next({ id: 'fiscal-u1' });
+    answer.complete();
+    await loading;
+
+    expect(store.fiscalProfile()).toBeNull();
     expect(store.fiscalProfileLoaded()).toBe(false);
   });
 });
