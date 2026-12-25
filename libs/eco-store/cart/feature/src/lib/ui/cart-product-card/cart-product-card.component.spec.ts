@@ -58,6 +58,22 @@ describe('CartProductCardComponent', () => {
     expect(compiled.textContent).toContain('24.20'); // 12.1 * 2
   });
 
+  it.each([true, false])(
+    'should round the price of the line to the cent, with editable %s (BUG-022)',
+    editable => {
+      fixture.componentRef.setInput('editable', editable);
+      fixture.componentRef.setInput('item', {
+        ...mockItem,
+        product: { ...mockProduct, priceWithIva: 2.55 },
+        quantity: 0.3,
+      });
+      fixture.detectChanges();
+
+      // 0.3 × 2.55 is 0.7649999999999999, which the currency pipe alone prints as 0.76.
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('€0.77');
+    }
+  );
+
   it('should display quantity and unit type when not editable', () => {
     fixture.componentRef.setInput('editable', false);
     fixture.detectChanges();

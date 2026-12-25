@@ -37,6 +37,7 @@ import { SharedConfirmDialogService } from '@plastik/shared/confirm';
 import { StoreNotificationService } from '@plastik/shared/notification/data-access';
 import { withResetEntities } from '@plastik/signal-state/reset';
 import { catchError, firstValueFrom, of, take } from 'rxjs';
+import { cartAmounts } from './cart-amounts';
 import { EcoStoreCartsApiService } from './eco-store-carts-api.service';
 import { toOrderItemSnapshot } from './order-item-snapshot';
 
@@ -45,7 +46,6 @@ export interface EcoStoreCartState {
   method: EcoStoreTenantLogisticsDeliveryType | null;
   day: SlotDays | null;
   time: TimeRange | null;
-  shipping: number;
   status: EcoStoreCartStatus;
   expiresAt: Date | null;
   orderCycle: string | null;
@@ -56,11 +56,6 @@ export interface EcoStoreCartState {
   remoteCartId: string | null;
   isSyncing: boolean;
   isSynced: boolean;
-
-  // Calculated values (previously computed)
-  subtotal: number;
-  tax: number;
-  total: number;
 }
 
 const initialState: EcoStoreCartState = {
@@ -68,7 +63,6 @@ const initialState: EcoStoreCartState = {
   address: null,
   day: null,
   time: null,
-  shipping: 0,
   status: 'ACTIVE',
   expiresAt: null,
   orderCycle: null,
@@ -79,11 +73,6 @@ const initialState: EcoStoreCartState = {
   remoteCartId: null,
   isSyncing: false,
   isSynced: false,
-
-  // Calculated values
-  subtotal: 0,
-  tax: 0,
-  total: 0,
 };
 
 export const ecoStoreCartStore = signalStore(
@@ -105,7 +94,20 @@ export const ecoStoreCartStore = signalStore(
   })),
 
   withComputed(({ entities, entityMap, method, address, day, time, _tenantStore }) => {
+    const amounts = computed(() => {
+      const currentMethod = method();
+
+      return cartAmounts(entities(), itemsTotal =>
+        currentMethod ? _tenantStore.getTenantDeliveryOptionCost(currentMethod, itemsTotal) : 0
+      );
+    });
+
     return {
+      subtotal: computed(() => amounts().subtotal),
+      tax: computed(() => amounts().tax),
+      itemsTotal: computed(() => amounts().itemsTotal),
+      shipping: computed(() => amounts().shipping),
+      total: computed(() => amounts().total),
       storageKey: computed(() => `${_tenantStore.tenant()?.normalizedName ?? 'eco'}-cart-v1`),
       itemsCount: () => entities().length,
       isEmpty: () => entities().length === 0,
@@ -164,46 +166,11 @@ export const ecoStoreCartStore = signalStore(
       return true;
     };
 
-    // Pure helper to calculate prices without modifying state directly (to be used within batch updates)
-    const calculatePricesState = (items: EcoStoreCartItem[], currentShipping: number) => {
-      const subtotal = items.reduce((acc, item) => acc + item.quantity * item.product.price, 0);
-      const totalWithIva = items.reduce(
-        (acc, item) => acc + item.quantity * item.product.priceWithIva,
-        0
-      );
-      const tax = totalWithIva - subtotal;
-      const total = totalWithIva + currentShipping;
-
-      return { subtotal, tax, total };
-    };
-
-    const _recalculatePrices = () => {
+    // The delivery choice goes away with the last product.
+    const _resetWhenEmpty = () => {
       if (store.entities().length === 0) {
-        return store.reset();
+        store.reset();
       }
-
-      const { subtotal, tax, total } = calculatePricesState(store.entities(), store.shipping());
-
-      updateState(store, '[cart] recalculate prices', state => ({
-        ...state,
-        subtotal,
-        tax,
-        total,
-        shipping: _calculateShipping(),
-      }));
-    };
-
-    const _calculateShipping = () => {
-      const { method, subtotal, tax } = store;
-      const currentMethod = method();
-      const totalAmount = subtotal() + tax() || 0;
-      let shipping = 0;
-
-      if (currentMethod) {
-        shipping = store._tenantStore.getTenantDeliveryOptionCost(currentMethod, totalAmount);
-      }
-
-      return shipping;
     };
 
     const _setItem = (
@@ -460,21 +427,10 @@ export const ecoStoreCartStore = signalStore(
         }
 
         // 4. Preparation of the final state for ATOMIC update
-        const subtotal = itemsToProcess.reduce((acc, i) => acc + i.quantity * i.product.price, 0);
-        const totalIva = itemsToProcess.reduce(
-          (acc, i) => acc + i.quantity * i.product.priceWithIva,
-          0
-        );
-        const shipping = remoteCart ? remoteCart.shipping : store.shipping();
-
         let statePayload: Partial<EcoStoreCartState> = {
           isSyncing: false,
           isSynced: true,
           remoteCartId: finalRemoteId,
-          subtotal,
-          tax: totalIva - subtotal,
-          total: totalIva + shipping,
-          shipping,
         };
 
         if (remoteCart) {
@@ -542,7 +498,7 @@ export const ecoStoreCartStore = signalStore(
           if (existingItem) {
             _removeItem(productId);
           }
-          _recalculatePrices();
+          _resetWhenEmpty();
           if (store._userProfileStore.isAuthenticated()) {
             saveCartToRemote();
           }
@@ -551,7 +507,6 @@ export const ecoStoreCartStore = signalStore(
         }
 
         _setItem(product, quantity, !!existingItem);
-        _recalculatePrices();
 
         if (store._userProfileStore.isAuthenticated()) {
           saveCartToRemote();
@@ -561,7 +516,7 @@ export const ecoStoreCartStore = signalStore(
       removeFromCart(productId: EcoStoreProductWithCategoryName['id']) {
         if (!checkStoreStatus()) return;
         _removeItem(productId);
-        _recalculatePrices();
+        _resetWhenEmpty();
         if (store._userProfileStore.isAuthenticated()) {
           saveCartToRemote();
         }
@@ -570,7 +525,7 @@ export const ecoStoreCartStore = signalStore(
       clearCart() {
         if (!checkStoreStatus()) return;
         updateState(store, '[cart] clear cart', removeAllEntities());
-        _recalculatePrices();
+        _resetWhenEmpty();
         if (store._userProfileStore.isAuthenticated()) {
           saveCartToRemote();
         }
@@ -605,7 +560,7 @@ export const ecoStoreCartStore = signalStore(
           return newState;
         });
 
-        _recalculatePrices();
+        _resetWhenEmpty();
 
         if (store._userProfileStore.isAuthenticated()) {
           saveCartToRemote();
@@ -675,10 +630,6 @@ export const ecoStoreCartStore = signalStore(
               ...s,
               isSynced: false,
               remoteCartId: null,
-              subtotal: 0,
-              tax: 0,
-              total: 0,
-              shipping: 0,
               method: null,
               address: null,
               day: null,

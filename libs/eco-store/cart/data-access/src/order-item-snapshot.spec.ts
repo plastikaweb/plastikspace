@@ -31,6 +31,16 @@ describe('toOrderItemSnapshot', () => {
     });
   });
 
+  it('locks the total rounded to the cent, as the cart prints it', () => {
+    const weighed = {
+      product: { ...cartItem.product, priceWithIva: 2.55 },
+      quantity: 0.3,
+    } as unknown as EcoStoreCartItem;
+
+    // 0.3 × 2.55 is 0.7649999999999999.
+    expect(toOrderItemSnapshot(weighed).lineTotal).toBe(0.77);
+  });
+
   it('puts the name of every language in the search name, with no accents', () => {
     const localized = {
       ...cartItem,

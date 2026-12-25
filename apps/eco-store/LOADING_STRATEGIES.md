@@ -139,7 +139,7 @@ async createOrder() {
   store._activityStore.setActivity(true, 'cart.finish.creatingOrder');
   const data = store._cartStore.toOrder();
   const newOrder = await store.create(data);       // PocketBase create
-  store._cartStore.resetCartAfterCheckout();
+  store._cartStore.reset();
   await store._router.navigate(['/comanda', newOrder.id]);
   store._activityStore.setActivity(false);
 }

@@ -84,7 +84,7 @@ export function createCustomLabel(
 
   return {
     type: 'custom-label',
-    className: 'flex flew-row items-start mt-4',
+    className: 'flex flex-row items-start mt-4',
     props: {
       key,
       label: getShippingLabel(key, availableMethodTypes),

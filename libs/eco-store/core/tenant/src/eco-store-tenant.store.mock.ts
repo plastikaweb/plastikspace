@@ -1,4 +1,10 @@
 import { signal } from '@angular/core';
+import {
+  EcoStoreTenantLogisticsDeliveryOption,
+  EcoStoreTenantLogisticsDeliveryType,
+} from '@plastik/eco-store/entities';
+
+import { deliveryCost } from './eco-store-delivery-cost';
 
 export const mockEcoStoreTenantStore = {
   loaded: signal(true),
@@ -12,11 +18,12 @@ export const mockEcoStoreTenantStore = {
       options: [
         {
           type: 'pickup',
+          enabled: true,
           instructions: 'Pickup instructions',
           cost: 0,
           tiers: [],
         },
-      ],
+      ] as EcoStoreTenantLogisticsDeliveryOption[],
     },
   }),
   tenantLegalAddress: vi.fn().mockReturnValue({}),
@@ -28,8 +35,15 @@ export const mockEcoStoreTenantStore = {
   isShippingAvailable: vi.fn().mockReturnValue(true),
   getTenantDeliveryOptionSlotsDays: vi.fn().mockReturnValue([]),
   getTenantDeliveryOptionSlotsTimes: vi.fn().mockReturnValue([]),
-  getTenantDeliveryOptionCost: vi.fn().mockReturnValue(0),
-  getTenantDeliveryPriceForFreeShipping: vi.fn().mockReturnValue(0),
+  getTenantDeliveryOptionCost: vi.fn(
+    (type: EcoStoreTenantLogisticsDeliveryType, amount: number): number =>
+      deliveryCost(
+        mockEcoStoreTenantStore
+          .tenant()
+          .logisticsConfig.options.find((option): boolean => option.type === type),
+        amount
+      )
+  ),
   getTenantDeliveryPriceTiers: vi.fn().mockReturnValue([]),
   getTenantAvailableShippingMethods: vi.fn().mockReturnValue([]),
   getTiersOrInstructions: vi.fn().mockReturnValue(null),

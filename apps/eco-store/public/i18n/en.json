@@ -455,7 +455,6 @@
       "pickup": "Store pickup",
       "delivery": "Home delivery",
       "goToShipping": "Go to Shipping",
-      "freeShippingPromo": "Add {value} more for FREE shipping!",
       "priceIncrease": "Price increase!",
       "priceDrop": "Price drop!",
       "priceChanged": "Prices have changed!",

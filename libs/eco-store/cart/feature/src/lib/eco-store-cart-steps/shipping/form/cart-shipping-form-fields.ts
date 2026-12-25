@@ -177,7 +177,7 @@ export function createSlotLabelFields(deps: FieldDependencies): FormlyFieldConfi
     },
     {
       type: 'custom-label',
-      className: 'flex flew-row items-start mt-4',
+      className: 'flex flex-row items-start mt-4',
       props: {
         label: 'cart.shipping.slot.pickup.title',
         icon: 'counter_3',

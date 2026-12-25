@@ -85,7 +85,7 @@
       <eco-store-price-summary
         [subtotal]="cartStore.subtotal()"
         [taxes]="cartStore.tax()"
-        [total]="cartStore.subtotal() + cartStore.tax()"
+        [total]="cartStore.itemsTotal()"
         [submitAvailable]="tenantStore.isStoreOpen() && cartStore.itemsCount() > 0"
         [isStoreOpen]="tenantStore.isStoreOpen()"
         [nextOpenDate]="tenantStore.nextOpenDate()"

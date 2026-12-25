@@ -1,0 +1,249 @@
+[
+  {
+    "name": "charges the first tier below the second",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "tiers": [
+        { "min": 0, "cost": 10 },
+        { "min": 50, "cost": 5 },
+        { "min": 100, "cost": 0 }
+      ]
+    },
+    "amount": 9.9,
+    "cost": 10
+  },
+  {
+    "name": "charges the second tier once reached",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "tiers": [
+        { "min": 0, "cost": 10 },
+        { "min": 50, "cost": 5 },
+        { "min": 100, "cost": 0 }
+      ]
+    },
+    "amount": 55,
+    "cost": 5
+  },
+  {
+    "name": "is free from the last tier",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "tiers": [
+        { "min": 0, "cost": 10 },
+        { "min": 50, "cost": 5 },
+        { "min": 100, "cost": 0 }
+      ]
+    },
+    "amount": 110,
+    "cost": 0
+  },
+  {
+    "name": "takes the highest tier reached, whatever their order",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "tiers": [
+        { "min": 50, "cost": 5 },
+        { "min": 100, "cost": 0 },
+        { "min": 0, "cost": 10 }
+      ]
+    },
+    "amount": 110,
+    "cost": 0
+  },
+  {
+    "name": "reaches a tier at its exact amount",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "tiers": [
+        { "min": 0, "cost": 10 },
+        { "min": 55, "cost": 5 }
+      ]
+    },
+    "amount": 55,
+    "cost": 5
+  },
+  {
+    "name": "charges the fixed cost when there are no tiers",
+    "option": { "type": "delivery", "enabled": true, "cost": 4 },
+    "amount": 11,
+    "cost": 4
+  },
+  {
+    "name": "charges the fixed cost when the list of tiers is empty",
+    "option": { "type": "delivery", "enabled": true, "cost": 4, "tiers": [] },
+    "amount": 11,
+    "cost": 4
+  },
+  {
+    "name": "charges the fixed cost below the first tier",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "cost": 4,
+      "tiers": [{ "min": 50, "cost": 0 }]
+    },
+    "amount": 11,
+    "cost": 4
+  },
+  {
+    "name": "prefers the tier reached to the fixed cost",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "cost": 4,
+      "tiers": [{ "min": 50, "cost": 0 }]
+    },
+    "amount": 55,
+    "cost": 0
+  },
+  {
+    "name": "charges the highest tier reached when it is the dearest",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "cost": 4,
+      "tiers": [
+        { "min": 0, "cost": 3 },
+        { "min": 50, "cost": 6 }
+      ]
+    },
+    "amount": 55,
+    "cost": 6
+  },
+  {
+    "name": "is free below the first tier when there is no fixed cost",
+    "option": { "type": "delivery", "enabled": true, "tiers": [{ "min": 50, "cost": 3 }] },
+    "amount": 11,
+    "cost": 0
+  },
+  {
+    "name": "is free with neither tiers nor a cost",
+    "option": { "type": "delivery", "enabled": true },
+    "amount": 11,
+    "cost": 0
+  },
+  {
+    "name": "charges for the pickup too, when it has a cost",
+    "option": { "type": "pickup", "enabled": true, "cost": 2 },
+    "amount": 11,
+    "cost": 2
+  },
+  {
+    "name": "charges nothing for an option that is off",
+    "option": { "type": "delivery", "enabled": false, "cost": 4 },
+    "amount": 11,
+    "cost": 0
+  },
+  {
+    "name": "reads numbers written as text",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "cost": "4",
+      "tiers": [
+        { "min": "9", "cost": "3" },
+        { "min": "50", "cost": "2" }
+      ]
+    },
+    "amount": 55,
+    "cost": 2
+  },
+  {
+    "name": "ignores tiers that are not a list",
+    "option": { "type": "delivery", "enabled": true, "cost": 4, "tiers": { "min": 0, "cost": 9 } },
+    "amount": 11,
+    "cost": 4
+  },
+  {
+    "name": "skips a tier that is null",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "tiers": [null, { "min": 0, "cost": 10 }]
+    },
+    "amount": 11,
+    "cost": 10
+  },
+  {
+    "name": "skips a tier whose limit is null, instead of taking it as 0",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "cost": 4,
+      "tiers": [{ "min": null, "cost": 0 }]
+    },
+    "amount": 11,
+    "cost": 4
+  },
+  {
+    "name": "skips a tier whose limit is blank, instead of taking it as 0",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "cost": 4,
+      "tiers": [{ "min": " ", "cost": 0 }]
+    },
+    "amount": 11,
+    "cost": 4
+  },
+  {
+    "name": "skips a tier with no limit",
+    "option": { "type": "delivery", "enabled": true, "cost": 4, "tiers": [{ "cost": 0 }] },
+    "amount": 11,
+    "cost": 4
+  },
+  {
+    "name": "skips a tier whose limit is not a number",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "tiers": [
+        { "min": "fifty", "cost": 5 },
+        { "min": 0, "cost": 10 }
+      ]
+    },
+    "amount": 55,
+    "cost": 10
+  },
+  {
+    "name": "charges nothing when the cost is not a number",
+    "option": { "type": "delivery", "enabled": true, "cost": "free" },
+    "amount": 11,
+    "cost": 0
+  },
+  {
+    "name": "charges nothing when the cost of the tier reached is not a number",
+    "option": {
+      "type": "delivery",
+      "enabled": true,
+      "cost": 4,
+      "tiers": [{ "min": 0, "cost": "free" }]
+    },
+    "amount": 11,
+    "cost": 0
+  },
+  {
+    "name": "charges nothing when the cost is not finite",
+    "option": { "type": "delivery", "enabled": true, "cost": "Infinity" },
+    "amount": 11,
+    "cost": 0
+  },
+  {
+    "name": "charges nothing when the cost is negative",
+    "option": { "type": "delivery", "enabled": true, "cost": -3 },
+    "amount": 11,
+    "cost": 0
+  },
+  {
+    "name": "rounds the cost to cents",
+    "option": { "type": "delivery", "enabled": true, "cost": 4.999 },
+    "amount": 11,
+    "cost": 5
+  }
+]

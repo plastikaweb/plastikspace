@@ -45,14 +45,16 @@
         [shipping]="cartStore.shipping()"
         [deliveryType]="cartStore.method() ?? 'pickup'"
         [nextOpenDate]="tenantStore.nextOpenDate()">
-        @if (cartStore.method() === 'delivery') {
+        @if (
+          cartStore.method() === 'delivery' && tenantStore.getTenantDeliveryPriceTiers().length > 0
+        ) {
           <div extra-shipping-content class="overflow-hidden">
             <div class="min-h-0">
               <div class="py-6">
                 @defer (on viewport) {
                   <eco-cart-order-price-slots
                     class="block px-2"
-                    [cartTotal]="cartStore.subtotal() + cartStore.tax()"
+                    [cartTotal]="cartStore.itemsTotal()"
                     [tiers]="tenantStore.getTenantDeliveryPriceTiers()">
                   </eco-cart-order-price-slots>
                 } @placeholder {

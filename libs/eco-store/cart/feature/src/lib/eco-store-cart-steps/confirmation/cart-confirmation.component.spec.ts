@@ -70,10 +70,11 @@ describe('CartConfirmationComponent', () => {
     expect(cartStoreMock.updateLogistics).toHaveBeenCalledWith({ notes: 'new notes' });
   });
 
-  it('should render the order summary', () => {
+  it('should show the amounts of the order, with the delivery cost in the total', () => {
     const compiled = fixture.nativeElement as HTMLElement;
+    const summary = compiled.querySelector('eco-store-price-summary')?.textContent;
 
-    expect(compiled.querySelector('eco-store-price-summary')).toBeTruthy();
+    expect(summary?.match(/€[\d.]+/g)).toEqual(['€100.00', '€21.00', '€5.00', '€126.00']);
   });
 
   it('should render product cards for cart items', () => {

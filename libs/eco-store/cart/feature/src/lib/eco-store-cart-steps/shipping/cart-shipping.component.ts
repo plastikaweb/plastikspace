@@ -91,12 +91,4 @@ export class CartShippingComponent {
   onFormValidChange(isValid: boolean): void {
     this.formValid.set(isValid);
   }
-
-  getDeliveryOffer(): number {
-    const type = this.cartStore.method() ?? 'pickup';
-    const amount = this.cartStore.subtotal();
-    const offer = this.tenantStore.getTenantDeliveryPriceForFreeShipping(type, amount);
-
-    return offer > 0 ? offer : 0;
-  }
 }

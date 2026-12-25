@@ -14,7 +14,6 @@
     - [Route Configuration](#route-configuration)
     - [Components](#components)
       - [CartOrderPriceSlotsComponent](#cartorderpriceslotscomponent)
-      - [CartOrderSummaryComponent](#cartordersummarycomponent)
       - [CartProductCardComponent](#cartproductcardcomponent)
       - [NewPriceWarningComponent](#newpricewarningcomponent)
   - [Cart Steps](#cart-steps)
@@ -52,22 +51,6 @@ The cart feature uses a routed stepper pattern where:
 
 This section provides a few developer-focused notes and examples for common integration points.
 
-Example Formly field configuration:
-
-```typescript
-{
-  key: 'shipping',
-  type: 'input',
-  props: { type: 'hidden' },
-  hooks: {
-    onInit: (field) => {
-      // compute and set shipping amount on init or when related fields change
-      field.formControl?.setValue(computedShippingAmount);
-    }
-  }
-}
-```
-
 - Shipping form field naming
 
   The shipping form uses simplified field names for better code organization:
@@ -75,7 +58,8 @@ Example Formly field configuration:
   - `address`: Shipping address selection
   - `day`: Delivery day selection
   - `time`: Delivery time slot selection
-  - `shipping`: Computed shipping cost
+
+  The delivery cost is not a field: the cart store computes it from the method and the products.
 
 - Custom Label Hooks Pattern
 
@@ -90,7 +74,7 @@ type HookFunction = {
   linkedFieldKeys: string[];
 };
 
-setCustomLabel('method', 'cart.shipping.method.title', 'counter_1', [
+createCustomLabel('method', 'counter_1', availableMethodTypes, [
   {
     fn: checkCustomLabelValidation,
     linkedFieldKeys: ['method'],
@@ -122,8 +106,6 @@ setCustomLabel('method', 'cart.shipping.method.title', 'counter_1', [
   The selected pickup address ID is used to retrieve location-specific time slots via
   `getTenantDeliveryOptionSlotsDays()` and `getTenantDeliveryOptionSlotsTimes()`.
 
-If you need, I can add short code examples showing how to select options in tests or how to compute shipping amount based on tenant configuration.
-
 ## Installation
 
 This library is part of the `@plastik/eco-store` scope. Import the routes in your application routing configuration.
@@ -146,62 +128,27 @@ export const routes: Route[] = [
 
 ### Components
 
+The amounts and the button of each step come from `EcoStorePriceSummaryComponent` ([`@plastik/eco-store/price-summary`](../../shared/price-summary/README.md)).
+
 #### CartOrderPriceSlotsComponent
 
 The `CartOrderPriceSlotsComponent` is a presentational component that displays a progress bar and shipping cost information based on a set of pricing tiers.
-It shows the user how much they need to add to their cart to reach the next shipping tier or to get free shipping.
+It shows the user how much is missing to get free shipping. The shipping step leaves it out when the cooperative has no tiers.
 The strip under the bar carries a status variant in `data-status`, `info` while an amount is missing and `success` once shipping is free,
 and takes its colors from the status binding.
 
 **Inputs:**
 
 - `tiers: EcoStoreTenantLogisticsDeliveryTier[]` (required): An array of shipping tiers. Each tier object must have a `min` (the minimum cart total for that tier) and a `cost` (the shipping cost for that tier).
-- `cartTotal: number` (required): The current total of the shopping cart.
+- `cartTotal: number` (required): The products of the cart with VAT and without the delivery cost, the amount that decides the tier.
 
 **Example Usage:**
 
 ```html
 <eco-cart-order-price-slots
   [tiers]="tenantStore.getTenantDeliveryPriceTiers()"
-  [cartTotal]="cartStore.subtotal() + cartStore.tax()">
+  [cartTotal]="cartStore.itemsTotal()">
 </eco-cart-order-price-slots>
-```
-
-#### CartOrderSummaryComponent
-
-The `CartOrderSummaryComponent` is a presentational component that displays a summary of the order, including the total cost, shipping cost, and tax.
-
-**Inputs:**
-
-- `submitAvailable: boolean`: Indicates whether the order can be submitted.
-- `subtotal: number` (required): The current shopping cart subtotal.
-- `taxes: number` (required): The current tax.
-- `total: number` (required): The current shopping cart total (subtotal + taxes + shipping).
-- `shipping: number`: The shipping cost.
-- `nextOpenDate: Date | null`: The next scheduled opening date of the store.
-- `actionButtonText: string`: The button label.
-- `actionRoute: string[]`: The route to redirect on clicking the action button.
-- `deliveryType: EcoStoreTenantLogisticsDeliveryType`: The delivery type for the order.
-
-**Behavior:**
-
-When the store is closed (determined by the checkout flow logic), the component displays an informative banner with a `lock_clock` icon.
-If `nextOpenDate` is provided, it shows when the store will reopen; otherwise, it shows a generic "Orders are disabled" message.
-
-**Example Usage:**
-
-```html
-<eco-cart-order-summary
-  submitAvailable="true"
-  subtotal="300"
-  total="340"
-  taxes="40"
-  shipping="5"
-  [nextOpenDate]="tenantStore.nextOpenDate()"
-  actionButtonText="submit"
-  actionRoute="['home']"
-  deliveryType="delivery">
-</eco-cart-order-summary>
 ```
 
 #### CartProductCardComponent
