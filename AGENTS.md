@@ -156,20 +156,21 @@ A scenario that fails today goes in its `KNOWN` with its task, and the run fails
 
 Checks the **staged** content only; nothing unstaged enters the commit. Runs in order:
 
-1. Task-docs guard, then `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task).
+1. Task-docs guard: a TASKS doc staged with files other than Markdown stops the commit. A merge commit is not checked (META-67); a squash merge is.
 2. Secret scan (META-45): `gitleaks git --pre-commit --staged` stops a commit that adds a secret, Markdown included, and prints the finding redacted.
    A false positive takes a `gitleaks:allow` comment on its line. Without gitleaks the hook stops: `brew install gitleaks` once per machine.
-3. PocketBase schema export (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
-4. branch-lint and i18n:validate.
-5. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
+3. `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task).
+4. PocketBase schema export (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
+5. branch-lint and i18n:validate.
+6. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
    may write (`status-token`; «Styling» in the root `CLAUDE.md`).
-6. `check-pb-hooks` (META-64) when a hook in `apps/eco-store/pocketbase/pb_hooks/` is staged: no top-level identifier read inside a handler,
+7. `check-pb-hooks` (META-64) when a hook in `apps/eco-store/pocketbase/pb_hooks/` is staged: no top-level identifier read inside a handler,
    every path of an `on*` handler ends in `e.next()` or a thrown error, and no `catch` whose only calls go to `console`.
    An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before.
-7. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.
-8. `lint-staged` (`lint-staged.config.mjs`): ESLint `--fix` (problem and layout fixes only), markdownlint and Prettier on the staged files.
-9. Stages the exported `pb_schema.json` when step 3 decided to.
+8. `nx show projects` when TypeScript under `apps/` or `libs/` is staged: ESLint's module-boundaries rule reads the cached Nx graph and skips itself without one.
+9. `lint-staged` (`lint-staged.config.mjs`): ESLint `--fix` (problem and layout fixes only), markdownlint and Prettier on the staged files.
+10. Stages the exported `pb_schema.json` when step 4 decided to.
 
 `.husky/post-commit` only deletes the pre-commit's record of that export once the commit lands.
 `tasks:check`, i18n:validate, `check-eco-conventions` and `check-pb-hooks` run on a copy of the index, so they read the content being committed.

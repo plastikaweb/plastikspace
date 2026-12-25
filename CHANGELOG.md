@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - Merging develop no longer trips the task-docs guard (META-67)
+
+### Fixed
+
+- **The pre-commit lets a merge commit bring task docs and code together**: resolving a conflict with `develop` needed `ALLOW_TASK_DOC_MIX=1` whenever both had changed there. A normal commit or a squash merge with both is still refused, and `yarn tasks:test` checks each case (META-67, ([#123kjkduf29](https://app.clickup.com/t/123kjkduf29)))
+
 ## [2026-12-25] - The language files are compared with each other (META-68)
 
 ### Fixed

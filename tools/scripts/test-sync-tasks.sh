@@ -14,7 +14,8 @@
 # Never calls the ClickUp API: every run uses --offline or --clickup-fixture.
 #
 # WHEN TO RUN:
-#   - After changing sync-eco-store-tasks.cjs or task-homes.json
+#   - After changing sync-eco-store-tasks.cjs, task-homes.json or the task-docs
+#     guard of .husky/pre-commit
 #   - After adding a task home or a new doc shape
 #   - CI runs it on every push to develop
 #
@@ -35,6 +36,7 @@
 #   ✓ Registrations of every configured doc
 #   ✓ task.cjs: definitions, mentions, suggestions and exit codes
 #   ✓ check-task-docs.cjs: table rules, blank rows, workflow state, exit codes
+#   ✓ .husky/pre-commit: task docs with code are refused, except in a merge
 #
 # EXIT CODES:
 #   0 = All tests passed
@@ -1088,6 +1090,102 @@ if [ "$CODES" = 22 ]; then
 else
   test_fail "exit codes $CODES"
 fi
+
+###############################################################################
+# The task-docs guard of .husky/pre-commit
+###############################################################################
+
+print_header "pre-commit: task docs apart from code"
+
+# `git commit` runs the whole hook in a throwaway repository, with a gitleaks that stops it.
+# The hook calls gitleaks right after the guard, so nothing later (lint-staged, the
+# PocketBase export) runs. TASK_DOCS_HOOK=<path> tries another copy of the hook.
+GUARD_HOOK="${TASK_DOCS_HOOK:-$REPO_ROOT/.husky/pre-commit}"
+GUARD_REPO="$TEST_DIR/guard"
+put bin/gitleaks <<'EOF'
+#!/bin/sh
+echo "the guard let it through"
+exit 1
+EOF
+chmod +x "$TEST_DIR/bin/gitleaks"
+unset ALLOW_TASK_DOC_MIX
+
+guard_git() {
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 PATH="$TEST_DIR/bin:$PATH" \
+    git -C "$GUARD_REPO" -c user.name=test -c user.email=test@example.com "$@"
+}
+
+stage_doc_and_code() {
+  put guard/TASKS.md <<< "spec"
+  put guard/main.ts <<< "code"
+  guard_git add TASKS.md main.ts
+}
+
+# A feature branch, and a develop one commit ahead of it with a task doc and code. The
+# hook goes in last, so only the commit under test runs it.
+guard_repo() {
+  rm -rf "$GUARD_REPO"
+  mkdir -p "$GUARD_REPO"
+  guard_git init -q -b feature
+  guard_git commit -q --allow-empty -m "base"
+  guard_git checkout -q -b develop
+  stage_doc_and_code
+  guard_git commit -q -m "docs and code"
+  guard_git checkout -q feature
+  put guard/.git/hooks/pre-commit < "$GUARD_HOOK"
+  chmod +x "$GUARD_REPO/.git/hooks/pre-commit"
+}
+
+# Commits what is staged; passes when the guard did what $1 says: "passes" or "refuses".
+expect_guard() {
+  guard_git commit -m "try" > "$TEST_DIR/out.txt" 2>&1 || true
+  VERDICT=""
+  if has "the guard let it through"; then VERDICT="passes"; fi
+  if has "task docs are staged together with non-doc files"; then VERDICT="${VERDICT}refuses"; fi
+  if [ "$VERDICT" = "$1" ]; then
+    test_pass
+  else
+    test_fail "the guard '$VERDICT', want '$1': $(cat "$TEST_DIR/out.txt")"
+  fi
+}
+
+# ─── 43. A normal commit ─────────────────────────────────────────────────────────
+print_test "Guard: a commit with a task doc and code is refused"
+guard_repo
+stage_doc_and_code
+expect_guard refuses
+
+# ─── 44. The bypass ──────────────────────────────────────────────────────────────
+print_test "Guard: ALLOW_TASK_DOC_MIX=1 lets the same commit through"
+guard_repo
+stage_doc_and_code
+ALLOW_TASK_DOC_MIX=1 expect_guard passes
+
+# ─── 45. A merge (META-67) ───────────────────────────────────────────────────────
+# --no-commit stands for a merge with a conflict: a clean one runs no pre-commit.
+print_test "Guard: a merge that brings a task doc and code passes"
+guard_repo
+guard_git merge -q --no-ff --no-commit develop > /dev/null 2>&1
+expect_guard passes
+
+print_test "Guard: a merge passes next to a REVERT_HEAD left behind"
+guard_repo
+guard_git update-ref REVERT_HEAD HEAD
+guard_git merge -q --no-ff --no-commit develop > /dev/null 2>&1
+expect_guard passes
+
+# ─── 46. A squash merge ──────────────────────────────────────────────────────────
+print_test "Guard: a squash merge, one commit with both, is refused"
+guard_repo
+guard_git merge -q --squash develop > /dev/null 2>&1
+expect_guard refuses
+
+# ─── 47. Another operation in progress ───────────────────────────────────────────
+print_test "Guard: a commit during a revert is refused"
+guard_repo
+guard_git update-ref REVERT_HEAD HEAD
+stage_doc_and_code
+expect_guard refuses
 
 ###############################################################################
 # Summary

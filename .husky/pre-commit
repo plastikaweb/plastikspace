@@ -151,7 +151,9 @@ fi
 # below; `yarn tasks:test` fails until it is.
 # Legitimate one-off cleanups (e.g. deleting an obsolete doc together with code)
 # can bypass:  ALLOW_TASK_DOC_MIX=1 git commit ...
-if [ -z "$ALLOW_TASK_DOC_MIX" ]; then
+# A merge commit is not checked (META-67): it brings in docs and code already committed
+# apart. MERGE_HEAD itself, not OPERATION, which names a REVERT_HEAD left behind instead.
+if [ -z "$ALLOW_TASK_DOC_MIX" ] && ! git rev-parse -q --verify MERGE_HEAD > /dev/null; then
   TASK_DOCS=$(printf '%s\n' "$STAGED" | grep -E '^(apps/eco-store/TASKS|apps/eco-admin/TASKS|TASKS)\.md$' || true)
   if [ -n "$TASK_DOCS" ]; then
     NON_DOC=$(printf '%s\n' "$STAGED" | grep -vE '\.md$' || true)
