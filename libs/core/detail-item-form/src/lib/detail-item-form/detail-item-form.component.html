@@ -23,7 +23,7 @@
               type="button"
               mat-stroked-button
               class="w-full sm:w-auto"
-              [disabled]="$safeNavigationMigration(action?.disabled())"
+              [disabled]="action?.disabled()"
               (click)="action?.execute()">
               <mat-icon>{{ action.icon }}</mat-icon> {{ action.label }}
             </button>

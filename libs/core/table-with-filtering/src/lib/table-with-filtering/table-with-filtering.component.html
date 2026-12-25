@@ -7,7 +7,7 @@
   @defer {
     <h2 class="h4 gap-sub flex content-center items-center">
       <mat-icon class="size-[40px] text-[40px]">{{ viewConfig?.icon }}</mat-icon>
-      <span>{{ $safeNavigationMigration(viewConfig?.title) | titlecase }}</span>
+      <span>{{ viewConfig?.title | titlecase }}</span>
     </h2>
 
     @if (viewExtraActions.length) {
@@ -52,9 +52,9 @@
     [rows]="tableDefinition.getData?.() || []"
     [caption]="tableDefinition.caption || ''"
     [columnProperties]="tableDefinition.columnProperties() || []"
-    [pagination]="$safeNavigationMigration(tableDefinition?.pagination())"
+    [pagination]="tableDefinition?.pagination()"
     [resultsLength]="tableDefinition?.count() || 0"
-    [sort]="$safeNavigationMigration(tableDefinition.sort?.())"
+    [sort]="tableDefinition.sort?.()"
     [actions]="tableDefinition.actions || {}"
     [noPagination]="tableDefinition.noPagination || false"
     [extraRowStyles]="tableDefinition.extraRowStyles"

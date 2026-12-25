@@ -23,7 +23,7 @@
                   'users.role.EXPIRED_TRIAL' | translate: { day: trialEndsAtDate() | date: 'dd/MM' }
                 }}
               } @else {
-                {{ `users.role.${$safeNavigationMigration(user?.role)}` | translate }}
+                {{ `users.role.${user?.role}` | translate }}
               }
             </span>
           </div>

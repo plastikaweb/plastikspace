@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - What the Angular 22 upgrade kept from version 21 is gone (TECH-22)
+
+### Changed
+
+- **llecoop, nasa-images and plastikaweb send their HTTP requests with `fetch`**, the default of Angular 22, as eco-store and eco-admin already did: `withXhr()` is gone from their `app.config.ts` (TECH-22, [#123kjkdufma](https://app.clickup.com/t/123kjkdufma))
+- **eco-store takes the default hydration of Angular 22**, without `withNoIncrementalHydration()`. No template has a `@defer (hydrate …)` block, so its pages hydrate as before (TECH-22, [#123kjkdufma](https://app.clickup.com/t/123kjkdufma))
+- **The apps are built for Safari 17 and iOS 17 or later**, the oldest that Angular 22 supports. Before, `.browserslistrc` asked for 15, to which Angular gave no guarantee (TECH-22, [#123kjkdufma](https://app.clickup.com/t/123kjkdufma))
+- **TypeScript 7 has nothing left to refuse in the tsconfig files**: `ignoreDeprecations` is gone from `tsconfig.base.json` with the options it silenced (`baseUrl`, `moduleResolution: node`, `target: es5`). An alias now starts with `./`, and `yarn eco-lib` writes it so (TECH-22, [#123kjkdufma](https://app.clickup.com/t/123kjkdufma))
+
+### Removed
+
+- **The 52 `$safeNavigationMigration()` wrappers in 26 templates**: a safe navigation (`?.`) that finds nothing now gives `undefined` instead of `null` (TECH-22, [#123kjkdufma](https://app.clickup.com/t/123kjkdufma))
+- **`@angular/upgrade` and `@angular/platform-browser-dynamic`**, which nothing imported. `zone.js` stays: `@jscutlery/cypress-harness`, used by the nasa-images e2e suite, needs it as a peer (TECH-22, [#123kjkdufma](https://app.clickup.com/t/123kjkdufma))
+
 ## [2026-12-25] - The instructions Claude loads in every session are half as long (META-59)
 
 ### Changed

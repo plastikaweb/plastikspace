@@ -3,7 +3,7 @@
 @let headerMenu = headerConfig.userMenuConfig;
 @let headerTitle = headerConfig.title;
 @let sidenavPosition = headerConfig.sidenavPosition || 'start';
-@let headerWidgetsPosition = $safeNavigationMigration(headerWidgetsConfig?.position);
+@let headerWidgetsPosition = headerWidgetsConfig?.position;
 
 @if (isActive()) {
   <plastik-shared-activity-ui-overlay>
@@ -74,7 +74,7 @@
           class="my-tiny h-xll hover:bg-gray-10 focus:bg-gray-10"
           routerLinkActive="bg-gray-10"
           ariaCurrentWhenActive="page"
-          [routerLink]="$safeNavigationMigration(item?.route)"
+          [routerLink]="item?.route"
           [routerLinkActiveOptions]="item?.routerLinkActiveOptionsExact || { exact: false }">
           <mat-icon matListItemIcon [attr.aria-hidden]="false" [attr.aria-label]="item.title">{{
             item.icon

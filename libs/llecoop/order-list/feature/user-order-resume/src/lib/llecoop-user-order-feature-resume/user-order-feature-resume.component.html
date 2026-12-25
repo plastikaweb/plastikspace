@@ -8,7 +8,7 @@
     class="gap-tiny flex flex-col flex-wrap items-center justify-center md:flex-row md:justify-between">
     <h2 class="h4 gap-sub flex content-center items-center">
       <mat-icon class="size-[40px] text-[40px]">{{ viewConfig?.icon }}</mat-icon>
-      <span>{{ $safeNavigationMigration(viewConfig?.title) | titlecase }}</span>
+      <span>{{ viewConfig?.title | titlecase }}</span>
     </h2>
 
     <div class="gap-tiny flex flex-col items-center sm:flex-row sm:justify-end">
@@ -87,18 +87,18 @@
       <dl class="divide-secondary-dark divide-y">
         <div class="p-tiny flex flex-row items-center justify-between">
           <dt class="text-md">Total productes</dt>
-          <dd class="font-medium">{{ $safeNavigationMigration(order?.totalPrice) | currency }}</dd>
+          <dd class="font-medium">{{ order?.totalPrice | currency }}</dd>
         </div>
         <div class="p-tiny flex flex-row items-center justify-between">
           <dt class="text-md">Transport</dt>
           <dd class="font-medium">
-            {{ $safeNavigationMigration(order?.deliveryPrice) | currency }}
+            {{ order?.deliveryPrice | currency }}
           </dd>
         </div>
         <div class="p-tiny flex flex-row items-center justify-between">
           <dt class="text-lg font-semibold">Total</dt>
           <dd class="text-lg font-bold">
-            {{ $safeNavigationMigration(order?.totalPrice) | currency }}
+            {{ order?.totalPrice | currency }}
           </dd>
         </div>
       </dl>

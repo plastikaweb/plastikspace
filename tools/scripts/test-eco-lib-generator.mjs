@@ -147,9 +147,9 @@ else {
   );
   const paths = JSON.parse(tree.read('tsconfig.base.json', 'utf-8')).compilerOptions.paths;
   check(
-    'the alias has no ./ prefix',
+    'the alias has the ./ prefix',
     JSON.stringify(paths['@plastik/eco-admin/probe/demo']) ===
-      JSON.stringify([`${dir}/src/index.ts`]),
+      JSON.stringify([`./${dir}/src/index.ts`]),
     JSON.stringify(paths['@plastik/eco-admin/probe/demo'])
   );
   const files = changes

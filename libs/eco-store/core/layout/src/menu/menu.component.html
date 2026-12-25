@@ -54,9 +54,7 @@
             class="user-pill"
             type="button"
             [matMenuTriggerFor]="userMenuComponent()?.menu() ?? null"
-            [aria-label]="
-              'store.menu.profile' | translate: { name: $safeNavigationMigration(user?.name) }
-            ">
+            [aria-label]="'store.menu.profile' | translate: { name: user?.name }">
             <div class="flex items-center gap-2">
               <eco-user-avatar [user]="user" [initials]="profileStore.userInitials()" />
               <span class="hidden font-medium sm:inline-block">{{
