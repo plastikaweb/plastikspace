@@ -3,7 +3,7 @@
  * META-22: the commit rules commitlint cannot see, run by .husky/commit-msg after it.
  *
  * 1. ClickUp: on a branch named <type>/<clickup-id>-<words>, the header names #<clickup-id>
- *    (commitizen-git-flow, step C). A branch with no ClickUp ID is not checked.
+ *    (commitizen-git-flow, "Message"). A branch with no ClickUp ID is not checked.
  * 2. Task ID: a commit that stages eco code (apps/eco-store, apps/eco-admin and their -e2e,
  *    apps/eco-a11y-e2e, apps/eco-pocketbase, libs/eco, libs/eco-store, libs/eco-admin; Markdown
  *    does not count, as in the pre-commit) names in its header a task ID of a family in
@@ -138,7 +138,7 @@ function check(messageFile) {
     failures.push(
       [
         `The header does not name the ClickUp task of branch ${branch}.`,
-        `Put #${clickUpId} after the type and scope (commitizen-git-flow, step C):`,
+        `Put #${clickUpId} after the type and scope (commitizen-git-flow, "Message"):`,
         `  ${header.replace(/: /, `: #${clickUpId} `)}`,
       ].join('\n')
     );

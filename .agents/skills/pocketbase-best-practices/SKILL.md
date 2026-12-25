@@ -36,7 +36,7 @@ metadata:
 - **coll-relations**: Use relation fields, not manual ID strings
 - **coll-indexes**: Create indexes on frequently filtered/sorted fields
 - **coll-view-collections**: Use views for complex aggregations
-- **coll-geopoint**: Store coordinates as json field with lat/lng
+- **coll-geopoint**: Store coordinates in a GeoPoint field (`{ lon, lat }`) and query them with `geoDistance()`
 
 ### API Rules (CRITICAL)
 
