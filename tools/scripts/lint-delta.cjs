@@ -119,7 +119,7 @@ function touchedFiles(root, base) {
   const fields = git(root, ['diff', '--name-status', '-z', '-M', '--diff-filter=ACMR', base]).split(
     '\0'
   );
-  for (let i = 0; i < fields.length - 1; ) {
+  for (let i = 0; i < fields.length - 1;) {
     const status = fields[i];
     if (status.startsWith('R')) {
       touched.set(fields[i + 2], fields[i + 1]);

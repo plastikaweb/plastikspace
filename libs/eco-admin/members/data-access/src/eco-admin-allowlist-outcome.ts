@@ -9,11 +9,7 @@
  * - `error`: the server refused the write; nothing changed.
  */
 export type EcoAdminAllowlistWriteResult =
-  | 'done'
-  | 'conflict'
-  | 'usedMeanwhile'
-  | 'unconfirmed'
-  | 'error';
+  'done' | 'conflict' | 'usedMeanwhile' | 'unconfirmed' | 'error';
 
 /** What a failed row write means before the store reads the row again. */
 export type EcoAdminAllowlistWriteFailure = 'conflict' | 'error' | 'unanswered';
@@ -53,8 +49,7 @@ export interface EcoAdminAllowlistAddProgress {
 
 /** What a failed create of one address means. */
 export type EcoAdminAllowlistCreateFailure =
-  | 'alreadyListed'
-  | Exclude<EcoAdminAllowlistAddFailure, 'unsent'>;
+  'alreadyListed' | Exclude<EcoAdminAllowlistAddFailure, 'unsent'>;
 
 /**
  * The part of a PocketBase `ClientResponseError` this file reads. Its `response` is the body of the

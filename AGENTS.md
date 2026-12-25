@@ -1,7 +1,11 @@
+# Plastikspace
+
+Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e2e + ~130 libs.
+
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
 
-# General Guidelines for working with Nx
+## General Guidelines for working with Nx
 
 - For navigating/exploring the workspace, invoke the `nx-workspace` skill first - it has patterns for querying projects, targets, and dependencies
 - When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
@@ -21,10 +25,6 @@
 - The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
 
 <!-- nx configuration end-->
-
-# Plastikspace
-
-Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e2e + ~130 libs.
 
 ## Quick Reference
 
@@ -180,7 +180,7 @@ pre-push keeps the Nx tags check, format check, tenant isolation and the hook sc
 lint-delta (no new ESLint warnings in touched files), affected test and build (one Nx call, META-47) and a11y.
 ESLint in the hooks builds no TypeScript program, so the rules that need one (`no-deprecated`, `prefer-readonly`, the boolean `naming-convention` selector) only report in CI or with `yarn lint:ci` (META-13).
 `cypress/unsafe-to-chain-command` also flags chains that start at a helper function only there.
-Where a worktree still runs another checkout's hooks («Worktrees» below) on a branch older than META-12, which has neither lint-staged nor `lint-staged.config.mjs`, the hook uses those of the checkout it lives in.
+Where a worktree still runs another checkout's hooks («Worktrees» below) on a branch older than META-12, which has neither lint-staged nor `lint-staged.config.mjs`, the hook uses those of its own checkout.
 
 While a commit runs, lint-staged keeps a `lint-staged automatic backup` entry on the stash, which every worktree shares.
 Apply an entry by its SHA (`git stash apply <sha>`), never with `pop`: the `stash@{n}` numbers shift while any checkout is committing.

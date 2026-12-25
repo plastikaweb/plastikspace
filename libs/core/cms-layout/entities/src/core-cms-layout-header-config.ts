@@ -2,8 +2,7 @@ import { InjectionToken, Signal, Type } from '@angular/core';
 import { LayoutPosition, SvgIconConfig } from '@plastik/shared/entities';
 
 export type ViewConfigRoute<T extends string> =
-  | `/${Lowercase<T>}`
-  | `/${Lowercase<string>}/${Lowercase<T>}`;
+  `/${Lowercase<T>}` | `/${Lowercase<string>}/${Lowercase<T>}`;
 
 interface HeaderMenuConfigBase<T extends string> {
   id: number;

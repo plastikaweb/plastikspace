@@ -101,7 +101,7 @@ function context(instance, world) {
      * @returns {Promise<boolean>} Whether it held in time.
      */
     async eventually(check, ms = 5000) {
-      for (const end = Date.now() + ms; ; ) {
+      for (const end = Date.now() + ms; ;) {
         if (await check()) return true;
         if (Date.now() > end) return false;
         await new Promise(resolve => setTimeout(resolve, 50));

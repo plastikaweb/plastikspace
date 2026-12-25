@@ -22,20 +22,14 @@ export const selectLayoutFeature = createFeature({
   name: LAYOUT_FEATURE_KEY,
   reducer: createReducer(
     initialState,
-    on(
-      layoutActions.setIsMobile,
-      (state, { isMobile }): State => ({
-        ...state,
-        isMobile,
-      })
-    ),
-    on(
-      layoutActions.toggleSidenav,
-      (state, { opened }): State => ({
-        ...state,
-        sidenavOpened: opened ?? !state.sidenavOpened,
-      })
-    )
+    on(layoutActions.setIsMobile, (state, { isMobile }): State => ({
+      ...state,
+      isMobile,
+    })),
+    on(layoutActions.toggleSidenav, (state, { opened }): State => ({
+      ...state,
+      sidenavOpened: opened ?? !state.sidenavOpened,
+    }))
   ),
 });
 
