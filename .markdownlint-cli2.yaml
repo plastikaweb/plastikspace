@@ -20,7 +20,6 @@ ignores:
   - .claude/CLAUDE.md
   - CLAUDE.md
   - CHANGELOG.md
-  - .agent/**
   - .agents/**
   - .angular/**
   - .firebase/**

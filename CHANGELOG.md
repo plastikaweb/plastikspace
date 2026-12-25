@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`.agent/skills`**: 197 files, the old location of the skills for Antigravity, which now reads `.agents/skills`. That folder stays; 22 generic skills (React, Remotion, Codex and others) were only in the old one (META-59, [#123kjkdu5py](https://app.clickup.com/t/123kjkdu5py))
 - **56 generic skills of `.agents/skills`** (Angular, Nx, the impeccable design set and others) that were turned off, not used or never loaded, and the old second copy of `commitizen-git-flow`, which said to amend after a failed hook. Six skills stay (META-59, [#123kjkdu5py](https://app.clickup.com/t/123kjkdu5py))
+- **`.agent/rules`**: three generic rule files (Angular, TypeScript, Nx) from the old Antigravity folder, stale and repeated in `AGENTS.md` and the `CLAUDE.md` files (META-59, [#123kjkdu5py](https://app.clickup.com/t/123kjkdu5py))
 
 ### Fixed
 
