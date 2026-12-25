@@ -26,8 +26,14 @@ import { globToRegExp, laneOf, laneOfFile, MAP_PATH, parseMap, readMap } from '.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const STOP_CHECK =
   process.env.STOP_CHECK_UNDER_TEST ?? path.join(ROOT, '.claude/hooks/stop-check.mjs');
+// Without CLAUDE_CODE_REMOTE: a cloud session runs this test too, and stop-check.mjs does nothing
+// where it is `true` (META-60).
 const GIT_ENV = {
-  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))),
+  ...Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => !key.startsWith('GIT_') && key !== 'CLAUDE_CODE_REMOTE'
+    )
+  ),
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_AUTHOR_NAME: 'Fixture',
@@ -317,12 +323,12 @@ function checkStopReport() {
 
     return root;
   };
-  const stop = (root, input = {}) => {
+  const stop = (root, input = {}, env = {}) => {
     const script = path.join(root, '.claude/hooks/stop-check.mjs');
     const result = spawnSync(process.execPath, [script], {
       input: JSON.stringify({ hook_event_name: 'Stop', session_id: 't1', cwd: root, ...input }),
       encoding: 'utf8',
-      env: GIT_ENV,
+      env: { ...GIT_ENV, ...env },
     });
     const message = result.stdout ? JSON.parse(result.stdout).systemMessage : '';
 
@@ -444,6 +450,8 @@ function checkStopReport() {
     fs.chmodSync(path.join(failing, `node_modules/.bin/${name}`), 0o755);
   }
   write(failing, '.husky/pre-push', 'echo changed\n');
+  const cloud = stop(failing, {}, { CLAUDE_CODE_REMOTE: 'true' });
+  check('Stop: in a cloud session it does nothing', `${cloud.status}${cloud.err}`, '0');
   const blocked = stop(failing);
   check('Stop: a failing check still blocks', blocked.status, 2);
   holds(

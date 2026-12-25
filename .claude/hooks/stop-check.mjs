@@ -30,6 +30,9 @@
  * the reader), and never blocks: on a blocked stop the report goes to Claude with the findings,
  * and to the user at the next stop. It sees neither ignored files nor other worktrees.
  *
+ * In a cloud session (CLAUDE_CODE_REMOTE is `true`) it does nothing: cloud-check.mjs checks the
+ * whole branch there (META-60).
+ *
  * `$CLAUDE_PROJECT_DIR` is the checkout the session started in, so its copy of this script runs;
  * the checks run in the checkout of the hook's `cwd` (a worktree, once Claude works there), with
  * that checkout's node_modules and configs. State lives in that checkout's git dir
@@ -446,6 +449,8 @@ const laneReport = async (root, state) => {
 };
 
 const main = async () => {
+  if (process.env.CLAUDE_CODE_REMOTE === 'true') return { code: 0 };
+
   const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
   const event = input.hook_event_name;
   if (event !== 'SessionStart' && event !== 'Stop') return { code: 0 };

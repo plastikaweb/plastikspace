@@ -88,6 +88,28 @@ jobs:
         if: always()
         run: npx nx affected --target=build --exclude=llecoop-firebase --parallel=3
 
+      # The pre-push of a cloud session leaves this suite to CI (META-60). On develop it is
+      # eco-a11y.yml that runs it. The list is read apart from the grep, so that an Nx error
+      # fails the step instead of looking like "not affected".
+      - name: Eco a11y suite
+        id: eco-a11y
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          affected=$(npx nx show projects --affected --json)
+          if grep -q '"eco-a11y-e2e"' <<< "$affected"; then
+            npx nx run eco-a11y-e2e:e2e
+          else
+            echo "Neither eco-store nor eco-admin is affected: skipped."
+          fi
+
+      - name: Upload the eco a11y report
+        if: always() && steps.eco-a11y.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eco-a11y-report
+          path: dist/.playwright/apps/eco-a11y-e2e/playwright-report
+          retention-days: 14
+
       - name: Attempt AI Fix on Failure
         if: failure() && steps.nx-cloud-check.outputs.available == 'true'
         run: npx nx-cloud fix-ci

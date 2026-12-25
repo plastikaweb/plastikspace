@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - A cloud session installs itself and checks its own work (META-60)
+
+### Added
+
+- **A Claude Code cloud session ends its turn on a green `yarn check`**: `.claude/hooks/cloud-check.mjs` runs it on the whole branch and keeps the turn open while it fails, three times at most, and then tells the user that the branch is still red. It does nothing on a computer. `yarn cloud-check:test` covers it (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+- **`tools/scripts/cloud-setup.sh`** leaves a fresh clone ready to commit, check and push: Yarn, the packages, gitleaks, the PocketBase binary and a local `.env` with made-up credentials. `documentation/claude-code.md` "Cloud sessions" says how to create the environment (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+- **The `verify` skill** says which check proves each kind of change, on a computer and in a cloud session (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+- **CI runs the eco accessibility suite on the pull requests that affect it**. Until now it ran in the pre-push and, in CI, only after the merge (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+
+### Changed
+
+- **The git hooks know a cloud session**: the pre-commit exports no PocketBase schema there, since a clone with no data would commit an empty one, and the pre-push leaves tests, builds and accessibility to CI (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+
 ## [2026-12-25] - One command says whether a branch would pass CI (META-60)
 
 ### Added

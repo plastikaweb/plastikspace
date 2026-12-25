@@ -7,6 +7,8 @@ description: Reproduce what fails on an eco-store or eco-admin page in a headles
 
 Reproduce a failure on an eco page in a real browser, then read it. The `playwright` server in `.mcp.json` drives a headless Chrome with a profile kept in memory: every session starts signed out, and nothing touches the user's own Chrome. Its tools are named `mcp__playwright__browser_*`. This file names them without the prefix. If they are missing, the server is turned off in `/mcp`, or the session started before it was in `.mcp.json`: ask the user to turn it on or to restart the session.
 
+In a cloud session (`CLAUDE_CODE_REMOTE` is `true`) there is no PocketBase data and nobody to ask: use the `verify` skill instead, "An eco screen in a cloud session".
+
 ## 1. Find the page
 
 `yarn feature-map:find <words>` prints, as JSON, every page whose app, path, title key, component, project or file contains all the words. It reads the routes as they are now. Paths are in Catalan (`perfil/avatar`, `cistella/enviament`, `comandes`), so try the Catalan word, the component name, or the app name. Without a match, it lists every page.

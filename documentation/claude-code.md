@@ -1,6 +1,6 @@
 # Claude Code in this repository
 
-How this repository controls Claude Code: the guard, the deny rules, the Stop check, the session settings and the permissions.
+How this repository controls Claude Code: the guard, the deny rules, the Stop check, cloud sessions, the session settings and the permissions.
 [`.claude/CLAUDE.md`](../.claude/CLAUDE.md) keeps the short form that every session loads; this file has the details, for whoever changes one of these
 controls or needs to know why a command was refused.
 
@@ -54,6 +54,55 @@ told. It also reports the lane 2 and 3 files that the branch changed since `orig
 blocks nothing, comes back on a branch only for what it has not named there yet (a lane 3 file, a rule, or a new change to the map or its reader), and sees
 neither ignored files nor other worktrees. A session runs the copy of the checkout it started in and checks the checkout it works in (a worktree, say), with
 that checkout's `node_modules`.
+
+In a cloud session it does nothing: `cloud-check.mjs` takes its place ([Cloud sessions](#cloud-sessions)).
+
+## Cloud sessions
+
+META-60. A cloud session (claude.ai/code, `claude --cloud`) works on a fresh clone of the pushed branch in an Ubuntu machine. It loads the hooks and the `deny`
+and `ask` rules of `.claude/settings.json`, but not `allow`, nor anything from `.claude/settings.local.json`. Everything below depends on
+`CLAUDE_CODE_REMOTE=true`, which Claude Code sets there and not on a computer.
+
+**The environment**, created once in claude.ai/code:
+
+- Network: "Limited", with the package managers. Yarn comes from the npm registry, gitleaks and PocketBase from GitHub.
+- Variables: none. No real secret goes there: the repository is public, and a session can print what it reads.
+- Setup script, which finds the clone wherever it is and never keeps a session from starting:
+
+  ```bash
+  f=$(find / -path '*/tools/scripts/cloud-setup.sh' -not -path '/proc/*' 2>/dev/null | head -n 1)
+  [ -z "$f" ] || bash "$f" || true
+  ```
+
+`tools/scripts/cloud-setup.sh` installs Yarn, the packages, gitleaks (fixed version and checksum) and the PocketBase binary, writes an `apps/eco-store/.env`
+with made-up credentials and links Chrome where Playwright looks for it. It can run again: what is in place stays.
+
+**The hook**, `.claude/hooks/cloud-check.mjs`, on two events:
+
+- `SessionStart` puts the git hooks in place and runs `cloud-setup.sh` again, since the cached machine can be older than the branch. It cannot stop a session, so
+  it prints what is missing for Claude to read.
+- `Stop` fetches `origin/develop` and runs `yarn check` on the whole branch, committed or not. While it fails, the turn stays open with the summary, three times
+  in a row at most; then the turn ends and the user is told that the branch is still red. When the 180 s of `yarn check` are not enough, the turn ends and the
+  user is told what was not checked. A tree that already passed is not checked again.
+
+`yarn cloud-check:test` covers it.
+
+**The git hooks** run, with two differences: the pre-commit exports no PocketBase schema, since the clone has no data and the export would commit an empty one,
+and the pre-push stops after lint-delta. CI then runs the tests, the builds and the eco accessibility suite on the pull request. `nasa-images:a11y` runs only
+after the merge.
+
+**Not proved in a real session yet** (2026-12-25; the trial of META-60 settles it, and this list goes):
+
+- that `CLAUDE_CODE_REMOTE` reaches the `Stop` hook and the Bash tool, which hands it to the git hooks. Without it the pre-commit exports an empty schema, so check
+  it before the first eco commit;
+- where the clone is, and whether it is shallow, when the setup script runs;
+- that Corepack and the PocketBase download work through the proxy, and that the session's user can use what the setup script installs as root;
+- the Chrome link, which the eco accessibility suite needs;
+- the times: on few cores, a change that affects many projects can pass the 180 s of `yarn check` and leave its tests to CI.
+
+**What it does not guard.** `guard.sh` needs `jq`, and a deny rule stops only the tool it names: the ones for `gh pr merge` do not cover the GitHub tools that a
+cloud session has built in, and the `develop` ruleset asks for no approval. Read what a cloud pull request changes under `.claude/`, in `.husky/` and in
+`tools/scripts/check.cjs` before merging it: those files judge the rest of its work.
 
 ## Keep awake
 

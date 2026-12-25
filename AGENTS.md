@@ -112,6 +112,7 @@ A commit that names its paths (`git commit <paths>`) keeps the file as it was, w
 A commit with no eco code starts no PocketBase and does not say whether the live schema differs (TECH-12): `yarn eco-store:pb:export` and `yarn eco-store:pb:diff` do.
 A `pb_schema.json` you staged yourself is kept and not exported; staged without eco code, it needs `ALLOW_SCHEMA_ONLY=1 git commit ...`.
 A merge (a squash merge too), cherry-pick, revert or rebase in progress skips the export.
+A cloud session of Claude Code skips it too (META-60): its clone has no `pb_data`, so the export would commit an empty schema.
 A squash still needs eco code or `ALLOW_SCHEMA_ONLY=1` for a staged schema: git cannot tell one in progress from the `SQUASH_MSG` an abandoned squash leaves, and the hook says how to recover.
 Next to a real merge or cherry-pick, git puts that `SQUASH_MSG` in the commit message (a cherry-pick then fails commitlint): the hook names the file, and deleting it fixes the message.
 A commit that stops after the pre-commit (commitlint, an empty message) leaves the export staged, or only on disk after `git commit -a`.
@@ -181,6 +182,7 @@ Untracked files are never added: the hook lists them after the commit, and the p
 Markdown-only commits skip the export and i18n. The affected lint over whole projects runs in CI, not in the hooks;
 pre-push keeps the Nx tags check, format check, tenant isolation and the hook scenarios (when the backend changes),
 lint-delta (no new ESLint warnings in touched files), affected test and build (one Nx call, META-47) and a11y.
+In a cloud session it stops after lint-delta and leaves tests, builds and the eco a11y suite to CI (`documentation/claude-code.md`, "Cloud sessions").
 ESLint in the hooks builds no TypeScript program, so the rules that need one (`no-deprecated`, `prefer-readonly`, the boolean `naming-convention` selector) only report in CI or with `yarn lint:ci` (META-13).
 `cypress/unsafe-to-chain-command` also flags chains that start at a helper function only there.
 Where a worktree still runs another checkout's hooks («Worktrees» below) on a branch older than META-12, which has neither lint-staged nor `lint-staged.config.mjs`, the hook uses those of its own checkout.
@@ -249,6 +251,7 @@ It runs `yarn install --immutable` when `node_modules` is missing (`--no-install
 - **llecoop-firebase** excluded from lint/test/build (handled separately)
 - Nx Cloud for caching; CI falls back to local cache if unavailable
 - Nx Cloud runs out of credits most months; `ci.yml` then sets `NX_NO_CLOUD=true`, and its 401 is harmless
+- **Eco accessibility on a PR** (META-60): after the build, the "Eco a11y suite" step of `ci.yml` runs `eco-a11y-e2e` when Nx finds it affected
 - **After each CI run on develop**: `eco-a11y.yml` (the Playwright suite of eco-store and eco-admin) and `nasa-images-pa11y.yml` (Pa11y)
 - **PocketBase**: `pb-schema-guard.yml` on PRs that change its folder; `pocketbase-schema.yml` syncs the schema to staging on push to `develop`
 - **Secrets** (META-57): deploy secrets live in the `staging` environment, which only `develop` may use (`eco-store-deploy-staging.yml` and `pocketbase-schema.yml` name it), and a new one goes there

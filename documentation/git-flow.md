@@ -196,6 +196,7 @@ without one or whose upstream is gone from the remote; a push whose upstream sha
   They run on the files on disk, and the hook warns when tracked files differ from `HEAD` and lists untracked files.
 
 Markdown-only pushes skip the lint-delta/test/build/a11y steps (but still run the tags check and `format:check`).
+A cloud session of Claude Code skips test, build and a11y, and says so (META-60, [Cloud sessions](./claude-code.md#cloud-sessions)).
 
 Lint is not part of the pre-push. The pre-commit lints the staged files (see the Pre-commit Hook section of `AGENTS.md`),
 and CI runs `nx affected --target=lint` on every pull request and every push to develop, rebased or amended commits included.

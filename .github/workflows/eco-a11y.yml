@@ -3,6 +3,7 @@ name: Eco a11y
 # The Playwright + axe suite of eco-store and eco-admin (apps/eco-a11y-e2e, META-40), which
 # replaced their Pa11y workflows. It builds both apps and answers PocketBase from fixtures, so it
 # needs no secrets. It runs in the Google Chrome of the runner image (`channel: 'chrome'`).
+# This workflow covers develop; a pull request that affects the apps runs the suite in ci.yml.
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
