@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - A fix of the `task-audit` skill cannot outgrow its scope (META-49)
+
+### Added
+
+- **`tools/scripts/audit-unit.cjs` checks each fix of an audit on its own**: `start <unit> --allow <file>...` records the files a fix may touch and the state of the checkout, uncommitted changes included, and `check` fails when any other file changed, before the commit. `check --unchanged` confirms that a fix that failed three times was undone. CI runs its tests (`yarn audit-unit:test`) (META-49, ([#123kjkdrw7h](https://app.clickup.com/t/123kjkdrw7h)))
+
+### Changed
+
+- **`task-audit` fixes the approved findings one at a time**: each names its files and the check that proves it, runs only that check, and goes back to the owner after three failed tries. The full checks run once, after the last fix (META-49, ([#123kjkdrw7h](https://app.clickup.com/t/123kjkdrw7h)))
+
 ## [2026-12-25] - A commit with no eco code no longer starts PocketBase (TECH-12)
 
 ### Changed

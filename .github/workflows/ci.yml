@@ -77,6 +77,7 @@ jobs:
           node tools/scripts/test-risk-lanes.mjs
           yarn lint:delta:test
           yarn audit:delta:test
+          yarn audit-unit:test
           yarn i18n:validate
           yarn i18n:test
           yarn tasks:test
