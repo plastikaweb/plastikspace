@@ -4,7 +4,7 @@ eco-store and eco-admin share one PocketBase (0.36.7) with many cooperatives (te
 
 ## Already mechanical (input, not work)
 
-The pre-commit exports the schema; `pb-schema-guard.yml` fails a PR that changes `pb_schema.json` without eco code or removes a collection or field, unless labelled. Neither judges what a rule allows.
+The pre-commit exports the schema; `pb-schema-guard.yml` fails a PR that changes `pb_schema.json` without eco code or removes a collection or field, unless labelled. `eco-store:pb:isolation` runs every role of two cooperatives against each collection, and `eco-store:pb:scenarios` checks fields and hook effects. The first judges the rules against `tools/scripts/pb-tenant-isolation.policy.cjs`, written by hand: judge whether that policy, or a new line in its `KNOWN` list, is right, and what no case covers.
 
 ## Judgement checks
 

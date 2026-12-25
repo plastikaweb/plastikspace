@@ -5,7 +5,7 @@ description: Reproduce what fails on an eco-store or eco-admin page in a headles
 
 # Eco page check
 
-Reproduce a failure on an eco page in a real browser, then read it. The `playwright` server in `.mcp.json` drives a headless Chrome with a profile kept in memory: every session starts signed out, and nothing touches the user's own Chrome. Its tools are named `mcp__playwright__browser_*`. This file names them without the prefix. If they are missing, the session started before the server was in `.mcp.json`: ask the user to restart it.
+Reproduce a failure on an eco page in a real browser, then read it. The `playwright` server in `.mcp.json` drives a headless Chrome with a profile kept in memory: every session starts signed out, and nothing touches the user's own Chrome. Its tools are named `mcp__playwright__browser_*`. This file names them without the prefix. If they are missing, the server is turned off in `/mcp`, or the session started before it was in `.mcp.json`: ask the user to turn it on or to restart the session.
 
 ## 1. Find the page
 

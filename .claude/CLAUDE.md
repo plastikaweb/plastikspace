@@ -14,17 +14,17 @@ The ones it does check are in the root `CLAUDE.md`, "Code Quality Rules (ESLint)
 
 ## When a skill and this file disagree, this file wins
 
-The skills in `.claude/skills` are generic, written for any Angular project; this file and the root `CLAUDE.md` describe this repo. Where a skill recommends something these files rule out, follow these files and do not mix the two approaches. Known conflicts:
+The rules here and in the root `CLAUDE.md` describe this repo. A skill that is not written for it, a plugin's included, may recommend something else: follow these files and do not mix the two approaches. Where generic Angular advice goes wrong here:
 
-- **Forms.** `angular-forms` recommends Signal Forms. This repo builds forms with `@ngx-formly` and Angular Material: fields render inside `mat-form-field` with `matInput`, declared with their validators, expressions and hooks in a `*.config.ts` next to the component (`cart-shipping-form.config.ts`). Never write a bare `<input>`, `<select>` or `<textarea>`: in eco code, `yarn eco-conventions:check` fails on one.
-- **Private fields.** The angular-\* skills write `private x = inject(...)`; here it is `readonly #x = inject(...)`.
-- **rxjs.** It uses `*ngIf`, a `destroy$` with `takeUntil`, `console.error` and RxJS 8. This repo: native control flow, `takeUntilDestroyed()`, no `console`, RxJS 7.8.
-- **Generating code.** `ng` is an alias of `nx` here, so the `ng new` and `ng generate` of angular-tooling go to Nx. Eco libraries come from `yarn eco-lib`, not from nx-generate.
-- **Test setup.** angular-testing installs Vitest with npm and configures `angular.json`. This repo uses Yarn, has no `angular.json`, and Nx infers `vitest run` per project.
-- **Colors.** tailwind-css-patterns uses palette classes (`bg-indigo-600`) and a `tailwind.config.js`. Colors here come only from Material roles through CSS custom properties (`bg-sys-tertiary-container`): no palette classes, no hex. The color of a state comes from the status binding instead ("Styling" in the root `CLAUDE.md`).
-- **Injection tokens.** angular-di promotes an `InjectionToken` for each config value. Here a new token or provider needs a stated reason; reuse what exists first.
-- **i18n.** i18n-localization shows react-i18next and next-intl. This repo uses ngx-translate with `i18n/{lang}.json` files.
-- **Fonts.** frontend-design asks for distinctive fonts. The eco apps use Manrope for all text.
+- **Forms.** Built with `@ngx-formly` and Angular Material, not Signal Forms: fields render inside `mat-form-field` with `matInput`, declared with their validators, expressions and hooks in a `*.config.ts` next to the component (`cart-shipping-form.config.ts`). A bare `<input>`, `<select>` or `<textarea>` in eco code fails `yarn eco-conventions:check`.
+- **Private fields.** `readonly #x = inject(...)`, not `private x = inject(...)`.
+- **RxJS.** Version 7.8, with `takeUntilDestroyed()` instead of a `destroy$` subject.
+- **Generating code.** `ng` is an alias of `nx` here, so `ng new` and `ng generate` go to Nx. Eco libraries come from `yarn eco-lib`.
+- **Test setup.** There is no `angular.json`: Nx infers `vitest run` per project.
+- **Colors.** Only Material roles through CSS custom properties (`bg-sys-tertiary-container`): no palette classes (`bg-indigo-600`), no hex, no `tailwind.config.js`. The color of a state comes from the status binding instead ("Styling" in the root `CLAUDE.md`).
+- **Injection tokens.** A new token or provider needs a stated reason; reuse what exists first.
+- **i18n.** ngx-translate with `i18n/{lang}.json` files.
+- **Fonts.** The eco apps use Manrope for all text, whatever the `frontend-design` plugin suggests.
 
 ## Guards and deny rules
 

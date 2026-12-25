@@ -1,6 +1,6 @@
 ---
 name: task-audit
-description: Use when a task branch is finished and about to become a PR, and it is feature-sized (10 or more touched code files: `.ts`, `.html`, `.scss`, `public/i18n/*.json`) or changes a `.ts`, `.html` or PocketBase file in risk lane 2 or 3 (`node tools/scripts/risk-lanes.mjs --base <base>`). Runs the repo's checks once, then up to three read-only review lenses (code, accessibility, PocketBase and tenants) and one triaged report. Not for other small branches, docs-only or tooling-only ones; review those inline. Not the impeccable `audit` skill (design).
+description: Use when a task branch is finished and about to become a PR, and it is feature-sized (10 or more touched code files: `.ts`, `.html`, `.scss`, `public/i18n/*.json`) or changes a `.ts`, `.html` or PocketBase file in risk lane 2 or 3 (`node tools/scripts/risk-lanes.mjs --base <base>`). Runs the repo's checks once, then up to three read-only review lenses (code, accessibility, PocketBase and tenants) and one triaged report. Not for other small branches, docs-only or tooling-only ones; review those inline.
 metadata:
   version: '1.0'
   origin: NewWebSite task-audit 2.0, cut from eight lenses to three (META-23)
@@ -10,7 +10,7 @@ metadata:
 
 Audits only what the branch touched. Principle: **tools prove, agents interpret.** Everything with a yes-or-no answer runs as a script first (Step 0.5); the lens agents get those results as facts and spend their tokens on judgement. The audit ends with findings triaged by the user, approved fixes committed and the checks green.
 
-Measured on the PR #1558 branch (META-23, root `TASKS.md`): what it found, what it missed and what it cost. Do not run it on small branches outside risk lanes 2 and 3: three agents each load the repo's instructions again.
+Do not run it on small branches outside risk lanes 2 and 3: three agents each load the repo's instructions again.
 
 In a worktree, `unset NX_WORKSPACE_ROOT_PATH` before any `yarn nx` command, or Nx reads the main checkout. Nx writes a lock file and its cache, so `yarn nx` runs outside the Bash sandbox.
 
@@ -33,19 +33,20 @@ Before dispatching anything, show the user the base, the file count per group an
 
 Run each check whose condition holds and keep its output: it goes to the lenses verbatim.
 
-| Check                                                                                             | Command                                                                              | Runs when                                          |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| Nx tags (every library has `scope:*` and `type:*`)                                                | `yarn nx-tags:check`                                                                 | always (under a second)                            |
-| ESLint errors over the affected projects, module boundaries included                              | `yarn nx affected -t lint --base="$BASE" --output-style=static`                      | `ts` or `html` not empty                           |
-| ESLint warnings that grew in touched files                                                        | `yarn lint:delta --base "$BASE"`                                                     | `ts` or `html` not empty                           |
-| Eco templates and styles (bare form control, raw hex, `--mat-sys-*` declared, `::ng-deep` listed) | `node tools/scripts/check-eco-conventions.cjs --files <touched eco .ts/.html/.scss>` | a touched file under `apps/eco-*` or `libs/eco*`   |
-| i18n keys used in templates and `instant()`                                                       | `yarn i18n:validate`                                                                 | `ts`, `html` or `i18n` not empty                   |
-| Task docs                                                                                         | `yarn tasks:check`                                                                   | a `TASKS`, `BACKLOG` or `REQUIREMENTS` doc touched |
-| Markdown                                                                                          | `npx markdownlint-cli2 <touched .md>`                                                | `docs` not empty                                   |
+| Check                                                                                             | Command                                                                                | Runs when                                              |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Nx tags (every library has `scope:*` and `type:*`)                                                | `yarn nx-tags:check`                                                                   | always (under a second)                                |
+| ESLint errors over the affected projects, module boundaries included                              | `yarn nx affected -t lint --base="$BASE" --output-style=static`                        | `ts` or `html` not empty                               |
+| ESLint warnings that grew in touched files                                                        | `yarn lint:delta --base "$BASE"`                                                       | `ts` or `html` not empty                               |
+| Eco templates and styles (bare form control, raw hex, `--mat-sys-*` declared, `::ng-deep` listed) | `node tools/scripts/check-eco-conventions.cjs --files <touched eco .ts/.html/.scss>`   | a touched file under `apps/eco-*` or `libs/eco*`       |
+| i18n keys used in templates and `instant()`                                                       | `yarn i18n:validate`                                                                   | `ts`, `html` or `i18n` not empty                       |
+| PocketBase: who reaches each collection, what the hooks do                                        | `yarn pb-hooks:check`, `yarn eco-store:pb:isolation` and `yarn eco-store:pb:scenarios` | a touched file under `apps/eco-pocketbase/pocketbase/` |
+| Task docs                                                                                         | `yarn tasks:check`                                                                     | a `TASKS`, `BACKLOG` or `REQUIREMENTS` doc touched     |
+| Markdown                                                                                          | `node_modules/.bin/markdownlint-cli2 <touched .md>`                                    | `docs` not empty                                       |
 
 What these report is settled: the lenses do not check it again and do not restate the rules behind it (`documentation/code-style.md` «Lint rules» lists ESLint's). Every failure is already a finding; carry it into the report with the tool's severity.
 
-**What the checks do not see** (the lenses do): a hand-written reactive form or `<mat-select>` (check-eco-conventions only catches bare `<input>`, `<select>` and `<textarea>`), Formly labels and option labels (`i18n:validate` reads the `translate` pipe and `instant()` only, and does not compare the language files), the type-aware ESLint rules (CI only), and anything Pa11y would report on the built page.
+**What the checks do not see** (the lenses do): a hand-written reactive form or `<mat-select>` (check-eco-conventions only catches bare `<input>`, `<select>` and `<textarea>`), a translation key that is not written next to the `translate` pipe, `instant()`, `stream()` or `get()`, such as a Formly label, an option label, a route title or a key built from parts (`i18n:validate` reports it only when some of the languages lack it, not when all do), the type-aware ESLint rules (CI only), and the rendered page: the Playwright and axe suite of the eco apps (`yarn eco-a11y:e2e`) runs in the pre-push, on the screens it lists.
 
 ## Step 1: dispatch the lenses in parallel
 
@@ -54,10 +55,10 @@ One message, one `audit-lens` agent (`.claude/agents/audit-lens.md`: read-only, 
 | Lens                                                       | File                   | Dispatch when                                                                                                                                                                         |
 | ---------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Code: Angular, TypeScript, forms, layering                 | `lenses/code.md`       | `ts` not empty                                                                                                                                                                        |
-| Accessibility: WCAG 2.2 AA beyond the lint and Pa11y       | `lenses/a11y.md`       | `html` not empty, or a touched `.ts` has an inline `template:`                                                                                                                        |
+| Accessibility: WCAG 2.2 AA beyond the lint and axe         | `lenses/a11y.md`       | `html` not empty, or a touched `.ts` has an inline `template:`                                                                                                                        |
 | PocketBase and tenants: API rules, tenant isolation, hooks | `lenses/pocketbase.md` | a touched file under `apps/eco-pocketbase/pocketbase/`, under an eco `data-access` or `api` library, or one that calls `pb.collection(`, `pb.filter(` or builds a PocketBase `filter` |
 
-A lens report that comes back thin on a branch with depth gets one second run with `model: "opus"`; do not raise the effort instead. A rule an agent missed that a script could check belongs in a script (META-15…18), not in a longer lens.
+A lens report that comes back thin on a branch with depth gets one second run with `model: "opus"`; do not raise the effort instead. A rule an agent missed that a script could check belongs in a script, not in a longer lens.
 
 Every agent gets this prompt, brackets filled and nothing else:
 
@@ -91,7 +92,7 @@ A finding is identified by `file:line`: two lenses reporting the same one are on
 ## Step 2: triage (main thread, no fixes yet)
 
 1. Merge the Step 0.5 failures and every lens report; deduplicate by `file:line`, keeping the higher severity. Two lenses can give different lines for one defect: that is one finding too.
-2. Re-verify every high and med finding at its `file:line` yourself: agents overclaim. Drop or downgrade what does not hold in the code. A finding that applies a rule of its lens file keeps its severity when the code matches: general knowledge does not overrule a repo rule (on PR #1558, triage dropped a correct `autocomplete` finding that way).
+2. Re-verify every high and med finding at its `file:line` yourself: agents overclaim. Drop or downgrade what does not hold in the code. A finding that applies a rule of its lens file keeps its severity when the code matches: general knowledge does not overrule a repo rule.
 3. Present ONE report, grouped by file: severity, lens, `file:line`, issue, proposed fix, and fix or skip as your recommendation. For each fix, name its scope (the files it may touch, specs and language files included) and its check (the command that proves it), so that the user approves them too.
 4. Wait for the user's triage. Touch no code before it.
 
