@@ -4,7 +4,7 @@ import {
   withDevToolsStub,
   withImmutableState,
 } from '@angular-architects/ngrx-toolkit';
-import { inject, isDevMode } from '@angular/core';
+import { DestroyRef, inject, isDevMode } from '@angular/core';
 import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
 import {
   ChangePasswordData,
@@ -583,11 +583,10 @@ export const pocketBaseUserProfileStore = signalStore(
           user: store._authService.authModel as PocketBaseUser,
           isAuthenticated: true,
         });
-      } else {
-        updateState(store, `[profile] user is not logged in`, {
-          user: null,
-          isAuthenticated: false,
-        });
+      } else if (store.isAuthenticated()) {
+        // Everything, not only the user: the addresses and the fiscal profile are personal too. With no
+        // session open there is nothing to reset, and a pending second factor must survive.
+        updateState(store, `[profile] session ended`, initialState);
       }
     },
 
@@ -651,10 +650,14 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] create address failed ${error}`, {
-          addresses: previousAddresses,
-          isLoading: false,
-        });
+        // The session may have ended with this request: its addresses must not come back.
+        if (store.user()?.id === userId) {
+          updateState(store, `[profile] create address failed ${error}`, {
+            addresses: previousAddresses,
+            isLoading: false,
+          });
+        }
+
         store._notificationService.create('profile.addresses.error.create', 'error');
 
         return false;
@@ -684,6 +687,7 @@ export const pocketBaseUserProfileStore = signalStore(
     },
 
     async updateAddress(id: string, contactData: UserContactForm): Promise<boolean> {
+      const userId = store.user()?.id;
       const previousAddresses = store.addresses();
 
       const updatedAddresses = contactData.default
@@ -715,10 +719,14 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] update address failed ${error}`, {
-          addresses: previousAddresses,
-          isLoading: false,
-        });
+        // The session may have ended with this request: its addresses must not come back.
+        if (store.user()?.id === userId) {
+          updateState(store, `[profile] update address failed ${error}`, {
+            addresses: previousAddresses,
+            isLoading: false,
+          });
+        }
+
         store._notificationService.create('profile.addresses.error.update', 'error');
 
         return false;
@@ -767,6 +775,9 @@ export const pocketBaseUserProfileStore = signalStore(
           fiscalProfileLoaded: true,
         });
       } catch {
+        // The session ended with this request: nothing is known about the profile, which is not empty.
+        if (store.user()?.id !== user.id) return;
+
         // A missing fiscal profile (404) is a valid empty state, not an error to surface.
         updateState(store, `[profile] load fiscal profile empty`, {
           fiscalProfile: null,
@@ -820,11 +831,16 @@ export const pocketBaseUserProfileStore = signalStore(
     /**
      * On store initialization, automatically check for an existing valid session.
      * This enables automatic login restoration when the user refreshes the page.
+     * From then on the state follows the session when it ends without a logout (an expired token).
      * @param {typeof pocketBaseUserProfileStore} store - The store instance
      * @returns {void}
      */
     onInit(store) {
+      const destroyRef = inject(DestroyRef);
+
       store.checkAuth();
+      // Only the end of a session: `login` opens it by itself, after checking the role.
+      destroyRef.onDestroy(store._authService.onSessionEnd(() => store.checkAuth()));
     },
   })
 );

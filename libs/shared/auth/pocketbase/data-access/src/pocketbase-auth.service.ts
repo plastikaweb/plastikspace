@@ -37,6 +37,18 @@ export class PocketBaseAuthService implements AuthFacade {
     return isValid;
   }
 
+  /**
+   * Tells when the session ends. That is a logout, here or in another tab, or a token the client
+   * dropped because it had expired or the server refused it.
+   * @param {() => void} listener Called each time the auth store changes and holds no valid session.
+   * @returns {() => void} Stops listening.
+   */
+  onSessionEnd(listener: () => void): () => void {
+    return this.#pb.authStore.onChange(() => {
+      if (!this.#pb.authStore.isValid) listener();
+    });
+  }
+
   async login(email: string, password: string): Promise<RecordAuthResponse<AuthModel>> {
     return await this.#pb.collection('users').authWithPassword(email, password);
   }

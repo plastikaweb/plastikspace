@@ -7,6 +7,9 @@ export const pocketBaseIsNotLoggedGuard: CanActivateFn = () => {
   const profileStore = inject(pocketBaseUserProfileStore);
   const router = inject(Router);
 
+  // The token may have expired since the store last looked at it, and that raises no event.
+  profileStore.checkAuth();
+
   if (profileStore.isAuthenticated()) {
     return router.parseUrl('/');
   }

@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
-import { PocketBaseUserFiscalProfile, UserFiscalProfileForm } from '@plastik/core/entities';
+import {
+  PocketBaseUserFiscalProfile,
+  UserContactForm,
+  UserFiscalProfileForm,
+} from '@plastik/core/entities';
 import { StoreNotificationService } from '@plastik/shared/notification/data-access';
 import { PocketBaseUserAddressService } from '@plastik/shared/pocketbase-user-addresses';
 import { PocketBaseUserFiscalProfileService } from '@plastik/shared/pocketbase-user-fiscal-profiles';
-import { of, throwError } from 'rxjs';
+import { defer, of, throwError } from 'rxjs';
 import { pocketBaseUserProfileStore } from './pocketbase-user-profile.store';
 
 /**
@@ -14,6 +18,9 @@ import { pocketBaseUserProfileStore } from './pocketbase-user-profile.store';
 const onChange = (): (() => void) => () => undefined;
 
 describe('pocketBaseUserProfileStore — checkAuth', () => {
+  /** What listens to the auth store: call them to report a change, as the SDK does. */
+  const listeners: (() => void)[] = [];
+
   /**
    * Configure the testing module around an auth store the test can change afterwards.
    * @param {object} authStore The mocked PocketBase authStore state.
@@ -22,6 +29,7 @@ describe('pocketBaseUserProfileStore — checkAuth', () => {
    * @returns {object} The injected user profile store instance.
    */
   function setup(authStore: { isValid: boolean; record: unknown }) {
+    listeners.length = 0;
     TestBed.configureTestingModule({
       providers: [
         {
@@ -29,7 +37,11 @@ describe('pocketBaseUserProfileStore — checkAuth', () => {
           useValue: {
             collection: () => ({}),
             authStore: {
-              onChange,
+              onChange: (listener: () => void) => {
+                listeners.push(listener);
+
+                return () => undefined;
+              },
               get isValid() {
                 return authStore.isValid;
               },
@@ -40,7 +52,10 @@ describe('pocketBaseUserProfileStore — checkAuth', () => {
           },
         },
         { provide: StoreNotificationService, useValue: { create: vi.fn() } },
-        { provide: PocketBaseUserAddressService, useValue: {} },
+        {
+          provide: PocketBaseUserAddressService,
+          useValue: { getFullList: () => of([{ id: 'a1', address: 'Carrer Major 1' }]) },
+        },
         { provide: PocketBaseUserFiscalProfileService, useValue: {} },
       ],
     });
@@ -76,6 +91,37 @@ describe('pocketBaseUserProfileStore — checkAuth', () => {
 
     expect(store.isAuthenticated()).toBe(false);
     expect(store.user()).toBeNull();
+  });
+
+  it('forgets everything about the user when the client drops the session', async () => {
+    const authStore: { isValid: boolean; record: unknown } = {
+      isValid: true,
+      record: { id: 'u1', role: 'PARTNER' },
+    };
+    const store = setup(authStore);
+
+    await store.getUserAddresses();
+    expect(store.addresses()).toHaveLength(1);
+
+    authStore.isValid = false;
+    authStore.record = null;
+    listeners.forEach(listener => listener());
+
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.user()).toBeNull();
+    expect(store.addresses()).toEqual([]);
+    expect(store.addressesLoaded()).toBe(false);
+  });
+
+  it('does not open a session because the auth store got a token: login checks the role first', () => {
+    const authStore: { isValid: boolean; record: unknown } = { isValid: false, record: null };
+    const store = setup(authStore);
+
+    authStore.isValid = true;
+    authStore.record = { id: 'u1', role: 'PARTNER' };
+    listeners.forEach(listener => listener());
+
+    expect(store.isAuthenticated()).toBe(false);
   });
 });
 
@@ -386,6 +432,113 @@ describe('pocketBaseUserProfileStore — fiscal profile', () => {
       expect.objectContaining({ nif: '12345678Z', user: 'u1' })
     );
     expect(store.fiscalProfile()).toEqual(updated);
+  });
+});
+
+describe('pocketBaseUserProfileStore — a session that ends with the request in flight', () => {
+  const address = { id: 'a1', address: 'Carrer Test 1', default: true };
+  const session: { isValid: boolean; record: unknown } = { isValid: true, record: null };
+  const listeners: (() => void)[] = [];
+  let endsSession: boolean;
+
+  /**
+   * A request the server refuses. The client drops the session, if it has to, before the caller
+   * hears of the error, as `pocketBaseFactory` does.
+   * @returns {object} The failing request.
+   */
+  const refused = () =>
+    defer(() => {
+      if (endsSession) {
+        session.isValid = false;
+        session.record = null;
+        listeners.forEach(listener => listener());
+      }
+
+      return throwError(() => ({ status: 401 }));
+    });
+
+  /**
+   * Configure the testing module with an open session and services that refuse every write.
+   * @returns {object} The injected user profile store instance.
+   */
+  function setup() {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: POCKETBASE_INSTANCE,
+          useValue: {
+            collection: () => ({}),
+            authStore: {
+              onChange: (listener: () => void) => {
+                listeners.push(listener);
+
+                return () => undefined;
+              },
+              get isValid() {
+                return session.isValid;
+              },
+              get record() {
+                return session.record;
+              },
+            },
+          },
+        },
+        { provide: StoreNotificationService, useValue: { create: vi.fn() } },
+        {
+          provide: PocketBaseUserAddressService,
+          useValue: { getFullList: () => of([address]), create: refused, update: refused },
+        },
+        { provide: PocketBaseUserFiscalProfileService, useValue: { getFirstListItem: refused } },
+      ],
+    });
+
+    return TestBed.inject(pocketBaseUserProfileStore);
+  }
+
+  beforeEach(() => {
+    endsSession = true;
+    listeners.length = 0;
+    session.isValid = true;
+    session.record = { id: 'u1', role: 'PARTNER' };
+  });
+
+  const form = { address: 'Carrer Test 2', default: false } as UserContactForm;
+
+  it.each([
+    ['createAddress', (store: ReturnType<typeof setup>) => store.createAddress(form)],
+    ['updateAddress', (store: ReturnType<typeof setup>) => store.updateAddress('a1', form)],
+  ])('%s does not bring the addresses back', async (_name, save) => {
+    const store = setup();
+
+    await store.getUserAddresses();
+
+    expect(await save(store)).toBe(false);
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.addresses()).toEqual([]);
+    expect(store.isLoading()).toBe(false);
+  });
+
+  it.each([
+    ['createAddress', (store: ReturnType<typeof setup>) => store.createAddress(form)],
+    ['updateAddress', (store: ReturnType<typeof setup>) => store.updateAddress('a1', form)],
+  ])('%s goes back to the saved addresses when the session stays open', async (_name, save) => {
+    endsSession = false;
+    const store = setup();
+
+    await store.getUserAddresses();
+
+    expect(await save(store)).toBe(false);
+    expect(store.addresses()).toEqual([address]);
+    expect(store.isLoading()).toBe(false);
+  });
+
+  it('getFiscalProfile leaves the profile to load again after the next sign-in', async () => {
+    const store = setup();
+
+    await store.getFiscalProfile();
+
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.fiscalProfileLoaded()).toBe(false);
   });
 });
 

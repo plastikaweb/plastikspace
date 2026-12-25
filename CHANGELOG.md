@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - An expired session no longer blocks the shop or the sign-in (BUG-039)
+
+### Fixed
+
+- **A member who comes back after their session expired sees the shop and can sign in again**: a session lasts seven days, and staging answers 401 to any request that carries a token it does not accept, public reads and sign-ins included. eco-store showed an empty catalogue and the sign-in reported a wrong password. eco-store and eco-admin now drop an expired token before the request goes out, close the session when the server refuses the token, and sign in without the earlier one (BUG-039, ([#123kjkdug4d](https://app.clickup.com/t/123kjkdug4d)))
+- **A session that expires with the tab open ends in the app too**: `/accedir` redirected to the shop because the app still took the member as signed in. The guards look at the token again, and the profile, addresses and fiscal data leave the memory with the session (BUG-039, ([#123kjkdug4d](https://app.clickup.com/t/123kjkdug4d)))
+- **A partner can change the password on staging**: the new password was saved, but the sign-in that follows carried the token just revoked and failed. An administrator still reads that the change failed, because their sign-in asks for a second factor ([BUG-043](https://app.clickup.com/t/123kjkdug4m)) (BUG-039, ([#123kjkdug4d](https://app.clickup.com/t/123kjkdug4d)))
+
 ## [2026-12-25] - The PocketBase backend of the eco apps has its own folder (META-42)
 
 ### Changed
