@@ -63,7 +63,6 @@
 | **META-47** | pre-push: test and build in one `nx affected` call | `123kjkdrw7f` |
 | **META-48** | Risk lanes: `tools/risk-lanes.json` read by `guard.sh` and `stop-check.mjs` | `123kjkdrw7g` |
 | **META-49** | `task-audit`: one unit per fix, three retries at most, `audit-unit.cjs` | `123kjkdrw7h` |
-| **META-50** | `task-plan` skill: the Nx project graph as splitter, independent units in parallel worktrees | `123kjkdrw7j` |
 | **META-51** | Learning edge: every accepted finding becomes a lasting constraint, one rules source for every agent | `123kjkdrw7k` |
 | **META-52** | Angular 21.2.9 → 21.2.27: the SSR, router and HTTP advisories | `123kjkdt7jn` |
 | **META-53** | Local setup for the Mac mini M5 Pro (48 GB): Nx parallelism, test workers, Claude Code | `123kjkdtf85` |
@@ -272,10 +271,6 @@ Settled when built (2026-12-19). `tools/risk-lanes.json` is the full list and na
 ClickUp `123kjkdrw7h`. Step 3 of `task-audit` applies the approved fixes together, and a fix can spread to files no finding named. Each approved finding becomes a unit (verdict, reason, evidence at `file:line`, the files it may touch, the check that proves it), re-runs only its own check, and after three failed tries is undone and goes back to the owner. `tools/scripts/audit-unit.cjs`, with its test, records the state of the files when a unit starts and fails when a file outside its scope changed. The owner edits `.claude/skills` by hand.
 
 Left out (owner, 2026-12-25): `merge-findings.cjs`, a script for Step 2's merge and deduplication by `file:line`. That merge does not have one right answer: in the audits of 2026-12-25 two lenses agreed three times, and one of the three gave different lines for the same defect. The largest audit on record had ten findings.
-
-### META-50 — `task-plan` skill
-
-ClickUp `123kjkdrw7j`. Implement a task as a graph: split it by Nx library and blast radius (entity, data-access, feature and UI, plus i18n and PocketBase rules as their own units), draw an arrow only where `nx graph` or the data contract has one, and run the rest in parallel worktrees (META-34). Each unit names the command that proves it done before it starts. Measured on one real AP task with at least three independent units against a serial run of a similar task; the skill goes if it does not win.
 
 ### META-51 — Learning edge
 
