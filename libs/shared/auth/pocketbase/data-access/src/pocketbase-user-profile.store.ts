@@ -114,6 +114,25 @@ function isRoleAllowed(
   return !allowedRoles || (!!role && allowedRoles.includes(role));
 }
 
+/**
+ * Opens the session of a user. What the store loaded before belongs to whoever was there (a guest loads an
+ * empty list of addresses), so it stays only when that is the same user.
+ * @param {PocketBaseUser} user The user PocketBase just authenticated.
+ * @returns {(state: UserProfileState) => Partial<UserProfileState>} The state updater.
+ */
+function openSession(user: PocketBaseUser): (state: UserProfileState) => Partial<UserProfileState> {
+  return state => ({
+    ...(state.user?.id !== user?.id && {
+      addresses: initialState.addresses,
+      addressesLoaded: initialState.addressesLoaded,
+      fiscalProfile: initialState.fiscalProfile,
+      fiscalProfileLoaded: initialState.fiscalProfileLoaded,
+    }),
+    user,
+    isAuthenticated: true,
+  });
+}
+
 export const pocketBaseUserProfileStore = signalStore(
   { providedIn: 'root' },
   isDevMode() ? withDevtools('user-profile') : withDevToolsStub('user-profile'),
@@ -204,11 +223,7 @@ export const pocketBaseUserProfileStore = signalStore(
           return 'role-rejected';
         }
 
-        updateState(store, `[profile] login success`, {
-          user,
-          isAuthenticated: true,
-          isLoading: false,
-        });
+        updateState(store, `[profile] login success`, openSession(user), { isLoading: false });
 
         return 'authenticated';
       } catch (error) {
@@ -301,9 +316,7 @@ export const pocketBaseUserProfileStore = signalStore(
           return 'role-rejected';
         }
 
-        updateState(store, `[profile] login success`, {
-          user,
-          isAuthenticated: true,
+        updateState(store, `[profile] login success`, openSession(user), {
           isLoading: false,
           loginChallenge: null,
         });
@@ -579,10 +592,11 @@ export const pocketBaseUserProfileStore = signalStore(
     checkAuth(): void {
       // A fresh read, not the `loggedIn` signal: a token expires by the clock, without any event.
       if (store._authService.refreshLoggedIn()) {
-        updateState(store, `[profile] user is logged in`, {
-          user: store._authService.authModel as PocketBaseUser,
-          isAuthenticated: true,
-        });
+        updateState(
+          store,
+          `[profile] user is logged in`,
+          openSession(store._authService.authModel as PocketBaseUser)
+        );
       } else if (store.isAuthenticated()) {
         // Everything, not only the user: the addresses and the fiscal profile are personal too. With no
         // session open there is nothing to reset, and a pending second factor must survive.
@@ -594,11 +608,17 @@ export const pocketBaseUserProfileStore = signalStore(
       try {
         updateState(store, `[profile] loading user addresses`, { isLoading: true });
 
-        const addresses = await lastValueFrom(
-          store._userAddressService.getFullList({
-            filter: `user ="${store.user()?.id}"`,
-          })
-        );
+        let userId: string | undefined;
+        let addresses: PocketBaseUserAddress[];
+
+        // Someone else may have signed in with the request in flight: ask again, for them. The resolvers
+        // wait for `addressesLoaded`, so dropping the answer would leave the page closed.
+        do {
+          userId = store.user()?.id;
+          addresses = await lastValueFrom(
+            store._userAddressService.getFullList({ filter: `user ="${userId}"` })
+          );
+        } while (store.user()?.id !== userId);
 
         updateState(store, `[profile] user addresses loaded`, {
           addresses: addresses || [],
@@ -769,6 +789,8 @@ export const pocketBaseUserProfileStore = signalStore(
         const fiscalProfile = await lastValueFrom(
           store._userFiscalProfileService.getFirstListItem(`user="${user.id}"`)
         );
+
+        if (store.user()?.id !== user.id) return;
 
         updateState(store, `[profile] load fiscal profile success`, {
           fiscalProfile,

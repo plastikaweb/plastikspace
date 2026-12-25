@@ -1,6 +1,9 @@
 import { Route } from '@angular/router';
 import { provideEcoStoreCartFormly } from './eco-store-cart-formly.providers';
-import { cartShippingResolver } from './eco-store-cart-steps/shipping/cart-shipping.resolver';
+import {
+  cartShippingResolver,
+  cartUserAddressesResolver,
+} from './eco-store-cart-steps/shipping/cart-shipping.resolver';
 import { EcoStoreCartComponent } from './eco-store-cart/eco-store-cart.component';
 import { emptyCartGuard } from './guards/empty-cart.guard';
 import { isStoreOpenGuard } from './guards/is-store-open.guard';
@@ -35,6 +38,7 @@ export const ecoStoreCartRoutes: Route[] = [
           isStoreOpenGuard,
           ecoStoreTrialExpiredGuard,
         ],
+        resolve: { userAddresses: cartUserAddressesResolver },
         loadComponent: () =>
           import('./eco-store-cart-steps/shipping/cart-shipping.component').then(
             m => m.CartShippingComponent

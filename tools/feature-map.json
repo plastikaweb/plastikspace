@@ -174,7 +174,8 @@
           "component": "CartShippingComponent",
           "file": "libs/eco-store/cart/feature/src/lib/eco-store-cart-steps/shipping/cart-shipping.component.ts",
           "specs": [
-            "libs/eco-store/cart/feature/src/lib/eco-store-cart-steps/shipping/cart-shipping.component.spec.ts"
+            "libs/eco-store/cart/feature/src/lib/eco-store-cart-steps/shipping/cart-shipping.component.spec.ts",
+            "libs/eco-store/cart/feature/src/lib/eco-store-cart-steps/shipping/cart-shipping.resolver.spec.ts"
           ],
           "routes": "libs/eco-store/cart/feature/src/lib/eco-store-cart.routes.ts",
           "layout": ["EcoLayoutComponent", "EcoStoreCartComponent"],

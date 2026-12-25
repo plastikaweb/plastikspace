@@ -30,3 +30,18 @@ export const cartShippingResolver: ResolveFn<boolean> = async () => {
     )
   );
 };
+
+/**
+ * Loads the addresses of the member at the shipping step. The resolver of the cart does not run again
+ * between its steps, and a guest in the cart may sign in from another tab: their addresses are then missing.
+ * @returns {Promise<boolean>} True once the request ended; a failed one leaves the step open, as before.
+ */
+export const cartUserAddressesResolver: ResolveFn<boolean> = async () => {
+  const userProfileStore = inject(pocketBaseUserProfileStore);
+
+  if (!userProfileStore.addressesLoaded()) {
+    await userProfileStore.getUserAddresses();
+  }
+
+  return true;
+};

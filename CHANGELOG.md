@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - A member who visited the cart as a guest sees their addresses (BUG-044)
+
+### Fixed
+
+- **The saved addresses show after a guest opens the cart and then signs in**: the cart asks for the addresses of whoever is there, and a guest got an empty list that the app took as loaded. `/perfil/adreces` then said that the member had none until the page was reloaded. A sign-in, in this tab or in another one, now forgets the addresses and the fiscal data that were loaded for someone else, so a member no longer sees those of the member before them either (BUG-044, ([#123kjkdug4n](https://app.clickup.com/t/123kjkdug4n)))
+- **The shipping step loads the addresses if they are missing**: the cart asks for them only when it opens, so a guest who signed in from another tab reached the step without their addresses (BUG-044, ([#123kjkdug4n](https://app.clickup.com/t/123kjkdug4n)))
+
 ## [2026-12-25] - An expired session no longer blocks the shop or the sign-in (BUG-039)
 
 ### Fixed
