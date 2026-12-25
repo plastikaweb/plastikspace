@@ -104,9 +104,10 @@ In its `vite.config.mts`, call `angular({ tsconfig: 'tsconfig.spec.json' })` lik
 ## PocketBase Schema Workflow (eco-store)
 
 Every worktree shares the PocketBase on :8090, so its schema can hold edits made for another branch.
-The pre-commit exports it on every commit that is not Markdown-only. When the export differs from the staged schema,
-it stages `pb_schema.json` only if the commit already stages eco code (files under `apps/eco-*` or `libs/eco*`, Markdown aside), once every other check has passed.
-Any other commit keeps the file as it was, with a warning, and so does a commit that names its paths (`git commit <paths>`).
+The pre-commit exports it only when the commit stages eco code: files under `libs/eco*` or the store, admin and PocketBase folders of `apps/` (their e2e included, `eco-a11y-e2e` not), Markdown aside.
+When the export differs from the staged schema, it stages `pb_schema.json` once every other check has passed.
+A commit that names its paths (`git commit <paths>`) keeps the file as it was, with a warning.
+A commit with no eco code starts no PocketBase and does not say whether the live schema differs (TECH-12): `yarn eco-store:pb:export` and `yarn eco-store:pb:diff` do.
 A `pb_schema.json` you staged yourself is kept and not exported; staged without eco code, it needs `ALLOW_SCHEMA_ONLY=1 git commit ...`.
 A merge (a squash merge too), cherry-pick, revert or rebase in progress skips the export.
 A squash still needs eco code or `ALLOW_SCHEMA_ONLY=1` for a staged schema: git cannot tell one in progress from the `SQUASH_MSG` an abandoned squash leaves, and the hook says how to recover.
@@ -160,7 +161,7 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 2. Secret scan (META-45): `gitleaks git --pre-commit --staged` stops a commit that adds a secret, Markdown included, and prints the finding redacted.
    A false positive takes a `gitleaks:allow` comment on its line. Without gitleaks the hook stops: `brew install gitleaks` once per machine.
 3. `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task).
-4. PocketBase schema export (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
+4. PocketBase schema export when eco code is staged (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
 5. branch-lint and i18n:validate.
 6. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding

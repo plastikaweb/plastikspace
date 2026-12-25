@@ -413,9 +413,11 @@ fi
 #   - a merge (squash too), cherry-pick, revert or rebase in progress: no export; it
 #     decides the schema (OPERATION, above). A squash merge still follows the rule
 #     above for a schema staged without eco code.
-#   - otherwise the hook exports. A live schema that differs from the staged one joins
-#     an eco commit once every other check has passed, and stays out of any other
-#     commit, or of a commit that names its paths, with a warning.
+#   - no eco code staged: no export and no PocketBase (TECH-12). The export could not join
+#     that commit, so the hook does not say whether the live schema differs.
+#   - otherwise the hook exports. A live schema that differs from the staged one joins the
+#     commit once every other check has passed, and stays out of a commit that names its
+#     paths, with a warning.
 # When a PocketBase already answers on :8090 (yarn eco-store:local), the export uses it
 # and no second process opens the same pb_data; otherwise the hook starts one and
 # always stops it. CI checks the schema again on every PR (pb-schema-guard.yml).
@@ -452,6 +454,8 @@ elif [ -n "$OPERATION" ]; then
     echo "   abandoned one, and this commit gets no export: once it lands (git deletes that file"
     echo "   with it), undo it with git reset --soft HEAD~1 and commit again."
   fi
+elif [ "$ECO_COMMIT" = "false" ]; then
+  echo "ℹ️  No eco code is staged (Markdown does not count): the live PocketBase is not exported."
 else
   PB_HEALTH_URL=http://127.0.0.1:8090/api/health
   pb_is_up() {
@@ -497,20 +501,14 @@ else
   cp "$SCHEMA_BEFORE" "$SCHEMA"
   RESTORE_SCHEMA=false
   if ! git show ":$SCHEMA" | cmp -s - "$SCHEMA_LIVE"; then
-    if [ "$ECO_COMMIT" = "true" ] && [ "$PARTIAL_COMMIT" = "false" ]; then
+    if [ "$PARTIAL_COMMIT" = "false" ]; then
       STAGE_LIVE_SCHEMA=true
-    elif [ "$ECO_COMMIT" = "true" ]; then
+    else
       echo "⚠️  The live PocketBase schema differs from this branch, but this commit names its paths"
       echo "   (git commit <paths>, or an IDE that commits that way), so the hook cannot add"
       echo "   pb_schema.json to it. If the difference belongs to this branch, stage the export with"
       echo "   the eco code and commit without paths:"
       echo "     yarn eco-store:pb:export && git add $SCHEMA <eco files> && git commit"
-    else
-      echo "⚠️  The live PocketBase schema differs from this branch, but this commit stages no eco"
-      echo "   code (Markdown does not count), so pb_schema.json stays as it was: the difference may"
-      echo "   be edits made for another branch. If they belong to this one, commit them with the eco"
-      echo "   code they belong to, or on their own:"
-      echo "     yarn eco-store:pb:export && git add $SCHEMA && ALLOW_SCHEMA_ONLY=1 git commit ..."
     fi
   fi
 fi

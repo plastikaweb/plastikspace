@@ -141,7 +141,7 @@ The automation logic is located in `apps/eco-pocketbase/scripts/`.
 
 ### Credentials
 
-`apps/eco-store/.env` holds the local ones (`POCKETBASE_DEV_ADMIN_*`); the pre-commit reads it on every commit.
+`apps/eco-store/.env` holds the local ones (`POCKETBASE_DEV_ADMIN_*`); the pre-commit reads it when a commit stages eco code.
 The staging URL and admin credentials (`POCKETBASE_STAGING_*`) live in `apps/eco-store/.env.staging`, ignored by git and not linked into worktrees.
 Only the scripts that talk to staging read it, through `loadStagingEnv()`, which takes only those keys; a variable already set wins over both files (META-56).
 The pre-commit's export targets `development` and never opens it.
