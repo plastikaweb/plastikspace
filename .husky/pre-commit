@@ -136,8 +136,8 @@ fi
 
 # The commit is the staged set. The hook never stages anything else: lint-staged
 # stages what its fixers change in staged files, and pb_schema.json is added only by
-# the rules below. -z, because git C-quotes paths with a double quote otherwise (the
-# tracked .agent/skills/"playwright"/ folder) and no pattern below would match them.
+# the rules below. -z, because git C-quotes a path with a double quote or an accent
+# otherwise, and no pattern below would match it.
 STAGED=$(git diff --cached --name-only -z --diff-filter=ACMRD | tr '\0' '\n')
 if [ -z "$STAGED" ]; then
   exit 0

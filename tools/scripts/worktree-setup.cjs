@@ -19,8 +19,10 @@
  *
  * Linked worktree only (not the main checkout):
  *   - links the gitignored files a commit needs from the main checkout, when the worktree
- *     has none: apps/eco-store/.env and the PocketBase binary, pb_data and pb_migrations; and
- *     .env.local, the machine's Nx and Vitest parallelism (META-53);
+ *     has none: apps/eco-store/.env and the PocketBase binary, pb_data and pb_migrations;
+ *     .env.local, the machine's Nx and Vitest parallelism (META-53); and
+ *     .claude/settings.local.json, the owner's own Claude Code settings (META-59), so
+ *     that one file serves every checkout;
  *   - renames the branch with --branch <type>/<words>, and refuses to finish on a
  *     `worktree-*` branch (EnterWorktree's name), which the branch-name lint rejects;
  *   - runs `yarn install --immutable` when node_modules is missing (--no-install skips it).
@@ -58,6 +60,7 @@ const HOOKS = [
 const DISPATCH_DIR = 'husky-dispatch';
 const SSH_COMMAND = 'ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6';
 const LINKS = [
+  '.claude/settings.local.json',
   '.env.local',
   'apps/eco-store/.env',
   'apps/eco-pocketbase/pocketbase/pocketbase',

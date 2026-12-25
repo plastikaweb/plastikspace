@@ -41,7 +41,7 @@ Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e
 - No `ngClass`/`ngStyle` — use `[class]`/`[style]` bindings.
 - No `@HostBinding`/`@HostListener` — use `host` object in decorator.
 - Private fields: ES6 `#fieldName`, not TS `private`.
-- Module boundaries enforced via `@nx/enforce-module-boundaries` — apps depend on feature/ui/util/data-access/entity; core depends on core/shared/entity/util; shared depends on shared/entity/util only.
+- Module boundaries enforced via `@nx/enforce-module-boundaries`: the matrix is in `documentation/nx-architecture.md`, "Module boundaries".
 
 ## Apps
 
@@ -49,6 +49,7 @@ Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e
 | --------------- | -------------------------------- | --------------------------------------------------------------- |
 | **llecoop**     | Firebase (Firestore + Functions) | `yarn llecoop:local` (starts emulators + app)                   |
 | **eco-store**   | PocketBase                       | `yarn eco-store:local` (starts PocketBase + app + SCSS watcher) |
+| **eco-admin**   | PocketBase (shared)              | `yarn eco-admin:serve`                                          |
 | **nasa-images** | NASA public API                  | `yarn nasa-images:serve`                                        |
 | **plastikaweb** | GraphQL (Apollo)                 | `yarn plastikaweb:serve`                                        |
 
@@ -74,12 +75,13 @@ yarn lint:ci                                         # affected projects with th
 yarn nx build <project>
 yarn <app>:build:github                              # production build for CI
 
-# E2E (Cypress)
+# E2E (Cypress; Playwright in eco-admin)
 yarn <app>:e2e                                       # headless
 yarn <app>:e2e:local                                 # interactive + watch
 
-# Accessibility (Pa11y)
-yarn <app>:a11y                                      # builds, serves, runs pa11y-ci
+# Accessibility
+yarn eco-a11y:e2e                                    # eco-store and eco-admin: Playwright + axe
+yarn nasa-images:a11y                                # Pa11y: builds, serves, runs pa11y-ci
 
 # Formatting
 yarn format:write
@@ -165,7 +167,7 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 5. branch-lint and i18n:validate.
 6. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
-   may write (`status-token`; «Styling» in the root `CLAUDE.md`).
+   may write (`status-token`; `documentation/css-styles.md`, "What `yarn eco-conventions:check` fails on").
 7. `check-pb-hooks` (META-64) when a hook in `apps/eco-pocketbase/pocketbase/pb_hooks/` is staged: no top-level identifier read inside a handler,
    every path of an `on*` handler ends in `e.next()` or a thrown error, and no `catch` whose only calls go to `console`.
    An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before.
@@ -217,7 +219,8 @@ node tools/scripts/worktree-setup.cjs --branch <type>/<task-id>-<words>
 ```
 
 Besides the hooks, it links `apps/eco-store/.env` and the PocketBase binary, `pb_data` and `pb_migrations` from the main checkout when the worktree has none of its own.
-It links `.env.local`, the machine's Nx and Vitest parallelism (README "Installation"), the same way.
+It links `.env.local`, the machine's Nx and Vitest parallelism (README "Installation"), and `.claude/settings.local.json`, the owner's own Claude Code settings, the same way.
+One settings file then serves every checkout.
 It renames the branch to the `--branch` name, checked against `branchNameLint.json`; on a `worktree-*` branch (the name `EnterWorktree` gives), which the branch lint rejects, it will not finish without one.
 It runs `yarn install --immutable` when `node_modules` is missing (`--no-install` skips it). It can run again; `yarn worktree-setup:test` covers it.
 `.claude/hooks/guard.sh` still refuses any Bash command that names `core.hooksPath`: this script is the way to change it.
@@ -237,6 +240,11 @@ It runs `yarn install --immutable` when `node_modules` is missing (`--no-install
 - **Dependabot** (`.github/dependabot.yml`) bumps the actions and the npm packages monthly, grouped; Angular, Nx and NgRx majors go through `nx migrate`
 - **llecoop-firebase** excluded from lint/test/build (handled separately)
 - Nx Cloud for caching; CI falls back to local cache if unavailable
+- Nx Cloud runs out of credits most months; `ci.yml` then sets `NX_NO_CLOUD=true`, and its 401 is harmless
+- **After each CI run on develop**: `eco-a11y.yml` (the Playwright suite of eco-store and eco-admin) and `nasa-images-pa11y.yml` (Pa11y)
+- **PocketBase**: `pb-schema-guard.yml` on PRs that change its folder; `pocketbase-schema.yml` syncs the schema to staging on push to `develop`
+- **Secrets** (META-57): deploy secrets live in the `staging` environment, which only `develop` may use (`eco-store-deploy-staging.yml` and `pocketbase-schema.yml` name it), and a new one goes there
+- The other secrets are read by pull-request workflows: `CLAUDE_CODE_OAUTH_TOKEN` (`claude.yml`), `GIST_TOKEN`, `COVERAGE_GIST_ID` and `NX_CLOUD_ACCESS_TOKEN` (`ci.yml`)
 - Coverage badge updates from `coverage/**/coverage-summary.json` on push to develop
 
 ## Commits

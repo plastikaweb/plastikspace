@@ -155,6 +155,17 @@ Do not read a `--status-<variant>-*` token, a palette step or a Material role to
 where the state is defined. Text that stands on a surface instead of on the fill reads the ink, not `--status-fg`.
 An icon (`mat-icon`) inside the element takes the color of that text with no rule of its own: the binding sets it.
 
+### What `yarn eco-conventions:check` fails on
+
+META-15. It reads the templates and styles of `libs/eco*` and `apps/eco-*`, in the pre-commit (the staged ones) and in CI:
+
+- an `<input>`, `<select>` or `<textarea>` without `matInput` or `matNativeControl`;
+- a hex color or a `--mat-sys-*` declaration outside the token sources (`libs/eco/styles/src/_eco_tokens.css` and the eco-store `*-theme.css` files);
+- in `libs/shared` and `libs/core` too, what only the status binding may write (`status-token`): a `--status-*` name other than the four bound
+  properties, or a value for one of them, outside `_eco_tokens.css`.
+
+An exception needs `/* eco:check allow <rule>: <reason> */` on the line before (`<!-- eco:check allow <rule>: <reason> -->` in a template).
+
 ## Material configuration
 
 The project uses Angular Material (its version is in `package.json`), which brings several improvements and changes:

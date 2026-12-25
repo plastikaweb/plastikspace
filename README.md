@@ -145,6 +145,7 @@ Some apps require a backend to be running. These commands start both:
 | [♿ Accessibility](documentation/accessibility.md)     | WCAG compliance and Pa11y testing            |
 | [🌐 I18n Guide](documentation/i18n.md)                 | ngx-translate and multi-language support     |
 | [💅 CSS Styling](documentation/css-styles.md)          | Tailwind 4 configuration and presets         |
+| [🤖 Claude Code](documentation/claude-code.md)         | Guards, deny rules, Stop check, permissions  |
 
 ---
 
