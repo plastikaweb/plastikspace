@@ -55,7 +55,7 @@
         "email": "El format del correu electrònic no és correcte",
         "required": "El camp és obligatori",
         "minLength": "El camp ha de tenir almenys {value} caràcters",
-        "maxLength": "El camp ha de tenir més de {value} caràcters",
+        "maxLength": "El camp no pot tenir més de {value} caràcters",
         "min": "El valor ha de ser com a mínim {value}",
         "max": "El valor ha de ser com a màxim {value}",
         "url": "Format d'URL no vàlid",
@@ -165,6 +165,11 @@
         "secondStep": {
           "title": "No hem pogut iniciar la sessió.",
           "body": "Aquest compte demana un segon pas de verificació que encara no està disponible."
+        }
+      },
+      "code": {
+        "error": {
+          "length": "Ha de tenir 8 xifres"
         }
       }
     },
@@ -664,7 +669,7 @@
       "summary": {
         "title": "Detall del tiquet",
         "subtotal": "Subtotal productes",
-        "vat": "IVA ({{rate}}%)",
+        "vat": "IVA ({rate}%)",
         "shipping": "Despeses d'enviament",
         "free": "GRATIS",
         "total": "Total estimat",
@@ -853,5 +858,10 @@
     "error": {
       "update": "S'ha produït un error al actualitzar el perfil"
     }
+  },
+  "state": {
+    "valid": "Correcte",
+    "invalid": "Amb errors",
+    "pending": "Pendent"
   }
 }

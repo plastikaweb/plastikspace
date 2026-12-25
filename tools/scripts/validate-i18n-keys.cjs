@@ -1,347 +1,379 @@
+/**
+ * Checks the translations of every app that has language files (META-68). It fails when:
+ *
+ * - a language file does not parse;
+ * - two language files of an app differ in their keys, or in the arguments of a message;
+ * - an app that uses the ICU compiler has a message with `{{name}}`, which ICU writes `{name}`;
+ * - the code uses a key that no language file of the app has. The code is `apps/<app>`,
+ *   `libs/<app>` and every library they reach through their `@plastik/*` imports.
+ *
+ * What it does not see: documentation/i18n.md, "Validation".
+ *
+ * It requires no package: the pre-commit runs it in a copy of the index with no node_modules.
+ * Run: yarn i18n:validate (pre-commit and CI). Its tests: yarn i18n:test.
+ */
 const fs = require('fs');
 const path = require('path');
 
-/**
- * Validates i18n translation keys in Angular templates and TypeScript files.
- * Automatically discovers all apps with i18n directories and validates keys.
- * Supports any combination of languages per app.
- */
+const ROOT = process.cwd();
+const I18N_FOLDERS = ['public/i18n', 'src/assets/i18n', 'i18n'];
+const SKIPPED_FOLDERS = ['node_modules', 'dist', '.nx'];
+// Their keys and imports are fixtures.
+const NOT_APP_CODE = /(\.spec|\.stories|\.d|test-setup)\.ts$/;
 
-// Regex patterns to find translation keys
-const PATTERNS = {
-  // {{ 'key' | translate }}
-  template: /\{\{\s*['"]([^'"]+)['"]\s*\|\s*translate\s*\}\}/g,
-  // 'key' | translate in ngIf, ngSwitch, etc.
-  templateAttr: /['"]([^'"]+)['"]\s*\|\s*translate/g,
-  // this.translateService.instant('key')
-  typescript: /(?:translateService|translate)\.instant\(['"]([^'"]+)['"]\)/g,
-  // $localize`key`
-  localize: /\$localize`([^`]+)`/g,
+/**
+ * Apps whose libraries outside `libs/<app>` are not read, with the reason. The output names them.
+ */
+const OWN_FOLDERS_ONLY = {
+  llecoop: 'discontinued, kept only as Firebase reference code',
 };
 
+// 'key' | translate. The first group marks the end of a concatenation: that literal is no key.
+const PIPE = /(\+\s*)?(['"`])([^'"`$\n]+)\2\s*\|\s*translate\b/g;
+// translate.instant('key'), translateService.stream('key', { … }), inject(TranslateService).get('key').
+const CALL =
+  /translate(?:Service)?\)?\s*\.\s*(?:instant|stream|get)\(\s*(['"`])([^'"`$\n]+)\1\s*[,)]/gi;
+const IMPORT = /(?:from\s*|import\s*\(\s*|import\s+)['"](@plastik\/[^'"]+)['"]/g;
+const ICU_COMPILER = /\bTranslate(?:FormatJs|MessageFormat)Compiler\b/;
+
 /**
- * Discovers all apps with i18n directories
- * @returns {Object} Map of app names to i18n paths
+ * Finds the apps with a folder of language files.
+ * @returns {Array<{app: string, folder: string}>} Each app with that folder.
  */
 function discoverI18nApps() {
-  const apps = {};
-  const appsDir = path.join(process.cwd(), 'apps');
+  const appsFolder = path.join(ROOT, 'apps');
 
-  if (!fs.existsSync(appsDir)) {
-    console.warn('⚠️  No apps directory found');
-    return apps;
+  if (!fs.existsSync(appsFolder)) return [];
+
+  return fs
+    .readdirSync(appsFolder)
+    .map(app => ({
+      app,
+      folder: I18N_FOLDERS.map(name => path.join(appsFolder, app, name)).find(fs.existsSync),
+    }))
+    .filter(({ folder }) => folder);
+}
+
+/**
+ * Flattens nested messages into dot notation.
+ * @param {object} messages The content of a language file, or a group of it.
+ * @param {string} [prefix] The key of the group.
+ * @returns {Array<[string, unknown]>} Each key with its message.
+ */
+function flatten(messages, prefix = '') {
+  return Object.entries(messages).flatMap(([name, message]) =>
+    typeof message === 'object' && message !== null && !Array.isArray(message)
+      ? flatten(message, `${prefix}${name}.`)
+      : [[`${prefix}${name}`, message]]
+  );
+}
+
+/**
+ * Reads the language files of an app.
+ * @param {string} folder The folder that holds them.
+ * @returns {{languages: Array<{file: string, messages: Map<string, unknown>}>, broken: Array<{file: string, problem: string}>}}
+ *   The files that parse, and the ones that do not.
+ */
+function readLanguages(folder) {
+  const languages = [];
+  const broken = [];
+
+  for (const name of fs.readdirSync(folder).sort()) {
+    if (!name.endsWith('.json') || name.startsWith('.')) continue;
+
+    const file = path.join(folder, name);
+
+    try {
+      const messages = JSON.parse(fs.readFileSync(file, 'utf8'));
+
+      if (typeof messages !== 'object' || messages === null || Array.isArray(messages)) {
+        throw new Error('it holds no object');
+      }
+      languages.push({ file, messages: new Map(flatten(messages)) });
+    } catch (error) {
+      broken.push({ file, problem: `Cannot read the file: ${error.message}` });
+    }
   }
 
-  const appDirs = fs.readdirSync(appsDir);
+  return { languages, broken };
+}
 
-  appDirs.forEach(appName => {
-    const appPath = path.join(appsDir, appName);
-    const stat = fs.statSync(appPath);
+/**
+ * Reads the arguments of an ICU message. A brace at an odd depth opens the text of a plural or
+ * select branch, not an argument, and text between apostrophes is literal: `'{'`.
+ * @param {string} message The message.
+ * @returns {{names: string[], hasDoubleBraces: boolean}} The argument names, and whether one is
+ *   written `{{name}}`.
+ */
+function icuArguments(message) {
+  const names = [];
+  let hasDoubleBraces = false;
+  let depth = 0;
 
-    if (!stat.isDirectory()) return;
+  for (let index = 0; index < message.length; index += 1) {
+    const rest = message.slice(index);
 
-    // Check for common i18n directory patterns
-    const i18nPatterns = [
-      path.join(appPath, 'public/i18n'),
-      path.join(appPath, 'src/assets/i18n'),
-      path.join(appPath, 'i18n'),
-    ];
+    if (rest.startsWith("''")) {
+      index += 1;
+    } else if (/^'[{}<>]/.test(rest)) {
+      index += /^'(?:[^']|'')*/.exec(rest)[0].length;
+    } else if (rest[0] === '{') {
+      if (depth % 2 === 0) {
+        const name = /^\{\s*(\w+)\s*[,}]/.exec(rest);
 
-    for (const i18nPath of i18nPatterns) {
-      if (fs.existsSync(i18nPath)) {
-        apps[appName] = i18nPath;
-        break;
+        if (name) names.push(name[1]);
+        hasDoubleBraces ||= /^\{\s*\{/.test(rest);
+      }
+      depth += 1;
+    } else if (rest[0] === '}') {
+      depth -= 1;
+    }
+  }
+
+  return { names, hasDoubleBraces };
+}
+
+/**
+ * Compares the language files of an app with each other.
+ * @param {Array<{file: string, messages: Map<string, unknown>}>} languages The files.
+ * @param {boolean} isIcu Whether the app uses the ICU compiler.
+ * @returns {Array<{file: string, problem: string}>} What differs, in the file that lacks it.
+ */
+function compareLanguages(languages, isIcu) {
+  const problems = [];
+  const keys = new Set(languages.flatMap(({ messages }) => [...messages.keys()]));
+
+  for (const key of keys) {
+    const holders = languages.filter(({ messages }) => messages.has(key));
+    const holderNames = holders.map(({ file }) => path.basename(file)).join(', ');
+
+    for (const { file, messages } of languages) {
+      if (!messages.has(key)) {
+        problems.push({ file, problem: `Missing key: "${key}" (in ${holderNames})` });
       }
     }
-  });
 
-  return apps;
-}
+    const translations = holders.map(({ file, messages }) => {
+      const message = String(messages.get(key));
 
-/**
- * Discovers available languages for an app by reading JSON files in i18n directory
- * @param {string} i18nPath - Path to the i18n directory
- * @returns {Object} Map of language codes to file paths and their keys
- */
-function discoverLanguages(i18nPath) {
-  const languages = {};
-
-  if (!fs.existsSync(i18nPath)) {
-    return languages;
-  }
-
-  const files = fs.readdirSync(i18nPath);
-
-  files.forEach(file => {
-    if (file.endsWith('.json') && !file.startsWith('.')) {
-      const langCode = file.replace('.json', '');
-      const filePath = path.join(i18nPath, file);
-      languages[langCode] = filePath;
-    }
-  });
-
-  return languages;
-}
-
-/**
- * Load all translation keys from a locale file
- * @param {string} filePath - Path to the JSON file
- * @returns {Set} Set of translation keys in dot notation
- */
-function loadTranslationKeys(filePath) {
-  try {
-    const content = fs.readFileSync(filePath, 'utf-8');
-    const data = JSON.parse(content);
-    return flattenKeys(data);
-  } catch (error) {
-    console.error(`Error reading ${filePath}:`, error.message);
-    return new Set();
-  }
-}
-
-/**
- * Flatten nested JSON keys into dot-notation
- * @param {Object} obj - Object to flatten
- * @param {string} prefix - Current prefix for nested keys
- * @returns {Set} Set of flattened keys
- */
-function flattenKeys(obj, prefix = '') {
-  const keys = new Set();
-
-  for (const [key, value] of Object.entries(obj)) {
-    const fullKey = prefix ? `${prefix}.${key}` : key;
-
-    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      flattenKeys(value, fullKey).forEach(k => keys.add(k));
-    } else {
-      keys.add(fullKey);
-    }
-  }
-
-  return keys;
-}
-
-/**
- * Extract translation keys from a file
- * @param {string} filePath - Path to the file to check
- * @returns {Set} Set of translation keys used in the file
- */
-function extractKeysFromFile(filePath) {
-  try {
-    const content = fs.readFileSync(filePath, 'utf-8');
-    const keys = new Set();
-
-    const isTemplate = filePath.endsWith('.html');
-    const isTypeScript = filePath.endsWith('.ts');
-
-    if (isTemplate) {
-      // Remove HTML comments
-      const cleanContent = content.replace(/<!--[\s\S]*?-->/g, '');
-
-      let match;
-      while ((match = PATTERNS.template.exec(cleanContent)) !== null) {
-        keys.add(match[1]);
-      }
-
-      PATTERNS.template.lastIndex = 0;
-      while ((match = PATTERNS.templateAttr.exec(cleanContent)) !== null) {
-        keys.add(match[1]);
-      }
-      PATTERNS.templateAttr.lastIndex = 0;
-    }
-
-    if (isTypeScript) {
-      let match;
-      while ((match = PATTERNS.typescript.exec(content)) !== null) {
-        keys.add(match[1]);
-      }
-      PATTERNS.typescript.lastIndex = 0;
-
-      while ((match = PATTERNS.localize.exec(content)) !== null) {
-        keys.add(match[1]);
-      }
-      PATTERNS.localize.lastIndex = 0;
-    }
-
-    return keys;
-  } catch (error) {
-    console.error(`Error processing ${filePath}:`, error.message);
-    return new Set();
-  }
-}
-
-/**
- * Walk directory and find all template/ts files
- * @param {string} dir - Directory to scan
- * @param {Function} callback - Callback function for each file
- */
-function walkDir(dir, callback) {
-  const files = fs.readdirSync(dir);
-
-  files.forEach(file => {
-    const filePath = path.join(dir, file);
-    const stat = fs.statSync(filePath);
-
-    if (stat.isDirectory()) {
-      // By the directory's own name, not by its absolute path: the pre-commit runs this
-      // script in a temporary copy of the index, whose path may contain these words.
-      if (!['node_modules', 'dist', '.nx'].includes(file)) {
-        walkDir(filePath, callback);
-      }
-    } else if (filePath.endsWith('.html') || filePath.endsWith('.ts')) {
-      callback(filePath);
-    }
-  });
-}
-
-/**
- * Get directories to scan for a given app
- * @param {string} app - App name
- * @returns {Array} Array of directories to scan
- */
-function getAppSourceDirectories(app) {
-  const directories = [];
-
-  // Check app directory
-  const appPath = path.join(process.cwd(), `apps/${app}`);
-  if (fs.existsSync(appPath)) {
-    directories.push(appPath);
-  }
-
-  // Check if this is a shared library (for eco-store libs)
-  const libPath = path.join(process.cwd(), `libs/${app}`);
-  if (fs.existsSync(libPath)) {
-    directories.push(libPath);
-  }
-
-  // For eco-store specifically, also check eco-store libs
-  if (app === 'eco-store') {
-    const ecoStoreLibPath = path.join(process.cwd(), 'libs/eco-store');
-    if (fs.existsSync(ecoStoreLibPath) && !directories.includes(ecoStoreLibPath)) {
-      directories.push(ecoStoreLibPath);
-    }
-  }
-
-  return directories;
-}
-
-/**
- * Validate i18n keys for all discovered apps
- */
-function validateI18nKeys() {
-  const i18nApps = discoverI18nApps();
-  const allErrors = [];
-
-  if (Object.keys(i18nApps).length === 0) {
-    console.warn('⚠️  No apps with i18n directories found');
-    process.exit(0);
-  }
-
-  console.log(`\n🔍 Found ${Object.keys(i18nApps).length} app(s) with translations:\n`);
-
-  for (const [app, i18nPath] of Object.entries(i18nApps)) {
-    console.log(`📦 Validating ${app}`);
-    console.log(`   i18n path: ${i18nPath}`);
-
-    // Discover languages for this app
-    const languages = discoverLanguages(i18nPath);
-    const langCodes = Object.keys(languages);
-
-    if (langCodes.length === 0) {
-      console.warn(`   ⚠️  No translation files found`);
-      continue;
-    }
-
-    console.log(`   Languages: ${langCodes.join(', ')}`);
-
-    // Load keys from source language (first language found, usually 'en')
-    const sourceLanguage = langCodes.includes('en') ? 'en' : langCodes[0];
-    const sourceKeyPath = languages[sourceLanguage];
-    const validKeys = loadTranslationKeys(sourceKeyPath);
-
-    if (validKeys.size === 0) {
-      console.warn(`   ⚠️  No translation keys found in ${sourceLanguage}.json`);
-      continue;
-    }
-
-    console.log(`   ✓ Loaded ${validKeys.size} keys from ${sourceLanguage}.json`);
-
-    // Find all source directories for this app
-    const sourceDirs = getAppSourceDirectories(app);
-
-    if (sourceDirs.length === 0) {
-      console.warn(`   ⚠️  No source directories found for app`);
-      continue;
-    }
-
-    // Collect all files to check
-    const filesToCheck = [];
-    sourceDirs.forEach(dir => {
-      walkDir(dir, filePath => filesToCheck.push(filePath));
+      return isIcu
+        ? { file, ...icuArguments(message) }
+        : { file, names: [...message.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map(match => match[1]) };
     });
+    const names = new Set(translations.flatMap(translation => translation.names));
 
-    console.log(`   ✓ Found ${filesToCheck.length} files to check`);
+    for (const translation of translations) {
+      if (translation.hasDoubleBraces) {
+        problems.push({
+          file: translation.file,
+          problem: `Wrong syntax: "${key}" has {{…}}, and the ICU compiler of this app takes {…}`,
+        });
+        continue;
+      }
 
-    // Check each file
-    filesToCheck.forEach(filePath => {
-      const usedKeys = extractKeysFromFile(filePath);
-
-      usedKeys.forEach(key => {
-        if (!validKeys.has(key)) {
-          allErrors.push({
-            app,
-            file: filePath,
-            key,
-            sourceLanguage,
+      for (const name of names) {
+        if (!translation.names.includes(name)) {
+          problems.push({
+            file: translation.file,
+            problem: `Missing argument: "${key}" does not use "${name}", and another language does`,
           });
         }
-      });
-    });
-
-    console.log(`   ✅ ${app} validation complete\n`);
-  }
-
-  // Report results
-  if (allErrors.length === 0) {
-    console.log('✅ All translation keys are valid in all apps!\n');
-    process.exit(0);
-  }
-
-  // Group errors by app
-  const errorsByApp = {};
-  allErrors.forEach(error => {
-    if (!errorsByApp[error.app]) {
-      errorsByApp[error.app] = [];
-    }
-    errorsByApp[error.app].push(error);
-  });
-
-  console.error(`\n❌ Found ${allErrors.length} missing translation key(s):\n`);
-
-  for (const [app, errors] of Object.entries(errorsByApp)) {
-    console.error(`📦 ${app}:\n`);
-
-    // Group by file
-    const errorsByFile = {};
-    errors.forEach(error => {
-      if (!errorsByFile[error.file]) {
-        errorsByFile[error.file] = [];
       }
-      errorsByFile[error.file].push(error.key);
-    });
-
-    for (const [file, keys] of Object.entries(errorsByFile)) {
-      const relativePath = path.relative(process.cwd(), file);
-      console.error(`  ${relativePath}`);
-      keys.forEach(key => {
-        console.error(`    Missing key: "${key}"`);
-      });
-      console.error('');
     }
   }
 
-  process.exit(1);
+  return problems;
 }
 
-// Run validation
-validateI18nKeys();
+/**
+ * Lists the templates and classes of a folder.
+ * @param {string} folder The folder. One that does not exist has none.
+ * @returns {string[]} Their paths.
+ */
+function listCode(folder) {
+  if (!fs.existsSync(folder)) return [];
+
+  return fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
+    const entryPath = path.join(folder, entry.name);
+
+    // By the folder's own name, not by its absolute path: the pre-commit runs this script in a
+    // temporary copy of the index, whose path may contain these words.
+    if (entry.isDirectory()) {
+      return SKIPPED_FOLDERS.includes(entry.name) ? [] : listCode(entryPath);
+    }
+
+    return /\.(html|ts)$/.test(entry.name) && !NOT_APP_CODE.test(entry.name) ? [entryPath] : [];
+  });
+}
+
+/**
+ * Reads a template or a class without its comments, whose examples are no code.
+ * @param {string} file Its path.
+ * @returns {string} The text.
+ */
+function readCode(file) {
+  const text = fs.readFileSync(file, 'utf8');
+
+  return file.endsWith('.html')
+    ? text.replace(/<!--[\s\S]*?-->/g, '')
+    : text.replace(/^\s*(?:\/\/|\/?\*).*$/gm, '');
+}
+
+/**
+ * Builds the function that finds the library behind an import.
+ * @returns {(specifier: string) => string | undefined} Import → folder of the library's
+ *   project.json. Without a tsconfig.base.json no import has one.
+ */
+function libraryFinder() {
+  const file = path.join(ROOT, 'tsconfig.base.json');
+
+  if (!fs.existsSync(file)) return () => undefined;
+
+  let aliases;
+
+  try {
+    const text = fs.readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    aliases = Object.entries(JSON.parse(text).compilerOptions?.paths ?? {});
+  } catch (error) {
+    throw new Error(`Cannot read tsconfig.base.json: ${error.message}`, { cause: error });
+  }
+
+  return specifier => {
+    const alias = aliases.find(
+      ([name]) =>
+        name === specifier || (name.endsWith('/*') && specifier.startsWith(name.slice(0, -1)))
+    );
+    let folder = alias && path.dirname(path.join(ROOT, alias[1][0]));
+
+    while (folder && folder !== ROOT && !fs.existsSync(path.join(folder, 'project.json'))) {
+      folder = path.dirname(folder);
+    }
+
+    return folder === ROOT ? undefined : folder;
+  };
+}
+
+/**
+ * Reads the code of an app: its own folders, and the libraries they reach.
+ * @param {string} app The app.
+ * @param {(specifier: string) => string | undefined} findLibrary Import → folder of the library.
+ * @returns {Map<string, string>} Path → text.
+ */
+function readAppCode(app, findLibrary) {
+  const code = new Map();
+  const folders = new Set([path.join(ROOT, 'apps', app), path.join(ROOT, 'libs', app)]);
+
+  // A Set also visits what is added to it during the loop.
+  for (const folder of folders) {
+    for (const file of listCode(folder)) {
+      if (code.has(file)) continue;
+
+      const text = readCode(file);
+      code.set(file, text);
+
+      if (OWN_FOLDERS_ONLY[app] || !file.endsWith('.ts')) continue;
+
+      for (const [, specifier] of text.matchAll(IMPORT)) {
+        const library = findLibrary(specifier);
+        if (library) folders.add(library);
+      }
+    }
+  }
+
+  return code;
+}
+
+/**
+ * Finds the translation keys that a template or a class names.
+ * @param {string} text Its text.
+ * @returns {Set<string>} The keys.
+ */
+function usedKeys(text) {
+  const piped = [...text.matchAll(PIPE)].filter(match => !match[1]).map(match => match[3]);
+  const called = [...text.matchAll(CALL)].map(match => match[2]);
+
+  return new Set([...piped, ...called]);
+}
+
+/**
+ * Checks one app.
+ * @param {string} app The app.
+ * @param {string} folder The folder of its language files.
+ * @param {(specifier: string) => string | undefined} findLibrary Import → folder of the library.
+ * @returns {Array<{file: string, problem: string}>} What is wrong.
+ */
+function checkApp(app, folder, findLibrary) {
+  const { languages, broken } = readLanguages(folder);
+  const code = readAppCode(app, findLibrary);
+  const isIcu = [...code.values()].some(text => ICU_COMPILER.test(text));
+  const problems = [...broken, ...compareLanguages(languages, isIcu)];
+  const keys = new Set(languages.flatMap(({ messages }) => [...messages.keys()]));
+
+  // With a file that does not parse, every key could be the one it holds.
+  if (broken.length === 0) {
+    for (const [file, text] of code) {
+      for (const key of usedKeys(text)) {
+        if (!keys.has(key)) problems.push({ file, problem: `Missing key: "${key}"` });
+      }
+    }
+  }
+
+  const names = languages.map(({ file }) => path.basename(file, '.json')).join(', ');
+  console.log(`📦 ${app}: ${keys.size} keys in ${names || 'no language'}, ${code.size} files read`);
+
+  if (OWN_FOLDERS_ONLY[app]) {
+    console.log(`   Only apps/${app} and libs/${app}: ${OWN_FOLDERS_ONLY[app]}`);
+  }
+
+  return problems;
+}
+
+/**
+ * Prints the problems of an app, grouped by file.
+ * @param {string} app The app.
+ * @param {Array<{file: string, problem: string}>} problems Its problems.
+ */
+function report(app, problems) {
+  console.error(`\n❌ ${app}: ${problems.length} problem(s)`);
+
+  for (const file of new Set(problems.map(problem => problem.file))) {
+    console.error(`\n  ${path.relative(ROOT, file)}`);
+    problems
+      .filter(problem => problem.file === file)
+      .forEach(({ problem }) => console.error(`    ${problem}`));
+  }
+}
+
+/**
+ * Checks every app.
+ * @returns {number} The exit code: 1 when something is wrong.
+ */
+function main() {
+  const apps = discoverI18nApps();
+
+  if (apps.length === 0) {
+    console.warn('⚠️  No apps with i18n directories found');
+
+    return 0;
+  }
+
+  const findLibrary = libraryFinder();
+  const failed = apps
+    .map(({ app, folder }) => ({ app, problems: checkApp(app, folder, findLibrary) }))
+    .filter(({ problems }) => problems.length > 0);
+
+  failed.forEach(({ app, problems }) => report(app, problems));
+
+  if (failed.length > 0) return 1;
+
+  console.log('\n✅ All translation keys are valid in all apps!\n');
+
+  return 0;
+}
+
+try {
+  process.exitCode = main();
+} catch (error) {
+  console.error(`❌ ${error.message}`);
+  process.exitCode = 1;
+}

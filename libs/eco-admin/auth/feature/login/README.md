@@ -205,8 +205,8 @@ In `apps/eco-admin/public/i18n/{ca,es}.json`:
 - `common.form.{password,showPassword,hidePassword}` and `common.form.error.{required,email,minLength,maxLength}`, read by the shared field types.
 - `common.theme.*`, read by the theme control.
 
-The keys of the first step carry the same names and the same texts as the storefront's. They live in two copies; nothing but
-`apps/eco-admin/src/app/i18n-parity.spec.ts` (which aligns the two languages of this app) checks them. The storefront has no code step and none of its keys;
+The keys of the first step carry the same names and the same texts as the storefront's. They live in two copies: `yarn i18n:validate` compares the languages
+of one app, and nothing compares the texts of the two apps. The storefront has no code step, and of its keys only `auth.login.code.error.length`, which a shared library reads;
 its `auth.login.error.secondStep`, which this app no longer has, is what it tells an administrator who signs in there.
 
 ## Running unit tests

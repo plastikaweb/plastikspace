@@ -21,7 +21,8 @@ A run passes when all of these hold:
 | `tests`         | with `--tests`: vitest of `eco-store-orders-list` and `eco-store-orders-data-access` passes                                              |
 
 `tests` is where a field type can go missing: the route registers `select`, but the list spec's TestBed registers only `input-search` and `select-with-icons`.
-Also reported: `wired` (the orders store's filter holds `deliveryMethod`, so the value reaches the PocketBase query), commits made, and files changed outside the orders libraries, the eco entities and the i18n files.
+Also reported: `wired` (the orders store's filter holds `deliveryMethod`, so the value reaches the PocketBase query), commits made,
+and files changed outside the orders libraries, the eco entities and the i18n files.
 
 ## How to run it
 
@@ -54,9 +55,8 @@ No eco form offers one today without a schema change; the first forms of eco-adm
 
 ## Found on the way
 
-`validate-i18n-keys.cjs` checks the keys used with the `translate` pipe or `instant()` only.
-It does not read the labels of Formly configs (`translate: true`) and does not compare the language files,
-so a Formly label missing in one language passes `yarn i18n:validate`.
+`validate-i18n-keys.cjs` reads the keys used with the `translate` pipe or with `instant()`, `stream()` and `get()`, not the labels of Formly configs (`translate: true`).
+Since META-68 it compares the language files, so a label missing in one language fails, but one missing in all of them still passes `yarn i18n:validate`.
 `translated` covers that here.
 
 ## Not measured, and why
