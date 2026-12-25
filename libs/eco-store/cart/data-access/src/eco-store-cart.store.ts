@@ -143,6 +143,57 @@ export const ecoStoreCartStore = signalStore(
   }),
 
   withMethods(store => {
+    const readMemberId = (): string | null =>
+      untracked(() =>
+        store._userProfileStore.isAuthenticated()
+          ? (store._userProfileStore.user()?.id ?? null)
+          : null
+      );
+    let memberId = readMemberId();
+    let session = 0;
+
+    const _clearSession = (action: string) => {
+      updateState(store, action, initialState, removeAllEntities());
+      // Remove immediately — don't rely solely on the persistence effect ordering.
+      if (isPlatformBrowser(store._platformId)) {
+        localStorage.removeItem(store.storageKey());
+      }
+    };
+
+    return {
+      _clearSession,
+
+      /**
+       * @description Forgets the cart of the previous member. Effects run too late for a resolver or
+       * a late answer, so whoever reads or writes the cart calls it first. The cart of a guest who
+       * signs in stays: the merge needs it.
+       * @returns {number} The number of the session: a request whose number has changed is stale.
+       */
+      _syncMember(): number {
+        const newMemberId = readMemberId();
+
+        if (newMemberId !== memberId) {
+          const wasGuest = memberId === null;
+
+          memberId = newMemberId;
+          session++;
+
+          untracked(() => {
+            if (!wasGuest) {
+              _clearSession('[cart] member changed');
+            } else if (store.isSynced()) {
+              // A guest who empties the cart leaves it as synced, and the member has yet to merge.
+              updateState(store, '[cart] member signed in', { isSynced: false });
+            }
+          });
+        }
+
+        return session;
+      },
+    };
+  }),
+
+  withMethods(store => {
     const _confirmation = (
       title: string,
       message: string,
@@ -248,6 +299,8 @@ export const ecoStoreCartStore = signalStore(
     };
 
     const saveCartToRemote = async () => {
+      const session = store._syncMember();
+
       if (store.isSyncing() || !store._tenantStore.loaded()) return;
 
       const user = store._userProfileStore.user();
@@ -284,6 +337,8 @@ export const ecoStoreCartStore = signalStore(
         } else {
           const newCart = await firstValueFrom(store._cartsService.create(cartData));
 
+          if (store._syncMember() !== session) return;
+
           updateState(store, '[cart] save cart to remote', state => ({
             ...state,
             remoteCartId: newCart.id,
@@ -292,14 +347,19 @@ export const ecoStoreCartStore = signalStore(
       } catch {
         // Silent catch
       } finally {
-        updateState(store, '[cart] save cart to remote', state => ({
-          ...state,
-          isSyncing: false,
-        }));
+        // `isSyncing` belongs by now to the cart of another member.
+        if (store._syncMember() === session) {
+          updateState(store, '[cart] save cart to remote', state => ({
+            ...state,
+            isSyncing: false,
+          }));
+        }
       }
     };
 
     const _loadAndMergeUserCart = async () => {
+      const session = store._syncMember();
+
       if (store.isSyncing() || store.isSynced()) return;
 
       // Read localStorage synchronously BEFORE any state changes or async operations.
@@ -337,6 +397,9 @@ export const ecoStoreCartStore = signalStore(
             )
         );
 
+        // The SDK cancels this request when the next member's starts, which looks like "no cart".
+        if (store._syncMember() !== session) return;
+
         let itemsToProcess: EcoStoreCartItem[] = [];
         const hadLocalItems = !!localItems?.length;
         const hadRemoteItems = !!remoteCart?.items?.length;
@@ -372,6 +435,8 @@ export const ecoStoreCartStore = signalStore(
               .getFullList({ filter, requestKey: 'cart_products' })
               .pipe(take(1))
           )) as EcoStoreProduct[];
+
+          if (store._syncMember() !== session) return;
 
           const productMap = new Map(latestProducts.map(p => [p.id, p]));
 
@@ -426,6 +491,8 @@ export const ecoStoreCartStore = signalStore(
           }
         }
 
+        if (store._syncMember() !== session) return;
+
         // 4. Preparation of the final state for ATOMIC update
         let statePayload: Partial<EcoStoreCartState> = {
           isSyncing: false,
@@ -478,6 +545,8 @@ export const ecoStoreCartStore = signalStore(
           );
         }
       } catch {
+        if (store._syncMember() !== session) return;
+
         updateState(store, '[cart] merge error', state => ({ ...state, isSyncing: false }));
       }
     };
@@ -491,6 +560,7 @@ export const ecoStoreCartStore = signalStore(
 
       addToCart(product: EcoStoreProductWithCategoryName, quantity = 1) {
         if (!checkStoreStatus()) return;
+        store._syncMember();
         const productId = product.id;
         const existingItem = store.entityMap()[productId];
 
@@ -515,6 +585,7 @@ export const ecoStoreCartStore = signalStore(
 
       removeFromCart(productId: EcoStoreProductWithCategoryName['id']) {
         if (!checkStoreStatus()) return;
+        store._syncMember();
         _removeItem(productId);
         _resetWhenEmpty();
         if (store._userProfileStore.isAuthenticated()) {
@@ -524,6 +595,7 @@ export const ecoStoreCartStore = signalStore(
 
       clearCart() {
         if (!checkStoreStatus()) return;
+        store._syncMember();
         updateState(store, '[cart] clear cart', removeAllEntities());
         _resetWhenEmpty();
         if (store._userProfileStore.isAuthenticated()) {
@@ -533,6 +605,7 @@ export const ecoStoreCartStore = signalStore(
 
       updateLogistics(logistics: Partial<EcoStoreCartState>) {
         if (!checkStoreStatus()) return;
+        store._syncMember();
 
         updateState(store, '[cart] update logistics', state => {
           const newState = { ...state, ...logistics };
@@ -572,6 +645,8 @@ export const ecoStoreCartStore = signalStore(
       },
 
       toOrder(): NewEcoStoreOrder {
+        store._syncMember();
+
         const user = store._userProfileStore.user();
         const tenant = store._tenantStore.tenant();
         const address = store.address();
@@ -607,9 +682,14 @@ export const ecoStoreCartStore = signalStore(
 
   withHooks(store => ({
     onInit() {
-      // Trigger merge on login, reset sync state on logout
+      // Trigger merge on login, forget the cart when the member leaves or another one comes in
       effect(() => {
         const isAuthenticated = store._userProfileStore.isAuthenticated();
+
+        // Another member may come in with no logout in between, from another tab.
+        store._userProfileStore.user();
+        untracked(() => store._syncMember());
+
         const isSynced = store.isSynced();
         const isTenantLoaded = store._tenantStore.loaded();
         // Use untracked to prevent the merge from triggering the effect again
@@ -618,22 +698,8 @@ export const ecoStoreCartStore = signalStore(
         if (isAuthenticated && isTenantLoaded && !isSynced && !isSyncing) {
           store.loadAndMergeUserCart();
         } else if (!isAuthenticated && isSynced) {
-          // Clear all cart state on logout.
-          // Calling removeAllEntities() here ensures the anonymous persistence effect
-          // below sees an empty cart (ids.length === 0) and removes the LS key instead
-          // of writing the authenticated cart into storage — which would cause quantity
-          // doubling on the next login when _loadAndMergeUserCart merges LS + PB carts.
-          updateState(
-            store,
-            '[cart] logout clear',
-            // A save on its way sets `isSyncing` back to false when it ends.
-            state => ({ ...initialState, isSyncing: state.isSyncing }),
-            removeAllEntities()
-          );
-          // Remove immediately — don't rely solely on the persistence effect ordering.
-          if (isPlatformBrowser(store._platformId)) {
-            localStorage.removeItem(store.storageKey());
-          }
+          // A guest who empties the cart: `reset()` also marks it as synced.
+          untracked(() => store._clearSession('[cart] guest cart clear'));
         }
       });
 

@@ -38,15 +38,13 @@ export class PocketBaseAuthService implements AuthFacade {
   }
 
   /**
-   * Tells when the session ends. That is a logout, here or in another tab, or a token the client
-   * dropped because it had expired or the server refused it.
-   * @param {() => void} listener Called each time the auth store changes and holds no valid session.
+   * Tells when the session changes. That is a sign-in or a logout, here or in another tab, a fresh token for
+   * the same user, or a token the client dropped because it had expired or the server refused it.
+   * @param {() => void} listener Called each time the auth store changes.
    * @returns {() => void} Stops listening.
    */
-  onSessionEnd(listener: () => void): () => void {
-    return this.#pb.authStore.onChange(() => {
-      if (!this.#pb.authStore.isValid) listener();
-    });
+  onSessionChange(listener: () => void): () => void {
+    return this.#pb.authStore.onChange(() => listener());
   }
 
   async login(email: string, password: string): Promise<RecordAuthResponse<AuthModel>> {
@@ -114,16 +112,28 @@ export class PocketBaseAuthService implements AuthFacade {
     return await this.#pb.collection('users').confirmEmailChange(token, password);
   }
 
+  /**
+   * Changes the password of a user and signs them in again with the new one.
+   * @param {string} id The id of the user.
+   * @param {string} email The email of the user.
+   * @param {ChangePasswordData} passwords The current password and the new one, twice.
+   * @returns {Promise<RecordAuthResponse<AuthModel> | null>} The new session, or null when the password changed
+   * but the session of the user had ended meanwhile, so nobody was signed in.
+   */
   async changePassword(
     id: string,
     email: string,
     passwords: ChangePasswordData
-  ): Promise<RecordAuthResponse<AuthModel>> {
+  ): Promise<RecordAuthResponse<AuthModel> | null> {
     await this.#pb.collection('users').update(id, {
       oldPassword: passwords.oldPassword,
       password: passwords.password,
       passwordConfirm: passwords.passwordConfirm,
     });
+
+    // The session is shared between tabs: the login below would replace the one of another user, or open
+    // again one the user has closed.
+    if (this.#pb.authStore.record?.id !== id) return null;
 
     // Changing the password rotates the user's tokenKey, invalidating the current
     // JWT — re-authenticate with the new password to keep the session alive.
