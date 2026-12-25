@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - The whole cart starts over at sign-out (BUG-035)
+
+### Fixed
+
+- **Signing out resets the whole state of the cart**: it goes back to the initial state instead of clearing a list of fields, so a field added later is reset too (BUG-035, ([#123kjkdufup](https://app.clickup.com/t/123kjkdufup)))
+
 ## [2026-12-25] - Cart total and delivery cost in step (BUG-022)
 
 ### Fixed

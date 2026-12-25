@@ -1,6 +1,7 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { getState } from '@ngrx/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { mockPocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access/testing';
@@ -140,10 +141,10 @@ describe('ecoStoreCartStore', () => {
 
     store.addToCart(mockProduct, 2);
 
-    const item = store.items()[0];
+    const cartItem = store.items()[0];
 
-    expect(item.quantity).toBe(2);
-    expect(item.product.id).toBe(mockProduct.id);
+    expect(cartItem.quantity).toBe(2);
+    expect(cartItem.product.id).toBe(mockProduct.id);
     expect(store.itemsCount()).toBe(1);
     expect(store.subtotal() + store.tax()).toBe(20);
   });
@@ -536,6 +537,115 @@ describe('ecoStoreCartStore', () => {
 
       // LS must be null — not the 3-item cart that was loaded from PB
       expect(localStorage.getItem(store.storageKey())).toBeNull();
+    });
+
+    const signIn = (id: string) => {
+      mockPocketBaseUserProfileStore.user.set({ id } as any);
+      mockPocketBaseUserProfileStore.isAuthenticated.set(true);
+    };
+
+    const signOut = () => {
+      mockPocketBaseUserProfileStore.isAuthenticated.set(false);
+      mockPocketBaseUserProfileStore.user.set(null);
+      TestBed.flushEffects();
+    };
+
+    it('should return to the state of a new cart on logout', async () => {
+      const remoteCart = {
+        id: 'remote-cart-1',
+        items: [{ product: mockProduct, quantity: 3 }],
+        status: 'ACTIVE',
+        deliveryMethod: 'delivery',
+        address: { id: 'address-1' },
+        day: '2026-12-28',
+        time: '10:00',
+        notes: 'Ring twice',
+      };
+      const { store, mockProductsService } = setup({
+        cartsServiceOverrides: { getFirstListItem: vi.fn().mockReturnValue(of(remoteCart)) },
+      });
+      const newCart = getState(store);
+
+      mockProductsService.getFullList.mockReturnValue(of([{ ...mockProduct, priceWithIva: 15 }]));
+      signIn('user-1');
+      await store.loadAndMergeUserCart();
+      expect(getState(store)).toMatchObject({
+        remoteCartId: 'remote-cart-1',
+        method: 'delivery',
+        address: { id: 'address-1' },
+        day: '2026-12-28',
+        time: '10:00',
+        notes: 'Ring twice',
+        priceHasChanged: true,
+      });
+
+      signOut();
+
+      expect(getState(store)).toEqual(newCart);
+    });
+
+    it('should reset the note on logout', async () => {
+      signIn('user-1');
+
+      const address = { id: 'address-1' } as any;
+      const { store, mockCartsService } = setup();
+
+      await store.loadAndMergeUserCart();
+      store.addToCart(mockProduct, 1);
+      store.updateLogistics({ method: 'pickup', address, notes: 'Ring twice' });
+      expect(store.toOrder().notes).toBe('Ring twice');
+
+      signOut();
+      expect(store.notes()).toBeNull();
+
+      signIn('user-2');
+      await store.loadAndMergeUserCart();
+      mockCartsService.create.mockClear();
+      mockCartsService.update.mockClear();
+      store.addToCart(mockProduct, 1);
+      store.updateLogistics({ method: 'pickup', address });
+
+      expect(store.toOrder().notes).toBe('');
+
+      const savedCarts = [
+        ...mockCartsService.create.mock.calls.map(([cart]) => cart),
+        ...mockCartsService.update.mock.calls.map(([, cart]) => cart),
+      ];
+
+      expect(savedCarts.length).toBeGreaterThan(0);
+      expect(savedCarts.every(cart => !cart.notes)).toBe(true);
+    });
+
+    it('should reset the price notice on logout, so the next merge opens its own dialog', async () => {
+      const dialogTitles = () => mockConfirmService.confirm.mock.calls.map(([title]) => title);
+      const remoteCart = {
+        id: 'remote-cart-1',
+        items: [{ product: mockProduct, quantity: 1 }],
+        status: 'ACTIVE',
+        deliveryMethod: 'pickup',
+      };
+      const { store, mockProductsService } = setup({
+        cartsServiceOverrides: { getFirstListItem: vi.fn().mockReturnValue(of(remoteCart)) },
+      });
+
+      mockProductsService.getFullList.mockReturnValue(of([{ ...mockProduct, priceWithIva: 15 }]));
+      signIn('user-1');
+      await store.loadAndMergeUserCart();
+      expect(store.priceHasChanged()).toBe(true);
+      expect(dialogTitles()).toEqual(['cart.priceUpdatedNotification.title']);
+
+      signOut();
+      expect(store.priceHasChanged()).toBe(false);
+      mockConfirmService.confirm.mockClear();
+
+      mockProductsService.getFullList.mockReturnValue(of([mockProduct]));
+      store.addToCart(mockProduct, 1);
+      // The anonymous cart reaches localStorage, which the merge reads.
+      TestBed.flushEffects();
+      signIn('user-2');
+      await store.loadAndMergeUserCart();
+
+      expect(dialogTitles()).toEqual(['cart.mergeNotification.title']);
     });
   });
 
