@@ -1,10 +1,10 @@
 import {
   notificationStore,
   provideNotificationConfig
-} from "./chunk-US3JD7Z4.js";
+} from "./chunk-GRRX5K7Z.js";
 import {
   NG_VALUE_ACCESSOR
-} from "./chunk-FEVG6XLC.js";
+} from "./chunk-3N4HGYRG.js";
 import {
   CORE_CMS_LAYOUT_HEADER_CONFIG,
   CustomRouterSerializer,
@@ -21,15 +21,15 @@ import {
   provideWithApiEnv,
   routerReducers,
   selectLayoutFeature
-} from "./chunk-7DWZ6EVG.js";
+} from "./chunk-LR3SCF2T.js";
 import {
   SelectionModel
-} from "./chunk-GD6FJIWI.js";
+} from "./chunk-LA7NMZJN.js";
 import {
   SvgIconComponent,
   provideAngularSvgIcon
-} from "./chunk-JZTTYFEM.js";
-import "./chunk-6UKG2ALG.js";
+} from "./chunk-422NA5OU.js";
+import "./chunk-VE25V7C5.js";
 import {
   ActionsSubject,
   INIT,
@@ -42,21 +42,21 @@ import {
   UPDATE,
   provideState,
   provideStore
-} from "./chunk-GEHKRGON.js";
+} from "./chunk-HISDQ7XE.js";
 import {
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
   TitleStrategy,
   provideRouter
-} from "./chunk-AYYDKRLY.js";
+} from "./chunk-74TXD5VX.js";
 import {
   MAT_SNACK_BAR_DEFAULT_OPTIONS
-} from "./chunk-2K7YGBS4.js";
+} from "./chunk-4JZWT3KR.js";
 import {
   MatIcon,
   MatIconModule
-} from "./chunk-JEIPGGE7.js";
+} from "./chunk-RO5O472E.js";
 import {
   CdkScrollable,
   CdkScrollableModule,
@@ -72,7 +72,7 @@ import {
   createFlexibleConnectedPositionStrategy,
   createOverlayRef,
   createRepositionScrollStrategy
-} from "./chunk-JQW3OVUU.js";
+} from "./chunk-IBBCBALK.js";
 import {
   A,
   CdkObserveContent,
@@ -96,18 +96,17 @@ import {
   hasModifierKey,
   isFakeMousedownFromScreenReader,
   isFakeTouchstartFromScreenReader
-} from "./chunk-JIBS5CPV.js";
-import "./chunk-VT4NIG6Q.js";
+} from "./chunk-YWG4LIT7.js";
+import "./chunk-R7CSKSFK.js";
 import {
   bootstrapApplication,
-  provideHttpClient,
-  withXhr
-} from "./chunk-GZM7EAKV.js";
+  provideHttpClient
+} from "./chunk-CWW5W2PD.js";
 import {
   MatToolbar,
   MatToolbarModule
-} from "./chunk-FMYZC4DG.js";
-import "./chunk-5UFAHPBP.js";
+} from "./chunk-P7OJ5A4C.js";
+import "./chunk-WQT73U7Y.js";
 import {
   _getEventTarget,
   _getFocusedElementPierceShadowDom,
@@ -116,27 +115,27 @@ import {
 import {
   BidiModule,
   Directionality
-} from "./chunk-44PFMLDH.js";
+} from "./chunk-JAC2726G.js";
 import {
   provideTranslateService
-} from "./chunk-KFMCDZMA.js";
+} from "./chunk-HK6K5OSU.js";
 import {
   toSignal
-} from "./chunk-EGPJ2DKC.js";
+} from "./chunk-7D6G5AHV.js";
 import {
   coerceNumberProperty
-} from "./chunk-2FOQAXVD.js";
+} from "./chunk-3CWM42VO.js";
 import {
   _CdkPrivateStyleLoader
-} from "./chunk-DGSTC4MK.js";
+} from "./chunk-3EF2XVYZ.js";
 import {
   Platform
-} from "./chunk-DIIUATLN.js";
+} from "./chunk-NRFBIYWQ.js";
 import {
   DatePipe,
   NgTemplateOutlet,
   PRECONNECT_CHECK_BLOCKLIST
-} from "./chunk-H5II2JAG.js";
+} from "./chunk-6HAVBCGM.js";
 import {
   ApplicationRef,
   ChangeDetectionStrategy,
@@ -267,7 +266,7 @@ import {
   ɵɵtextInterpolate1,
   ɵɵviewQuery,
   ɵɵviewQuerySignal
-} from "./chunk-4YAKCNPV.js";
+} from "./chunk-66KNRHTA.js";
 
 // node_modules/@angular/material/fesm2022/divider.mjs
 var MatDivider = class _MatDivider {
@@ -5155,12 +5154,12 @@ var SharedActivityUiOverlayComponent = class _SharedActivityUiOverlayComponent {
 var _c04 = ["widgetsContainer"];
 var CoreCmsLayoutFeatureComponent_Defer_8_DepsFn = () => [
   /* @ts-ignore */
-  import("./src-AK47NREX.js").then((m) => m.NotificationUiMatSnackbarDirective)
+  import("./src-G2XN3QU3.js").then((m) => m.NotificationUiMatSnackbarDirective)
 ];
 var CoreCmsLayoutFeatureComponent_Defer_14_DepsFn = () => [NgTemplateOutlet];
 var CoreCmsLayoutFeatureComponent_Defer_34_DepsFn = () => [
   /* @ts-ignore */
-  import("./src-RMQCGPPD.js").then((m) => m.CoreCmsLayoutUiFooterComponent),
+  import("./src-CKJCT3XV.js").then((m) => m.CoreCmsLayoutUiFooterComponent),
   DatePipe
 ];
 var _c13 = () => ["/"];
@@ -5266,7 +5265,7 @@ function CoreCmsLayoutFeatureComponent_For_32_Template(rf, ctx) {
   }
   if (rf & 2) {
     const item_r7 = ctx.$implicit;
-    \u0275\u0275property("routerLink", item_r7 == null ? null : item_r7.route)("routerLinkActiveOptions", item_r7?.routerLinkActiveOptionsExact || \u0275\u0275pureFunction0(7, _c2));
+    \u0275\u0275property("routerLink", item_r7?.route)("routerLinkActiveOptions", item_r7?.routerLinkActiveOptionsExact || \u0275\u0275pureFunction0(7, _c2));
     \u0275\u0275advance();
     \u0275\u0275attribute("aria-hidden", false)("aria-label", item_r7.title);
     \u0275\u0275advance();
@@ -5484,7 +5483,7 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
       \u0275\u0275advance();
       const headerTitle_r15 = \u0275\u0275storeLet(ctx.headerConfig.title);
       const sidenavPosition_r16 = ctx.headerConfig.sidenavPosition || "start";
-      const headerWidgetsPosition_r17 = ctx.headerWidgetsConfig == null ? null : ctx.headerWidgetsConfig.position;
+      const headerWidgetsPosition_r17 = ctx.headerWidgetsConfig?.position;
       \u0275\u0275advance();
       \u0275\u0275conditional(ctx.isActive() ? 6 : -1);
       \u0275\u0275advance(2);
@@ -5539,9 +5538,9 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(CoreCmsLayoutFeatureComponent, () => [
     /* @ts-ignore */
-    import("./src-AK47NREX.js").then((m) => m.NotificationUiMatSnackbarDirective),
+    import("./src-G2XN3QU3.js").then((m) => m.NotificationUiMatSnackbarDirective),
     /* @ts-ignore */
-    import("./src-RMQCGPPD.js").then((m) => m.CoreCmsLayoutUiFooterComponent)
+    import("./src-CKJCT3XV.js").then((m) => m.CoreCmsLayoutUiFooterComponent)
   ], (NotificationUiMatSnackbarDirective, CoreCmsLayoutUiFooterComponent) => {
     setClassMetadata(CoreCmsLayoutFeatureComponent, [{
       type: Component,
@@ -5567,7 +5566,7 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
 @let headerMenu = headerConfig.userMenuConfig;
 @let headerTitle = headerConfig.title;
 @let sidenavPosition = headerConfig.sidenavPosition || 'start';
-@let headerWidgetsPosition = $safeNavigationMigration(headerWidgetsConfig?.position);
+@let headerWidgetsPosition = headerWidgetsConfig?.position;
 
 @if (isActive()) {
   <plastik-shared-activity-ui-overlay>
@@ -5638,7 +5637,7 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
           class="my-tiny h-xll hover:bg-gray-10 focus:bg-gray-10"
           routerLinkActive="bg-gray-10"
           ariaCurrentWhenActive="page"
-          [routerLink]="$safeNavigationMigration(item?.route)"
+          [routerLink]="item?.route"
           [routerLinkActiveOptions]="item?.routerLinkActiveOptionsExact || { exact: false }">
           <mat-icon matListItemIcon [attr.aria-hidden]="false" [attr.aria-label]="item.title">{{
             item.icon
@@ -5960,19 +5959,22 @@ function injectZoneConfig(connectInZone) {
   const ngZone = connectInZone ? inject(NgZone) : null;
   return { ngZone, connectInZone };
 }
-var _DevtoolsDispatcher = class _DevtoolsDispatcher extends ActionsSubject {
+var DevtoolsDispatcher = class _DevtoolsDispatcher extends ActionsSubject {
+  static {
+    this.\u0275fac = /* @__PURE__ */ (() => {
+      let \u0275DevtoolsDispatcher_BaseFactory = void 0;
+      return function DevtoolsDispatcher_Factory(__ngFactoryType__) {
+        return (\u0275DevtoolsDispatcher_BaseFactory || (\u0275DevtoolsDispatcher_BaseFactory = \u0275\u0275getInheritedFactory(_DevtoolsDispatcher)))(__ngFactoryType__ || _DevtoolsDispatcher);
+      };
+    })();
+  }
+  static {
+    this.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
+      token: _DevtoolsDispatcher,
+      factory: _DevtoolsDispatcher.\u0275fac
+    });
+  }
 };
-_DevtoolsDispatcher.\u0275fac = /* @__PURE__ */ (() => {
-  let \u0275DevtoolsDispatcher_BaseFactory = void 0;
-  return function DevtoolsDispatcher_Factory(__ngFactoryType__) {
-    return (\u0275DevtoolsDispatcher_BaseFactory || (\u0275DevtoolsDispatcher_BaseFactory = \u0275\u0275getInheritedFactory(_DevtoolsDispatcher)))(__ngFactoryType__ || _DevtoolsDispatcher);
-  };
-})();
-_DevtoolsDispatcher.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
-  token: _DevtoolsDispatcher,
-  factory: _DevtoolsDispatcher.\u0275fac
-});
-var DevtoolsDispatcher = _DevtoolsDispatcher;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DevtoolsDispatcher, [{
     type: Injectable
@@ -6012,7 +6014,7 @@ function getActionCreatorDescriptors(actionCreators) {
   }));
 }
 var evalArg = (arg) => arg === "" ? void 0 : (0, eval)(`(${arg})`);
-var _DevtoolsExtension = class _DevtoolsExtension {
+var DevtoolsExtension = class _DevtoolsExtension {
   constructor(devtoolsExtension, config, dispatcher) {
     this.config = config;
     this.dispatcher = dispatcher;
@@ -6131,15 +6133,18 @@ var _DevtoolsExtension = class _DevtoolsExtension {
       console.warn("@ngrx/store-devtools: something went wrong inside the redux devtools", err);
     }
   }
+  static {
+    this.\u0275fac = function DevtoolsExtension_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _DevtoolsExtension)(\u0275\u0275inject(REDUX_DEVTOOLS_EXTENSION), \u0275\u0275inject(STORE_DEVTOOLS_CONFIG), \u0275\u0275inject(DevtoolsDispatcher));
+    };
+  }
+  static {
+    this.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
+      token: _DevtoolsExtension,
+      factory: _DevtoolsExtension.\u0275fac
+    });
+  }
 };
-_DevtoolsExtension.\u0275fac = function DevtoolsExtension_Factory(__ngFactoryType__) {
-  return new (__ngFactoryType__ || _DevtoolsExtension)(\u0275\u0275inject(REDUX_DEVTOOLS_EXTENSION), \u0275\u0275inject(STORE_DEVTOOLS_CONFIG), \u0275\u0275inject(DevtoolsDispatcher));
-};
-_DevtoolsExtension.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
-  token: _DevtoolsExtension,
-  factory: _DevtoolsExtension.\u0275fac
-});
-var DevtoolsExtension = _DevtoolsExtension;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DevtoolsExtension, [{
     type: Injectable
@@ -6434,7 +6439,7 @@ function liftReducerWith(initialCommittedState, initialLiftedState, errorHandler
     };
   };
 }
-var _StoreDevtools = class _StoreDevtools {
+var StoreDevtools = class _StoreDevtools {
   constructor(dispatcher, actions$, reducers$, extension, scannedActions, errorHandler, initialState, config) {
     const liftedInitialState = liftInitialState(initialState, config.monitor);
     const liftReducer = liftReducerWith(initialState, liftedInitialState, errorHandler, config.monitor, config);
@@ -6528,15 +6533,18 @@ var _StoreDevtools = class _StoreDevtools {
   pauseRecording(status) {
     this.dispatch(new PauseRecording(status));
   }
+  static {
+    this.\u0275fac = function StoreDevtools_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _StoreDevtools)(\u0275\u0275inject(DevtoolsDispatcher), \u0275\u0275inject(ActionsSubject), \u0275\u0275inject(ReducerObservable), \u0275\u0275inject(DevtoolsExtension), \u0275\u0275inject(ScannedActionsSubject), \u0275\u0275inject(ErrorHandler), \u0275\u0275inject(INITIAL_STATE), \u0275\u0275inject(STORE_DEVTOOLS_CONFIG));
+    };
+  }
+  static {
+    this.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
+      token: _StoreDevtools,
+      factory: _StoreDevtools.\u0275fac
+    });
+  }
 };
-_StoreDevtools.\u0275fac = function StoreDevtools_Factory(__ngFactoryType__) {
-  return new (__ngFactoryType__ || _StoreDevtools)(\u0275\u0275inject(DevtoolsDispatcher), \u0275\u0275inject(ActionsSubject), \u0275\u0275inject(ReducerObservable), \u0275\u0275inject(DevtoolsExtension), \u0275\u0275inject(ScannedActionsSubject), \u0275\u0275inject(ErrorHandler), \u0275\u0275inject(INITIAL_STATE), \u0275\u0275inject(STORE_DEVTOOLS_CONFIG));
-};
-_StoreDevtools.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
-  token: _StoreDevtools,
-  factory: _StoreDevtools.\u0275fac
-});
-var StoreDevtools = _StoreDevtools;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(StoreDevtools, [{
     type: Injectable
@@ -6604,22 +6612,27 @@ function provideStoreDevtools(options = {}) {
     }
   ]);
 }
-var _StoreDevtoolsModule = class _StoreDevtoolsModule {
+var StoreDevtoolsModule = class _StoreDevtoolsModule {
   static instrument(options = {}) {
     return {
       ngModule: _StoreDevtoolsModule,
       providers: [provideStoreDevtools(options)]
     };
   }
+  static {
+    this.\u0275fac = function StoreDevtoolsModule_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _StoreDevtoolsModule)();
+    };
+  }
+  static {
+    this.\u0275mod = /* @__PURE__ */ \u0275\u0275defineNgModule({
+      type: _StoreDevtoolsModule
+    });
+  }
+  static {
+    this.\u0275inj = /* @__PURE__ */ \u0275\u0275defineInjector({});
+  }
 };
-_StoreDevtoolsModule.\u0275fac = function StoreDevtoolsModule_Factory(__ngFactoryType__) {
-  return new (__ngFactoryType__ || _StoreDevtoolsModule)();
-};
-_StoreDevtoolsModule.\u0275mod = /* @__PURE__ */ \u0275\u0275defineNgModule({
-  type: _StoreDevtoolsModule
-});
-_StoreDevtoolsModule.\u0275inj = /* @__PURE__ */ \u0275\u0275defineInjector({});
-var StoreDevtoolsModule = _StoreDevtoolsModule;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(StoreDevtoolsModule, [{
     type: NgModule,
@@ -6650,11 +6663,11 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-SDH26UGN.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-FIGLUYU4.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
-    loadChildren: () => import("./src-KPIGM4D3.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
+    loadChildren: () => import("./src-NRZVBPND.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
   },
   { path: "**", redirectTo: "search", pathMatch: "full" }
 ];
@@ -6670,7 +6683,7 @@ var headerConfig = {
     widgets: [
       {
         id: 1,
-        component: () => import("./src-FB5KRDGG.js").then((c) => c.SharedButtonUiComponent),
+        component: () => import("./src-KSJYUWDV.js").then((c) => c.SharedButtonUiComponent),
         inputs: {
           buttonConfig: {
             type: "link",
@@ -6714,7 +6727,7 @@ var viewConfig = {
 var appConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideHttpClient(withXhr()),
+    provideHttpClient(),
     provideRouter(routes),
     provideTranslateService(),
     provideStore(routerReducers, {
@@ -6758,5 +6771,5 @@ var appConfig = {
 
 // apps/nasa-images/src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=1c777edd-640a-5780-82b5-ff705ec4509f
+//# debugId=ac4bbeaa-467d-59c6-92cc-f02404ba7000
 //# sourceMappingURL=main.js.map
