@@ -326,7 +326,7 @@ try {
     'apps/eco-admin-e2e/src/a.spec.ts',
     'libs/eco/styles/a.scss',
     'libs/eco-admin/auth/a.ts',
-    'apps/eco-store/pocketbase/pb_schema.json',
+    'apps/eco-pocketbase/pocketbase/pb_schema.json',
   ]) {
     expect(
       `Task ID: ${file} is eco code`,

@@ -9,5 +9,5 @@
 
 /.nx/cache
 /.nx/workspace-data
-apps/eco-store/pocketbase
+apps/eco-pocketbase/pocketbase
 .nx/self-healing

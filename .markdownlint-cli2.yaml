@@ -44,7 +44,7 @@ ignores:
   - .opencode/**
   - .codex/**
   - tmp/**
-  - apps/eco-store/pocketbase/**
+  - apps/eco-pocketbase/pocketbase/**
   - apps/eco-store/TASKS.md
   - apps/eco-admin/*.md
   - TASKS.md

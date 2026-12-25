@@ -69,9 +69,9 @@ s = clone(); s[0].fields.push({ id: "f_pipe", name: "p|q", type: "text" }); writ
 s = clone(); s[0].fields.push({ id: "f_slash", name: "x\\|y", type: "text" }, { id: "f_under", name: "a\\_b", type: "text" }); write("field-backslash-names", s);
 ' "$WORK"
 
-printf '%s\n' apps/eco-store/pocketbase/pb_schema.json libs/eco-store/profile/basic/src/index.ts > "$WORK/changed-eco.txt"
-printf '%s\n' apps/eco-store/pocketbase/pb_schema.json .husky/pre-commit > "$WORK/changed-schema-only.txt"
-printf '%s\n' apps/eco-store/pocketbase/pb_schema.json apps/eco-store/CLAUDE.md TASKS.md .husky/pre-commit > "$WORK/changed-docs.txt"
+printf '%s\n' apps/eco-pocketbase/pocketbase/pb_schema.json libs/eco-store/profile/basic/src/index.ts > "$WORK/changed-eco.txt"
+printf '%s\n' apps/eco-pocketbase/pocketbase/pb_schema.json .husky/pre-commit > "$WORK/changed-schema-only.txt"
+printf '%s\n' apps/eco-pocketbase/pocketbase/pb_schema.json apps/eco-store/CLAUDE.md TASKS.md .husky/pre-commit > "$WORK/changed-docs.txt"
 
 # expect <name> <expected exit> <grep pattern or ""> -- <args...>
 expect() {
@@ -154,7 +154,7 @@ summary_row "a pipe in a name is escaped in the summary table" field-pipe-name '
 summary_row "so is every backslash, before a pipe or not" field-backslash-names '| users | changed | fields added: x\\\|y, a\\_b |'
 
 # Annotations: errors in GitHub Actions, warnings once acknowledged, nothing elsewhere.
-ANNOTATION='file=apps/eco-store/pocketbase/pb_schema.json,title=schema-removal'
+ANNOTATION='file=apps/eco-pocketbase/pocketbase/pb_schema.json,title=schema-removal'
 annotation_case() {
   local name=$1 env_value=$2 pattern=$3 want_match=$4
   shift 4

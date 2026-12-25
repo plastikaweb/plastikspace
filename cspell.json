@@ -6,7 +6,8 @@
     "node_modules/**/*",
     "dist/**/*",
     "apps/llecoop-firebase/.emulators/**/*",
-    "apps/eco-store/pocketbase/**",
+    "apps/eco-pocketbase/pocketbase/**",
+    "apps/eco-pocketbase/scripts/**",
     "apps/eco-store/scripts/**",
     "*test*.txt",
     "*lint*.txt"

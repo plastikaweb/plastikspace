@@ -18,7 +18,7 @@ export PAGER=cat
 # Every exit path, Ctrl-C included, stops the PocketBase the hook started, removes its
 # temporary files and puts the working copy of pb_schema.json back as it was, unless
 # the hook staged it on purpose.
-SCHEMA=apps/eco-store/pocketbase/pb_schema.json
+SCHEMA=apps/eco-pocketbase/pocketbase/pb_schema.json
 PB_PID=""
 SNAPSHOT=""
 SCHEMA_BEFORE=""
@@ -298,13 +298,13 @@ eco_conventions_on_index() {
 # writes to console. The script imports eslint, which only resolves from a checkout, so,
 # like tasks:check, it runs from this one and reads the copy of the index through --root.
 pb_hooks_on_index() {
-  if git diff --cached --name-only --diff-filter=ACMR -- 'apps/eco-store/pocketbase/pb_hooks' | grep -qE '\.pb\.js$'; then
+  if git diff --cached --name-only --diff-filter=ACMR -- 'apps/eco-pocketbase/pocketbase/pb_hooks' | grep -qE '\.pb\.js$'; then
     if [ ! -f tools/scripts/check-pb-hooks.cjs ]; then
       echo "ℹ️  This branch has no tools/scripts/check-pb-hooks.cjs (it predates META-64): PocketBase hooks not checked; CI checks them."
       return 0
     fi
     snapshot
-    git diff --cached --name-only -z --diff-filter=ACMR -- 'apps/eco-store/pocketbase/pb_hooks' |
+    git diff --cached --name-only -z --diff-filter=ACMR -- 'apps/eco-pocketbase/pocketbase/pb_hooks' |
       xargs -0 node tools/scripts/check-pb-hooks.cjs --root "$SNAPSHOT" --files
   fi
 }
@@ -421,7 +421,7 @@ fi
 # always stops it. CI checks the schema again on every PR (pb-schema-guard.yml).
 # Eco code is any file under the eco apps and libs but Markdown: a doc that changes
 # there (a CLAUDE.md, a task doc) says nothing about whose edits the export holds.
-ECO_FILES='^(apps/eco-(store|admin)(-e2e)?|libs/eco(-store|-admin)?)/'
+ECO_FILES='^(apps/eco-(store|admin|pocketbase)(-e2e)?|libs/eco(-store|-admin)?)/'
 ECO_COMMIT=false
 if printf '%s\n' "$STAGED" | grep -vxF "$SCHEMA" | grep -v '\.md$' | grep -qE "$ECO_FILES"; then
   ECO_COMMIT=true
@@ -459,7 +459,7 @@ else
   }
   if ! pb_is_up; then
     # exec: $! is then the PocketBase process itself, not a subshell that kill would miss.
-    (cd apps/eco-store/pocketbase && exec ./pocketbase serve > /dev/null 2>&1) &
+    (cd apps/eco-pocketbase/pocketbase && exec ./pocketbase serve > /dev/null 2>&1) &
     PB_PID=$!
     TRIES=0
     until pb_is_up; do

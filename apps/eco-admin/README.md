@@ -54,6 +54,8 @@ The configuration decides which PocketBase the application talks to. Check it be
 | `development` | `yarn eco-admin:serve` (the default of `serve`) | `http://127.0.0.1:8090/` (local)                         |
 | `production`  | `yarn eco-admin:build` (the default of `build`) | the hosted instance in `src/environments/environment.ts` |
 
+The instance is the one eco-store uses: its schema, hooks and scripts live in `apps/eco-pocketbase`, with the guide to the backend in [POCKETBASE.md](../eco-pocketbase/POCKETBASE.md) and the one to its email in [MAILTRAP.md](../eco-pocketbase/MAILTRAP.md).
+
 The accessibility suite and the `serve-static` target serve the **production** build: never type test credentials into them.
 
 ## Routes
@@ -83,7 +85,7 @@ The session and tenant guards also run as `canActivateChild`, so moving between 
 | `PARTNER`      | Refused. The session is closed and the screen says the account belongs to a store member. |
 
 PocketBase asks both administrator roles for a second factor (B-34: `mfa.rule` = `role != 'PARTNER'` in `users`): a code of 8 digits it emails, which the login takes in a second step on the same screen.
-In local development that email lands in Mailtrap's sandbox (`apps/eco-store/MAILTRAP.md`).
+In local development that email lands in Mailtrap's sandbox ([MAILTRAP.md](../eco-pocketbase/MAILTRAP.md)).
 
 The guards close a stored session whose role is not admitted before they redirect, so a session pasted in by hand cannot bounce between `/accedir` and `/`.
 The API rules of PocketBase are the real barrier; the guards only keep the interface honest.

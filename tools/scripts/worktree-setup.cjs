@@ -60,9 +60,9 @@ const SSH_COMMAND = 'ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6';
 const LINKS = [
   '.env.local',
   'apps/eco-store/.env',
-  'apps/eco-store/pocketbase/pocketbase',
-  'apps/eco-store/pocketbase/pb_data',
-  'apps/eco-store/pocketbase/pb_migrations',
+  'apps/eco-pocketbase/pocketbase/pocketbase',
+  'apps/eco-pocketbase/pocketbase/pb_data',
+  'apps/eco-pocketbase/pocketbase/pb_migrations',
 ];
 
 // The runner every hook name sources. Mirrors node_modules/husky/husky, but finds the hook in

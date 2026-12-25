@@ -31,7 +31,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Plastikspace is a personal Nx monorepo: Angular 22 apps over Firebase, PocketBase and HTTP or GraphQL backends (apps under [Applications](#applications); `yarn nx show projects` lists every project). ESLint module constraints enforce strict architectural boundaries. Read versions in `package.json`, never from memory.
 
 - **Repository**: <https://github.com/plastikaweb/plastikspace>. **Main branch**: `develop`, also Nx's `defaultBase` (many tools assume `main`; this workspace does not). **Package manager**: Yarn 4; one-time setup in `README.md`.
-- Working in `apps/eco-store/` or `libs/eco-store/*`: read `apps/eco-store/CLAUDE.md` alongside this file.
+- Working in `apps/eco-store/`, `apps/eco-pocketbase/` or `libs/eco-store/*`: read `apps/eco-store/CLAUDE.md` alongside this file.
 
 ### Where things actually live
 
@@ -43,12 +43,12 @@ Plastikspace is a personal Nx monorepo: Angular 22 apps over Firebase, PocketBas
 - Branch-name rules: `branchNameLint.json`. Commit scopes: `.cz-config.cjs`, loaded from `tsconfig.base.json`
 - MCP servers of the repo: `.mcp.json` (pocketbase, playwright)
 - Long-form docs: `documentation/` (nx-architecture, code-style, accessibility, css-styles, commit-conventions, git-flow, i18n)
-- eco-store PocketBase schema and hooks: `apps/eco-store/pocketbase/`. llecoop's Firebase emulator data: gitignored under `apps/llecoop-firebase/`
+- PocketBase backend of eco-store and eco-admin (schema, hooks, scripts, docs): `apps/eco-pocketbase/`; its `.env` files stay in `apps/eco-store/`. llecoop's Firebase emulator data: gitignored under `apps/llecoop-firebase/`
 
 ## Common Commands
 
 ```bash
-yarn <app>:serve                      # dev server (eco-store with its backend: apps/eco-store/POCKETBASE.md "Essential Commands")
+yarn <app>:serve                      # dev server (eco-store with its backend: apps/eco-pocketbase/POCKETBASE.md "Essential Commands")
 yarn nx test <project>                # unit tests of one project
 yarn nx test <project> <file> --passWithNoTests=false   # one spec file, path relative to the project root
 yarn nx test <project> --testNamePattern="<pattern>"     # tests by name
@@ -68,7 +68,7 @@ POCKETBASE_ENV=development yarn eco-store:pb:sync   # push pb_schema.json to the
 ## Applications
 
 - **eco-store** (Angular 22, PocketBase): multi-tenant storefront for consumer cooperatives.
-- **eco-admin** (Angular 22, PocketBase): its admin panel (AP-0 scaffold). It shares the eco-store PocketBase and its `users` auth collection; a CSR SPA (no SSR) served from its own origin. Docs: `apps/eco-admin/{REQUIREMENTS,TASKS,DESIGN-BRIEF,DESIGN-REVIEWS}.md`.
+- **eco-admin** (Angular 22, PocketBase): its admin panel (AP-0 scaffold). It shares the PocketBase of eco-store (`apps/eco-pocketbase`) and its `users` auth collection; a CSR SPA (no SSR) served from its own origin. Docs: `apps/eco-admin/{REQUIREMENTS,TASKS,DESIGN-BRIEF,DESIGN-REVIEWS}.md`.
 - **nasa-images** (Angular 22, NASA API): image gallery with search.
 - **plastikaweb** (Angular 22, GraphQL with Apollo): personal portfolio, a static site.
 - **llecoop** (Angular 22, Firebase), with **llecoop-firebase** and **llecoop-triggers** (Firebase Functions): discontinued, kept only as Firebase reference code. Keep it compiling and green, with no visual checks.
@@ -154,7 +154,7 @@ ESLint enforces most Angular rules ("Code Quality Rules" above); the few it does
 
 ## Backend Systems
 
-- **PocketBase** (eco-store, eco-admin): `apps/eco-store/CLAUDE.md` and `apps/eco-store/POCKETBASE.md`.
+- **PocketBase** (eco-store, eco-admin): `apps/eco-store/CLAUDE.md` and `apps/eco-pocketbase/POCKETBASE.md`.
 - Each backend has its data-access layer in `libs/core/util/api-*`, on the interfaces of `api-base`.
 - **Blocking bugs** (META-58): a change that lets one cooperative read or write another's records, or that exposes or changes a member's personal data beyond the caller's role (an API rule that opens a collection included), is a blocking bug whatever else the PR fixes. `REVIEW.md` ranks the rest.
 
@@ -167,7 +167,7 @@ GitHub Actions workflows in `.github/workflows/`:
 - Nx Cloud runs out of credits most months; `ci.yml` then sets `NX_NO_CLOUD=true` and runs with the local cache only. Its 401 is harmless.
 - `pb-schema-guard.yml` (PRs that change the PocketBase folder: the schema guard and the tenant-isolation suite, META-44) and `pocketbase-schema.yml` (push to `develop`: syncs the schema to staging): `apps/eco-store/CLAUDE.md`.
 - Accessibility, after each CI run on `develop`: `eco-a11y.yml` (the Playwright suite of eco-store and eco-admin) and `nasa-images-pa11y.yml` (Pa11y).
-- Secrets (META-57): the deploy secrets live in the `staging` environment, which only `develop` may use (`eco-store-deploy-staging.yml` and `pocketbase-schema.yml` name it); a new deploy secret goes there, as `POCKETHOST_TOKEN` did when the PocketHost CLI replaced the SFTP upload of the hooks (`apps/eco-store/POCKETBASE.md`). The other repository secrets are read by pull-request workflows: `CLAUDE_CODE_OAUTH_TOKEN` (`claude.yml`, `claude-code-review.yml`), `JULES_API_KEY` (`jules-analysis.yml`), `GIST_TOKEN`, `COVERAGE_GIST_ID` and `NX_CLOUD_ACCESS_TOKEN` (`ci.yml`).
+- Secrets (META-57): the deploy secrets live in the `staging` environment, which only `develop` may use (`eco-store-deploy-staging.yml` and `pocketbase-schema.yml` name it); a new deploy secret goes there, as `POCKETHOST_TOKEN` did when the PocketHost CLI replaced the SFTP upload of the hooks (`apps/eco-pocketbase/POCKETBASE.md`). The other repository secrets are read by pull-request workflows: `CLAUDE_CODE_OAUTH_TOKEN` (`claude.yml`, `claude-code-review.yml`), `JULES_API_KEY` (`jules-analysis.yml`), `GIST_TOKEN`, `COVERAGE_GIST_ID` and `NX_CLOUD_ACCESS_TOKEN` (`ci.yml`).
 
 ## Git Workflow
 

@@ -84,7 +84,7 @@ Not built from the mock: «Demanar un altre enllaç» does not put the focus on 
 
 ## Where the email leads
 
-PocketBase builds the link of the reset email in the hook `apps/eco-store/pocketbase/pb_hooks/on_password_reset.pb.js`, one file for both applications.
+PocketBase builds the link of the reset email in the hook `apps/eco-pocketbase/pocketbase/pb_hooks/on_password_reset.pb.js`, one file for both applications.
 The link opens this application when two things hold, and the storefront of the user's cooperative otherwise:
 
 | Who asks           | From where             | The link opens |

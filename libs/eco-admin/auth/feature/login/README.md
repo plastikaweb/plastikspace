@@ -126,7 +126,7 @@ From top to bottom: the heading `auth.login.code.title`; the notice of the share
 
 The texts of a failure follow the shared screen: the notice is an alert, takes the focus and shakes the card. A notice goes away as soon as the field is edited.
 
-In local development the emails go to Mailtrap's sandbox (`apps/eco-store/MAILTRAP.md`), which refuses a second email within a few seconds of the last one;
+In local development the emails go to Mailtrap's sandbox (`apps/eco-pocketbase/MAILTRAP.md`), which refuses a second email within a few seconds of the last one;
 PocketBase then deletes that code without telling the screen. The 30 seconds of the wait keep the screen clear of it.
 
 ## Facade

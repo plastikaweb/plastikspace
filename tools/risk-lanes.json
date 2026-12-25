@@ -5,7 +5,7 @@
       "lane": 3,
       "label": "PocketBase schema, hooks and migrations",
       "requires": "yarn eco-store:pb:isolation green, the PocketBase lens of task-audit and the owner's approval",
-      "paths": ["apps/eco-store/pocketbase/{pb_schema.json,pb_hooks/**,pb_migrations/**}"]
+      "paths": ["apps/eco-pocketbase/pocketbase/{pb_schema.json,pb_hooks/**,pb_migrations/**}"]
     },
     {
       "lane": 3,
@@ -34,7 +34,7 @@
       "label": "Staging, deploys, CI, the lockfile and Yarn settings, MCP servers and .env files",
       "requires": "the owner's approval",
       "paths": [
-        "apps/eco-store/scripts/**",
+        "apps/{eco-store,eco-pocketbase}/scripts/**",
         ".github/{workflows/**,CODEOWNERS,dependabot.yml}",
         "apps/eco-store/{wrangler.jsonc,project.json,ngsw-config.json,src/security-headers.json}",
         "firebase.json",

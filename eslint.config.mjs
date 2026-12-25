@@ -70,7 +70,7 @@ const BOOLEAN_NAMING = {
 // TypeScript files the project service cannot place. It looks in the nearest tsconfig.json, the
 // tsconfigs that one references and any tsconfig.json further up (this repo has none), never in
 // tsconfig.base.json: the e2e Vite and Vitest configs are in a tsconfig.spec.json that the e2e
-// tsconfig.json does not reference, no project tsconfig takes in the eco-store scripts, and the
+// tsconfig.json does not reference, no project tsconfig takes in the eco PocketBase scripts, and the
 // product-categories mock store is excluded by its tsconfig.lib.json. Unlisted, each stops the
 // typed lint with a parse error ("was not found by the project service"); listed, it gets the
 // options of tsconfig.base.json, as every non-spec file did before META-13. A listed file that one
@@ -80,7 +80,7 @@ const BOOLEAN_NAMING = {
 const TS_DEFAULT_PROJECT = [
   'apps/*-e2e/vite.config.mts',
   'apps/*-e2e/vitest.config.mts',
-  'apps/eco-store/scripts/*.ts',
+  'apps/eco-pocketbase/scripts/*.ts',
   'libs/eco-store/product-categories/data-access/src/eco-store-product-categories.store.mock.ts',
 ];
 // Untyped in both profiles: Wrangler generates worker-configuration.d.ts, which starts with
@@ -142,6 +142,8 @@ export default [
       '!apps/',
       '!libs/',
       'apps/llecoop-firebase/',
+      // PocketBase runtime data and Goja hooks (checked by check-pb-hooks); moved from apps/eco-store/pocketbase (META-42).
+      'apps/eco-pocketbase/pocketbase/',
       'libs/core/styles/util/material/',
       'libs/core/styles/util/tailwind4/',
       'libs/core/styles/util/tailwind-preset/',

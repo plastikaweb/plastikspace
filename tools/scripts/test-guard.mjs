@@ -190,13 +190,13 @@ try {
   expectBash(
     'ask',
     'serve started from its folder',
-    'cd apps/eco-store/pocketbase && ./pocketbase serve'
+    'cd apps/eco-pocketbase/pocketbase && ./pocketbase serve'
   );
   expectBash('ask', 'eco-store:local', 'yarn eco-store:local');
   expectBash(
     'ask',
     'copy of pb_data',
-    'cp -R apps/eco-store/pocketbase/pb_data /private/tmp/pb-copy'
+    'cp -R apps/eco-pocketbase/pocketbase/pb_data /private/tmp/pb-copy'
   );
   expectBash(
     'ask',
@@ -213,9 +213,11 @@ try {
   );
   expectBash('allow', 'grep for the local script name', `grep -rn "eco-store:local" documentation`);
   expectBash('allow', 'rg for kill and the port', `rg 'kill -9' tools | grep 8090`);
-  expectBash('allow', 'listing pb_data', 'ls apps/eco-store/pocketbase/pb_data');
+  expectBash('allow', 'listing pb_data', 'ls apps/eco-pocketbase/pocketbase/pb_data');
 
   // Edits.
+  expectEdit('block', path.join(ROOT, 'apps/eco-pocketbase/pocketbase/pb_schema.json'));
+  // Where a branch from before META-42 still has it.
   expectEdit('block', path.join(ROOT, 'apps/eco-store/pocketbase/pb_schema.json'));
   expectEdit('block', path.join(ROOT, 'yarn.lock'));
   expectEdit('allow', path.join(ROOT, 'package.json'));

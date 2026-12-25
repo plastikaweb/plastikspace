@@ -77,7 +77,11 @@ firebase-export*
 # github utils
 issues.js
 
-# eco-store pocketbase files
+# eco PocketBase files
+apps/eco-pocketbase/pocketbase/*
+!apps/eco-pocketbase/pocketbase/pb_schema.json
+!apps/eco-pocketbase/pocketbase/pb_hooks
+# Their home before META-42: worktrees and links to it remain; delete these three lines with the last of them
 apps/eco-store/pocketbase/*
 !apps/eco-store/pocketbase/pb_schema.json
 !apps/eco-store/pocketbase/pb_hooks

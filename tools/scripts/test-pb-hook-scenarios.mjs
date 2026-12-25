@@ -18,7 +18,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'tools/scripts/pb-hook-scenarios.cjs');
-const POCKETBASE = path.join(ROOT, 'apps/eco-store/pocketbase');
+const POCKETBASE = path.join(ROOT, 'apps/eco-pocketbase/pocketbase');
 const SCHEMA = path.join(POCKETBASE, 'pb_schema.json');
 const HOOKS = path.join(POCKETBASE, 'pb_hooks');
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-scenarios-test-'));

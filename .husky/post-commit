@@ -5,6 +5,6 @@
 # to a commit that stopped after the pre-commit (commit-msg, an empty message).
 RECORD=$(git rev-parse --git-path pre-commit-staged-schema)
 if [ -f "$RECORD" ] \
-  && [ "$(git rev-parse -q --verify HEAD:apps/eco-store/pocketbase/pb_schema.json || true)" = "$(cat "$RECORD")" ]; then
+  && [ "$(git rev-parse -q --verify HEAD:apps/eco-pocketbase/pocketbase/pb_schema.json || true)" = "$(cat "$RECORD")" ]; then
   rm -f "$RECORD"
 fi

@@ -37,9 +37,9 @@ const GIT_ENV = {
 };
 const CASES = {
   3: [
-    'apps/eco-store/pocketbase/pb_schema.json',
-    'apps/eco-store/pocketbase/pb_hooks/orders.pb.js',
-    'apps/eco-store/pocketbase/pb_migrations/1_init.js',
+    'apps/eco-pocketbase/pocketbase/pb_schema.json',
+    'apps/eco-pocketbase/pocketbase/pb_hooks/orders.pb.js',
+    'apps/eco-pocketbase/pocketbase/pb_migrations/1_init.js',
     '.claude/hooks/commit-msg-check.mjs',
     '.claude/settings.local.json',
     '.claude/agents/audit-lens.md',
@@ -56,7 +56,8 @@ const CASES = {
     'commitlint.config.cjs',
     'apps/eco-a11y-e2e/src/support/known-violations.ts',
     'apps/nasa-images/.pa11yci.json',
-    'apps/eco-store/scripts/pb-sync-env.cjs',
+    'apps/eco-pocketbase/scripts/sync-pocketbase-schema.js',
+    'apps/eco-store/scripts/generate-cf-headers.cjs',
     '.github/workflows/ci.yml',
     'apps/eco-store/wrangler.jsonc',
     'apps/eco-store/project.json',
@@ -251,7 +252,7 @@ function checkReader() {
 
   const verdict = file => reader(main, '--guard', path.join(temp, file)).out;
   const guarded = [
-    ['a new file in a missing folder', 'main/apps/eco-store/pocketbase/pb_hooks/a.pb.js', 3],
+    ['a new file in a missing folder', 'main/apps/eco-pocketbase/pocketbase/pb_hooks/a.pb.js', 3],
     ['a link into .husky', 'main/link-to-hooks/pre-push', 3],
     ['a new file through a link', 'main/link-to-hooks/new', 3],
     ['a link in .husky to a lane 1 file', 'main/.husky/link', 3],
