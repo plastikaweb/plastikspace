@@ -90,15 +90,28 @@ A finding is identified by `file:line`: two lenses reporting the same one are on
 
 ## Step 2: triage (main thread, no fixes yet)
 
-1. Merge the Step 0.5 failures and every lens report; deduplicate by `file:line`, keeping the higher severity.
+1. Merge the Step 0.5 failures and every lens report; deduplicate by `file:line`, keeping the higher severity. Two lenses can give different lines for one defect: that is one finding too.
 2. Re-verify every high and med finding at its `file:line` yourself: agents overclaim. Drop or downgrade what does not hold in the code. A finding that applies a rule of its lens file keeps its severity when the code matches: general knowledge does not overrule a repo rule (on PR #1558, triage dropped a correct `autocomplete` finding that way).
-3. Present ONE report, grouped by file: severity, lens, `file:line`, issue, proposed fix, and fix or skip as your recommendation.
+3. Present ONE report, grouped by file: severity, lens, `file:line`, issue, proposed fix, and fix or skip as your recommendation. For each fix, name its scope (the files it may touch, specs and language files included) and its check (the command that proves it), so that the user approves them too.
 4. Wait for the user's triage. Touch no code before it.
 
-## Step 3: apply the approved fixes
+## Step 3: apply the approved fixes, one unit at a time
 
-- Few coherent commits, never one per tweak. A change to a shared library's public API, or a moved file, needs an explicit go-ahead beyond the triage.
-- Then the checks again: `yarn nx affected -t lint,test,build --base="$BASE" --output-style=static`, `yarn lint:delta`, `yarn i18n:validate`, `yarn format:check`, and check-eco-conventions on the touched eco files.
+Each approved finding is one unit (META-49): `unit · verdict · reason · evidence (file:line, expected / actual) · scope (files allowed) · check`. The check is the one that found the defect, or one spec (`yarn nx test <project> <file> --passWithNoTests=false`). When no command can prove the fix, it is reading `file:line` again, expected against actual. The CHANGELOG and the task docs belong to the commit, not to a unit.
+
+For each unit, in order:
+
+1. `node tools/scripts/audit-unit.cjs start <unit> --allow <file>...` records the scope and the state of the files.
+2. Make the fix and run the unit's own check, nothing else. Three tries at most.
+3. Green: `node tools/scripts/audit-unit.cjs check`. It closes the unit, or lists the files changed outside its scope. Undo those edits. If the fix needs them, hand the unit back (next point) and ask the user for the wider scope: never widen it yourself.
+4. Still red after three tries: undo the unit's own edits by editing the files back (the git commands that drop changes are denied, and would take earlier work with them), confirm it with `node tools/scripts/audit-unit.cjs check --unchanged`, and hand the unit back to the user with what was tried. The plan is wrong, not the fix. Go on with the next unit.
+
+When HEAD moves while a unit is open (a commit, a merge), neither `check` can close it: show the user the unit's edits, and delete `tmp/audit-unit.json` only with their go-ahead.
+
+After the last unit:
+
+- The checks again, once: `yarn nx affected -t lint,test,build --base="$BASE" --output-style=static`, `yarn lint:delta`, `yarn i18n:validate`, `yarn format:check`, and check-eco-conventions on the touched eco files.
+- A unit is not a commit: group the closed units in few coherent commits, never one per tweak. A change to a shared library's public API, or a moved file, needs an explicit go-ahead beyond the triage.
 
 ## Step 4: hand off
 
@@ -110,4 +123,5 @@ Commits go through `commitizen-git-flow` (its commit-msg check wants the ClickUp
 - A lens report that restates ESLint rules or re-checks Step 0.5: send it back with the facts.
 - A finding without `file:line`, or a fix naming a token, type or API you have not seen exist.
 - Code edited before the user's triage.
+- A commit while a unit is open, or `tmp/audit-unit.json` deleted without the user's go-ahead.
 - Findings in files the branch did not touch.
