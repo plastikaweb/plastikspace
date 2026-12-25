@@ -63,7 +63,7 @@
 | **META-47** | pre-push: test and build in one `nx affected` call | `123kjkdrw7f` |
 | **META-48** | Risk lanes: `tools/risk-lanes.json` read by `guard.sh` and `stop-check.mjs` | `123kjkdrw7g` |
 | **META-49** | `task-audit`: one unit per fix, three retries at most, `audit-unit.cjs` | `123kjkdrw7h` |
-| **META-51** | Learning edge: every accepted finding becomes a lasting constraint, one rules source for every agent | `123kjkdrw7k` |
+| **META-51** | Learning edge: a finding that comes back becomes a check; idle review workflows and unused agent configs go | `123kjkdrw7k` |
 | **META-52** | Angular 21.2.9 → 21.2.27: the SSR, router and HTTP advisories | `123kjkdt7jn` |
 | **META-53** | Local setup for the Mac mini M5 Pro (48 GB): Nx parallelism, test workers, Claude Code | `123kjkdtf85` |
 | **META-54** | The eco a11y suite fails on the Mac mini: axe reads the loading overlay while it fades out | `123kjkdtfb1` |
@@ -286,7 +286,13 @@ Left out (owner, 2026-12-25): `merge-findings.cjs`, a script for Step 2's merge 
 
 ### META-51 — Learning edge
 
-ClickUp `123kjkdrw7k`. `task-audit` gets a closing step: each accepted high or med finding gets a home, script first, then ESLint rule, lens rule or doc line, or an explicit none. `tools/scripts/sync-agent-rules.cjs` makes `AGENTS.md` the source for the other agents' rule files (about a dozen configs live in the repo) and fails CI on drift. A revert metric per library (a `feat` followed within 30 days by a revert or a `fix`) moves a library up a META-48 lane. The review workflows (`claude-code-review.yml`, `jules-analysis.yml`) either block, feed rules or go; Jules opened up to 23 near-identical PRs for one SEC task. No documentation says `claude-code-review.yml` reads `REVIEW.md` (META-58): the `code-review` plugin it runs reads only `CLAUDE.md` files, skips "general security issues" unless one asks for them, posts nothing without `--comment`, and the workflow's `paths-ignore` leaves a PR that changes only workflows unreviewed.
+ClickUp `123kjkdrw7k`. Three parts, cut down by the owner on 2026-12-25:
+
+- `task-audit` gets a closing step: an accepted high or med finding becomes a lasting check only when it has happened before or a script can catch it cheaply; script first, then ESLint rule, lens rule or doc line. The default is none, since a rule needs a repeated failure.
+- `jules-analysis.yml` and `claude-code-review.yml` go. The Jules API answered with an error in the nine runs read since 2026-11-24, under a green check, and the Claude review left no comment on the last 400 pull requests.
+- The configs of the agents nobody uses here go, in their own pull request. The owner uses Claude Code, VS Code and Antigravity.
+
+Dropped: `sync-agent-rules.cjs`, because removing the unused configs leaves too little to keep in step; and the revert metric per library, because only two of the 61 libraries with a `feat` have three or more followed by a `fix` within 30 days, and both are in lane 2 already.
 
 ### META-52 — Angular 21.2 patch
 
@@ -337,7 +343,7 @@ The deploy secrets move from the repository to a `staging` environment limited t
 
 ### META-58 — `REVIEW.md`
 
-ClickUp `123kjkdu5px`. From the same review. The built-in `/code-review` and the hosted Code Review read a root `REVIEW.md`, and there is none. `claude-code-review.yml` runs the `code-review` plugin, which reads only `CLAUDE.md` files and skips "general security issues" unless one asks for them, the failures that matter most here. `REVIEW.md`, under 100 lines with a reason per rule, ranks the failures: data crossing between cooperatives and members' personal data exposed, an API rule that opens a collection included, are always Important; wrong totals or stock, a route without its guard and a WCAG 2.2 AA regression need evidence of user impact at `file:line`. It says what to check when an area changes: PocketBase rules → the META-44 suite; `libs/shared` → both eco apps; `libs/core/util/api-*` → every backend; a new route → its guard and `tools/feature-map.json`; a new entry in `tools/audit-baseline.json` or in an eco-a11y known-failure list → its advisory or fixing task. It leaves generated files, what CI checks and taste alone. It is seeded from the review comments, follow-up fixes and reverts of the last 50 merged PRs; each recurring kind becomes a test, a lint rule or, only when neither can catch it, a line. Until META-51 decides on the plugin, one root `CLAUDE.md` line names the two always-Important failures. Reviewers read the base branch's copy, never the PR's, so the built-in `/code-review` spot-checks it after the merge.
+ClickUp `123kjkdu5px`. From the same review. The built-in `/code-review` and the hosted Code Review read a root `REVIEW.md`, and there is none. `claude-code-review.yml` runs the `code-review` plugin, which reads only `CLAUDE.md` files and skips "general security issues" unless one asks for them, the failures that matter most here. `REVIEW.md`, under 100 lines with a reason per rule, ranks the failures: data crossing between cooperatives and members' personal data exposed, an API rule that opens a collection included, are always Important; wrong totals or stock, a route without its guard and a WCAG 2.2 AA regression need evidence of user impact at `file:line`. It says what to check when an area changes: PocketBase rules → the META-44 suite; `libs/shared` → both eco apps; `libs/core/util/api-*` → every backend; a new route → its guard and `tools/feature-map.json`; a new entry in `tools/audit-baseline.json` or in an eco-a11y known-failure list → its advisory or fixing task. It leaves generated files, what CI checks and taste alone. It is seeded from the review comments, follow-up fixes and reverts of the last 50 merged PRs; each recurring kind becomes a test, a lint rule or, only when neither can catch it, a line. One root `CLAUDE.md` line names the two always-Important failures (META-51 removed that workflow). Reviewers read the base branch's copy, never the PR's, so the built-in `/code-review` spot-checks it after the merge.
 
 ### META-59 — Context weight
 
