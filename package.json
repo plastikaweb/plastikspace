@@ -209,7 +209,7 @@
     "ngx-colors": "^4.0.3",
     "ngx-image-cropper": "9.1.7",
     "ngx-translate-formatjs-compiler": "^1.0.8",
-    "pocketbase": "^0.29.0",
+    "pocketbase": "^0.26.8",
     "postcss": "^8.5.35",
     "rxjs": "~7.8.0",
     "tailwindcss": "^4.3.5",
