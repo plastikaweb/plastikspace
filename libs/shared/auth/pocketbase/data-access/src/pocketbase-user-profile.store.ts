@@ -116,7 +116,8 @@ function isRoleAllowed(
 
 /**
  * Opens the session of a user. What the store loaded before belongs to whoever was there (a guest loads an
- * empty list of addresses), so it stays only when that is the same user.
+ * empty list of addresses), so it stays only when that is the same user. The requests of the previous user write
+ * nothing when they end, so `isLoading` is reset here.
  * @param {PocketBaseUser} user The user PocketBase just authenticated.
  * @returns {(state: UserProfileState) => Partial<UserProfileState>} The state updater.
  */
@@ -127,6 +128,7 @@ function openSession(user: PocketBaseUser): (state: UserProfileState) => Partial
       addressesLoaded: initialState.addressesLoaded,
       fiscalProfile: initialState.fiscalProfile,
       fiscalProfileLoaded: initialState.fiscalProfileLoaded,
+      isLoading: initialState.isLoading,
     }),
     user,
     isAuthenticated: true,
@@ -202,6 +204,31 @@ export const pocketBaseUserProfileStore = signalStore(
         .sort(
           (address1, address2) => (address2.default ? 1 : 0) - (address1.default ? 1 : 0)
         ) as UserContact[],
+  })),
+  withMethods(store => ({
+    /**
+     * Whether the user who made a request is still the one in the session. Another one may sign in, here or in
+     * another tab, before the answer arrives, and it must change nothing of theirs.
+     * @param {string | undefined} userId The id of the user who made the request.
+     * @returns {boolean} True when it is the same user.
+     */
+    _isCurrentUser(userId: string | undefined): boolean {
+      return store.user()?.id === userId;
+    },
+
+    /**
+     * Reports a failed request to the user who made it, never to another one.
+     * They also hear about it when their session has ended with the request.
+     * @param {string | undefined} userId The id of the user who made the request.
+     * @param {string} message The message key.
+     */
+    _notifyFailure(userId: string | undefined, message: string): void {
+      const currentId = store.user()?.id;
+
+      if (!currentId || currentId === userId) {
+        store._notificationService.create(message, 'error');
+      }
+    },
   })),
   withMethods(store => ({
     async login(
@@ -371,27 +398,39 @@ export const pocketBaseUserProfileStore = signalStore(
     },
 
     async requestEmailChange(newEmail: string): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] request email change in process`, { isLoading: true });
 
       try {
+        if (!userId) throw new Error('User not found');
+
         await store._authService.requestEmailChange(newEmail);
+
+        if (!store._isCurrentUser(userId)) return false;
+
         updateState(store, `[profile] request email change success`, { isLoading: false });
         store._notificationService.create('profile.accessSecurity.success.requested', 'success');
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] request email change failed ${error}`, { isLoading: false });
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] request email change failed ${error}`, {
+            isLoading: false,
+          });
+        }
+
         // PocketBase answers 400 validation_invalid_new_email both for malformed and
         // already-registered addresses (it deliberately doesn't reveal which).
         const isInvalidNewEmail =
           (error as { status?: number; data?: { data?: { newEmail?: unknown } } }).status === 400 &&
           !!(error as { data?: { data?: { newEmail?: unknown } } }).data?.data?.['newEmail'];
 
-        store._notificationService.create(
+        store._notifyFailure(
+          userId,
           isInvalidNewEmail
             ? 'profile.accessSecurity.error.invalidNewEmail'
-            : 'profile.accessSecurity.error.requested',
-          'error'
+            : 'profile.accessSecurity.error.requested'
         );
 
         return false;
@@ -414,6 +453,8 @@ export const pocketBaseUserProfileStore = signalStore(
     },
 
     async changePassword(changeData: ChangePasswordData): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] change password in process`, { isLoading: true });
 
       try {
@@ -423,11 +464,16 @@ export const pocketBaseUserProfileStore = signalStore(
 
         const authData = await store._authService.changePassword(user.id, user.email, changeData);
 
-        updateState(store, `[profile] change password success`, {
-          user: authData.record as PocketBaseUser,
-          isAuthenticated: true,
-          isLoading: false,
-        });
+        // Another user is in the session. With nobody in it, the author still hears that it changed.
+        if (store.user() && !store._isCurrentUser(userId)) return false;
+
+        if (authData && store._isCurrentUser(userId)) {
+          updateState(store, `[profile] change password success`, {
+            user: authData.record as PocketBaseUser,
+            isAuthenticated: true,
+            isLoading: false,
+          });
+        }
 
         store._notificationService.create(
           'profile.accessSecurity.password.success.changed',
@@ -436,7 +482,10 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] change password failed ${error}`, { isLoading: false });
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] change password failed ${error}`, { isLoading: false });
+        }
+
         // PocketBase answers 400 with a data.oldPassword entry when the current
         // password doesn't match; anything else gets the generic toast.
         const isInvalidOldPassword =
@@ -444,11 +493,11 @@ export const pocketBaseUserProfileStore = signalStore(
             400 &&
           !!(error as { data?: { data?: { oldPassword?: unknown } } }).data?.data?.['oldPassword'];
 
-        store._notificationService.create(
+        store._notifyFailure(
+          userId,
           isInvalidOldPassword
             ? 'profile.accessSecurity.password.error.invalidOldPassword'
-            : 'profile.accessSecurity.password.error.changed',
-          'error'
+            : 'profile.accessSecurity.password.error.changed'
         );
 
         return false;
@@ -456,14 +505,16 @@ export const pocketBaseUserProfileStore = signalStore(
     },
 
     async updateAvatar(file: File): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] update avatar in process`, { isLoading: true });
 
       try {
-        const id = store.user()?.id;
+        if (!userId) throw new Error('User not found');
 
-        if (!id) throw new Error('User not found');
+        const updatedUser = await store._authService.updateAvatar(userId, file);
 
-        const updatedUser = await store._authService.updateAvatar(id, file);
+        if (!store._isCurrentUser(userId)) return false;
 
         updateState(store, `[profile] update avatar success`, {
           user: updatedUser as PocketBaseUser,
@@ -474,22 +525,27 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] update avatar failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.error.update', 'error');
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] update avatar failed ${error}`, { isLoading: false });
+        }
+
+        store._notifyFailure(userId, 'profile.error.update');
 
         return false;
       }
     },
 
     async deleteAvatar(): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] delete avatar in process`, { isLoading: true });
 
       try {
-        const id = store.user()?.id;
+        if (!userId) throw new Error('User not found');
 
-        if (!id) throw new Error('User not found');
+        const updatedUser = await store._authService.deleteAvatar(userId);
 
-        const updatedUser = await store._authService.deleteAvatar(id);
+        if (!store._isCurrentUser(userId)) return false;
 
         updateState(store, `[profile] delete avatar success`, {
           user: updatedUser as PocketBaseUser,
@@ -500,22 +556,27 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] delete avatar failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.error.update', 'error');
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] delete avatar failed ${error}`, { isLoading: false });
+        }
+
+        store._notifyFailure(userId, 'profile.error.update');
 
         return false;
       }
     },
 
     async updateProfile(profileData: { name: string; phone: string }): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] update profile in process`, { isLoading: true });
 
       try {
-        const id = store.user()?.id;
+        if (!userId) throw new Error('User not found');
 
-        if (!id) throw new Error('User not found');
+        const updatedUser = await store._authService.updateProfile(userId, profileData);
 
-        const updatedUser = await store._authService.updateProfile(id, profileData);
+        if (!store._isCurrentUser(userId)) return false;
 
         updateState(store, `[profile] update profile success`, {
           user: updatedUser as PocketBaseUser,
@@ -526,10 +587,13 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] update profile failed ${error}`, {
-          isLoading: false,
-        });
-        store._notificationService.create('profile.error.update', 'error');
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] update profile failed ${error}`, {
+            isLoading: false,
+          });
+        }
+
+        store._notifyFailure(userId, 'profile.error.update');
 
         return false;
       }
@@ -542,6 +606,8 @@ export const pocketBaseUserProfileStore = signalStore(
 
       try {
         const updatedUser = await store._authService.updateLanguage(user.id, language);
+
+        if (!store._isCurrentUser(user.id)) return false;
 
         // Silent sync: no toast and no isLoading — a language switch must not flash the UI.
         updateState(store, `[profile] update language success`, {
@@ -557,14 +623,16 @@ export const pocketBaseUserProfileStore = signalStore(
     },
 
     async convertTrialToActive(): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] convert trial to active in process`, { isLoading: true });
 
       try {
-        const id = store.user()?.id;
+        if (!userId) throw new Error('User not found');
 
-        if (!id) throw new Error('User not found');
+        const updatedUser = await store._authService.convertTrialToActive(userId);
 
-        const updatedUser = await store._authService.convertTrialToActive(id);
+        if (!store._isCurrentUser(userId)) return false;
 
         updateState(store, `[profile] convert trial to active success`, {
           user: updatedUser as PocketBaseUser,
@@ -575,10 +643,13 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] convert trial to active failed ${error}`, {
-          isLoading: false,
-        });
-        store._notificationService.create('store.trial.snackbar.error', 'error');
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] convert trial to active failed ${error}`, {
+            isLoading: false,
+          });
+        }
+
+        store._notifyFailure(userId, 'store.trial.snackbar.error');
 
         return false;
       }
@@ -605,10 +676,11 @@ export const pocketBaseUserProfileStore = signalStore(
     },
 
     async getUserAddresses(): Promise<void> {
+      let userId: string | undefined;
+
       try {
         updateState(store, `[profile] loading user addresses`, { isLoading: true });
 
-        let userId: string | undefined;
         let addresses: PocketBaseUserAddress[];
 
         // Someone else may have signed in with the request in flight: ask again, for them. The resolvers
@@ -618,7 +690,7 @@ export const pocketBaseUserProfileStore = signalStore(
           addresses = await lastValueFrom(
             store._userAddressService.getFullList({ filter: `user ="${userId}"` })
           );
-        } while (store.user()?.id !== userId);
+        } while (!store._isCurrentUser(userId));
 
         updateState(store, `[profile] user addresses loaded`, {
           addresses: addresses || [],
@@ -626,6 +698,9 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
       } catch (error) {
+        // The SDK cancels this request when the next user asks for theirs.
+        if (!store._isCurrentUser(userId)) return;
+
         updateState(store, `[profile] user addresses load failed ${error}`, {
           addressesLoaded: false,
           isLoading: false,
@@ -659,6 +734,8 @@ export const pocketBaseUserProfileStore = signalStore(
           store._userAddressService.create(optimisticAddress as Partial<PocketBaseUserAddress>)
         );
 
+        if (!store._isCurrentUser(userId)) return false;
+
         const currentAddresses = store.addresses();
 
         updateState(store, `[profile] create address success`, {
@@ -671,24 +748,30 @@ export const pocketBaseUserProfileStore = signalStore(
         return true;
       } catch (error) {
         // The session may have ended with this request: its addresses must not come back.
-        if (store.user()?.id === userId) {
+        if (store._isCurrentUser(userId)) {
           updateState(store, `[profile] create address failed ${error}`, {
             addresses: previousAddresses,
             isLoading: false,
           });
         }
 
-        store._notificationService.create('profile.addresses.error.create', 'error');
+        store._notifyFailure(userId, 'profile.addresses.error.create');
 
         return false;
       }
     },
 
     async deleteAddress(id: string): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] delete address in process`, { isLoading: true });
 
       try {
+        if (!userId) throw new Error('User not found');
+
         await lastValueFrom(store._userAddressService.delete(id));
+
+        if (!store._isCurrentUser(userId)) return false;
 
         updateState(store, `[profile] delete address success`, {
           addresses: store.addresses().filter(address => address.id !== id),
@@ -699,8 +782,11 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] delete address failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.addresses.error.delete', 'error');
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] delete address failed ${error}`, { isLoading: false });
+        }
+
+        store._notifyFailure(userId, 'profile.addresses.error.delete');
 
         return false;
       }
@@ -726,9 +812,13 @@ export const pocketBaseUserProfileStore = signalStore(
       });
 
       try {
+        if (!userId) throw new Error('User not found');
+
         const updated = await lastValueFrom(
           store._userAddressService.update(id, contactData as Partial<PocketBaseUserAddress>)
         );
+
+        if (!store._isCurrentUser(userId)) return false;
 
         updateState(store, `[profile] update address success`, {
           addresses: store.addresses().map(address => (address.id === id ? updated : address)),
@@ -740,26 +830,32 @@ export const pocketBaseUserProfileStore = signalStore(
         return true;
       } catch (error) {
         // The session may have ended with this request: its addresses must not come back.
-        if (store.user()?.id === userId) {
+        if (store._isCurrentUser(userId)) {
           updateState(store, `[profile] update address failed ${error}`, {
             addresses: previousAddresses,
             isLoading: false,
           });
         }
 
-        store._notificationService.create('profile.addresses.error.update', 'error');
+        store._notifyFailure(userId, 'profile.addresses.error.update');
 
         return false;
       }
     },
 
     async setDefaultAddress(id: string): Promise<boolean> {
+      const userId = store.user()?.id;
+
       updateState(store, `[profile] set default address in process`, { isLoading: true });
 
       try {
+        if (!userId) throw new Error('User not found');
+
         await lastValueFrom(
           store._userAddressService.update(id, { default: true } as Partial<PocketBaseUserAddress>)
         );
+
+        if (!store._isCurrentUser(userId)) return false;
 
         updateState(store, `[profile] set default address success`, {
           addresses: store.addresses().map(address => ({
@@ -773,8 +869,11 @@ export const pocketBaseUserProfileStore = signalStore(
 
         return true;
       } catch (error) {
-        updateState(store, `[profile] set default address failed ${error}`, { isLoading: false });
-        store._notificationService.create('profile.addresses.error.setDefault', 'error');
+        if (store._isCurrentUser(userId)) {
+          updateState(store, `[profile] set default address failed ${error}`, { isLoading: false });
+        }
+
+        store._notifyFailure(userId, 'profile.addresses.error.setDefault');
 
         return false;
       }
@@ -790,7 +889,7 @@ export const pocketBaseUserProfileStore = signalStore(
           store._userFiscalProfileService.getFirstListItem(`user="${user.id}"`)
         );
 
-        if (store.user()?.id !== user.id) return;
+        if (!store._isCurrentUser(user.id)) return;
 
         updateState(store, `[profile] load fiscal profile success`, {
           fiscalProfile,
@@ -798,7 +897,7 @@ export const pocketBaseUserProfileStore = signalStore(
         });
       } catch {
         // The session ended with this request: nothing is known about the profile, which is not empty.
-        if (store.user()?.id !== user.id) return;
+        if (!store._isCurrentUser(user.id)) return;
 
         // A missing fiscal profile (404) is a valid empty state, not an error to surface.
         updateState(store, `[profile] load fiscal profile empty`, {
@@ -837,13 +936,15 @@ export const pocketBaseUserProfileStore = signalStore(
           ? await lastValueFrom(store._userFiscalProfileService.update(current.id, payload))
           : await lastValueFrom(store._userFiscalProfileService.create(payload));
 
+        if (!store._isCurrentUser(user.id)) return false;
+
         updateState(store, `[profile] save fiscal profile success`, { fiscalProfile: saved });
         store._notificationService.create('profile.fiscalData.success.save', 'success');
 
         return true;
       } catch (error) {
         updateState(store, `[profile] save fiscal profile failed ${error}`, {});
-        store._notificationService.create('profile.fiscalData.error.save', 'error');
+        store._notifyFailure(user.id, 'profile.fiscalData.error.save');
 
         return false;
       }
@@ -861,8 +962,20 @@ export const pocketBaseUserProfileStore = signalStore(
       const destroyRef = inject(DestroyRef);
 
       store.checkAuth();
-      // Only the end of a session: `login` opens it by itself, after checking the role.
-      destroyRef.onDestroy(store._authService.onSessionEnd(() => store.checkAuth()));
+      // The session has ended, or another tab has replaced it. The new one is not opened here: the page on screen
+      // is still the one of the previous user, and a form they left open would save for the next one. A guard
+      // opens it with the next page, and `login` its own, after checking the role.
+      destroyRef.onDestroy(
+        store._authService.onSessionChange(() => {
+          const isSameSession =
+            store._authService.refreshLoggedIn() &&
+            store._isCurrentUser(store._authService.authModel?.id);
+
+          if (store.isAuthenticated() && !isSameSession) {
+            updateState(store, `[profile] session ended`, initialState);
+          }
+        })
+      );
     },
   })
 );

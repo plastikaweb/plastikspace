@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - A member no longer sees the orders of the member before them (BUG-045)
+
+### Fixed
+
+- **The orders leave with the member**: on a shared browser, `/comandes` listed the orders of whoever had signed in before, and opened them, until the page was reloaded. The list now belongs to the member in the session and empties when they change, by a sign-out or from another tab, and an answer that arrives late for the previous member is dropped (BUG-045, ([#123kjkdug58](https://app.clickup.com/t/123kjkdug58)))
+- **The cart of a member is not mixed with the next one's**: when the session changed from another tab, the products of the first member stayed in the cart of the second. A guest who signs in still keeps their cart (BUG-045, ([#123kjkdug58](https://app.clickup.com/t/123kjkdug58)))
+- **A late answer changes nothing of another member**: saving an address, the fiscal data, the profile or the password and then changing the session wrote the result over the new member's data. It is now ignored, with no message to them. A password that did change is still confirmed while nobody is signed in. When another tab replaces the session, the data of the previous member leaves the page at once, and a form they left open does not save in the account of the new one (BUG-045, ([#123kjkdug58](https://app.clickup.com/t/123kjkdug58)))
+
 ## [2026-12-25] - A member who visited the cart as a guest sees their addresses (BUG-044)
 
 ### Fixed

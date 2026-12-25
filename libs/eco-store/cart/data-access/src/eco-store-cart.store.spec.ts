@@ -14,7 +14,7 @@ import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
 import { mockEcoStoreTenantStore } from '@plastik/eco-store/tenant/testing';
 import { SharedConfirmDialogService } from '@plastik/shared/confirm';
 import { StoreNotificationService } from '@plastik/shared/notification/data-access';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ecoStoreCartStore } from './eco-store-cart.store';
 import { EcoStoreCartsApiService } from './eco-store-carts-api.service';
@@ -646,6 +646,257 @@ describe('ecoStoreCartStore', () => {
       await store.loadAndMergeUserCart();
 
       expect(dialogTitles()).toEqual(['cart.mergeNotification.title']);
+    });
+  });
+
+  describe('when the member changes', () => {
+    const otherProduct = { ...mockProduct, id: '2', name: 'Product 2' };
+
+    const cartOf = (member: string, product: EcoStoreProductWithCategoryName) => ({
+      id: `cart-${member}`,
+      items: [{ product, quantity: 1 }],
+      status: 'ACTIVE',
+      deliveryMethod: 'pickup',
+      address: { id: `address-${member}` },
+      notes: `Note of ${member}`,
+    });
+
+    /**
+     * Puts a member in the session, without running the effects that follow it.
+     * @param {string | null} id The member, or null for a guest.
+     */
+    const signIn = (id: string | null) => {
+      mockPocketBaseUserProfileStore.user.set(id ? ({ id } as any) : null);
+      mockPocketBaseUserProfileStore.isAuthenticated.set(id !== null);
+    };
+
+    const flush = async () => {
+      TestBed.flushEffects();
+      await vi.advanceTimersByTimeAsync(0);
+    };
+
+    const productIds = (store: ReturnType<typeof setup>['store']) =>
+      store.items().map(({ product }) => product.id);
+
+    const savedCarts = ({ create, update }: MockCartsService) => [
+      ...create.mock.calls.map(([cart]) => cart),
+      ...update.mock.calls.map(([id, cart]) => ({ id, ...cart })),
+    ];
+
+    /**
+     * Signs Ana in with her cart, and leaves Berta's ready to be read.
+     * @returns {object} The store and the mocked services.
+     */
+    const setupAna = async () => {
+      signIn('ana');
+      const context = setup({
+        cartsServiceOverrides: {
+          getFirstListItem: vi.fn((filter: string) =>
+            of(filter.includes('ana') ? cartOf('ana', mockProduct) : cartOf('berta', otherProduct))
+          ),
+        },
+      });
+
+      await flush();
+      expect(productIds(context.store)).toEqual(['1']);
+      context.mockCartsService.create.mockClear();
+      context.mockCartsService.update.mockClear();
+      mockConfirmService.confirm.mockClear();
+
+      return context;
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should load the cart of the new member when there was no logout in between', async () => {
+      const { store, mockCartsService } = await setupAna();
+
+      signIn('berta');
+      await flush();
+
+      expect(productIds(store)).toEqual(['2']);
+      expect(store.remoteCartId()).toBe('cart-berta');
+      expect(store.notes()).toBe('Note of berta');
+      expect(savedCarts(mockCartsService).every(({ id }) => id === 'cart-berta')).toBe(true);
+    });
+
+    it('should start from an empty cart when the new member has none', async () => {
+      const { store, mockCartsService } = await setupAna();
+
+      mockCartsService.getFirstListItem.mockReturnValue(of(null));
+      signIn('berta');
+      await flush();
+
+      expect(store.isEmpty()).toBe(true);
+      expect(store.remoteCartId()).toBeNull();
+      expect(store.notes()).toBeNull();
+      expect(savedCarts(mockCartsService)).toEqual([]);
+    });
+
+    it('should not order nor save the products of the previous member before the effects run', async () => {
+      const { store, mockCartsService } = await setupAna();
+
+      signIn('berta');
+
+      expect(() => store.toOrder()).toThrow();
+
+      store.addToCart(otherProduct, 1);
+      expect(productIds(store)).toEqual(['2']);
+      expect(mockCartsService.update).not.toHaveBeenCalled();
+      expect(mockCartsService.create).toHaveBeenCalledWith(
+        expect.objectContaining({ user: 'berta', notes: null })
+      );
+    });
+
+    it('should drop a merge that ends in the session of another member', async () => {
+      const answer = new Subject<unknown>();
+
+      signIn('ana');
+      const { store, mockCartsService } = setup({
+        cartsServiceOverrides: {
+          getFirstListItem: vi.fn((filter: string) =>
+            filter.includes('ana') ? answer : of(cartOf('berta', otherProduct))
+          ),
+        },
+      });
+
+      await flush();
+      signIn('berta');
+      await flush();
+      expect(productIds(store)).toEqual(['2']);
+
+      answer.next(cartOf('ana', mockProduct));
+      answer.complete();
+      await flush();
+
+      expect(productIds(store)).toEqual(['2']);
+      expect(store.remoteCartId()).toBe('cart-berta');
+      expect(savedCarts(mockCartsService).every(({ id }) => id === 'cart-berta')).toBe(true);
+    });
+
+    it('should drop a merge that ends after the logout', async () => {
+      const answer = new Subject<unknown>();
+
+      signIn('ana');
+      const { store, mockCartsService } = setup({
+        cartsServiceOverrides: { getFirstListItem: vi.fn().mockReturnValue(answer) },
+      });
+
+      await flush();
+      signIn(null);
+      await flush();
+      answer.next(cartOf('ana', mockProduct));
+      answer.complete();
+      await flush();
+
+      expect(store.isEmpty()).toBe(true);
+      expect(store.isSyncing()).toBe(false);
+      expect(savedCarts(mockCartsService)).toEqual([]);
+      expect(localStorage.getItem(store.storageKey())).toBeNull();
+    });
+
+    it('should not create a cart for a member whose request was cancelled by the next one', async () => {
+      const answer = new Subject<unknown>();
+      const { store, mockCartsService } = setup({
+        cartsServiceOverrides: {
+          getFirstListItem: vi.fn((filter: string) =>
+            filter.includes('ana') ? answer : of(cartOf('berta', otherProduct))
+          ),
+        },
+      });
+
+      store.addToCart(mockProduct, 1);
+      await flush();
+      signIn('ana');
+      await flush();
+      signIn('berta');
+      await flush();
+      // The SDK cancels the first request when the second one starts with the same key.
+      answer.error({ isAbort: true });
+      await flush();
+
+      expect(mockCartsService.create).not.toHaveBeenCalled();
+      expect(productIds(store)).toEqual(['2']);
+    });
+
+    it('should not write the cart of the previous member when its save ends late', async () => {
+      const answer = new Subject<unknown>();
+      const mergeOfBerta = new Subject<unknown>();
+      const { store, mockCartsService } = await setupAna();
+
+      mockCartsService.update.mockReturnValueOnce(answer);
+      store.addToCart(mockProduct, 5);
+      expect(store.isSyncing()).toBe(true);
+
+      mockCartsService.getFirstListItem.mockReturnValue(mergeOfBerta);
+      signIn('berta');
+      await flush();
+      expect(store.isEmpty()).toBe(true);
+      expect(store.isSyncing()).toBe(true);
+
+      answer.next({});
+      answer.complete();
+      await flush();
+      expect(store.isSyncing()).toBe(true);
+
+      mergeOfBerta.next(cartOf('berta', otherProduct));
+      mergeOfBerta.complete();
+      await flush();
+      expect(productIds(store)).toEqual(['2']);
+      expect(store.isSyncing()).toBe(false);
+    });
+
+    it('should not keep the id of a cart created for the previous member', async () => {
+      const answer = new Subject<unknown>();
+
+      signIn('ana');
+      const { store, mockCartsService } = setup();
+
+      await flush();
+      mockCartsService.create.mockReturnValueOnce(answer);
+      store.addToCart(mockProduct, 1);
+      signIn('berta');
+      await flush();
+      answer.next({ id: 'cart-ana' });
+      answer.complete();
+      await flush();
+
+      expect(store.remoteCartId()).toBeNull();
+      expect(store.isEmpty()).toBe(true);
+    });
+
+    it('should keep the cart of a guest who signs in', async () => {
+      const { store, mockCartsService } = setup();
+
+      store.addToCart(mockProduct, 2);
+      await flush();
+      signIn('ana');
+      await flush();
+
+      expect(productIds(store)).toEqual(['1']);
+      expect(store.items()[0].quantity).toBe(2);
+      expect(mockCartsService.create).toHaveBeenCalledWith(
+        expect.objectContaining({ user: 'ana' })
+      );
+    });
+
+    it('should neither merge nor clear again after an order of the same member', async () => {
+      const { store, mockCartsService } = await setupAna();
+
+      mockCartsService.getFirstListItem.mockClear();
+      store.reset();
+      store.addToCart(otherProduct, 1);
+      mockPocketBaseUserProfileStore.user.set({ id: 'ana', name: 'New name' } as any);
+      await flush();
+
+      expect(mockCartsService.getFirstListItem).not.toHaveBeenCalled();
+      expect(productIds(store)).toEqual(['2']);
     });
   });
 
