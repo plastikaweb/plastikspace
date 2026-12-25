@@ -35,7 +35,7 @@
  *
  * Every helper lives inside the handler, as in tenant_requests.pb.js.
  */
-onRecordUpdateExecute((e) => {
+onRecordUpdateExecute(e => {
   // RGPD art. 12.4: a refused erasure says where to complain (owner's ruling, 2026-12-05).
   const REFUSAL_NOTICE = true;
   // A send older than this hangs (the SMTP client has no timeout) and stops blocking its request.
@@ -58,12 +58,22 @@ onRecordUpdateExecute((e) => {
   // mailed as "the reason". Only a request whose address is masked or empty (B-37) closes
   // without one, since nothing can be mailed to it.
   const isRefusedErasure =
-    type === 'ACCOUNT_DELETION' && status === 'DISMISSED' && before.getString('status') !== 'DISMISSED';
+    type === 'ACCOUNT_DELETION' &&
+    status === 'DISMISSED' &&
+    before.getString('status') !== 'DISMISSED';
   const rowAddress = row.getString('email');
-  if (isRefusedErasure && (reply === '' || reply === before.getString('reply')) && rowAddress !== '' && !/\.invalid$/i.test(rowAddress)) {
-    const message = 'A refused account deletion needs its reason as a new reply. Nothing was saved.';
+  if (
+    isRefusedErasure &&
+    (reply === '' || reply === before.getString('reply')) &&
+    rowAddress !== '' &&
+    !/\.invalid$/i.test(rowAddress)
+  ) {
+    const message =
+      'A refused account deletion needs its reason as a new reply. Nothing was saved.';
 
-    throw new ApiError(400, message, { reply: new ValidationError('not07_refusal_needs_reason', message) });
+    throw new ApiError(400, message, {
+      reply: new ValidationError('not07_refusal_needs_reason', message),
+    });
   }
 
   // What this write tells the requester: a reply, a planned date on its own, or nothing.
@@ -110,10 +120,16 @@ onRecordUpdateExecute((e) => {
   const zoneName = tenant.getString('timezone') || 'Europe/Madrid';
   const zone = new Timezone(zoneName);
   if (zone.string() !== zoneName) {
-    log.warn('NOT-07 time zone not loaded: days are read in UTC', 'request', row.id, 'zone', zoneName);
+    log.warn(
+      'NOT-07 time zone not loaded: days are read in UTC',
+      'request',
+      row.id,
+      'zone',
+      zoneName
+    );
   }
 
-  const ymd = (dateTime) => dateTime.time().in(zone).format('2006-01-02');
+  const ymd = dateTime => dateTime.time().in(zone).format('2006-01-02');
 
   // The same day at another time of day is the date the requester already has.
   if (kind === 'date' && !plannedBefore.isZero() && ymd(planned) === ymd(plannedBefore)) {
@@ -135,7 +151,11 @@ onRecordUpdateExecute((e) => {
   }
 
   if (e.app.isTransactional()) {
-    throw refuse(400, 'not07_in_transaction', 'A reply or a planned date cannot be written inside a transaction.');
+    throw refuse(
+      400,
+      'not07_in_transaction',
+      'A reply or a planned date cannot be written inside a transaction.'
+    );
   }
 
   // An erasure or an exit is filed by the signed-in member, so the link to the account is
@@ -153,13 +173,21 @@ onRecordUpdateExecute((e) => {
     }
   }
   if (!/^[^\s<>(),;:"@]+@[^\s<>(),;:"@]+$/.test(to) || /\.invalid$/i.test(to)) {
-    throw refuse(400, 'not07_no_address', 'This request has no address to answer. Nothing was saved.');
+    throw refuse(
+      400,
+      'not07_no_address',
+      'This request has no address to answer. Nothing was saved.'
+    );
   }
 
   // Without SMTP PocketBase falls back to sendmail, which drops Reply-To.
   const settings = e.app.settings();
   if (!settings.smtp.enabled || !settings.meta.senderAddress) {
-    throw refuse(503, 'not07_mail_not_configured', 'No SMTP server or sender address on this instance. Nothing was saved.');
+    throw refuse(
+      503,
+      'not07_mail_not_configured',
+      'No SMTP server or sender address on this instance. Nothing was saved.'
+    );
   }
 
   // A header value: one line, no control characters.
@@ -169,34 +197,37 @@ onRecordUpdateExecute((e) => {
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, max);
-  const escapeHtml = (value) =>
+  const escapeHtml = value =>
     String(value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-  const coop = oneLine(tenant.getString('name'), 80) || oneLine(settings.meta.senderName, 80) || 'Botiga Eco';
+  const coop =
+    oneLine(tenant.getString('name'), 80) || oneLine(settings.meta.senderName, 80) || 'Botiga Eco';
   // The From name goes out as written: neither PocketBase nor its mailer quotes it, so a comma
   // or an address in it would make a second sender. The header gets the name without the
   // characters RFC 5322 reserves; the subject and the body keep it whole.
-  const asDisplayName = (value) =>
+  const asDisplayName = value =>
     value
       .replace(/[\\"(),:;<>@[\]]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-  const fromName = asDisplayName(coop) || asDisplayName(oneLine(settings.meta.senderName, 80)) || 'Botiga Eco';
+  const fromName =
+    asDisplayName(coop) || asDisplayName(oneLine(settings.meta.senderName, 80)) || 'Botiga Eco';
   // ASCII only: the mailer encodes a header value with any other character, and an encoded
   // Reply-To is no address.
   const replyTo = tenant.getString('email').trim();
   const hasReplyTo =
-    /^[\x21-\x7e]+$/.test(replyTo) && /^[^\s<>(),;:"@]+@[^\s<>(),;:"@]+\.[^\s<>(),;:"@]+$/.test(replyTo);
+    /^[\x21-\x7e]+$/.test(replyTo) &&
+    /^[^\s<>(),;:"@]+@[^\s<>(),;:"@]+\.[^\s<>(),;:"@]+$/.test(replyTo);
 
   // No address in a log line: an SMTP error often quotes the recipient, at times without its
   // domain. The addresses this mail carries go first, then anything shaped like one.
-  const redact = (err) => {
+  const redact = err => {
     let text = String(err);
-    [to, to.split('@')[0], replyTo].forEach((known) => {
+    [to, to.split('@')[0], replyTo].forEach(known => {
       if (known.length > 1) {
         text = text.split(known).join('<address>');
       }
@@ -220,7 +251,20 @@ onRecordUpdateExecute((e) => {
 
   const translations = {
     ca: {
-      months: ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost", 'de setembre', "d'octubre", 'de novembre', 'de desembre'],
+      months: [
+        'de gener',
+        'de febrer',
+        'de març',
+        "d'abril",
+        'de maig',
+        'de juny',
+        'de juliol',
+        "d'agost",
+        'de setembre',
+        "d'octubre",
+        'de novembre',
+        'de desembre',
+      ],
       day: (day, month, year) => `${day} ${month} de ${year}`,
       title: {
         SIGNUP: "Resposta a la teva sol·licitud d'alta",
@@ -230,31 +274,52 @@ onRecordUpdateExecute((e) => {
       },
       replied: {
         SIGNUP: "ha respost a la sol·licitud d'alta que vas enviar el dia {date}:",
-        ACCOUNT_DELETION: 'ha respost a la sol·licitud de supressió del compte que vas enviar el dia {date}:',
-        MEMBERSHIP_TERMINATION: 'ha respost a la sol·licitud de baixa que vas enviar el dia {date}:',
+        ACCOUNT_DELETION:
+          'ha respost a la sol·licitud de supressió del compte que vas enviar el dia {date}:',
+        MEMBERSHIP_TERMINATION:
+          'ha respost a la sol·licitud de baixa que vas enviar el dia {date}:',
         CONTACT: 'ha respost al missatge que vas enviar el dia {date}:',
       },
       // A cooperative cannot refuse a voluntary exit (AREQ-06): it can only close that request.
       dismissed: {
         SIGNUP: "no ha acceptat la sol·licitud d'alta que vas enviar el dia {date}. El motiu:",
-        ACCOUNT_DELETION: 'no ha acceptat la sol·licitud de supressió del compte que vas enviar el dia {date}. El motiu:',
-        MEMBERSHIP_TERMINATION: "ha tancat sense tramitar la sol·licitud de baixa que vas enviar el dia {date}. Això no vol dir que se t'hagi denegat la baixa. El motiu:",
+        ACCOUNT_DELETION:
+          'no ha acceptat la sol·licitud de supressió del compte que vas enviar el dia {date}. El motiu:',
+        MEMBERSHIP_TERMINATION:
+          "ha tancat sense tramitar la sol·licitud de baixa que vas enviar el dia {date}. Això no vol dir que se t'hagi denegat la baixa. El motiu:",
         CONTACT: 'ha respost al missatge que vas enviar el dia {date}:',
       },
-      planned: (date) => `Data prevista per a la supressió del compte: a partir del dia ${date}.`,
-      refusal: "Si no estàs d'acord amb aquesta resposta, pots presentar una reclamació davant l'Agència Espanyola de Protecció de Dades (www.aepd.es) i exercir accions judicials (article 12.4 del Reglament general de protecció de dades).",
+      planned: date => `Data prevista per a la supressió del compte: a partir del dia ${date}.`,
+      refusal:
+        "Si no estàs d'acord amb aquesta resposta, pots presentar una reclamació davant l'Agència Espanyola de Protecció de Dades (www.aepd.es) i exercir accions judicials (article 12.4 del Reglament general de protecció de dades).",
       dateTitle: 'Data prevista per a la supressió del teu compte',
-      dateIntro: "t'informa de la data prevista per executar la supressió del compte que vas sol·licitar el dia {date}:",
-      dateBox: (date) => `A partir del dia ${date}`,
-      replaces: (date) => `Aquesta data substitueix la que et van comunicar abans: ${date}.`,
-      canReply: (name) => `Pots respondre a aquest correu: ${name} rebrà la teva resposta.`,
+      dateIntro:
+        "t'informa de la data prevista per executar la supressió del compte que vas sol·licitar el dia {date}:",
+      dateBox: date => `A partir del dia ${date}`,
+      replaces: date => `Aquesta data substitueix la que et van comunicar abans: ${date}.`,
+      canReply: name => `Pots respondre a aquest correu: ${name} rebrà la teva resposta.`,
       cannotReply: (email, phone, name) =>
         `Aquesta adreça no rep respostes. Per continuar la conversa, ${[email ? `escriu a ${email}` : '', phone ? `truca al ${phone}` : ''].filter(Boolean).join(' o ') || `posa't en contacte amb ${name}`}.`,
-      why: (name) => `Reps aquest correu perquè ${name} ha rebut una sol·licitud o un missatge que indicava aquesta adreça. Si no l'has enviat tu, pots ignorar aquest correu.`,
-      whyAccount: (name) => `Reps aquest correu perquè s'ha fet una sol·licitud des del teu compte a ${name}. Si no l'has feta tu, avisa'ls de seguida.`,
+      why: name =>
+        `Reps aquest correu perquè ${name} ha rebut una sol·licitud o un missatge que indicava aquesta adreça. Si no l'has enviat tu, pots ignorar aquest correu.`,
+      whyAccount: name =>
+        `Reps aquest correu perquè s'ha fet una sol·licitud des del teu compte a ${name}. Si no l'has feta tu, avisa'ls de seguida.`,
     },
     es: {
-      months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+      months: [
+        'enero',
+        'febrero',
+        'marzo',
+        'abril',
+        'mayo',
+        'junio',
+        'julio',
+        'agosto',
+        'septiembre',
+        'octubre',
+        'noviembre',
+        'diciembre',
+      ],
       day: (day, month, year) => `${day} de ${month} de ${year}`,
       title: {
         SIGNUP: 'Respuesta a tu solicitud de alta',
@@ -264,30 +329,50 @@ onRecordUpdateExecute((e) => {
       },
       replied: {
         SIGNUP: 'ha respondido a la solicitud de alta que enviaste el día {date}:',
-        ACCOUNT_DELETION: 'ha respondido a la solicitud de supresión de la cuenta que enviaste el día {date}:',
+        ACCOUNT_DELETION:
+          'ha respondido a la solicitud de supresión de la cuenta que enviaste el día {date}:',
         MEMBERSHIP_TERMINATION: 'ha respondido a la solicitud de baja que enviaste el día {date}:',
         CONTACT: 'ha respondido al mensaje que enviaste el día {date}:',
       },
       dismissed: {
         SIGNUP: 'no ha aceptado la solicitud de alta que enviaste el día {date}. El motivo:',
-        ACCOUNT_DELETION: 'no ha aceptado la solicitud de supresión de la cuenta que enviaste el día {date}. El motivo:',
-        MEMBERSHIP_TERMINATION: 'ha cerrado sin tramitar la solicitud de baja que enviaste el día {date}. Esto no significa que se te haya denegado la baja. El motivo:',
+        ACCOUNT_DELETION:
+          'no ha aceptado la solicitud de supresión de la cuenta que enviaste el día {date}. El motivo:',
+        MEMBERSHIP_TERMINATION:
+          'ha cerrado sin tramitar la solicitud de baja que enviaste el día {date}. Esto no significa que se te haya denegado la baja. El motivo:',
         CONTACT: 'ha respondido al mensaje que enviaste el día {date}:',
       },
-      planned: (date) => `Fecha prevista de la supresión de la cuenta: a partir del día ${date}.`,
-      refusal: 'Si no estás de acuerdo con esta respuesta, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (www.aepd.es) y ejercitar acciones judiciales (artículo 12.4 del Reglamento general de protección de datos).',
+      planned: date => `Fecha prevista de la supresión de la cuenta: a partir del día ${date}.`,
+      refusal:
+        'Si no estás de acuerdo con esta respuesta, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (www.aepd.es) y ejercitar acciones judiciales (artículo 12.4 del Reglamento general de protección de datos).',
       dateTitle: 'Fecha prevista para la supresión de tu cuenta',
-      dateIntro: 'te informa de la fecha prevista para ejecutar la supresión de la cuenta que solicitaste el día {date}:',
-      dateBox: (date) => `A partir del día ${date}`,
-      replaces: (date) => `Esta fecha sustituye a la que te comunicaron antes: ${date}.`,
-      canReply: (name) => `Puedes responder a este correo: ${name} recibirá tu respuesta.`,
+      dateIntro:
+        'te informa de la fecha prevista para ejecutar la supresión de la cuenta que solicitaste el día {date}:',
+      dateBox: date => `A partir del día ${date}`,
+      replaces: date => `Esta fecha sustituye a la que te comunicaron antes: ${date}.`,
+      canReply: name => `Puedes responder a este correo: ${name} recibirá tu respuesta.`,
       cannotReply: (email, phone, name) =>
         `Esta dirección no recibe respuestas. Para continuar la conversación, ${[email ? `escribe a ${email}` : '', phone ? `llama al ${phone}` : ''].filter(Boolean).join(' o ') || `ponte en contacto con ${name}`}.`,
-      why: (name) => `Recibes este correo porque ${name} ha recibido una solicitud o un mensaje que indicaba esta dirección. Si no lo enviaste tú, puedes ignorar este correo.`,
-      whyAccount: (name) => `Recibes este correo porque se hizo una solicitud desde tu cuenta en ${name}. Si no la hiciste tú, avísales cuanto antes.`,
+      why: name =>
+        `Recibes este correo porque ${name} ha recibido una solicitud o un mensaje que indicaba esta dirección. Si no lo enviaste tú, puedes ignorar este correo.`,
+      whyAccount: name =>
+        `Recibes este correo porque se hizo una solicitud desde tu cuenta en ${name}. Si no la hiciste tú, avísales cuanto antes.`,
     },
     en: {
-      months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      months: [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ],
       day: (day, month, year) => `${month} ${day}, ${year}`,
       title: {
         SIGNUP: 'Reply to your membership request',
@@ -298,26 +383,32 @@ onRecordUpdateExecute((e) => {
       replied: {
         SIGNUP: 'has replied to the membership request you sent on {date}:',
         ACCOUNT_DELETION: 'has replied to the account deletion request you sent on {date}:',
-        MEMBERSHIP_TERMINATION: 'has replied to the request you sent on {date} to leave the cooperative:',
+        MEMBERSHIP_TERMINATION:
+          'has replied to the request you sent on {date} to leave the cooperative:',
         CONTACT: 'has replied to the message you sent on {date}:',
       },
       dismissed: {
         SIGNUP: 'has not accepted the membership request you sent on {date}. The reason:',
-        ACCOUNT_DELETION: 'has not accepted the account deletion request you sent on {date}. The reason:',
-        MEMBERSHIP_TERMINATION: 'has closed the request you sent on {date} to leave the cooperative without acting on it. This does not mean your request to leave was turned down. The reason:',
+        ACCOUNT_DELETION:
+          'has not accepted the account deletion request you sent on {date}. The reason:',
+        MEMBERSHIP_TERMINATION:
+          'has closed the request you sent on {date} to leave the cooperative without acting on it. This does not mean your request to leave was turned down. The reason:',
         CONTACT: 'has replied to the message you sent on {date}:',
       },
-      planned: (date) => `Your account is scheduled to be deleted on or after ${date}.`,
-      refusal: 'If you disagree with this reply, you can file a complaint with the Spanish Data Protection Agency (www.aepd.es) or take legal action (Article 12(4) of the General Data Protection Regulation).',
+      planned: date => `Your account is scheduled to be deleted on or after ${date}.`,
+      refusal:
+        'If you disagree with this reply, you can file a complaint with the Spanish Data Protection Agency (www.aepd.es) or take legal action (Article 12(4) of the General Data Protection Regulation).',
       dateTitle: 'Planned deletion date for your account',
       dateIntro: 'has set a planned date for the account deletion you requested on {date}:',
-      dateBox: (date) => `On or after ${date}`,
-      replaces: (date) => `This date replaces the one you were given earlier: ${date}.`,
-      canReply: (name) => `You can reply to this email; ${name} will receive your reply.`,
+      dateBox: date => `On or after ${date}`,
+      replaces: date => `This date replaces the one you were given earlier: ${date}.`,
+      canReply: name => `You can reply to this email; ${name} will receive your reply.`,
       cannotReply: (email, phone, name) =>
         `This address does not receive replies. To continue the conversation, ${[email ? `write to ${email}` : '', phone ? `call ${phone}` : ''].filter(Boolean).join(' or ') || `contact ${name}`}.`,
-      why: (name) => `You are receiving this email because ${name} received a request or message that gave this email address. If that wasn't you, you can ignore this email.`,
-      whyAccount: (name) => `You are receiving this email because a request was made from your account with ${name}. If you did not make it, let them know right away.`,
+      why: name =>
+        `You are receiving this email because ${name} received a request or message that gave this email address. If that wasn't you, you can ignore this email.`,
+      whyAccount: name =>
+        `You are receiving this email because a request was made from your account with ${name}. If you did not make it, let them know right away.`,
     },
   };
   if (!translations[lang]) {
@@ -326,8 +417,22 @@ onRecordUpdateExecute((e) => {
 
   const t = translations[lang];
   const say = (level, message, detail) =>
-    log[level](message, 'request', row.id, 'tenant', tenant.id, 'type', type, 'kind', kind, 'lang', lang, 'detail', detail || '');
-  const dayOf = (dateTime) => {
+    log[level](
+      message,
+      'request',
+      row.id,
+      'tenant',
+      tenant.id,
+      'type',
+      type,
+      'kind',
+      kind,
+      'lang',
+      lang,
+      'detail',
+      detail || ''
+    );
+  const dayOf = dateTime => {
     const parts = ymd(dateTime).split('-');
 
     return t.day(Number(parts[2]), t.months[Number(parts[1]) - 1], parts[0]);
@@ -389,9 +494,9 @@ onRecordUpdateExecute((e) => {
         <div style="font-size: 16px; color: #1a1d12; background-color: #f1f4e4; padding: 16px 20px; border-radius: 12px; border-left: 4px solid #457b2e; margin: 24px 0; overflow-wrap: anywhere; word-break: break-word;">
           ${escapeHtml(box).replace(/\r\n|\r|\n/g, '<br>')}
         </div>
-        ${notes.map((note) => `<p style="font-size: 16px; color: #333;">${escapeHtml(note)}</p>`).join('')}
+        ${notes.map(note => `<p style="font-size: 16px; color: #333;">${escapeHtml(note)}</p>`).join('')}
         <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #eef3d8;">
-          ${footer.map((line) => `<p style="font-size: 14px; color: #5c6144; margin: 0 0 8px;">${escapeHtml(line)}</p>`).join('')}
+          ${footer.map(line => `<p style="font-size: 14px; color: #5c6144; margin: 0 0 8px;">${escapeHtml(line)}</p>`).join('')}
         </div>
       </div>
     </div>
@@ -417,7 +522,7 @@ onRecordUpdateExecute((e) => {
   const startedAt = Date.now();
   let hasClaim = false;
 
-  store.setFunc(claimKey, (heldSince) => {
+  store.setFunc(claimKey, heldSince => {
     if (heldSince && startedAt - heldSince < CLAIM_MS) {
       return heldSince;
     }
@@ -428,7 +533,11 @@ onRecordUpdateExecute((e) => {
   });
 
   if (!hasClaim) {
-    throw refuse(409, 'not07_in_flight', 'A reply to this request is being sent right now. Nothing was saved.');
+    throw refuse(
+      409,
+      'not07_in_flight',
+      'A reply to this request is being sent right now. Nothing was saved.'
+    );
   }
 
   // The row as the API read it, against the row as stored now. The API checked its rule when it
@@ -458,12 +567,16 @@ onRecordUpdateExecute((e) => {
       return { error: err };
     }
   };
-  const isGone = (err) => /no rows/i.test(String(err));
+  const isGone = err => /no rows/i.test(String(err));
   // The panel shows a 404 as "someone got there first" and reloads, without inviting a retry.
   const changedAfterSend = (logLine, err) => {
     say('error', logLine, err ? redact(err) : '');
 
-    return refuse(404, 'not07_changed_after_send', 'The mail was sent, but the request changed meanwhile and nothing was saved.');
+    return refuse(
+      404,
+      'not07_changed_after_send',
+      'The mail was sent, but the request changed meanwhile and nothing was saved.'
+    );
   };
 
   try {
@@ -473,13 +586,17 @@ onRecordUpdateExecute((e) => {
     }
 
     if (first.error || stateOf(first.record, true) !== stateOf(before, true)) {
-      throw refuse(404, 'not07_conflict', 'The request changed while this reply was on its way. Nothing was sent.');
+      throw refuse(
+        404,
+        'not07_conflict',
+        'The request changed while this reply was on its way. Nothing was sent.'
+      );
     }
 
     // The hour starts with the cooperative's first mail; the count is "since|count", in memory.
     const quotaKey = 'not07:quota:' + tenant.id;
     let isOverQuota = false;
-    store.setFunc(quotaKey, (held) => {
+    store.setFunc(quotaKey, held => {
       const parts = String(held || '').split('|');
       const windowStart = Number(parts[0]) || 0;
       const count = Number(parts[1]) || 0;
@@ -499,7 +616,11 @@ onRecordUpdateExecute((e) => {
     if (isOverQuota) {
       say('warn', 'NOT-07 the cooperative reached its hourly quota, nothing sent');
 
-      throw refuse(429, 'not07_too_many', 'This cooperative has sent all the replies it may send in an hour. Nothing was saved: try again later.');
+      throw refuse(
+        429,
+        'not07_too_many',
+        'This cooperative has sent all the replies it may send in an hour. Nothing was saved: try again later.'
+      );
     }
 
     // Logged before the send: a restart in the middle (a deploy of pb_hooks) leaves this line
@@ -512,7 +633,11 @@ onRecordUpdateExecute((e) => {
       // An error can also come after the server took the whole message, so it may still arrive.
       say('warn', 'NOT-07 send failed or unconfirmed, nothing written', redact(err));
 
-      throw refuse(503, 'not07_mail_failed', 'The mail could not be sent. Nothing was saved: try again.');
+      throw refuse(
+        503,
+        'not07_mail_failed',
+        'The mail could not be sent. Nothing was saved: try again.'
+      );
     }
 
     say('info', 'NOT-07 mail sent');
@@ -521,8 +646,10 @@ onRecordUpdateExecute((e) => {
     const second = readNow();
     if (second.error) {
       throw changedAfterSend(
-        isGone(second.error) ? 'NOT-07 mail sent but the request was deleted meanwhile, nothing written' : 'NOT-07 mail sent but the request could not be read again, nothing written',
-        isGone(second.error) ? null : second.error,
+        isGone(second.error)
+          ? 'NOT-07 mail sent but the request was deleted meanwhile, nothing written'
+          : 'NOT-07 mail sent but the request could not be read again, nothing written',
+        isGone(second.error) ? null : second.error
       );
     }
 
@@ -551,10 +678,13 @@ onRecordUpdateExecute((e) => {
         ? stored.record.getString('reply') === reply
         : stored.record.getDateTime('plannedExecutionAt').equal(planned));
     if (!isStored) {
-      throw changedAfterSend('NOT-07 mail sent but the write did not land', stored.error && !isGone(stored.error) ? stored.error : null);
+      throw changedAfterSend(
+        'NOT-07 mail sent but the write did not land',
+        stored.error && !isGone(stored.error) ? stored.error : null
+      );
     }
   } finally {
     // In one step: a claim another send took over in between is not this one's to free.
-    store.setFunc(claimKey, (held) => (held === startedAt ? null : held));
+    store.setFunc(claimKey, held => (held === startedAt ? null : held));
   }
 }, 'tenant_requests');

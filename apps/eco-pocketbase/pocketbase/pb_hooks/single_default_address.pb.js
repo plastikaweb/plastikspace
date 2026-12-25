@@ -12,50 +12,50 @@
  * @param {core.RecordEvent} e
  */
 function keepSingleDefaultAddress(e) {
-    // Collect sibling addresses still marked as default and flip them in a single
-    // transaction so SQLite issues one commit/fsync for the whole batch instead
-    // of one per row.
-    function clearOtherDefaults(app, record) {
-        const others = app.findAllRecords(
-            "user_addresses",
-            $dbx.exp("user = {:user} AND id != {:id}", {
-                user: record.getString("user"),
-                id: record.id
-            })
-        );
+  // Collect sibling addresses still marked as default and flip them in a single
+  // transaction so SQLite issues one commit/fsync for the whole batch instead
+  // of one per row.
+  function clearOtherDefaults(app, record) {
+    const others = app.findAllRecords(
+      'user_addresses',
+      $dbx.exp('user = {:user} AND id != {:id}', {
+        user: record.getString('user'),
+        id: record.id,
+      })
+    );
 
-        const stale = [];
-        for (let i = 0; i < others.length; i++) {
-            if (others[i] && others[i].getBool("default")) {
-                stale.push(others[i]);
-            }
-        }
-
-        if (stale.length === 0) {
-            return;
-        }
-
-        app.runInTransaction((txApp) => {
-            for (const other of stale) {
-                other.set("default", false);
-                txApp.save(other);
-            }
-        });
+    const stale = [];
+    for (let i = 0; i < others.length; i++) {
+      if (others[i] && others[i].getBool('default')) {
+        stale.push(others[i]);
+      }
     }
 
-    if (e.record.getBool("default")) {
-        try {
-            clearOtherDefaults(e.app, e.record);
-        } catch (err) {
-            // The address is already saved, so the request cannot fail anymore.
-            e.app
-                .logger()
-                .error("single_default_address failed", "address", e.record.id, "error", String(err));
-        }
+    if (stale.length === 0) {
+      return;
     }
 
-    e.next();
+    app.runInTransaction(txApp => {
+      for (const other of stale) {
+        other.set('default', false);
+        txApp.save(other);
+      }
+    });
+  }
+
+  if (e.record.getBool('default')) {
+    try {
+      clearOtherDefaults(e.app, e.record);
+    } catch (err) {
+      // The address is already saved, so the request cannot fail anymore.
+      e.app
+        .logger()
+        .error('single_default_address failed', 'address', e.record.id, 'error', String(err));
+    }
+  }
+
+  e.next();
 }
 
-onRecordAfterCreateSuccess(keepSingleDefaultAddress, "user_addresses");
-onRecordAfterUpdateSuccess(keepSingleDefaultAddress, "user_addresses");
+onRecordAfterCreateSuccess(keepSingleDefaultAddress, 'user_addresses');
+onRecordAfterUpdateSuccess(keepSingleDefaultAddress, 'user_addresses');

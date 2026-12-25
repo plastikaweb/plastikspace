@@ -15,7 +15,7 @@
 // admin can read the link (viewRule), so the public forms tell their caller nothing about
 // who is a member. The API never creates a resolved or answered request; a superuser can
 // (Admin UI, imports), and then the server writes the dates the client left empty.
-onRecordCreate((e) => {
+onRecordCreate(e => {
   const email = e.record.getString('email').trim().toLowerCase();
   e.record.set('email', email);
 
@@ -37,7 +37,7 @@ onRecordCreate((e) => {
     '',
     1,
     0,
-    { tenant: e.record.getString('tenant'), email },
+    { tenant: e.record.getString('tenant'), email }
   );
   e.record.set('user', accounts.length ? accounts[0].id : '');
 
@@ -47,7 +47,7 @@ onRecordCreate((e) => {
 // Responses: only a tenant admin of the request's cooperative, or a superuser, sees the
 // linked account. Without this, the record PocketBase returns to the public form would tell
 // its caller whether the email belongs to a member.
-onRecordEnrich((e) => {
+onRecordEnrich(e => {
   const auth = e.requestInfo && e.requestInfo.auth;
   const isAdmin =
     !!auth &&
@@ -67,7 +67,7 @@ onRecordEnrich((e) => {
 // date that counts for RGPD art. 12.3. Only a write that changes the reply stamps it: other
 // saves (PocketBase emptying `user` when the account is deleted, the erasure masking of B-37)
 // must not.
-onRecordUpdate((e) => {
+onRecordUpdate(e => {
   const before = e.record.original();
 
   if (before.getString('status') === 'PENDING' && e.record.getString('status') !== 'PENDING') {
@@ -93,14 +93,14 @@ cronAdd('tenant_requests_purge', '30 3 * * *', () => {
     '',
     0,
     0,
-    { cutoff: cutoff.string() },
+    { cutoff: cutoff.string() }
   );
 
   if (!expired.length) {
     return;
   }
 
-  $app.runInTransaction((txApp) => {
+  $app.runInTransaction(txApp => {
     for (const record of expired) {
       txApp.delete(record);
     }
