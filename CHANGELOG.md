@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - The configs of agents nobody uses here are gone (META-51)
+
+### Removed
+
+- **The configs of Cursor, Windsurf, Trae, Codex, OpenCode, Zencoder and Copilot**: their folders, rule files, MCP servers and linked skills, and two Catalan documents of 2025 on eco-store under `.trae/documents`, with the lines that named them in the ESLint and markdownlint ignore lists and in `tools/risk-lanes.json`. Claude Code and Antigravity keep `.agents/skills`, `AGENTS.md` and `GEMINI.md` (META-51, ([#123kjkdrw7k](https://app.clickup.com/t/123kjkdrw7k)))
+
+### Fixed
+
+- **`documentation/commit-conventions.md` links to the commit skill that exists**, `commitizen-git-flow` (META-51, ([#123kjkdrw7k](https://app.clickup.com/t/123kjkdrw7k)))
+
 ## [2026-12-25] - Two review workflows that reviewed nothing are gone (META-51)
 
 ### Changed

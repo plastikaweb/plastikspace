@@ -116,7 +116,7 @@ a task ID in the header of a commit with eco code, and a CHANGELOG.md bullet on 
 
 ## AI Agent Skill
 
-For automated commit creation using AI agents, see the [commitizen skill](../.agent/skills/commitizen/SKILL.md).
+For automated commit creation using AI agents, see the [commitizen-git-flow skill](../.agents/skills/commitizen-git-flow/SKILL.md).
 
 ## Links
 
