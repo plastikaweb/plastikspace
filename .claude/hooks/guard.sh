@@ -76,7 +76,7 @@ case "$tool" in
 Edit | Write | MultiEdit)
   file=$(jq -r '.tool_input.file_path // empty' <<<"$input")
   case "$file" in
-  */apps/eco-store/pocketbase/pb_schema.json)
+  */apps/eco-store/pocketbase/pb_schema.json | */apps/eco-pocketbase/pocketbase/pb_schema.json)
     block "pb_schema.json is exported from the live PocketBase by the pre-commit hook. Change the collection on the running instance (admin UI or PocketBase MCP), never the JSON."
     ;;
   */yarn.lock)
