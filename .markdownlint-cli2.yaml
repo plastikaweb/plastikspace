@@ -47,6 +47,7 @@ ignores:
   - apps/eco-pocketbase/pocketbase/**
   - apps/eco-store/TASKS.md
   - apps/eco-admin/*.md
+  - libs/eco/TASKS.md
   - TASKS.md
   - docs/superpowers/**
   - '**/CLAUDE.md'

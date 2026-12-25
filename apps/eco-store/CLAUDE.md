@@ -23,7 +23,7 @@ When working here, these are authoritative — consult them before assuming:
 
 - **PRD v1.8**, the master for functional requirements: `/Volumes/Feina/Projects-modeling/eco/eco-store/ecostoreprdv1_8ca.pdf` (outside the repo, binary, slow-changing)
 - **ClickUp**, for the work itself: which tasks exist, their status, priority, order and blocks (list «Eco Store» `901521018763`, «Eco Shared» `1200240000011187`). No doc repeats any of it (META-06)
-- **TASKS** (`apps/eco-store/TASKS.md`): what each task specifies or found, per PRD ID, with its ClickUp ID
+- **TASKS** (`apps/eco-store/TASKS.md`; `libs/eco/TASKS.md` for what both eco apps need): what each task specifies or found, per PRD ID, with its ClickUp ID
 - **PocketBase** (`apps/eco-pocketbase/POCKETBASE.md`): schema, hooks, cron, scripts
 - **Email and SMTP** (`apps/eco-pocketbase/MAILTRAP.md`): transactional email and the Mailtrap SMTP setup (dev, staging)
 - **Loading strategies** (`apps/eco-store/LOADING_STRATEGIES.md`) and **SSR** (`apps/eco-store/SSR.md`)

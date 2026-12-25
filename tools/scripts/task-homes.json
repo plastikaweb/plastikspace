@@ -17,7 +17,8 @@
     {
       "key": "eco-shared",
       "name": "Eco Shared",
-      "listId": "1200240000011187"
+      "listId": "1200240000011187",
+      "tasks": "libs/eco/TASKS.md"
     },
     {
       "key": "plastikspace",

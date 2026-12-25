@@ -128,12 +128,14 @@ check() {
 }
 
 setup_fixtures() {
-  # Same homes as the real config, with fake list IDs.
+  # Same homes as the real config, with fake list IDs and no doc in eco-shared.
   node -e '
     const fs = require("fs");
     const config = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
     const ids = { "eco-store": "100", "eco-admin": "200", "eco-shared": "300", plastikspace: null };
     for (const home of config.homes) home.listId = ids[home.key];
+    // One fixture home has no TASKS doc, which the config allows (test 15).
+    delete config.homes.find(home => home.key === "eco-shared").tasks;
     fs.writeFileSync(process.argv[2], JSON.stringify(config, null, 2));
   ' "$REPO_ROOT/tools/scripts/task-homes.json" "$TEST_DIR/task-homes.json"
 
