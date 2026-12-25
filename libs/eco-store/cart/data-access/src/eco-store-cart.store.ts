@@ -131,7 +131,7 @@ export const ecoStoreCartStore = signalStore(
       itemsGroupedByCategory: (): { category: string; items: EcoStoreCartItem[] }[] => {
         const grouped = Object.groupBy(
           entities(),
-          (item: EcoStoreCartItem) => item.product.categoryName
+          (cartItem: EcoStoreCartItem) => cartItem.product.categoryName
         );
 
         return Object.entries(grouped).map(([category, items]) => ({
@@ -184,7 +184,7 @@ export const ecoStoreCartStore = signalStore(
         setEntity(
           { product, quantity },
           {
-            selectId: item => item.product.id,
+            selectId: productItem => productItem.product.id,
           }
         )
       );
@@ -344,8 +344,8 @@ export const ecoStoreCartStore = signalStore(
         if (remoteCart) {
           const mergedMap = new Map<string, EcoStoreCartItem>();
 
-          (remoteCart.items || []).forEach((item: EcoStoreCartItem) => {
-            mergedMap.set(item.product.id, { ...item });
+          (remoteCart.items || []).forEach((cartItem: EcoStoreCartItem) => {
+            mergedMap.set(cartItem.product.id, { ...cartItem });
           });
 
           localItems.forEach(local => {
@@ -626,15 +626,8 @@ export const ecoStoreCartStore = signalStore(
           updateState(
             store,
             '[cart] logout clear',
-            s => ({
-              ...s,
-              isSynced: false,
-              remoteCartId: null,
-              method: null,
-              address: null,
-              day: null,
-              time: null,
-            }),
+            // A save on its way sets `isSyncing` back to false when it ends.
+            state => ({ ...initialState, isSyncing: state.isSyncing }),
             removeAllEntities()
           );
           // Remove immediately — don't rely solely on the persistence effect ordering.
@@ -674,7 +667,7 @@ export const ecoStoreCartStore = signalStore(
               const entityMap = parsed.entityMap;
               const items = parsed.ids
                 .map(id => entityMap[id])
-                .filter((item): item is EcoStoreCartItem => item != null);
+                .filter((cartItem): cartItem is EcoStoreCartItem => cartItem != null);
 
               if (items.length > 0) {
                 updateState(
