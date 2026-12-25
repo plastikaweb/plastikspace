@@ -214,6 +214,21 @@ The following invariants should hold true:
 }
 ```
 
+### Module boundaries
+
+What `@nx/enforce-module-boundaries` in the root `eslint.config.mjs` allows today:
+
+- **By type**: apps → feature, ui, util, data-access, entity, and anything in `scope:core` or `scope:shared`; feature → ui, util, data-access, entity, feature;
+  ui → ui, util, entity; data-access → data-access, util, entity; util → util, entity; entity → entity, util.
+- **By scope**: `scope:core` → core, shared and any `type:util` or `type:entity`; `scope:shared` → shared and any `type:util` or `type:entity`;
+  `scope:eco` → eco, core, shared; an app scope → itself, core, shared. `scope:eco-store` and `scope:eco-admin` may also use `scope:eco`;
+  no other app scope may, and the two never import each other.
+
+`scope:eco` (`libs/eco/*`) is the only product family: domain code shared by the apps of one product (eco-store and eco-admin) and by no other app.
+
+Every library carries both a `scope:*` and a `type:*` tag: the rules are ANDed, and a library with a scope alone cannot be imported by any app.
+`yarn nx-tags:check` enforces it on every `libs/**/project.json` (first step of the pre-push and of CI's Lint Affected step).
+
 ### Inferred `lint` and `test` targets
 
 **`lint` and `test` are inferred, not declared.** Since Nx 24, `@nx/eslint/plugin` and `@nx/vitest` (both registered

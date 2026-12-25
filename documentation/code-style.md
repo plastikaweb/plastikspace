@@ -63,8 +63,8 @@ When a save and `yarn format:check` disagree:
 
 ## Lint rules
 
-The rules live in the root `eslint.config.mjs`; the module boundaries are in the root `CLAUDE.md`
-([Module Boundaries](../CLAUDE.md#module-boundaries-eslint-enforced)), which also keeps a short list of what to know before
+The rules live in the root `eslint.config.mjs`; the module boundaries are in
+[NX architecture](nx-architecture.md#module-boundaries). The root `CLAUDE.md` keeps a short list of what to know before
 writing code. This is the full list, with the severity, the files and the lint profile of each rule:
 
 - `no-console` is an error in TypeScript files other than `*.spec.*` (Cypress `*.cy.ts` included) - use proper logging or remove debug statements

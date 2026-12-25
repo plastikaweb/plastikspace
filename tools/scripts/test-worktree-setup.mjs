@@ -41,6 +41,7 @@ const GIT_ENV = {
 const IGNORED = [
   'node_modules/',
   '.husky/_/',
+  '.claude/settings.local.json',
   'apps/eco-store/.env',
   'apps/eco-pocketbase/pocketbase/pocketbase',
   'apps/eco-pocketbase/pocketbase/pb_data/',
@@ -150,6 +151,7 @@ function fixture() {
 
   // The main checkout's ignored files (no pb_migrations), and the husky state before META-34.
   write(main, {
+    '.claude/settings.local.json': '{}\n',
     'apps/eco-store/.env': 'FIXTURE=1\n',
     'apps/eco-pocketbase/pocketbase/pocketbase': 'binary\n',
     'apps/eco-pocketbase/pocketbase/pb_data/data.db': 'db\n',
@@ -419,6 +421,19 @@ test('a hook the checkout does not have is skipped', () => {
   );
 });
 
+test("the setup keeps a worktree's own Claude Code settings", () => {
+  const fx = fixture();
+  const own = path.join(fx.wt, '.claude/settings.local.json');
+
+  fakeInstall(fx.wt);
+  write(fx.wt, { '.claude/settings.local.json': '{"own":true}\n' });
+  const result = setup(fx.wt, ['--branch', 'chore/abc-thing']);
+
+  expect(result.status === 0, `setup exited ${result.status}:\n${result.out}`);
+  expect(!fs.lstatSync(own).isSymbolicLink(), 'the worktree settings were replaced');
+  expect(fs.readFileSync(own, 'utf8') === '{"own":true}\n', 'the worktree settings changed');
+});
+
 test("the setup links the main checkout's ignored files and keeps the worktree's own", () => {
   const fx = fixture();
 
@@ -437,6 +452,7 @@ test("the setup links the main checkout's ignored files and keeps the worktree's
     'the worktree .env changed'
   );
   for (const file of [
+    '.claude/settings.local.json',
     'apps/eco-pocketbase/pocketbase/pocketbase',
     'apps/eco-pocketbase/pocketbase/pb_data',
   ]) {

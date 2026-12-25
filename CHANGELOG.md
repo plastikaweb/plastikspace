@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - The instructions Claude loads in every session are half as long (META-59)
+
+### Changed
+
+- **Root `CLAUDE.md` and `.claude/CLAUDE.md`** go from 31.6 KB to 15.4 KB: a rule that a tool checks keeps one sentence, and the long form moves to `documentation/` (`claude-code.md` is new; `nx-architecture.md` gains the module boundaries, `css-styles.md` what `eco-conventions:check` fails on) and to `AGENTS.md` (META-59, [#123kjkdu5py](https://app.clickup.com/t/123kjkdu5py))
+- **`worktree-setup.cjs` links `.claude/settings.local.json`** into each worktree, so one file holds the owner's plugins and permissions for every checkout. A worktree that already has its own keeps it (META-59, [#123kjkdu5py](https://app.clickup.com/t/123kjkdu5py))
+
+### Removed
+
+- **`.agent/skills`**: 197 files, the old location of the skills for Antigravity, which now reads `.agents/skills`. That folder stays; 22 generic skills (React, Remotion, Codex and others) were only in the old one (META-59, [#123kjkdu5py](https://app.clickup.com/t/123kjkdu5py))
+
+### Fixed
+
+- **`apps/eco-store/CLAUDE.md` and `AGENTS.md`** no longer point to sections that are gone, and `AGENTS.md` lists eco-admin and the accessibility suite of the eco apps (META-59, [#123kjkdu5py](https://app.clickup.com/t/123kjkdu5py))
+
 ## [2026-12-25] - The configs of agents nobody uses here are gone (META-51)
 
 ### Removed

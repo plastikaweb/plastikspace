@@ -1,8 +1,6 @@
 # CLAUDE.md — eco-store
 
-App-specific guidance for AI agents (Claude Code, Cursor, etc.) working in `apps/eco-store/` and `libs/eco-store/*`.
-
-It complements the root `CLAUDE.md` and does not repeat it: read that one first.
+Guidance for `apps/eco-store/`, `apps/eco-pocketbase/` and `libs/eco-store/*`, on top of the root `CLAUDE.md`.
 
 ---
 
@@ -13,7 +11,7 @@ It complements the root `CLAUDE.md` and does not repeat it: read that one first.
 - **Public storefront only** here. Internal admin (Tenant Admin, Superadmin) is a separate app, `eco-admin` (`apps/eco-admin/`, described in the root `CLAUDE.md`).
 - **Stack:** Angular 22, NgRx Signal Store, Angular Material 3, Tailwind CSS 4, ngx-translate, PocketBase 0.36.7 (SQLite, self-hosted).
 - **User-facing copy is in Catalan by default.** Spanish translations co-exist; English is in schema but no production tenant uses it yet.
-- **Accessibility target:** WCAG 2.2 Level AA (owner, 2026-11-24; it was 2.1 AA). META-39 audited what 2.2 adds; its failures are fixed and its open points are in root `TASKS.md`. Pa11y covers only 2.5.8 of them (`documentation/accessibility.md`).
+- **Accessibility target:** WCAG 2.2 Level AA. The open points of the META-39 audit are in root `TASKS.md`.
 
 ---
 
@@ -33,7 +31,7 @@ Read one task with `yarn task <ID>` (`tools/scripts/task.cjs`: task ID, ClickUp 
 
 After editing a task doc, run `yarn tasks:check`; the pre-commit runs it when a TASKS or REQUIREMENTS doc changes, and CI on every push. It fails on a task or requirement without a ticket and on any state in a TASKS doc (status marks, a status or priority column, «Current focus», a changelog). Escape `|` in a cell as `\|`, even inside backticks.
 
-### Referencing task identifiers (MANDATORY)
+### Referencing task identifiers
 
 Every change in `apps/eco-store/` or `libs/eco-store/*` must reference its **PRD/TASKS ID** (`INI-01`, `BOT-05`, `TRL-03`, `BUG-NNN`, `META-NN`, `OPS-NN`, `TECH-NN`, `SEO-NN`, `MKT-research-NN`, etc.) — they open the names of the ClickUp tickets, and the entries of `apps/eco-store/TASKS.md` carry them.
 
@@ -48,7 +46,7 @@ This is **in addition to** the ClickUp `#<task>` ID the `commitizen-git-flow` sk
 
 If you can't find a matching ID in ClickUp or TASKS.md, **stop and ask** rather than inventing one. New cross-cutting work without a PRD section should be filed under the appropriate non-PRD family (`BUG-`, `META-`, `OPS-`, `TECH-`, `SEO-`, `MKT-research-`) — propose the ID before committing.
 
-### Adding new tasks (MANDATORY)
+### Adding new tasks
 
 A task starts as a ClickUp ticket, created via the ClickUp MCP. It gets a row in `apps/eco-store/TASKS.md` only when there is something to specify, and the row carries the ticket's ID: never `—` or `_pending_`. A new ID takes the next free number of its family among the ticket names and the docs.
 
@@ -66,7 +64,7 @@ It is a planning doc, not a release artifact:
 
 ## Libraries and routes
 
-Libraries live in `libs/eco-store/<domain>/<type>` behind `@plastik/eco-store/*` aliases (`yarn nx show projects` lists them); a new one comes from `yarn eco-lib`. Cross-app code goes in `libs/shared/*` or `libs/core/*` and code shared with eco-admin in `libs/eco/*` (scope rules in the root `CLAUDE.md`); nothing eco-store-specific goes there.
+Libraries live in `libs/eco-store/<domain>/<type>` behind `@plastik/eco-store/*` aliases (`yarn nx show projects` lists them); a new one comes from `yarn eco-lib`. Cross-app code goes in `libs/shared/*` or `libs/core/*` and code shared with eco-admin in `libs/eco/*` (scope rules in `documentation/nx-architecture.md`, "Module boundaries"); nothing eco-store-specific goes there.
 
 ### App entry points
 
@@ -257,16 +255,16 @@ All in `localStorage`:
 - the Material theme key: light, dark or system, kept across sessions
 - the PocketBase auth token (JWT): managed by the SDK, 7-day expiry
 
-**Never** store sensitive data (PII, payment info) in localStorage. The cart is the only feature-level use of it.
+Personal and payment data stay out of localStorage, which any script on the page can read. The cart is the only feature-level use of it.
 
 ---
 
 ## Testing
 
-- **Accessibility:** the Playwright + axe suite in `apps/eco-a11y-e2e` (META-40), which replaced Pa11y: each screen in the state a user sees it (a loaded product, a cart with products, signed in), with PocketBase answered from fixtures. Run via `yarn eco-a11y:e2e`; the pre-push runs it when eco-store is affected, and `.github/workflows/eco-a11y.yml` after CI on `develop`. Root `CLAUDE.md`, "Playwright accessibility suite".
+- **Accessibility:** the Playwright + axe suite in `apps/eco-a11y-e2e` (`yarn eco-a11y:e2e`), with PocketBase answered from fixtures. How it works and its known violations: `documentation/accessibility.md`.
 - **Cart store** has a mock at `libs/eco-store/cart/data-access/src/eco-store-cart.store.mock.ts` — use this in feature tests.
 - **Tenant store mocking:** provide a fake tenant in `TestBed` rather than waiting on real resolution.
-- **Always provide locale data in tests** that involve dates/currency, since `LOCALE_ID` is `ca` globally.
+- **Provide locale data in tests** that involve dates/currency, since `LOCALE_ID` is `ca` globally.
 
 ---
 

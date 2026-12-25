@@ -18,8 +18,7 @@ export const ESLINT_FILES = /^(apps|libs)\/(?!eco-pocketbase\/scripts\/).+\.(ts|
 export const MARKDOWN_FILES = /\.md$/;
 
 // lint-staged splits each command with string-argv, which knows quotes but no
-// escapes: a path with a double quote (the tracked .agent/skills/"playwright"/ folder)
-// goes in single quotes.
+// escapes: a path with a double quote goes in single quotes.
 const quote = files =>
   files
     .map(file => {
