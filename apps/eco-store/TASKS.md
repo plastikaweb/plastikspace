@@ -538,7 +538,6 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 | **OPS-02** | Grant `pull-requests: write` to `claude-code-review.yml` workflow | — | `86c9y6xyb` |
 | **OPS-03** | Migrate PocketBase staging hooks deploy (`pocketbase-schema.yml`) from FTP to SFTP | — | `123kjkdp4ht` |
 | **META-03** | Fix repo coverage badge update | — | `86c9uqa1j` |
-| **META-04** | Add a SKILL to format readme files | — | `86c9uqa1n` |
 | **META-05** | Phase 1: read-only `/sync-eco-store-tasks` diff command (ClickUp ↔ TASKS.md automation foundation) | — | `86c9uwmzf` |
 
 ### Research / Marketing (not dev)
@@ -581,10 +580,6 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 ### META-03 — Coverage badge fix
 
 ClickUp `86c9uqa1j`. Workflow at `.github/workflows/ci.yml` writes to a Gist; badge endpoint not updating. Investigate.
-
-### META-04 — Format readme SKILL
-
-ClickUp `86c9uqa1n`. Internal tooling — add a Claude Code skill at `.claude/skills/format-readme/` for consistent README formatting across libs.
 
 ### META-05 — ClickUp ↔ TASKS.md automation (Phase 1 of 4)
 
