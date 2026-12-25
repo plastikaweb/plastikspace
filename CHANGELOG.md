@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - One command says whether a branch would pass CI (META-60)
+
+### Added
+
+- **`yarn check`** runs CI's fast checks in parallel, then Prettier, ESLint errors and lint-delta on the files the branch touches, and the tests of the affected projects. Uncommitted changes and untracked files count. After three minutes it stops and names what it did not check, and it always prints what it leaves for the pre-push and CI (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+- **`yarn check:test`** covers its exit codes, and fails when a test of `tools/scripts` is missing from the list (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+
+### Changed
+
+- **CI's "Lint Affected" step takes its list from `tools/scripts/check.cjs`** instead of naming 24 commands in `ci.yml`, and runs them in parallel. The typed lint and `yarn lint:delta` still close the step (META-60, [#123kjkdu5pz](https://app.clickup.com/t/123kjkdu5pz))
+
 ## [2026-12-25] - What the Angular 22 upgrade kept from version 21 is gone (TECH-22)
 
 ### Changed

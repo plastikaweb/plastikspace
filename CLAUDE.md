@@ -31,6 +31,7 @@ yarn nx test <project>                # unit tests of one project
 yarn nx test <project> <file> --passWithNoTests=false   # one spec file, path relative to the project root
 yarn nx test <project> --testNamePattern="<pattern>"     # tests by name
 yarn affected:test                    # affected projects vs develop
+yarn check                            # CI's fast checks and the affected tests, uncommitted work included (3 min at most)
 yarn nx lint <project>                # fast lint profile, as hooks and editors run it
 yarn lint:ci                          # affected projects with the type-aware rules, as CI runs them
 yarn eco-a11y:e2e                     # build eco-store and eco-admin, run their Playwright + axe suite

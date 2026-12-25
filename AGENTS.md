@@ -64,6 +64,7 @@ yarn nx test <project> --watch                        # watch mode
 # Test all / affected
 yarn test:all                                        # run-many --all with coverage
 yarn affected:test                                   # affected vs develop
+yarn check                                           # CI's fast checks and the affected tests, uncommitted work included
 
 # Lint
 yarn nx lint <project>
@@ -232,7 +233,15 @@ It runs `yarn install --immutable` when `node_modules` is missing (`--no-install
 - **Push to develop:** `nx run-many --target=test --all` (full validation + coverage badge)
 - **Format check** runs first, then lint → test → build (in that order)
 - **Lint** runs with `ESLINT_TYPED=1`, the profile with the rules that need type information (META-13)
-- Before it, `yarn lint:profiles` lints a fixture with both ESLint profiles and checks every ESLint config in the fast one
+- Before it, `node tools/scripts/check.cjs --list` runs the fast checks in parallel (META-60). The list is `CHECKS` in that file and nowhere else:
+  a new check, or the test of a new script, goes there, and `yarn check:test`, which CI runs just before, fails when a `tools/scripts/test-*` is missing from it
+- **The same list before a push**: `yarn check` adds Prettier, ESLint errors and lint-delta on the files the branch touches, and the tests of the affected
+  projects. It compares with the merge base with `origin/develop` (`--base <ref>` for a stacked branch) and does not fetch
+- It exits 1 when something fails, 2 on a usage or git error, and 3 when what ran passed but the deadline (180 s, `--deadline <seconds>`) left tests
+  unchecked, which it names. It always prints what it leaves for the pre-push and CI
+- It runs markdownlint with the repo's config, which fixes what it can in the files, as `yarn markdownlint` does
+- In Claude Code's Bash sandbox it always fails on `eco-test-user:test`, which cannot open a local port there (`listen EPERM`): run it outside the sandbox
+- `yarn lint:profiles`, one of the list, lints a fixture with both ESLint profiles and checks every ESLint config in the fast one
 - **Dependency audit** (`yarn audit:delta`, META-45): high and critical advisories may not grow past `tools/audit-baseline.json`
 - A new one is fixed, or added with `yarn audit:delta --update` and a reason in the PR
 - **Actions** are pinned by commit SHA with the version in a comment
