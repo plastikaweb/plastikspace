@@ -1,10 +1,10 @@
 import {
   notificationStore,
   provideNotificationConfig
-} from "./chunk-YROI5QN2.js";
+} from "./chunk-US3JD7Z4.js";
 import {
   NG_VALUE_ACCESSOR
-} from "./chunk-APXNGANH.js";
+} from "./chunk-FEVG6XLC.js";
 import {
   CORE_CMS_LAYOUT_HEADER_CONFIG,
   CustomRouterSerializer,
@@ -21,15 +21,15 @@ import {
   provideWithApiEnv,
   routerReducers,
   selectLayoutFeature
-} from "./chunk-PUCUF3JT.js";
+} from "./chunk-7DWZ6EVG.js";
 import {
   SelectionModel
-} from "./chunk-P4DWVNG2.js";
+} from "./chunk-GD6FJIWI.js";
 import {
   SvgIconComponent,
   provideAngularSvgIcon
-} from "./chunk-DQH22YSS.js";
-import "./chunk-KK57L4IJ.js";
+} from "./chunk-JZTTYFEM.js";
+import "./chunk-6UKG2ALG.js";
 import {
   ActionsSubject,
   INIT,
@@ -42,21 +42,21 @@ import {
   UPDATE,
   provideState,
   provideStore
-} from "./chunk-554YWAMU.js";
+} from "./chunk-GEHKRGON.js";
 import {
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
   TitleStrategy,
   provideRouter
-} from "./chunk-R5UJFOWX.js";
+} from "./chunk-AYYDKRLY.js";
 import {
   MAT_SNACK_BAR_DEFAULT_OPTIONS
-} from "./chunk-NDTBNSKF.js";
+} from "./chunk-2K7YGBS4.js";
 import {
   MatIcon,
   MatIconModule
-} from "./chunk-LSJOVVC5.js";
+} from "./chunk-JEIPGGE7.js";
 import {
   CdkScrollable,
   CdkScrollableModule,
@@ -72,7 +72,7 @@ import {
   createFlexibleConnectedPositionStrategy,
   createOverlayRef,
   createRepositionScrollStrategy
-} from "./chunk-CFSSY27Y.js";
+} from "./chunk-JQW3OVUU.js";
 import {
   A,
   CdkObserveContent,
@@ -96,18 +96,18 @@ import {
   hasModifierKey,
   isFakeMousedownFromScreenReader,
   isFakeTouchstartFromScreenReader
-} from "./chunk-ISYBXL2Q.js";
-import "./chunk-AKGETQ2Q.js";
+} from "./chunk-JIBS5CPV.js";
+import "./chunk-VT4NIG6Q.js";
 import {
   bootstrapApplication,
   provideHttpClient,
   withXhr
-} from "./chunk-IMD4EZSC.js";
+} from "./chunk-GZM7EAKV.js";
 import {
   MatToolbar,
   MatToolbarModule
-} from "./chunk-QRKFU4LP.js";
-import "./chunk-ZGFNS6TX.js";
+} from "./chunk-FMYZC4DG.js";
+import "./chunk-5UFAHPBP.js";
 import {
   _getEventTarget,
   _getFocusedElementPierceShadowDom,
@@ -116,27 +116,27 @@ import {
 import {
   BidiModule,
   Directionality
-} from "./chunk-G3BYXNQW.js";
+} from "./chunk-44PFMLDH.js";
 import {
   provideTranslateService
-} from "./chunk-JUKVGOAC.js";
+} from "./chunk-KFMCDZMA.js";
 import {
   toSignal
-} from "./chunk-WESVSVHC.js";
+} from "./chunk-EGPJ2DKC.js";
 import {
   coerceNumberProperty
-} from "./chunk-RI7IQOPI.js";
+} from "./chunk-2FOQAXVD.js";
 import {
   _CdkPrivateStyleLoader
-} from "./chunk-T2XAUIQZ.js";
+} from "./chunk-DGSTC4MK.js";
 import {
   Platform
-} from "./chunk-4SW3ZC2O.js";
+} from "./chunk-DIIUATLN.js";
 import {
   DatePipe,
   NgTemplateOutlet,
   PRECONNECT_CHECK_BLOCKLIST
-} from "./chunk-KQPJNPZP.js";
+} from "./chunk-H5II2JAG.js";
 import {
   ApplicationRef,
   ChangeDetectionStrategy,
@@ -267,7 +267,7 @@ import {
   ɵɵtextInterpolate1,
   ɵɵviewQuery,
   ɵɵviewQuerySignal
-} from "./chunk-P3GBU5YI.js";
+} from "./chunk-4YAKCNPV.js";
 
 // node_modules/@angular/material/fesm2022/divider.mjs
 var MatDivider = class _MatDivider {
@@ -5155,12 +5155,12 @@ var SharedActivityUiOverlayComponent = class _SharedActivityUiOverlayComponent {
 var _c04 = ["widgetsContainer"];
 var CoreCmsLayoutFeatureComponent_Defer_8_DepsFn = () => [
   /* @ts-ignore */
-  import("./src-N5IU6YON.js").then((m) => m.NotificationUiMatSnackbarDirective)
+  import("./src-AK47NREX.js").then((m) => m.NotificationUiMatSnackbarDirective)
 ];
 var CoreCmsLayoutFeatureComponent_Defer_14_DepsFn = () => [NgTemplateOutlet];
 var CoreCmsLayoutFeatureComponent_Defer_34_DepsFn = () => [
   /* @ts-ignore */
-  import("./src-EMFARU3L.js").then((m) => m.CoreCmsLayoutUiFooterComponent),
+  import("./src-RMQCGPPD.js").then((m) => m.CoreCmsLayoutUiFooterComponent),
   DatePipe
 ];
 var _c13 = () => ["/"];
@@ -5539,9 +5539,9 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(CoreCmsLayoutFeatureComponent, () => [
     /* @ts-ignore */
-    import("./src-N5IU6YON.js").then((m) => m.NotificationUiMatSnackbarDirective),
+    import("./src-AK47NREX.js").then((m) => m.NotificationUiMatSnackbarDirective),
     /* @ts-ignore */
-    import("./src-EMFARU3L.js").then((m) => m.CoreCmsLayoutUiFooterComponent)
+    import("./src-RMQCGPPD.js").then((m) => m.CoreCmsLayoutUiFooterComponent)
   ], (NotificationUiMatSnackbarDirective, CoreCmsLayoutUiFooterComponent) => {
     setClassMetadata(CoreCmsLayoutFeatureComponent, [{
       type: Component,
@@ -6650,11 +6650,11 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-JBSNKIAD.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-SDH26UGN.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
-    loadChildren: () => import("./src-VY2XINNG.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
+    loadChildren: () => import("./src-KPIGM4D3.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
   },
   { path: "**", redirectTo: "search", pathMatch: "full" }
 ];
@@ -6670,7 +6670,7 @@ var headerConfig = {
     widgets: [
       {
         id: 1,
-        component: () => import("./src-AJVL67N6.js").then((c) => c.SharedButtonUiComponent),
+        component: () => import("./src-FB5KRDGG.js").then((c) => c.SharedButtonUiComponent),
         inputs: {
           buttonConfig: {
             type: "link",
