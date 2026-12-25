@@ -91,7 +91,7 @@ The API rules of PocketBase are the real barrier; the guards only keep the inter
 ## Language and Theme
 
 - **Languages**: Catalan (`ca`, the default) and Spanish (`es`). The files live in `public/i18n/` and are loaded over HTTP; messages use the ICU compiler, so an apostrophe is written twice (`l''adreça`).
-  `src/app/i18n-parity.spec.ts` fails when the two files do not hold the same keys.
+  `yarn i18n:validate` fails when the two files do not hold the same keys and arguments.
 - **Language choice**: `localStorage['eco-lang']`, then the browser language, then `ca`. `<html lang>` follows it.
 - **Theme**: `localStorage['eco-theme']` (`light` or `dark`), then the system preference. A script in `index.html` applies it before the first paint.
 - **State colors**: `src/app/status-binding.spec.ts` checks the status binding of [`libs/eco/styles`](../../libs/eco/styles/README.md#showing-a-state),

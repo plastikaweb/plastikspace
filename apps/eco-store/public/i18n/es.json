@@ -55,7 +55,7 @@
         "email": "El formato del correo electrónico no es correcto",
         "required": "El campo es obligatorio",
         "minLength": "El campo debe tener al menos {value} caracteres",
-        "maxLength": "El campo debe tener más de {value} caracteres",
+        "maxLength": "El campo no puede tener más de {value} caracteres",
         "min": "El valor debe ser como mínimo {value}",
         "max": "El valor debe ser como máximo {value}",
         "url": "El formato de la URL no es correcto",
@@ -165,6 +165,11 @@
         "secondStep": {
           "title": "No hemos podido iniciar la sesión.",
           "body": "Esta cuenta pide un segundo paso de verificación que aún no está disponible."
+        }
+      },
+      "code": {
+        "error": {
+          "length": "Debe tener 8 cifras"
         }
       }
     },
@@ -578,7 +583,7 @@
       "goToStore": "Ir a la tienda",
       "pagination": "Paginado de pedidos",
       "deleteOrderTitle": "Eliminar pedido",
-      "deleteOrderDescription": "¿Estás seguro de que quieres eliminar este pedido? Esta acción no se puede deshacer.",
+      "deleteOrderDescription": "¿Estás seguro de que quieres eliminar el pedido #{orderNumber}? Esta acción no se puede deshacer.",
       "deleteOrderCancel": "Cancelar",
       "deleteOrderConfirm": "Eliminar pedido"
     },
@@ -631,7 +636,7 @@
     },
     "detail": {
       "back": "Volver a pedidos",
-      "title": "Mi pedido",
+      "title": "Pedido #{orderNumber}",
       "downloadPdf": "Descargar PDF",
       "loading": "Cargando pedido...",
       "openOrder": "Pedido abierto: Puedes modificarlo completamente o cancelarlo hasta que se cierre el ciclo de preparación.",
@@ -664,7 +669,7 @@
       "summary": {
         "title": "Detalle del ticket",
         "subtotal": "Subtotal productos",
-        "vat": "IVA ({{rate}}%)",
+        "vat": "IVA ({rate}%)",
         "shipping": "Gastos de envío",
         "free": "GRATIS",
         "total": "Total estimado",
@@ -853,5 +858,10 @@
     "error": {
       "update": "Ha ocurrido un error al actualizar el perfil"
     }
+  },
+  "state": {
+    "valid": "Correcto",
+    "invalid": "Con errores",
+    "pending": "Pendiente"
   }
 }

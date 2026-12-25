@@ -57,7 +57,7 @@ yarn nx lint <project>                # fast lint profile, as hooks and editors 
 yarn lint:ci                          # affected projects with the type-aware rules, as CI runs them
 yarn <app>:a11y                       # build, serve and run Pa11y (not the eco apps)
 yarn eco-a11y:e2e                     # build eco-store and eco-admin, run their Playwright + axe suite
-yarn i18n:validate                    # translation keys consistent across languages (pre-commit and CI)
+yarn i18n:validate                    # language files against each other and against the code (pre-commit and CI)
 yarn format:check
 yarn plastikaweb:codegen              # plastikaweb GraphQL types
 POCKETBASE_ENV=development yarn eco-store:pb:sync   # push pb_schema.json to the local PocketBase (staging: POCKETBASE_ENV=staging; none: refused)
@@ -122,7 +122,7 @@ ESLint reports each rule at its line (lint-staged in the pre-commit, the Stop ho
 ## Testing
 
 - **Vitest**: `vitest run`, inferred per project (`documentation/nx-architecture.md`, "Inferred `lint` and `test` targets"); setup in each project's `src/test-setup.ts`.
-- **i18n**: ngx-translate; `yarn i18n:validate` (`tools/scripts/validate-i18n-keys.cjs`) checks that every language file has the same keys.
+- **i18n**: ngx-translate; `yarn i18n:validate` (`tools/scripts/validate-i18n-keys.cjs`) fails when two language files of an app differ in their keys or in the arguments of a message, when an ICU app has a `{{name}}`, and when the code of the app, its shared libraries included, uses a key that no file has. What it does not see: `documentation/i18n.md` "Validation".
 
 ### E2E tests
 

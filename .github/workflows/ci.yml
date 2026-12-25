@@ -78,6 +78,7 @@ jobs:
           yarn lint:delta:test
           yarn audit:delta:test
           yarn i18n:validate
+          yarn i18n:test
           yarn tasks:test
           yarn tasks:check
           yarn markdownlint

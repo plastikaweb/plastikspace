@@ -38,7 +38,7 @@
     "guard:test": "node tools/scripts/test-guard.mjs",
     "risk-lanes:test": "node tools/scripts/test-risk-lanes.mjs",
     "i18n:validate": "node tools/scripts/validate-i18n-keys.cjs",
-    "i18n:test": "bash tools/scripts/test-i18n-validation.sh",
+    "i18n:test": "node tools/scripts/test-i18n-validation.mjs",
     "tasks:test": "bash tools/scripts/test-sync-tasks.sh",
     "tasks:check": "node tools/scripts/check-task-docs.cjs && node tools/scripts/sync-eco-store-tasks.cjs --offline",
     "task": "node tools/scripts/task.cjs",

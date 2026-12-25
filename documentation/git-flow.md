@@ -149,41 +149,24 @@ The coverage badge is only updated upon successful pushes to the `develop` branc
 
 ## i18n Validation
 
-Translation keys are validated automatically to ensure all keys used in templates and TypeScript are defined in source language files.
+The language files of each app are checked against each other and against the keys that the code uses.
 
 ### During Local Development
 
 Run validation before committing translation changes:
 
 ```bash
-yarn i18n:validate    # Quick check (~2-5s)
-yarn i18n:test        # Full test suite (~5-15s)
+yarn i18n:validate    # The check (under a second)
+yarn i18n:test        # The tests of the check itself, after a change in the script (about 2 s)
 ```
 
 ### In CI/CD Pipeline
 
-**On every PR/commit** (fast validation):
-
-```yaml
-- name: Validate i18n keys
-  run: yarn i18n:validate
-```
-
-**On integration tests** (comprehensive validation):
-
-```yaml
-- name: Run i18n tests
-  run: yarn i18n:test
-  if: github.event_name == 'pull_request'
-```
+`ci.yml` runs both on every pull request, in its "Lint Affected" step.
 
 ### Pre-commit Hook
 
-Add to `.husky/pre-commit` to prevent incomplete translations:
-
-```bash
-yarn i18n:validate
-```
+The pre-commit runs the check on a copy of the index, so it reads the content being committed. A commit of Markdown alone skips it.
 
 For more details, see [i18n documentation](./i18n.md).
 

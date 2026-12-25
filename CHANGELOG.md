@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - The language files are compared with each other (META-68)
+
+### Fixed
+
+- **Texts of the eco-store and the eco-admin that were missing or wrong**: the message of a text that is too long said the opposite («ha de tenir més de»); the title of an order and the question before deleting it name the order in every language; and the keys that the shared libraries use have a text in both apps, also those that no page shows today: the state of a form section and a short sign-in code in the eco-store; seven field errors, the search label and the back button in the eco-admin (META-68, ([#123kjkdufmb](https://app.clickup.com/t/123kjkdufmb)))
+
+### Changed
+
+- **`yarn i18n:validate` reads every language file of an app and the libraries it uses**: it read one file per app and only its own folders. It now fails when two languages differ in their keys or in the arguments of a message, when an app with the ICU compiler has a `{{name}}`, and when a shared library uses a key that the app does not have. `yarn i18n:test` has new cases, each in its own folder, and runs in CI; six of the ten old ones failed unseen. The parity spec of the eco-admin is gone, since the check covers it (META-68, ([#123kjkdufmb](https://app.clickup.com/t/123kjkdufmb)))
+
 ## [2026-12-25] - The whole cart starts over at sign-out (BUG-035)
 
 ### Fixed

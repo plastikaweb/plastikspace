@@ -18,9 +18,17 @@
         "required": "Aquest camp és obligatori",
         "email": "El format de l''adreça electrònica no és correcte",
         "minLength": "El camp ha de tenir almenys {value} caràcters",
-        "maxLength": "El camp no pot tenir més de {value} caràcters"
+        "maxLength": "El camp no pot tenir més de {value} caràcters",
+        "min": "El valor ha de ser com a mínim {value}",
+        "max": "El valor ha de ser com a màxim {value}",
+        "url": "Format d''URL no vàlid",
+        "phone": "Format de telèfon no vàlid",
+        "invalid-username": "Format de nom d''usuari no vàlid",
+        "zip": "Format de codi postal no vàlid",
+        "nif": "NIF no vàlid"
       },
-      "clear": "Neteja la cerca"
+      "clear": "Neteja la cerca",
+      "search": "Cerca"
     },
     "datepicker": {
       "calendar": "Calendari",
@@ -54,6 +62,9 @@
     }
   },
   "auth": {
+    "common": {
+      "back": "Torna enrere"
+    },
     "frame": {
       "subtitle": "Tauler d''administració"
     },
