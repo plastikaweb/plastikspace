@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-25] - Two review workflows that reviewed nothing are gone (META-51)
+
+### Changed
+
+- **`task-audit` ends by asking which findings came back**: a finding that had happened before, or that a script can catch cheaply, is proposed to the owner as a lasting check. Any other is fixed and leaves no rule (META-51, ([#123kjkdrw7k](https://app.clickup.com/t/123kjkdrw7k)))
+
+### Removed
+
+- **`jules-analysis.yml`**: the Jules API answered with an error in the nine runs read between 2026-11-24 and 2026-12-25, and the workflow passed all the same. The `JULES_API_KEY` secret has no reader left (META-51, ([#123kjkdrw7k](https://app.clickup.com/t/123kjkdrw7k)))
+- **`claude-code-review.yml`**: it left no comment on the last 400 pull requests. Reviews run locally, with `task-audit` and `/code-review`; `claude.yml` still answers `@claude` (META-51, ([#123kjkdrw7k](https://app.clickup.com/t/123kjkdrw7k)))
+
 ## [2026-12-25] - A fix of the `task-audit` skill cannot outgrow its scope (META-49)
 
 ### Added

@@ -113,9 +113,18 @@ After the last unit:
 - The checks again, once: `yarn nx affected -t lint,test,build --base="$BASE" --output-style=static`, `yarn lint:delta`, `yarn i18n:validate`, `yarn format:check`, and check-eco-conventions on the touched eco files.
 - A unit is not a commit: group the closed units in few coherent commits, never one per tweak. A change to a shared library's public API, or a moved file, needs an explicit go-ahead beyond the triage.
 
-## Step 4: hand off
+## Step 4: what lasts
 
-Commits go through `commitizen-git-flow` (its commit-msg check wants the ClickUp ID, the task ID on eco code and the CHANGELOG bullet). The audit is done when the findings are triaged, the approved fixes committed, the checks green and the user has the summary.
+For each approved high or med finding, say whether it leaves a check behind. The default is no: a rule needs a repeated failure (META-51). Propose one only when:
+
+- the same mistake happened before: name the earlier commit, PR or task (`git log`, `CHANGELOG.md`, the task docs, `REVIEW.md`); or
+- a script can catch it cheaply, with no false alarm on today's code.
+
+Take the first home that can hold it: a script the hooks or CI already run, an ESLint rule, a line in a lens file, a line in the docs. Give the user the list, "none" included, and build nothing from it on this branch: what they accept is its own task.
+
+## Step 5: hand off
+
+Commits go through `commitizen-git-flow` (its commit-msg check wants the ClickUp ID, the task ID on eco code and the CHANGELOG bullet). The audit is done when the findings are triaged, the approved fixes committed, the checks green and the user has the summary, with what lasts.
 
 ## Red flags: stop and correct
 
