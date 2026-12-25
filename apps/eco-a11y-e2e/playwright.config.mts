@@ -18,6 +18,10 @@ export default defineConfig({
   // which holds each test's axe results and the screenshot of a failure. Workers stay at
   // Playwright's default, half the cores: on 4 cores, 4 workers ran 10 s slower than 2.
   reporter: [['list'], ...preset.reporter],
+  // Each test loads its app from scratch, and the catalogue shows its first heading only after the
+  // tenant, the categories and some chunks loaded one after another. That takes 0.5 s on a free
+  // machine and took up to 9 s on a saturated one (36 workers on 18 cores), past the default 5 s.
+  expect: { timeout: 15_000 },
   use: {
     channel: 'chrome',
     locale: 'ca-ES',

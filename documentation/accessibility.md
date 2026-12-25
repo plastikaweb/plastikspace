@@ -382,6 +382,7 @@ For eco-store that is little: without products the product page never leaves its
 - **Running it.** `yarn eco-a11y:e2e` builds both apps (`dependsOn: ["^build"]`), serves them on 4300 (as `el-llevat.localhost`, the tenant's host) and 4304,
   and runs in the system Chrome (`channel: 'chrome'`), with no browser download.
   It takes about two minutes on four cores; Playwright's default of two workers was faster there than four.
+  An assertion waits up to 15 s, not Playwright's 5 s: every test loads its app from scratch, and on a saturated machine the first heading of the catalogue took up to 9 s.
   The HTML report, with each test's axe results, is in `dist/.playwright/apps/eco-a11y-e2e/playwright-report`.
 
 The pre-push runs it when Nx finds `eco-a11y-e2e` affected, and `.github/workflows/eco-a11y.yml` after each CI run on `develop`,
