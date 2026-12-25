@@ -20,6 +20,9 @@ export const ecoStoreAuthGuard: CanActivateFn = (
     return true;
   }
 
+  // The token may have expired since the store last looked at it, and that raises no event.
+  profileStore.checkAuth();
+
   if (!profileStore.isAuthenticated()) {
     return router.createUrlTree(['/accedir'], {
       queryParams: { returnUrl: state.url },

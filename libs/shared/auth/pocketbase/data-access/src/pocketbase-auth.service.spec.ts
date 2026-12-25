@@ -151,6 +151,22 @@ describe('PocketBaseAuthService — loggedIn', () => {
     expect(service.loggedIn()).toBe(false);
   });
 
+  it('onSessionEnd calls back when the auth store changes to no valid session, and only then', () => {
+    const { service, session, listeners, unsubscribe } = setup(true);
+    const onEnd = vi.fn();
+    const stop = service.onSessionEnd(onEnd);
+
+    listeners.forEach(listener => listener());
+    expect(onEnd).not.toHaveBeenCalled();
+
+    session.isValid = false;
+    listeners.forEach(listener => listener());
+    expect(onEnd).toHaveBeenCalledOnce();
+
+    stop();
+    expect(unsubscribe).toHaveBeenCalledOnce();
+  });
+
   it('refreshLoggedIn reads the session again when nothing reported a change', () => {
     const { service, session } = setup(true);
 

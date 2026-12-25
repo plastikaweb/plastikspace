@@ -14,6 +14,9 @@ export const ecoStoreNotLoggedShippingGuard: CanActivateFn = (
   const confirmService = inject(SharedConfirmDialogService);
   const router = inject(Router);
 
+  // The token may have expired since the store last looked at it, and that raises no event.
+  profileStore.checkAuth();
+
   return toObservable(profileStore.isAuthenticated).pipe(
     take(1),
     switchMap(isAuthenticated => {
