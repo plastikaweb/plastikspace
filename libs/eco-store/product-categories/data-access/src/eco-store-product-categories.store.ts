@@ -95,7 +95,7 @@ export const ecoStoreProductCategoriesStore = signalStore(
       store._notification.show({
         type: 'error',
         message: error.message ?? `products.categories.error`,
-        action: 'common.notification.close',
+        action: 'common.close',
         duration: 5000,
       });
     };

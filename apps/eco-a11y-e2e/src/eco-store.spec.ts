@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { audit, expectCredentialsCanBeFilled } from './support/audit';
 import { CART_REMOVE, CATALOGUE_ADD, RATING_LINK, STORE_KNOWN } from './support/known-violations';
-import { refusePassword } from './support/pocketbase';
+import { refuseList, refusePassword, withoutDeliveryMethods } from './support/pocketbase';
 import { MEMBER, MEMBER_ADDRESS, PRODUCTS, RESET_LINK } from './support/records';
 import { expect, startSession, STORE, test } from './support/test';
 
@@ -21,6 +21,28 @@ async function addProductsToCart(page: Page, count = 1): Promise<void> {
       .poll(() => page.evaluate(() => localStorage.getItem('el-llevat-cart-v1')))
       .toContain(product.id);
   }
+}
+
+/**
+ * Opens the delivery step as a member with a product, in a tenant with no delivery method.
+ * The store sends them to `/cistella/pendent`.
+ * @param { Page } page - The page of the test.
+ * @param { BrowserContext } context - Its browser context.
+ * @param { string } language - The language of the store.
+ */
+async function openStepWithoutDelivery(
+  page: Page,
+  context: BrowserContext,
+  language: string
+): Promise<void> {
+  await withoutDeliveryMethods(context);
+  await addProductsToCart(page);
+  await startSession(page, MEMBER);
+  await page.evaluate(code => localStorage.setItem('eco-lang', code), language);
+  await page.goto(`${STORE}/cistella/enviament`);
+
+  await expect(page).toHaveURL(/\/cistella\/pendent$/);
+  await expect(page.locator('eco-shipping-unavailable h2')).toBeVisible();
 }
 
 test.describe('eco-store, signed out', () => {
@@ -137,6 +159,31 @@ test.describe('eco-store, signed out', () => {
 
     await audit(page, testInfo, STORE_KNOWN);
   });
+
+  // BUG-051: the tab showed the key of the title.
+  test('the delivery step of a tenant with no delivery method', async ({
+    page,
+    context,
+  }, testInfo) => {
+    await openStepWithoutDelivery(page, context, 'ca');
+    await expect(page).toHaveTitle('El Llevat - Comanda - lliurament no disponible');
+
+    await audit(page, testInfo, STORE_KNOWN);
+  });
+
+  // Not audited: the known violations name the header controls in Catalan (A11Y-028).
+  for (const [language, title] of [
+    ['es', 'El Llevat - Pedido - entrega no disponible'],
+    ['en', 'El Llevat - Order - delivery unavailable'],
+  ]) {
+    test(`the title of the step with no delivery method, in ${language}`, async ({
+      page,
+      context,
+    }) => {
+      await openStepWithoutDelivery(page, context, language);
+      await expect(page).toHaveTitle(title);
+    });
+  }
 });
 
 test.describe('eco-store, first visit', () => {
@@ -176,5 +223,15 @@ test.describe('eco-store, signed in as a member', () => {
     );
 
     await audit(page, testInfo, STORE_KNOWN);
+  });
+
+  // BUG-051: the notification showed the key of its text.
+  test('the notification when the saved addresses fail to load', async ({ page, context }) => {
+    await refuseList(context, 'user_addresses');
+    await page.goto(`${STORE}/perfil/adreces`);
+
+    await expect(page.locator('hot-toast-component [role="alert"]')).toContainText(
+      "S'ha produït un error al carregar les adreces"
+    );
   });
 });

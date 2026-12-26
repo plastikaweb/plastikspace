@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-26] - eco-store shows a text where it showed a translation key (BUG-051)
+
+### Fixed
+
+- **The tab of the cart page for a cooperative with no delivery method has a title**, and **the notification of saved addresses that fail to load has a text**. Both showed the raw key, in the three languages (BUG-051, [#123kjkdug6y](https://app.clickup.com/t/123kjkdug6y))
+- **Two more keys that no language file had**, neither seen on screen: the loading text of the email change confirmation has its text, and the notification of categories that fail to load uses `common.close` (BUG-051, [#123kjkdug6y](https://app.clickup.com/t/123kjkdug6y))
+
 ## [2026-12-25] - A cloud session installs itself and checks its own work (META-60)
 
 ### Added

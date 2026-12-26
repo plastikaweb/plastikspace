@@ -89,6 +89,40 @@ export async function refuseReplyMail(context: BrowserContext): Promise<void> {
 }
 
 /**
+ * Makes the backend fail to list a collection, as when PocketBase is down for that request.
+ * Call it after `installPocketBase`: the route added last is tried first.
+ * @param { BrowserContext } context - The browser context of the test.
+ * @param { string } collection - The collection whose lists fail.
+ */
+export async function refuseList(context: BrowserContext, collection: string): Promise<void> {
+  await context.route(new RegExp(`/collections/${collection}/records(\\?|$)`), route =>
+    route.request().method() === 'GET'
+      ? route.fulfill({
+          status: 400,
+          headers: { 'access-control-allow-origin': '*' },
+          json: { status: 400, message: 'Something went wrong.' },
+        })
+      : route.fallback()
+  );
+}
+
+/**
+ * Leaves the tenant with no delivery method, as a cooperative that has not set up its logistics.
+ * Call it after `installPocketBase`: the route added last is tried first.
+ * @param { BrowserContext } context - The browser context of the test.
+ */
+export async function withoutDeliveryMethods(context: BrowserContext): Promise<void> {
+  const tenant = { ...TENANT, logisticsConfig: { orderWindow: { enabled: false }, options: [] } };
+
+  await context.route(/\/collections\/tenants\/records(\?|$)/, route =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: { page: 1, perPage: 30, totalItems: 1, totalPages: 1, items: [tenant] },
+    })
+  );
+}
+
+/**
  * An unsigned JWT for `user`.
  * The PocketBase SDK only reads `exp` from it and never checks the signature, so the apps take it
  * as a session that lasts until 2099.

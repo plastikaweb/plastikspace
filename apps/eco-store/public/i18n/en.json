@@ -214,6 +214,7 @@
     },
     "confirmEmailChange": {
       "title": "Confirm email change",
+      "loading": "Confirming change...",
       "description": "Enter your current password to confirm the email address change.",
       "passwordLabel": "Current password",
       "submitButton": "Confirm change",
@@ -221,7 +222,8 @@
       "error": "Could not confirm the change. The link may have expired or the password is incorrect."
     },
     "error": {
-      "login": "Check your credentials"
+      "login": "Check your credentials",
+      "userAddresses": "An error occurred while loading the addresses"
     }
   },
   "store": {
@@ -475,6 +477,9 @@
     },
     "shipping": {
       "headTitle": "Order - delivery",
+      "unavailable": {
+        "headTitle": "Order - delivery unavailable"
+      },
       "cost": "Shipping",
       "cartCost": "Cart",
       "free": "FREE",
