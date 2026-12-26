@@ -211,3 +211,5 @@ and CI runs `nx affected --target=lint` on every pull request and every push to 
 - [Professional Guides: Workflow Strategies](https://www.youtube.com/watch?v=aJnFGMclhU8&list=PL7xAwalD2Tvz09hEyAY572DM-8yhkSZuf&index=14&t=0s)
 - [Better Git branching strategy — Multi-apps, monorepos and multiple teams in focus — SimGit Flow](https://levelup.gitconnected.com/better-git-branching-strategy-multi-apps-monorepos-and-multiple-teams-in-focus-cd17b56962f2)
 - [pa11y](https://github.com/pa11y/pa11y-ci)
+
+This sentence belongs to a merge trial.
