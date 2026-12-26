@@ -1,3 +1,4 @@
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -37,8 +38,13 @@ describe('EcoStoreProfileAddressesFeatureComponent', () => {
     deleteAddress: vi.fn().mockResolvedValue(true),
     setDefaultAddress: vi.fn().mockResolvedValue(true),
     updateAddress: vi.fn().mockResolvedValue(true),
-    addressesLoaded: vi.fn().mockReturnValue(true),
-    isLoading: vi.fn().mockReturnValue(false),
+    addressesLoaded: signal(true),
+    hasAddressesError: signal(false),
+    areAddressesSettled: computed(
+      (): boolean => mockProfileStore.addressesLoaded() || mockProfileStore.hasAddressesError()
+    ),
+    getUserAddresses: vi.fn().mockResolvedValue(undefined),
+    isLoading: signal(false),
     createAddress: vi.fn().mockResolvedValue(true),
   };
 
@@ -48,6 +54,9 @@ describe('EcoStoreProfileAddressesFeatureComponent', () => {
   };
 
   beforeEach(async () => {
+    mockProfileStore.addressesLoaded.set(true);
+    mockProfileStore.hasAddressesError.set(false);
+    mockProfileStore.getUserAddresses.mockClear();
     await TestBed.configureTestingModule({
       imports: [EcoStoreProfileAddressesFeatureComponent],
       providers: [
@@ -76,5 +85,21 @@ describe('EcoStoreProfileAddressesFeatureComponent', () => {
   it('should handle set default', () => {
     component.onSetDefault('2');
     expect(mockProfileStore.setDefaultAddress).toHaveBeenCalledWith('2');
+  });
+
+  it('should say that the addresses failed, and not that there are none, with a way to retry', () => {
+    mockProfileStore.addressesLoaded.set(false);
+    mockProfileStore.hasAddressesError.set(true);
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+
+    expect(page.querySelector('eco-store-shared-no-results')).toBeNull();
+    expect(page.querySelector('.animate-pulse')).toBeNull();
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('common.address.loadError');
+
+    page.querySelector<HTMLButtonElement>('plastik-shared-retry-alert button')?.click();
+
+    expect(mockProfileStore.getUserAddresses).toHaveBeenCalledTimes(1);
   });
 });

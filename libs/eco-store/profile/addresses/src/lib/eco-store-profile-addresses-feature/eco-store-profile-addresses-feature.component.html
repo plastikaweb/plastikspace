@@ -1,7 +1,20 @@
-<section class="@container flex flex-col gap-8">
+<section
+  #content
+  class="focus-visible:ring-primary @container flex flex-col gap-8 rounded-lg focus-visible:ring-2"
+  tabindex="-1"
+  [attr.aria-label]="'profile.addresses.title' | translate">
   <p class="text-on-surface/80 text-md leading-relaxed">
     {{ 'profile.addresses.description' | translate }}
   </p>
+
+  <plastik-shared-retry-alert
+    [focusTarget]="content"
+    [errorText]="'common.address.loadError' | translate"
+    [hasFailed]="profileStore.hasAddressesError()"
+    [loadedText]="'common.address.loaded' | translate"
+    [retry]="retryAddresses"
+    [retryingText]="'common.address.retrying' | translate"
+    [retryLabel]="'common.retry' | translate" />
 
   @if (!isNewRoute() && !editModel() && !!profileStore.getUserContacts().length) {
     <button
@@ -70,7 +83,7 @@
   }
 
   @let addresses = profileStore.getUserContacts();
-  @if (!profileStore.addressesLoaded()) {
+  @if (!profileStore.areAddressesSettled()) {
     <div class="space-y-8 px-4 py-2" aria-hidden="true">
       <div>
         <div
@@ -131,7 +144,7 @@
         </div>
       }
     </div>
-  } @else if (!isNewRoute()) {
+  } @else if (!isNewRoute() && !profileStore.hasAddressesError()) {
     <eco-store-shared-no-results
       class="my-6"
       [imgTitle]="'profile.addresses.empty.title' | translate">

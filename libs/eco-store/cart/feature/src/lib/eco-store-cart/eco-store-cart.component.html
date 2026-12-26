@@ -10,4 +10,21 @@
   }
 </mat-stepper>
 
-<router-outlet />
+<plastik-shared-retry-alert
+  class="mb-8"
+  [focusTarget]="content"
+  [errorText]="'common.address.loadError' | translate"
+  [hasFailed]="hasAddressesError()"
+  [loadedText]="'common.address.loaded' | translate"
+  [retry]="retryAddresses"
+  [retryingText]="'common.address.retrying' | translate"
+  [retryLabel]="'common.retry' | translate" />
+
+<div
+  #content
+  class="focus-visible:ring-primary rounded-lg focus-visible:ring-2"
+  role="group"
+  tabindex="-1"
+  [attr.aria-label]="`${steps[selectedStepIndex()]?.label}.title` | translate">
+  <router-outlet />
+</div>

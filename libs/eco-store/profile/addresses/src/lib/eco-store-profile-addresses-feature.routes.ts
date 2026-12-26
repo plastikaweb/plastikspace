@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { ResolveFn, Route } from '@angular/router';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
-import { filter, map, take } from 'rxjs';
+import { filter, take } from 'rxjs';
 
 import { FORMLY_CONFIG, provideFormlyCore } from '@ngx-formly/core';
 import { withFormlyFieldCheckbox } from '@ngx-formly/material/checkbox';
@@ -24,11 +24,8 @@ const profileAddressesResolver: ResolveFn<boolean> = () => {
     profileStore.getUserAddresses();
   }
 
-  return toObservable(profileStore.addressesLoaded).pipe(
-    filter(Boolean),
-    take(1),
-    map(() => true)
-  );
+  // A request that failed ends the wait too: the page opens, says so and offers to try again.
+  return toObservable(profileStore.areAddressesSettled).pipe(filter(Boolean), take(1));
 };
 
 export const ecoStoreProfileAddressesFeatureRoutes: Route[] = [

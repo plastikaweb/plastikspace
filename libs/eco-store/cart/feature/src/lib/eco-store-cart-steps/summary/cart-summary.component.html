@@ -12,7 +12,7 @@
       class="@container mb-8 transition-all duration-100"
       [class.pointer-events-none]="cartStore.isSyncing()"
       [class.opacity-60]="cartStore.isSyncing()">
-      @if (cartStore.isSyncing() && !cartStore.isSynced()) {
+      @if (cartStore.isAwaitingFirstSync()) {
         <!-- Initial Sync Skeletons (Matches item count from local storage) -->
         <div class="space-y-8 px-4 py-2" aria-hidden="true">
           <div>
@@ -79,14 +79,14 @@
     class="sticky top-16 space-y-6 self-start md:col-span-1"
     [class.pointer-events-none]="cartStore.isSyncing()"
     [class.opacity-60]="cartStore.isSyncing() && cartStore.isSynced()">
-    @if (cartStore.isSyncing() && !cartStore.isSynced()) {
+    @if (cartStore.isAwaitingFirstSync()) {
       <div aria-hidden="true" class="h-64 w-full animate-pulse rounded-3xl"></div>
     } @else {
       <eco-store-price-summary
         [subtotal]="cartStore.subtotal()"
         [taxes]="cartStore.tax()"
         [total]="cartStore.itemsTotal()"
-        [submitAvailable]="tenantStore.isStoreOpen() && cartStore.itemsCount() > 0"
+        [submitAvailable]="cartStore.canOrder()"
         [isStoreOpen]="tenantStore.isStoreOpen()"
         [nextOpenDate]="tenantStore.nextOpenDate()"
         [isTrialExpired]="profileStore.isTrialExpired()"

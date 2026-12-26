@@ -11,11 +11,13 @@ import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/ro
 import { TranslatePipe } from '@ngx-translate/core';
 import { LayoutObserverService } from '@plastik/core/cms-layout/data-access';
 import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
+import { SharedRetryAlertUiComponent } from '@plastik/shared/alert/ui';
 import { filter, map, startWith } from 'rxjs/operators';
+import { CartAddressesService } from '../cart-addresses/cart-addresses.service';
 
 @Component({
   selector: 'eco-eco-store-cart',
-  imports: [MatStepperModule, TranslatePipe, RouterOutlet],
+  imports: [MatStepperModule, SharedRetryAlertUiComponent, TranslatePipe, RouterOutlet],
   providers: [
     {
       provide: STEPPER_GLOBAL_OPTIONS,
@@ -30,6 +32,7 @@ export class EcoStoreCartComponent {
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
   readonly #tenantStore = inject(ecoStoreTenantStore);
+  readonly #addresses = inject(CartAddressesService);
   readonly isStoreOpen = this.#tenantStore.isStoreOpen;
 
   readonly steps = [
@@ -57,6 +60,9 @@ export class EcoStoreCartComponent {
     { initialValue: 'horizontal' as StepperOrientation }
   );
 
+  protected readonly hasAddressesError = this.#addresses.hasFailed;
+  protected readonly retryAddresses = (): Promise<void> => this.#addresses.retryFailed();
+
   onStepChange(event: StepperSelectionEvent): void {
     const targetStep = this.steps[event.selectedIndex];
     const currentIndex = this.#getStepIndexFromUrl();
@@ -77,7 +83,7 @@ export class EcoStoreCartComponent {
     if (!childRoute) return 0;
 
     const path = childRoute.url[0]?.path;
-    const index = this.steps.findIndex(s => s.route === path);
+    const index = this.steps.findIndex(step => step.route === path);
 
     return index !== -1 ? index : 0;
   }

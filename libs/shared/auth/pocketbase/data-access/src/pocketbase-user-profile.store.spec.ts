@@ -9,6 +9,7 @@ import {
 import { StoreNotificationService } from '@plastik/shared/notification/data-access';
 import { PocketBaseUserAddressService } from '@plastik/shared/pocketbase-user-addresses';
 import { PocketBaseUserFiscalProfileService } from '@plastik/shared/pocketbase-user-fiscal-profiles';
+import { ClientResponseError } from 'pocketbase';
 import { defer, of, Subject, throwError } from 'rxjs';
 import { pocketBaseUserProfileStore } from './pocketbase-user-profile.store';
 
@@ -17,6 +18,18 @@ import { pocketBaseUserProfileStore } from './pocketbase-user-profile.store';
  * @returns {() => void} The unsubscribe callback the SDK would hand back.
  */
 const onChange = (): (() => void) => () => undefined;
+
+/**
+ * The error the SDK throws when PocketBase refuses one field: its own class, which reads the body through a getter.
+ * @param {string} field The name of the field.
+ * @param {string} code The reason PocketBase gives.
+ * @returns {ClientResponseError} The error.
+ */
+function refusedField(field: string, code: string): ClientResponseError {
+  const response = Object.fromEntries([['data', { [field]: { code } }]]);
+
+  return new ClientResponseError({ status: 400, response });
+}
 
 describe('pocketBaseUserProfileStore — checkAuth', () => {
   /** What listens to the auth store: call them to report a change, as the SDK does. */
@@ -224,10 +237,9 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
   });
 
   it('requestEmailChange maps the 400 invalid-new-email response to its own toast', async () => {
-    requestEmailChange.mockRejectedValueOnce({
-      status: 400,
-      data: { data: { newEmail: { code: 'validation_invalid_new_email' } } },
-    });
+    requestEmailChange.mockRejectedValueOnce(
+      refusedField('newEmail', 'validation_invalid_new_email')
+    );
     const store = setup({ isValid: true, record: { id: 'u1' } });
 
     expect(await store.requestEmailChange('used@mail.com')).toBe(false);
@@ -365,10 +377,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
   });
 
   it('changePassword maps the 400 invalid-old-password response to its own toast', async () => {
-    update.mockRejectedValueOnce({
-      status: 400,
-      data: { data: { oldPassword: { code: 'validation_invalid_old_password' } } },
-    });
+    update.mockRejectedValueOnce(refusedField('oldPassword', 'validation_invalid_old_password'));
     const store = setup();
 
     expect(await store.changePassword(changeData)).toBe(false);
@@ -690,6 +699,9 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
     return TestBed.inject(pocketBaseUserProfileStore);
   }
 
+  /** What the services throw when the SDK cancels a request because a newer one has the same key. */
+  const cancelled = { code: 0, originalError: { isAbort: true } };
+
   /**
    * Put a session in the auth store, as a sign-in in another tab does.
    * @param {unknown} record The user of the session.
@@ -828,12 +840,93 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
     replaceSession(otherMember);
     store.checkAuth();
     await store.getUserAddresses();
-    answer.error({ isAbort: true });
+    answer.error(cancelled);
     await loading;
 
     expect(store.addresses()).toEqual([{ id: 'address-u2' }]);
     expect(store.addressesLoaded()).toBe(true);
     expect(createNotification).not.toHaveBeenCalled();
+  });
+
+  it('getUserAddresses says that the addresses failed, until a new request loads them', async () => {
+    replaceSession(member);
+    const store = setup();
+
+    getFullList.mockReturnValueOnce(throwError(() => ({ code: 400 })));
+    await store.getUserAddresses();
+
+    expect(store.hasAddressesError()).toBe(true);
+    expect(store.addressesLoaded()).toBe(false);
+    expect(store.isLoading()).toBe(false);
+    expect(store.areAddressesSettled()).toBe(true);
+    // The page says it, so a notification would say it twice.
+    expect(createNotification).not.toHaveBeenCalled();
+
+    const retrying = store.getUserAddresses();
+
+    // Cleared at once: who waits for the answer must not read the failure of the request before.
+    expect(store.hasAddressesError()).toBe(false);
+    expect(store.areAddressesSettled()).toBe(false);
+    await retrying;
+
+    expect(store.hasAddressesError()).toBe(false);
+    expect(store.addressesLoaded()).toBe(true);
+    expect(store.addresses()).toEqual([{ id: 'address-u1' }]);
+  });
+
+  it('getUserAddresses leaves a cancelled request to the one that replaced it', async () => {
+    const answers = [new Subject<unknown[]>(), new Subject<unknown[]>()];
+
+    replaceSession(member);
+    const store = setup();
+
+    getFullList.mockReturnValueOnce(answers[0]).mockReturnValueOnce(answers[1]);
+    const loading = [store.getUserAddresses(), store.getUserAddresses()];
+
+    answers[0].error(cancelled);
+    await loading[0];
+
+    expect(store.hasAddressesError()).toBe(false);
+    expect(store.isLoading()).toBe(true);
+    expect(createNotification).not.toHaveBeenCalled();
+
+    answers[1].next([{ id: 'address-u1' }]);
+    answers[1].complete();
+    await loading[1];
+
+    expect(store.addressesLoaded()).toBe(true);
+  });
+
+  it('getUserAddresses asks again when the request fails after another member signed in', async () => {
+    const answer = new Subject<unknown[]>();
+
+    replaceSession(member);
+    const store = setup();
+
+    getFullList.mockReturnValueOnce(answer);
+    const loading = store.getUserAddresses();
+
+    replaceSession(otherMember);
+    store.checkAuth();
+    answer.error({ code: 400 });
+    await loading;
+
+    expect(store.addresses()).toEqual([{ id: 'address-u2' }]);
+    expect(store.addressesLoaded()).toBe(true);
+    expect(store.hasAddressesError()).toBe(false);
+    expect(createNotification).not.toHaveBeenCalled();
+  });
+
+  it('checkAuth forgets that the addresses of the previous member failed', async () => {
+    replaceSession(member);
+    const store = setup();
+
+    getFullList.mockReturnValueOnce(throwError(() => ({ code: 400 })));
+    await store.getUserAddresses();
+    replaceSession(otherMember);
+    store.checkAuth();
+
+    expect(store.hasAddressesError()).toBe(false);
   });
 
   describe('with a write in flight', () => {
@@ -1199,7 +1292,7 @@ describe('pocketBaseUserProfileStore — second factor', () => {
     await store.requestLoginCode();
     authWithOTP.mockRejectedValueOnce({
       status: 400,
-      response: { data: {}, message: 'Invalid or expired OTP.', status: 400 },
+      response: { message: 'Invalid or expired OTP.', status: 400 },
     });
 
     expect(await store.verifyLoginCode('00000000', adminRoles)).toBe('invalid-code');
@@ -1217,7 +1310,6 @@ describe('pocketBaseUserProfileStore — second factor', () => {
     authWithOTP.mockRejectedValueOnce({
       status: 429,
       response: {
-        data: {},
         message: 'Too many attempts, please try again later with a new OTP.',
         status: 429,
       },
@@ -1235,7 +1327,7 @@ describe('pocketBaseUserProfileStore — second factor', () => {
     await store.requestLoginCode();
     authWithOTP.mockRejectedValueOnce({
       status: 400,
-      response: { data: {}, message: 'Invalid or expired MFA session.', status: 400 },
+      response: { message: 'Invalid or expired MFA session.', status: 400 },
     });
 
     expect(await store.verifyLoginCode('12345678', adminRoles)).toBe('challenge-expired');

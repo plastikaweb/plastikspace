@@ -17,6 +17,7 @@ import { CanDeactivateComponent } from '@plastik/core/can-deactivate';
 import { UserContactForm } from '@plastik/core/entities';
 import { EcoStoreSharedNoResultsComponent } from '@plastik/eco-store/no-results';
 import { AddressCardComponent } from '@plastik/shared/address-card/ui';
+import { SharedRetryAlertUiComponent } from '@plastik/shared/alert/ui';
 import { SharedConfirmDialogService } from '@plastik/shared/confirm';
 import { SharedFormFeatureModule } from '@plastik/shared/form';
 import { filter, map, take, tap } from 'rxjs';
@@ -34,6 +35,7 @@ import { ecoStoreProfileAddressesFeatureFormConfig } from './eco-store-profile-a
     MatIconModule,
     MatTooltipModule,
     SharedFormFeatureModule,
+    SharedRetryAlertUiComponent,
     TranslatePipe,
     RouterLink,
   ],
@@ -89,6 +91,8 @@ export class EcoStoreProfileAddressesFeatureComponent implements CanDeactivateCo
       return [];
     },
   });
+
+  protected readonly retryAddresses = (): Promise<unknown> => this.profileStore.getUserAddresses();
 
   onCreateAddress(address: UserContactForm): void {
     this.profileStore.createAddress(address);

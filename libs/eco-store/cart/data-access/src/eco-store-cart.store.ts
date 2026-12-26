@@ -93,7 +93,8 @@ export const ecoStoreCartStore = signalStore(
     _platformId: inject(PLATFORM_ID),
   })),
 
-  withComputed(({ entities, entityMap, method, address, day, time, _tenantStore }) => {
+  withComputed(store => {
+    const { entities, entityMap, method, address, day, time, _tenantStore } = store;
     const amounts = computed(() => {
       const currentMethod = method();
 
@@ -111,6 +112,10 @@ export const ecoStoreCartStore = signalStore(
       storageKey: computed(() => `${_tenantStore.tenant()?.normalizedName ?? 'eco'}-cart-v1`),
       itemsCount: () => entities().length,
       isEmpty: () => entities().length === 0,
+      /** Whether the cart saved in the account is loading for the first time, with nothing to show yet. */
+      isAwaitingFirstSync: computed(() => store.isSyncing() && !store.isSynced()),
+      /** Whether the cart can go on to its next step: the cooperative takes orders now and there is something to order. */
+      canOrder: computed(() => _tenantStore.isStoreOpen() && entities().length > 0),
       isShippingOk: () => {
         const currentMethod = method();
         const currentAddress = address();
@@ -173,13 +178,13 @@ export const ecoStoreCartStore = signalStore(
         const newMemberId = readMemberId();
 
         if (newMemberId !== memberId) {
-          const wasGuest = memberId === null;
+          const isGuestSigningIn = memberId === null;
 
           memberId = newMemberId;
           session++;
 
           untracked(() => {
-            if (!wasGuest) {
+            if (!isGuestSigningIn) {
               _clearSession('[cart] member changed');
             } else if (store.isSynced()) {
               // A guest who empties the cart leaves it as synced, and the member has yet to merge.
@@ -401,8 +406,8 @@ export const ecoStoreCartStore = signalStore(
         if (store._syncMember() !== session) return;
 
         let itemsToProcess: EcoStoreCartItem[] = [];
-        const hadLocalItems = !!localItems?.length;
-        const hadRemoteItems = !!remoteCart?.items?.length;
+        const hasLocalItems = !!localItems?.length;
+        const hasRemoteItems = !!remoteCart?.items?.length;
 
         if (remoteCart) {
           const mergedMap = new Map<string, EcoStoreCartItem>();
@@ -438,31 +443,31 @@ export const ecoStoreCartStore = signalStore(
 
           if (store._syncMember() !== session) return;
 
-          const productMap = new Map(latestProducts.map(p => [p.id, p]));
+          const productMap = new Map(latestProducts.map(product => [product.id, product]));
 
-          itemsToProcess = itemsToProcess.map(item => {
-            const latest = productMap.get(item.product.id);
+          itemsToProcess = itemsToProcess.map(cartItem => {
+            const latest = productMap.get(cartItem.product.id);
 
-            if (latest && latest.priceWithIva !== item.product.priceWithIva) {
+            if (latest && latest.priceWithIva !== cartItem.product.priceWithIva) {
               updateState(store, '[cart] price change', state => ({
                 ...state,
                 priceHasChanged: true,
               }));
 
               return {
-                ...item,
+                ...cartItem,
                 product: {
-                  ...item.product,
+                  ...cartItem.product,
                   price: latest.price,
                   iva: latest.iva,
                   priceWithIva: latest.priceWithIva,
                 },
                 hasPriceChanged: true,
-                oldPriceWithIva: item.product.priceWithIva,
+                oldPriceWithIva: cartItem.product.priceWithIva,
               };
             }
 
-            return item;
+            return cartItem;
           });
         }
 
@@ -534,7 +539,7 @@ export const ecoStoreCartStore = signalStore(
             null,
             'info'
           );
-        } else if (hadLocalItems && hadRemoteItems) {
+        } else if (hasLocalItems && hasRemoteItems) {
           _confirmation(
             'cart.mergeNotification.title',
             'cart.mergeNotification.message',
@@ -705,16 +710,16 @@ export const ecoStoreCartStore = signalStore(
 
       // Restore anonymous cart from localStorage once the tenant name is known.
       // Runs once per session (or after logout) when the tenant loads and user is anonymous.
-      let anonymousCartRestored = false;
+      let isGuestCartRestored = false;
 
       effect(() => {
         if (store._userProfileStore.isAuthenticated()) {
-          anonymousCartRestored = false;
+          isGuestCartRestored = false;
 
           return;
         }
-        if (anonymousCartRestored || !store._tenantStore.loaded()) return;
-        anonymousCartRestored = true;
+        if (isGuestCartRestored || !store._tenantStore.loaded()) return;
+        isGuestCartRestored = true;
 
         untracked(() => {
           if (!isPlatformBrowser(store._platformId)) return;

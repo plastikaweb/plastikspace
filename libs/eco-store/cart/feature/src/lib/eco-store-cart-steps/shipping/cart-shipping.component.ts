@@ -3,8 +3,10 @@ import {
   Component,
   computed,
   inject,
-  linkedSignal,
+  Injector,
+  runInInjectionContext,
   signal,
+  untracked,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -22,6 +24,7 @@ import { AddressSelectorFormlyModule } from '@plastik/shared/form/address-select
 import { CustomLabelFormlyModule } from '@plastik/shared/form/custom-label';
 import { ShippingMethodSelectorFormlyModule } from '@plastik/shared/form/shipping-method-selector';
 import { TextFormlyModule } from '@plastik/shared/form/text';
+import { CartAddressesService } from '../../cart-addresses/cart-addresses.service';
 import { CartOrderPriceSlotsComponent } from '../../ui/cart-order-price-slots/cart-order-price-slots.component';
 import { EcoStorePriceSummaryComponent } from '@plastik/eco-store/price-summary';
 import { getCartShippingFormConfig } from './form/cart-shipping-form.config';
@@ -49,31 +52,28 @@ import { getCartShippingFormConfig } from './form/cart-shipping-form.config';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartShippingComponent {
+  readonly #injector = inject(Injector);
+  readonly #addresses = inject(CartAddressesService);
   protected readonly cartStore = inject(ecoStoreCartStore);
   protected readonly userProfileStore = inject(pocketBaseUserProfileStore);
   protected readonly tenantStore = inject(ecoStoreTenantStore);
   protected readonly formValid = signal(false);
-  protected readonly formConfig = getCartShippingFormConfig();
 
-  /**
-   * Computes skeleton items for the cart shipping based on the number of items in the cart or a default count during initial sync.
-   */
-  protected readonly skeletonItems = linkedSignal({
-    source: () => ({
-      isSyncing: this.cartStore.isSyncing(),
-      isSynced: this.cartStore.isSynced(),
-      count: this.cartStore.itemsCount(),
-    }),
-    computation: s => {
-      if (s.isSyncing && !s.isSynced) {
-        const count = s.count > 0 ? s.count : 3;
+  /** Whether the form has nothing to show yet, and its skeleton stands in for it. */
+  protected readonly isFormLoading = computed(
+    () => this.cartStore.isAwaitingFirstSync() || this.#addresses.arePending()
+  );
 
-        return Array(count).fill(0);
-      }
+  /** The fields read the addresses when they are built, so they are built again once these load. */
+  protected readonly formConfig = computed(() =>
+    this.#addresses.areReady()
+      ? untracked(() => runInInjectionContext(this.#injector, getCartShippingFormConfig))
+      : null
+  );
 
-      return [];
-    },
-  });
+  protected readonly isSubmitAvailable = computed(
+    () => this.cartStore.canOrder() && this.#addresses.areReady() && this.formValid()
+  );
 
   protected readonly model = computed(() => {
     return {

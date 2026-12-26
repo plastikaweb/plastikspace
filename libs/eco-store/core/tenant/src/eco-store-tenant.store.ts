@@ -8,6 +8,7 @@ import { computed, effect, inject, isDevMode } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
 import { TranslateService } from '@ngx-translate/core';
+import { isAbortedRequest } from '@plastik/core/api-pocketbase';
 import { FormSelectOption, LocalizedFields } from '@plastik/core/entities';
 import {
   EcoStoreTenant,
@@ -33,6 +34,8 @@ export interface EcoStoreTenantState {
   loaded: boolean;
   addresses: EcoStoreTenantAddress[];
   addressesLoaded: boolean;
+  /** The last request of the addresses failed, and no other has started since. */
+  hasAddressesError: boolean;
 }
 
 const initialState: EcoStoreTenantState = {
@@ -40,6 +43,7 @@ const initialState: EcoStoreTenantState = {
   loaded: false,
   addresses: [],
   addressesLoaded: false,
+  hasAddressesError: false,
 };
 
 export const ecoStoreTenantStore = signalStore(
@@ -108,6 +112,9 @@ export const ecoStoreTenantStore = signalStore(
         };
       }),
 
+      /** Whether the request of the addresses has ended, loaded or failed. */
+      areAddressesSettled: computed(() => store.addressesLoaded() || store.hasAddressesError()),
+
       is24h: computed(() => !store.tenant()?.logisticsConfig?.orderWindow?.enabled),
 
       tenantAddressesContacts: computed(() => formatTenantAddresses(store.addresses())),
@@ -159,12 +166,21 @@ export const ecoStoreTenantStore = signalStore(
     /**
      * Checks if shipping is fully available based on tenant configuration.
      * Respects the 'closed' manual override flag on each delivery option.
+     * An enabled pickup may have its times in the addresses: when these failed to load it counts as
+     * available, because nobody knows that it is not.
      */
     isShippingAvailable: computed(() => {
       const currentTenant = store.tenant();
       const options = currentTenant?.logisticsConfig?.options;
 
       if (!options) return false;
+
+      if (
+        store.hasAddressesError() &&
+        options.some(option => option?.type === 'pickup' && option.enabled)
+      ) {
+        return true;
+      }
 
       return ['pickup' as const, 'delivery' as const].some(type =>
         isShippingMethodConfigured(type, options, store.addresses())
@@ -200,7 +216,10 @@ export const ecoStoreTenantStore = signalStore(
 
     async getTenantAddresses(): Promise<void> {
       try {
-        updateState(store, `[tenant] loading addresses`, { addressesLoaded: false });
+        updateState(store, `[tenant] loading addresses`, {
+          addressesLoaded: false,
+          hasAddressesError: false,
+        });
 
         const addresses = await lastValueFrom(
           store._tenantAddressService.getFullList({
@@ -214,9 +233,13 @@ export const ecoStoreTenantStore = signalStore(
           loaded: true,
         });
       } catch (error) {
+        // A newer request took the place of this one, and it says how the addresses ended.
+        if (isAbortedRequest(error)) return;
+
+        // The cooperative stays loaded: the prices and the opening hours do not come from its addresses.
         updateState(store, `[tenant] addresses load failed ${error}`, {
           addressesLoaded: false,
-          loaded: false,
+          hasAddressesError: true,
         });
       }
     },

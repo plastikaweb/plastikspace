@@ -4,7 +4,7 @@ import {
   withDevToolsStub,
   withImmutableState,
 } from '@angular-architects/ngrx-toolkit';
-import { DestroyRef, inject, isDevMode } from '@angular/core';
+import { computed, DestroyRef, inject, isDevMode } from '@angular/core';
 import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
 import {
   ChangePasswordData,
@@ -13,6 +13,7 @@ import {
   RequestPasswordData,
   ResetPasswordData,
 } from '@plastik/auth/entities';
+import { isAbortedRequest } from '@plastik/core/api-pocketbase';
 import {
   PocketBaseUser,
   PocketBaseUserAddress,
@@ -41,6 +42,8 @@ export interface UserProfileState {
   isLoading: boolean;
   addresses: PocketBaseUserAddress[];
   addressesLoaded: boolean;
+  /** The last request of the addresses failed, and no other has started since. */
+  hasAddressesError: boolean;
   fiscalProfile: PocketBaseUserFiscalProfile | null;
   fiscalProfileLoaded: boolean;
   loginChallenge: PocketBaseLoginChallenge | null;
@@ -52,6 +55,7 @@ const initialState: UserProfileState = {
   isLoading: false,
   addresses: [],
   addressesLoaded: false,
+  hasAddressesError: false,
   fiscalProfile: null,
   fiscalProfileLoaded: false,
   loginChallenge: null,
@@ -100,6 +104,22 @@ function readCodeRejection(error: unknown): PocketBaseLoginCodeOutcome {
 }
 
 /**
+ * Whether PocketBase refused a request because of one field.
+ * @param {unknown} error What the SDK threw.
+ * @param {string} field The name of the field.
+ * @returns {boolean} True for a 400 that has an entry for the field.
+ */
+function isFieldRefused(error: unknown, field: string): boolean {
+  // Bracket notation on purpose: `data` is the name PocketBase gives to the body and to its fields.
+  // It is a getter of the SDK's error class, so a copy of the error would not have it.
+  const failure = error as Record<string, unknown>;
+  const body = failure['data'] as Record<string, unknown> | undefined;
+  const fields = body?.['data'] as Record<string, unknown> | undefined;
+
+  return failure['status'] === 400 && !!fields?.[field];
+}
+
+/**
  * Whether a role may open a session under the given login options.
  * @param {PocketBaseUserRoles | undefined} role The role of the record PocketBase just authenticated.
  * @param {PocketBaseLoginOptions} [options] The login options of the calling app.
@@ -126,6 +146,7 @@ function openSession(user: PocketBaseUser): (state: UserProfileState) => Partial
     ...(state.user?.id !== user?.id && {
       addresses: initialState.addresses,
       addressesLoaded: initialState.addressesLoaded,
+      hasAddressesError: initialState.hasAddressesError,
       fiscalProfile: initialState.fiscalProfile,
       fiscalProfileLoaded: initialState.fiscalProfileLoaded,
       isLoading: initialState.isLoading,
@@ -157,6 +178,8 @@ export const pocketBaseUserProfileStore = signalStore(
     trialEndsAtDate: () => store.user()?.trialEndsAt,
     isTenantAdmin: () => store.user()?.role === 'TENANT_ADMIN',
     isGlobalAdmin: () => store.user()?.role === 'GLOBAL_ADMIN',
+    /** Whether the request of the addresses has ended, loaded or failed. */
+    areAddressesSettled: computed(() => store.addressesLoaded() || store.hasAddressesError()),
   })),
   withComputed(store => ({
     isTrialExpired: () => {
@@ -422,9 +445,7 @@ export const pocketBaseUserProfileStore = signalStore(
 
         // PocketBase answers 400 validation_invalid_new_email both for malformed and
         // already-registered addresses (it deliberately doesn't reveal which).
-        const isInvalidNewEmail =
-          (error as { status?: number; data?: { data?: { newEmail?: unknown } } }).status === 400 &&
-          !!(error as { data?: { data?: { newEmail?: unknown } } }).data?.data?.['newEmail'];
+        const isInvalidNewEmail = isFieldRefused(error, 'newEmail');
 
         store._notifyFailure(
           userId,
@@ -488,10 +509,7 @@ export const pocketBaseUserProfileStore = signalStore(
 
         // PocketBase answers 400 with a data.oldPassword entry when the current
         // password doesn't match; anything else gets the generic toast.
-        const isInvalidOldPassword =
-          (error as { status?: number; data?: { data?: { oldPassword?: unknown } } }).status ===
-            400 &&
-          !!(error as { data?: { data?: { oldPassword?: unknown } } }).data?.data?.['oldPassword'];
+        const isInvalidOldPassword = isFieldRefused(error, 'oldPassword');
 
         store._notifyFailure(
           userId,
@@ -676,21 +694,21 @@ export const pocketBaseUserProfileStore = signalStore(
     },
 
     async getUserAddresses(): Promise<void> {
-      let userId: string | undefined;
+      const userId = store.user()?.id;
+
+      updateState(store, `[profile] loading user addresses`, {
+        isLoading: true,
+        hasAddressesError: false,
+      });
 
       try {
-        updateState(store, `[profile] loading user addresses`, { isLoading: true });
+        const addresses = await lastValueFrom(
+          store._userAddressService.getFullList({ filter: `user ="${userId}"` })
+        );
 
-        let addresses: PocketBaseUserAddress[];
-
-        // Someone else may have signed in with the request in flight: ask again, for them. The resolvers
-        // wait for `addressesLoaded`, so dropping the answer would leave the page closed.
-        do {
-          userId = store.user()?.id;
-          addresses = await lastValueFrom(
-            store._userAddressService.getFullList({ filter: `user ="${userId}"` })
-          );
-        } while (!store._isCurrentUser(userId));
+        // Someone else signed in with the request in flight: ask again, for them. The resolvers wait
+        // for the addresses or for their failure, so dropping the answer would leave the page closed.
+        if (!store._isCurrentUser(userId)) return this.getUserAddresses();
 
         updateState(store, `[profile] user addresses loaded`, {
           addresses: addresses || [],
@@ -698,14 +716,17 @@ export const pocketBaseUserProfileStore = signalStore(
           isLoading: false,
         });
       } catch (error) {
-        // The SDK cancels this request when the next user asks for theirs.
-        if (!store._isCurrentUser(userId)) return;
+        // A newer request took the place of this one, and it says how the addresses ended.
+        if (isAbortedRequest(error)) return;
 
+        if (!store._isCurrentUser(userId)) return this.getUserAddresses();
+
+        // No notification: every page that asks for them says that they failed, with a button to retry.
         updateState(store, `[profile] user addresses load failed ${error}`, {
           addressesLoaded: false,
+          hasAddressesError: true,
           isLoading: false,
         });
-        store._notificationService.create('auth.error.userAddresses', 'error');
       }
     },
 

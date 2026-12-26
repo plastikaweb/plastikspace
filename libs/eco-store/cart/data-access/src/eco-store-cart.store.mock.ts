@@ -24,6 +24,8 @@ export const mockEcoStoreCartStore = {
   priceHasChanged: signal(false),
   remoteCartId: signal(null),
   isSyncing: signal(false),
+  isAwaitingFirstSync: signal(false),
+  canOrder: signal(false),
   addToCart: vi.fn(),
   removeFromCart: vi.fn(),
   clearCart: vi.fn(),

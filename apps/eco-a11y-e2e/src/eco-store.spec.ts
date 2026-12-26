@@ -1,9 +1,13 @@
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { audit, expectCredentialsCanBeFilled } from './support/audit';
 import { CART_REMOVE, CATALOGUE_ADD, RATING_LINK, STORE_KNOWN } from './support/known-violations';
 import { refuseList, refusePassword, withoutDeliveryMethods } from './support/pocketbase';
 import { MEMBER, MEMBER_ADDRESS, PRODUCTS, RESET_LINK } from './support/records';
 import { expect, startSession, STORE, test } from './support/test';
+
+const ADDRESSES_FAILED = "No s'han pogut carregar les adreces";
+const RETRY = 'Torna-ho a provar';
+const GO_TO_DELIVERY = /^Continuar a l.enviament/;
 
 /**
  * Adds the first products of the catalogue to the cart of a visitor, through their buttons.
@@ -43,6 +47,15 @@ async function openStepWithoutDelivery(
 
   await expect(page).toHaveURL(/\/cistella\/pendent$/);
   await expect(page.locator('eco-shipping-unavailable h2')).toBeVisible();
+}
+
+/**
+ * Expects an element to have the focus and to show it: the ring is a shadow, not an outline.
+ * @param { Locator } target - The element.
+ */
+async function expectVisibleFocus(target: Locator): Promise<void> {
+  await expect(target).toBeFocused();
+  await expect(target).toHaveCSS('box-shadow', /0px 0px 0px [1-9]\d*px/);
 }
 
 test.describe('eco-store, signed out', () => {
@@ -207,6 +220,51 @@ test.describe('eco-store, first visit', () => {
   });
 });
 
+test.describe('eco-store, a member with a cart', () => {
+  // BUG-052: the guard waited for addresses that nobody had asked for, and no page opened.
+  test('a direct visit to the confirmation, with no delivery details, opens the delivery step', async ({
+    page,
+  }) => {
+    await addProductsToCart(page);
+    await startSession(page, MEMBER);
+    await page.goto(`${STORE}/cistella/confirmacio`);
+
+    await expect(page).toHaveURL(/\/cistella\/enviament$/);
+    await expect(page.locator('eco-cart-shipping plastik-shared-form-feature')).toBeVisible();
+  });
+
+  // BUG-052: the cart never opened.
+  for (const collection of ['user_addresses', 'tenant_addresses']) {
+    test(`the cart when ${collection} fail to load, and after a retry`, async ({
+      page,
+      context,
+    }, testInfo) => {
+      await addProductsToCart(page);
+      await startSession(page, MEMBER);
+
+      const allowList = await refuseList(context, collection);
+
+      await page.goto(`${STORE}/cistella/resum`);
+      await expect(page.locator('plastik-shared-retry-alert')).toContainText(ADDRESSES_FAILED);
+      // The page says it, so a notification would say it twice.
+      await expect(page.locator('hot-toast-component')).toHaveCount(0);
+      await audit(page, testInfo, [...STORE_KNOWN, CART_REMOVE]);
+
+      await page.getByRole('button', { name: GO_TO_DELIVERY }).click();
+      await expect(page).toHaveURL(/\/cistella\/enviament$/);
+      await expect(page.locator('plastik-shared-retry-alert')).toContainText(ADDRESSES_FAILED);
+      await expect(page.locator('eco-cart-shipping plastik-shared-form-feature')).toHaveCount(0);
+
+      await allowList();
+      await page.getByRole('button', { name: RETRY }).press('Enter');
+
+      await expect(page.locator('eco-cart-shipping plastik-shared-form-feature')).toBeVisible();
+      await expect(page.getByRole('button', { name: RETRY })).toHaveCount(0);
+      await expectVisibleFocus(page.getByRole('group', { name: 'Lliurament', exact: true }));
+    });
+  }
+});
+
 test.describe('eco-store, signed in as a member', () => {
   test.use({ isSignedIn: true });
 
@@ -225,13 +283,35 @@ test.describe('eco-store, signed in as a member', () => {
     await audit(page, testInfo, STORE_KNOWN);
   });
 
-  // BUG-051: the notification showed the key of its text.
-  test('the notification when the saved addresses fail to load', async ({ page, context }) => {
-    await refuseList(context, 'user_addresses');
-    await page.goto(`${STORE}/perfil/adreces`);
+  // BUG-052: these pages never opened.
+  for (const path of ['', '/nova', `/${MEMBER_ADDRESS.id}`]) {
+    test(`/perfil/adreces${path} when the addresses fail to load`, async ({
+      page,
+      context,
+    }, testInfo) => {
+      await refuseList(context, 'user_addresses');
+      await page.goto(`${STORE}/perfil/adreces${path}`);
 
-    await expect(page.locator('hot-toast-component [role="alert"]')).toContainText(
-      "S'ha produït un error al carregar les adreces"
-    );
+      await expect(page.locator('plastik-shared-retry-alert')).toContainText(ADDRESSES_FAILED);
+      await expect(page.getByText('Encara no tens cap adreça desada')).toHaveCount(0);
+      // The page says it, so a notification would say it twice.
+      await expect(page.locator('hot-toast-component')).toHaveCount(0);
+
+      await audit(page, testInfo, STORE_KNOWN);
+    });
+  }
+
+  test('an address opens for editing after a retry', async ({ page, context }) => {
+    const allowList = await refuseList(context, 'user_addresses');
+
+    await page.goto(`${STORE}/perfil/adreces/${MEMBER_ADDRESS.id}`);
+    await expect(page.locator('plastik-shared-retry-alert')).toContainText(ADDRESSES_FAILED);
+
+    await allowList();
+    await page.getByRole('button', { name: RETRY }).press('Enter');
+
+    await expect(page.locator('plastik-shared-form-feature')).toBeVisible();
+    await expect(page.getByRole('button', { name: RETRY })).toHaveCount(0);
+    await expectVisibleFocus(page.getByRole('region', { name: 'Les meves adreces' }));
   });
 });

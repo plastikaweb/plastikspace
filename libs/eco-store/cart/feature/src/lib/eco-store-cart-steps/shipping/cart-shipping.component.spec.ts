@@ -5,12 +5,14 @@ import {
   DeferBlockState,
   TestBed,
 } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { mockEcoStoreCartStore } from '@plastik/eco-store/cart/data-access/testing';
 import { EcoStoreTenantLogisticsDeliveryType } from '@plastik/eco-store/entities';
+import { EcoStorePriceSummaryComponent } from '@plastik/eco-store/price-summary';
 import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
 import { mockEcoStoreTenantStore } from '@plastik/eco-store/tenant/testing';
 import { axe } from 'vitest-axe';
@@ -22,6 +24,9 @@ describe('CartShippingComponent', () => {
 
   const cartStore = {
     ...mockEcoStoreCartStore,
+    itemsCount: signal(2),
+    canOrder: signal(true),
+    isAwaitingFirstSync: signal(false),
     method: signal<EcoStoreTenantLogisticsDeliveryType | null>(null),
     shipping: signal(5),
     total: signal(126),
@@ -35,6 +40,9 @@ describe('CartShippingComponent', () => {
 
   const mockUserProfileStore = {
     getUserContacts: signal([]),
+    addressesLoaded: signal(true),
+    hasAddressesError: signal(false),
+    isLoading: signal(false),
     loaded: signal(true),
     user: signal({
       id: '1',
@@ -45,8 +53,22 @@ describe('CartShippingComponent', () => {
     }),
   };
 
+  const tenantStore = {
+    ...mockEcoStoreTenantStore,
+    getTenantDeliveryPriceTiers: deliveryTiers,
+    getTenantAvailableShippingMethods: vi.fn(),
+  };
+
   beforeEach(async () => {
+    mockUserProfileStore.addressesLoaded.set(true);
+    mockUserProfileStore.hasAddressesError.set(false);
+    mockUserProfileStore.isLoading.set(false);
+    tenantStore.addressesLoaded.set(true);
+    tenantStore.hasAddressesError.set(false);
+    tenantStore.getTenantAvailableShippingMethods.mockReset().mockReturnValue([]);
     cartStore.method.set(null);
+    cartStore.canOrder.set(true);
+    cartStore.isAwaitingFirstSync.set(false);
     deliveryTiers.set(tiers);
     await TestBed.configureTestingModule({
       imports: [CartShippingComponent],
@@ -55,13 +77,7 @@ describe('CartShippingComponent', () => {
         provideTranslateService(),
         { provide: ecoStoreCartStore, useValue: cartStore },
         { provide: pocketBaseUserProfileStore, useValue: mockUserProfileStore },
-        {
-          provide: ecoStoreTenantStore,
-          useValue: {
-            ...mockEcoStoreTenantStore,
-            getTenantDeliveryPriceTiers: deliveryTiers,
-          },
-        },
+        { provide: ecoStoreTenantStore, useValue: tenantStore },
       ],
       deferBlockBehavior: DeferBlockBehavior.Manual,
     }).compileComponents();
@@ -115,5 +131,88 @@ describe('CartShippingComponent', () => {
     const results = await axe(fixture.nativeElement);
 
     expect(results).toHaveNoViolations();
+  });
+
+  it('should not go on to the confirmation when the cart cannot be ordered', () => {
+    const submitAvailable = (): boolean =>
+      fixture.debugElement
+        .query(By.directive(EcoStorePriceSummaryComponent))
+        .componentInstance.submitAvailable();
+
+    component.onFormValidChange(true);
+    fixture.detectChanges();
+    expect(submitAvailable()).toBe(true);
+
+    cartStore.canOrder.set(false);
+    fixture.detectChanges();
+    expect(submitAvailable()).toBe(false);
+  });
+
+  it('should show its skeleton while the saved cart loads for the first time', () => {
+    cartStore.isAwaitingFirstSync.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="shipping-skeleton"]')).not.toBeNull();
+  });
+
+  describe('while the addresses are missing', () => {
+    const form = (): Element | null =>
+      fixture.nativeElement.querySelector('plastik-shared-form-feature');
+    const skeleton = (): Element | null =>
+      fixture.nativeElement.querySelector('[data-testid="shipping-skeleton"]');
+    const summary = (): EcoStorePriceSummaryComponent =>
+      fixture.debugElement.query(By.directive(EcoStorePriceSummaryComponent)).componentInstance;
+
+    it('should show no form when those of the member failed', () => {
+      mockUserProfileStore.addressesLoaded.set(false);
+      mockUserProfileStore.hasAddressesError.set(true);
+      fixture.detectChanges();
+
+      expect(form()).toBeNull();
+      expect(skeleton()).toBeNull();
+    });
+
+    it('should show no form when those of the cooperative failed', () => {
+      tenantStore.addressesLoaded.set(false);
+      tenantStore.hasAddressesError.set(true);
+      fixture.detectChanges();
+
+      expect(form()).toBeNull();
+      expect(skeleton()).toBeNull();
+    });
+
+    it('should show its skeleton while they load again', () => {
+      mockUserProfileStore.addressesLoaded.set(false);
+      mockUserProfileStore.isLoading.set(true);
+      fixture.detectChanges();
+
+      expect(form()).toBeNull();
+      expect(skeleton()).not.toBeNull();
+    });
+
+    it('should not let a form that was valid before go on to the confirmation', () => {
+      component.onFormValidChange(true);
+      fixture.detectChanges();
+      expect(summary().submitAvailable()).toBe(true);
+
+      tenantStore.addressesLoaded.set(false);
+      tenantStore.hasAddressesError.set(true);
+      fixture.detectChanges();
+
+      expect(summary().submitAvailable()).toBe(false);
+    });
+
+    it('should build the form again, with the methods that need them, once they load', () => {
+      tenantStore.addressesLoaded.set(false);
+      tenantStore.hasAddressesError.set(true);
+      fixture.detectChanges();
+
+      tenantStore.getTenantAvailableShippingMethods.mockReturnValue(['pickup']);
+      tenantStore.hasAddressesError.set(false);
+      tenantStore.addressesLoaded.set(true);
+      fixture.detectChanges();
+
+      expect(form()?.querySelectorAll('mat-radio-button, [role="radio"]')).toHaveLength(1);
+    });
   });
 });
