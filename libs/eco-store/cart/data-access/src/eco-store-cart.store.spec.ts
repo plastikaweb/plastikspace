@@ -136,6 +136,42 @@ describe('ecoStoreCartStore', () => {
     expect(store).toBeTruthy();
   });
 
+  it('should wait for the saved cart only until its first load ends', async () => {
+    const answer = new Subject<null>();
+    const getFirstListItem = vi.fn().mockReturnValue(answer);
+    const { store } = setup({ cartsServiceOverrides: { getFirstListItem } });
+
+    expect(store.isAwaitingFirstSync()).toBe(false);
+
+    mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as never);
+    mockPocketBaseUserProfileStore.isAuthenticated.set(true);
+    const loading = store.loadAndMergeUserCart();
+
+    expect(store.isAwaitingFirstSync()).toBe(true);
+
+    answer.next(null);
+    answer.complete();
+    await loading;
+
+    expect(store.isAwaitingFirstSync()).toBe(false);
+  });
+
+  it.each([
+    { isStoreOpen: true, products: 1, expected: true },
+    { isStoreOpen: true, products: 0, expected: false },
+    { isStoreOpen: false, products: 1, expected: false },
+  ])(
+    'canOrder is $expected with $products products and the store open: $isStoreOpen',
+    ({ isStoreOpen, products, expected }) => {
+      mockEcoStoreTenantStore.isStoreOpen.mockReturnValueOnce(isStoreOpen);
+      const { store } = setup();
+
+      [mockProduct].slice(0, products).forEach(product => store.addToCart(product, 1));
+
+      expect(store.canOrder()).toBe(expected);
+    }
+  );
+
   it('should add item to cart', () => {
     const { store } = setup();
 

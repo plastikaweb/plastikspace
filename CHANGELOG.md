@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-26] - The pages that need the addresses open when these fail to load (BUG-052)
+
+### Fixed
+
+- **The saved addresses and the cart open when the addresses of the member or of the cooperative fail to load**, say so and offer to try again without reloading the page. Until now those pages never opened; a failure of the member's addresses now shows once, on the page, and no longer as a notification too (BUG-052, [#123kjkdugmh](https://app.clickup.com/t/123kjkdugmh))
+- **The confirmation step of the cart no longer stays blank when it is opened directly or reloaded**: it goes to the delivery step while the delivery details are missing (BUG-052, [#123kjkdugmh](https://app.clickup.com/t/123kjkdugmh))
+- **Only an error alert interrupts a screen reader**; a warning, a notice or a success waits for its turn. Every type had a role and a politeness that contradicted each other (BUG-052, [#123kjkdugmh](https://app.clickup.com/t/123kjkdugmh))
+
 ## [2026-12-26] - The email change confirmation says that it is loading (BUG-054)
 
 ### Fixed

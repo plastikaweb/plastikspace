@@ -39,8 +39,12 @@
       "friday": "Viernes",
       "saturday": "Sábado"
     },
+    "retry": "Volver a intentarlo",
     "address": {
-      "default": "Dirección predeterminada"
+      "default": "Dirección predeterminada",
+      "loadError": "No se han podido cargar las direcciones.",
+      "retrying": "Volviendo a cargar las direcciones…",
+      "loaded": "Las direcciones se han cargado."
     },
     "theme": {
       "light": "Claro",
@@ -222,8 +226,7 @@
       "error": "No se ha podido confirmar el cambio. El enlace puede haber caducado o la contraseña es incorrecta."
     },
     "error": {
-      "login": "Revisa tus credenciales",
-      "userAddresses": "Ha ocurrido un error al cargar las direcciones"
+      "login": "Revisa tus credenciales"
     }
   },
   "store": {

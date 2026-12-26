@@ -3,7 +3,7 @@ import en from '../public/i18n/en.json';
 import es from '../public/i18n/es.json';
 
 // META-73 replaces this file: once `yarn i18n:validate` finds the keys that reach the translation
-// through a route title or an argument, it covers these three (BUG-051).
+// through a route title or an argument, it covers these two (BUG-051).
 describe('translation keys that yarn i18n:validate does not find', () => {
   it.each([
     ['ca', ca],
@@ -15,6 +15,5 @@ describe('translation keys that yarn i18n:validate does not find', () => {
       expect.stringMatching(/\S/)
     );
     expect(texts).toHaveProperty('auth.confirmEmailChange.loading', expect.stringMatching(/\S/));
-    expect(texts).toHaveProperty('auth.error.userAddresses', expect.stringMatching(/\S/));
   });
 });

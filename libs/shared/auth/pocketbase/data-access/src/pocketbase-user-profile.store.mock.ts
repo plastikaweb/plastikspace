@@ -1,12 +1,17 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { PocketBaseUser } from '@plastik/core/entities';
+
+const addressesLoaded = signal(false);
+const hasAddressesError = signal(false);
 
 export const mockPocketBaseUserProfileStore = {
   user: signal<PocketBaseUser | null>(null),
   isAuthenticated: signal(false),
   isLoading: signal(false),
   addresses: signal([]),
-  addressesLoaded: signal(false),
+  addressesLoaded,
+  hasAddressesError,
+  areAddressesSettled: computed(() => addressesLoaded() || hasAddressesError()),
   userInitials: signal(''),
   userFirstName: signal(''),
   isTrial: signal(false),

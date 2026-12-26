@@ -24,7 +24,7 @@
       </div>
 
       <div class="mt-2 flex flex-col gap-2">
-        @if (cartStore.isSyncing() && !cartStore.isSynced()) {
+        @if (cartStore.isAwaitingFirstSync()) {
           @for (item of skeletonItems(); track $index) {
             <div
               aria-hidden="true"
@@ -57,7 +57,7 @@
         </a>
       </div>
 
-      @if (cartStore.isSyncing() && !cartStore.isSynced()) {
+      @if (cartStore.isAwaitingFirstSync()) {
         <div
           aria-hidden="true"
           class="bg-surface-container-high mt-4 h-32 w-full animate-pulse rounded-2xl"></div>
@@ -158,14 +158,14 @@
     class="sticky top-16 space-y-6 self-start md:col-span-1"
     [class.pointer-events-none]="cartStore.isSyncing()"
     [class.opacity-60]="cartStore.isSyncing() && cartStore.isSynced()">
-    @if (cartStore.isSyncing() && !cartStore.isSynced()) {
+    @if (cartStore.isAwaitingFirstSync()) {
       <div aria-hidden="true" class="h-64 w-full animate-pulse rounded-3xl"></div>
     } @else {
       <eco-store-price-summary
         [subtotal]="cartStore.subtotal()"
         [taxes]="cartStore.tax()"
         [total]="cartStore.total()"
-        [submitAvailable]="tenantStore.isStoreOpen() && cartStore.itemsCount() > 0"
+        [submitAvailable]="cartStore.canOrder()"
         [isStoreOpen]="tenantStore.isStoreOpen()"
         [nextOpenDate]="tenantStore.nextOpenDate()"
         [actionButtonText]="'cart.confirmation.confirmOrder'"

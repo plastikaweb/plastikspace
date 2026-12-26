@@ -39,8 +39,12 @@
       "friday": "Friday",
       "saturday": "Saturday"
     },
+    "retry": "Try again",
     "address": {
-      "default": "Default address"
+      "default": "Default address",
+      "loadError": "The addresses could not be loaded.",
+      "retrying": "Loading the addresses again…",
+      "loaded": "The addresses have loaded."
     },
     "theme": {
       "light": "Light",
@@ -222,8 +226,7 @@
       "error": "Could not confirm the change. The link may have expired or the password is incorrect."
     },
     "error": {
-      "login": "Check your credentials",
-      "userAddresses": "An error occurred while loading the addresses"
+      "login": "Check your credentials"
     }
   },
   "store": {

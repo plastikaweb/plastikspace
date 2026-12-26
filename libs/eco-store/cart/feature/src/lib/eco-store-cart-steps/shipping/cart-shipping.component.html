@@ -5,19 +5,19 @@
 
 <div class="grid grid-cols-1 gap-8 pb-8 md:grid-cols-3!">
   <div class="col-span-1! space-y-10 md:col-span-2!">
-    @if (cartStore.isSyncing() && !cartStore.isSynced()) {
-      <div class="space-y-6" aria-hidden="true">
+    @if (isFormLoading()) {
+      <div class="space-y-6" aria-hidden="true" data-testid="shipping-skeleton">
         <div class="bg-surface-container-high h-32 w-full animate-pulse rounded-2xl"></div>
         <div class="bg-surface-container-high h-48 w-full animate-pulse rounded-2xl"></div>
       </div>
-    } @else {
+    } @else if (formConfig(); as config) {
       <div
         class="transition-all duration-100"
         [class.pointer-events-none]="cartStore.isSyncing()"
         [class.opacity-60]="cartStore.isSyncing()">
         <plastik-shared-form-feature
-          [fields]="formConfig.getConfig()"
-          [submitConfig]="formConfig.getSubmitFormConfig?.() || {}"
+          [fields]="config.getConfig()"
+          [submitConfig]="config.getSubmitFormConfig?.() || {}"
           [model]="model()"
           (temporaryChangeEvent)="onChange($event)"
           (validChange)="onFormValidChange($event)">
@@ -31,14 +31,14 @@
     class="sticky top-16 space-y-6 self-start md:col-span-1"
     [class.pointer-events-none]="cartStore.isSyncing()"
     [class.opacity-60]="cartStore.isSyncing() && cartStore.isSynced()">
-    @if (cartStore.isSyncing() && !cartStore.isSynced()) {
+    @if (cartStore.isAwaitingFirstSync()) {
       <div aria-hidden="true" class="h-64 w-full animate-pulse rounded-3xl"></div>
     } @else {
       <eco-store-price-summary
         [subtotal]="cartStore.subtotal()"
         [taxes]="cartStore.tax()"
         [total]="cartStore.total()"
-        [submitAvailable]="formValid() && tenantStore.isStoreOpen() && cartStore.itemsCount() > 0"
+        [submitAvailable]="isSubmitAvailable()"
         [isStoreOpen]="tenantStore.isStoreOpen()"
         [actionButtonText]="'cart.shipping.goToConfirmation'"
         [actionRoute]="['./cistella/confirmacio']"

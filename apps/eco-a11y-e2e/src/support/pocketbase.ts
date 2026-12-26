@@ -93,17 +93,25 @@ export async function refuseReplyMail(context: BrowserContext): Promise<void> {
  * Call it after `installPocketBase`: the route added last is tried first.
  * @param { BrowserContext } context - The browser context of the test.
  * @param { string } collection - The collection whose lists fail.
+ * @returns { Promise<() => Promise<void>> } What makes the backend answer again.
  */
-export async function refuseList(context: BrowserContext, collection: string): Promise<void> {
-  await context.route(new RegExp(`/collections/${collection}/records(\\?|$)`), route =>
+export async function refuseList(
+  context: BrowserContext,
+  collection: string
+): Promise<() => Promise<void>> {
+  const url = new RegExp(`/collections/${collection}/records(\\?|$)`);
+  const refuse = (route: Route): Promise<void> =>
     route.request().method() === 'GET'
       ? route.fulfill({
           status: 400,
           headers: { 'access-control-allow-origin': '*' },
           json: { status: 400, message: 'Something went wrong.' },
         })
-      : route.fallback()
-  );
+      : route.fallback();
+
+  await context.route(url, refuse);
+
+  return () => context.unroute(url, refuse);
 }
 
 /**

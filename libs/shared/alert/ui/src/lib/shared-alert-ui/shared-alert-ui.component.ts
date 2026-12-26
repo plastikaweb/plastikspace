@@ -11,8 +11,8 @@ import { ALERT_ICONS, AlertType } from '@plastik/core/entities';
   templateUrl: './shared-alert-ui.component.html',
   styleUrl: './shared-alert-ui.component.scss',
   host: {
-    role: 'alert',
-    'aria-live': 'polite',
+    // An error interrupts what a screen reader is saying; the rest waits for its turn.
+    '[attr.role]': "type() === 'error' ? 'alert' : 'status'",
     class:
       'plastik-alert relative flex flex-col md:flex-row gap-2 px-4 py-3 rounded-lg items-center',
     '[class.closable]': 'closable()',

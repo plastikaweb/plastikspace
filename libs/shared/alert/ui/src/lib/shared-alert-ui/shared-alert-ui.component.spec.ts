@@ -106,9 +106,18 @@ describe('SharedAlertUiComponent', () => {
     expect(closedSpy).toHaveBeenCalledOnce();
   });
 
-  it('should have role="alert" on the host', () => {
-    createComponent('warning');
-    expect(fixture.nativeElement.getAttribute('role')).toBe('alert');
+  it.each<[AlertType, string]>([
+    ['error', 'alert'],
+    ['warning', 'status'],
+    ['info', 'status'],
+    ['success', 'status'],
+  ])('should be announced, when its type is %s, as %s', (type, role) => {
+    createComponent(type);
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.getAttribute('role')).toBe(role);
+    // It would contradict the urgency that the role already has.
+    expect(el.hasAttribute('aria-live')).toBe(false);
   });
 
   it('should pass accessibility check for the info type', async () => {

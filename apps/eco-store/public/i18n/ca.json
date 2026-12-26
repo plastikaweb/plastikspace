@@ -39,8 +39,12 @@
       "friday": "Divendres",
       "saturday": "Dissabte"
     },
+    "retry": "Torna-ho a provar",
     "address": {
-      "default": "Adreça per defecte"
+      "default": "Adreça per defecte",
+      "loadError": "No s'han pogut carregar les adreces.",
+      "retrying": "Tornant a carregar les adreces…",
+      "loaded": "Les adreces s'han carregat."
     },
     "theme": {
       "light": "Clar",
@@ -222,8 +226,7 @@
       "error": "No s'ha pogut confirmar el canvi. L'enllaç pot haver caducat o la contrasenya és incorrecta."
     },
     "error": {
-      "login": "Revisa les teves credencials",
-      "userAddresses": "S'ha produït un error al carregar les adreces"
+      "login": "Revisa les teves credencials"
     }
   },
   "store": {

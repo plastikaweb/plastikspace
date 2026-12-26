@@ -1,0 +1,16 @@
+@if (isShown()) {
+  <plastik-shared-alert type="error">
+    <span alert-title>{{ isRetrying() ? retryingText() : errorText() }}</span>
+    <button
+      alert-extras
+      matButton="outlined"
+      type="button"
+      disabledInteractive
+      [disabled]="isRetrying()"
+      (click)="onRetry()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      {{ retryLabel() }}
+    </button>
+  </plastik-shared-alert>
+}
+<span class="sr-only" role="status">{{ statusText() }}</span>

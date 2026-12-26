@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import {
   EcoStoreTenantLogisticsDeliveryOption,
   EcoStoreTenantLogisticsDeliveryType,
@@ -6,8 +6,15 @@ import {
 
 import { deliveryCost } from './eco-store-delivery-cost';
 
+const addressesLoaded = signal(true);
+const hasAddressesError = signal(false);
+
 export const mockEcoStoreTenantStore = {
   loaded: signal(true),
+  addressesLoaded,
+  hasAddressesError,
+  areAddressesSettled: computed(() => addressesLoaded() || hasAddressesError()),
+  getTenantAddresses: vi.fn(() => Promise.resolve()),
   tenant: signal({
     name: 'tenant',
     normalizedName: 'test-tenant',
