@@ -8,8 +8,9 @@
  *
  * SessionStart (a new or resumed session): origin/develop with its history, since the clone is
  * shallow and holds one branch, and `yarn check` and the pre-push compare with it; the git hooks
- * (worktree-setup.cjs --hooks-only) and tools/scripts/cloud-setup.sh. This event cannot block, so
- * what failed is printed, and Claude reads it.
+ * (worktree-setup.cjs --hooks-only) and tools/scripts/cloud-setup.sh. It also says when the branch
+ * is behind GitHub: the platform keeps a copy of the machine, and a session can start on the commit
+ * the copy had. This event cannot block, so what failed is printed, and Claude reads it.
  *
  * Stop: fetches origin/develop and runs tools/scripts/check.cjs (`yarn check`).
  *   - It fails, or cannot run, or the fetch fails: exit 2 with the summary on stderr, and Claude
@@ -149,6 +150,39 @@ const fetchDevelop = async (root, limitMs) => {
   return `git fetch of origin/develop ${isExpired ? 'did not end in time' : 'failed'}, so there is nothing to compare the branch with.\n${output.trim()}`;
 };
 
+/** Says that HEAD is behind its branch on GitHub, or a new branch behind develop; or nothing. */
+const behindProblem = async (root, limitMs) => {
+  const deadline = Date.now() + Math.min(FETCH_LIMIT_S * 1000, limitMs);
+  const branch = tryGit(root, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
+  const ref = `refs/heads/${branch}`;
+  const ask = args => run('git', args, root, deadline - Date.now());
+  // --exit-code: 2 when GitHub has no such branch.
+  let asked = { status: 2 };
+  if (branch !== '') asked = await ask(['ls-remote', '--exit-code', 'origin', ref]);
+  const isPushed = asked.status !== 2;
+  if (asked.status === 0)
+    asked = await ask([
+      'fetch',
+      '--quiet',
+      '--no-tags',
+      'origin',
+      `+${ref}:refs/remotes/origin/${branch}`,
+    ]);
+  if (isPushed && asked.status !== 0)
+    return `git could not compare ${branch} with GitHub, so it may be behind.\n${asked.output.trim()}`;
+
+  const target = isPushed ? `origin/${branch}` : 'origin/develop';
+  const count = range => Number(tryGit(root, ['rev-list', '--count', range]));
+  const behind = count(`HEAD..${target}`);
+  const ahead = count(`${target}..HEAD`);
+  // A new branch with commits of its own may well be behind develop: the machine is not at fault.
+  if (behind === 0 || (!isPushed && ahead > 0)) return '';
+  const place = `HEAD is ${behind} commit(s) behind ${target}`;
+  if (ahead > 0) return `${place} and ${ahead} ahead: tell the user before you change anything.`;
+
+  return `${place}, so this is old code, hooks included. Run \`git merge --ff-only ${target}\`, then \`bash tools/scripts/cloud-setup.sh\`.`;
+};
+
 const readState = file => {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -162,7 +196,7 @@ const onSessionStart = async (root, source, limitMs) => {
   if (source === 'clear' || source === 'compact') return { code: 0 };
   const deadline = Date.now() + limitMs;
   const fetchProblem = await fetchDevelop(root, limitMs);
-  const problems = fetchProblem === '' ? [] : [fetchProblem];
+  const problems = [fetchProblem || (await behindProblem(root, limitMs))].filter(Boolean);
   for (const [name, command, args] of [
     ['git hooks', process.execPath, ['tools/scripts/worktree-setup.cjs', '--hooks-only']],
     ['setup', 'bash', ['tools/scripts/cloud-setup.sh']],

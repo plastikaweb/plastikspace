@@ -30,7 +30,7 @@ META-56. `permissions.deny` in `.claude/settings.json` refuses, in every permiss
 
 - a hard reset, and the commands that drop uncommitted work: `checkout -- <paths>`, `checkout .`, `switch --discard-changes`, `restore`, `clean`, `stash clear` and a `stash drop` with no entry named;
 - any git option `-f` or `--force`, `--force-with-lease` included, so the owner pushes rebases; a `+` refspec; a push that names `main` or `develop`; `push --mirror`, `--all` and `--prune`;
-- merging a pull request, by `gh`, the REST API or GraphQL, and dispatching a workflow (`pocketbase-schema.yml` would sync any branch's schema to staging);
+- merging a pull request, by `gh`, the REST API or GraphQL, turning on its auto-merge, and dispatching a workflow (`pocketbase-schema.yml` would sync any branch's schema to staging);
 - every deploy: the llecoop, firebase, wrangler and Nx ones, `eco-store:cf:deploy`, `eco-store:pb:push-gen`, and any command with `POCKETBASE_ENV=staging`;
 - the PocketBase MCP tools that change a collection;
 - edits to the settings, hooks and skills, and reading `.env.staging`, `.secret.local` and `.runtimeconfig.json`.
@@ -84,7 +84,7 @@ pick: to keep a branch as it is, say so in the prompt.
 
 - `SessionStart` fetches `origin/develop` with its history (the clone is shallow and has no `develop`, which `yarn check` and the pre-push compare with), puts the
   git hooks in place and runs `cloud-setup.sh` again, since the cached machine can be older than the branch. It cannot stop a session, so it prints what is
-  missing for Claude to read.
+  missing for Claude to read. It also says when the branch is behind GitHub, or a new branch behind `develop`, and moves nothing.
 - `Stop` fetches `origin/develop` and runs `yarn check` on the whole branch, committed or not. While it fails, the turn stays open with the summary, three times
   in a row at most; then the turn ends and the user is told that the branch is still red. When the 180 s of `yarn check` are not enough, the turn ends and the
   user is told what was not checked. A tree that already passed is not checked again.
@@ -104,10 +104,16 @@ affected project and 83 s with 19, the pre-push 4 s and a commit of eco code 6 s
 **Not proved yet**:
 
 - a change that affects many projects: on 4 cores it can pass the 180 s of `yarn check` and leave its tests to CI;
-- that `cloud-setup.sh` can create the Chrome link: the machine of the trial had Chrome in place already.
+- that `cloud-setup.sh` can create the Chrome link: the machine of the trial had Chrome in place already;
+- why the second session of the trial started one commit behind its branch. The platform keeps a copy of the machine after the setup script, for about two days or
+  until the script or the allowed hosts change, and the likely cause is that copy. Changing a comment of the setup script makes a new one.
 
-**What it does not guard.** `guard.sh` needs `jq`, and a deny rule stops only the tool it names: the ones for `gh pr merge` do not cover the GitHub tools that a
-cloud session has built in, and the `develop` ruleset asks for no approval. Read what a cloud pull request changes under `.claude/`, in `.husky/` and in
+**Who can merge.** In the trial (2026-12-26) the deny rules refused both merge commands of `gh`, and the session had no GitHub tool of its own. GitHub refused
+nothing: the `develop` ruleset asks for no approval, so the deny rules are the only lock. The session's instructions also named an auto-merge address of the
+platform, which its documentation does not mention; a deny rule covers it, and nobody has tried it. The repository has GitHub's own auto-merge off: leave it off.
+
+**What it does not guard.** `guard.sh` needs `jq`, and a deny rule reads the text of a command: it misses a merge inside a script, and a GitHub tool that a later
+session may have. Read what a cloud pull request changes under `.claude/`, in `.husky/` and in
 `tools/scripts/check.cjs` before merging it: those files judge the rest of its work.
 
 ## Keep awake

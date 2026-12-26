@@ -14,7 +14,8 @@
  * - a shallow clone gets the history the merge base needs;
  * - a check that does not end is stopped, with what it started, and blocks;
  * - SessionStart prints what failed, says nothing when all went well, and skips a compaction;
- * - SessionStart brings develop to a shallow clone, and says so when it cannot.
+ * - SessionStart brings develop to a shallow clone, and says so when it cannot;
+ * - SessionStart says when the branch is behind GitHub, or a new branch behind develop.
  *
  * Usage: node tools/scripts/test-cloud-check.mjs [<path of the hook>]
  * Run: yarn cloud-check:test (CI: the Lint Affected step of .github/workflows/ci.yml).
@@ -338,6 +339,40 @@ const CASES = [
     });
     const log = readFileSync(path.join(root, 'setup.log'), 'utf8');
     assert('and sets the rest up', log === 'hooks --hooks-only\npackages\n'.repeat(2));
+  },
+  async () => {
+    const { origin, root } = fixture({ isShallow: true });
+    const start = () => hook(root, { hook_event_name: 'SessionStart', source: 'startup' });
+    const silent = { status: 0, isSilent: true };
+    git(origin, ['checkout', '-q', 'chore/branch']);
+    write(origin, { 'branch.txt': 'b\n' });
+    commit(origin, 'newer');
+    const old = git(root, ['rev-parse', 'HEAD']);
+    expect('an old copy of the branch', await start(), {
+      status: 0,
+      has: ['not ready', '1 commit(s) behind origin/chore/branch', 'merge --ff-only'],
+    });
+    assert('it does not move the branch', git(root, ['rev-parse', 'HEAD']) === old);
+    git(root, ['merge', '-q', '--ff-only', 'origin/chore/branch']);
+    expect('the branch up to date', await start(), silent);
+    write(root, { 'mine.txt': 'a\n' });
+    commit(root, 'mine');
+    expect('a commit not pushed', await start(), silent);
+    write(origin, { 'branch.txt': 'c\n' });
+    commit(origin, 'newest');
+    expect('the two went apart', await start(), {
+      status: 0,
+      has: ['1 commit(s) behind', '1 ahead', 'tell the user'],
+      lacks: ['--ff-only'],
+    });
+    git(root, ['checkout', '-q', '-b', 'chore/new', 'origin/develop~1']);
+    expect('a new branch on an old develop', await start(), {
+      status: 0,
+      has: ['1 commit(s) behind origin/develop', '--ff-only'],
+    });
+    write(root, { 'mine.txt': 'b\n' });
+    commit(root, 'mine on new');
+    expect('a new branch with its own work', await start(), silent);
   },
 ];
 

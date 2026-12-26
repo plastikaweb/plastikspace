@@ -96,6 +96,8 @@
       "Bash(*gh * pr merge*)",
       "Bash(*gh api *pulls/*/merge*)",
       "Bash(*mergePullRequest*)",
+      "Bash(*/auto_merge*)",
+      "Bash(*PullRequestAutoMerge*)",
       "Bash(*gh workflow run*)",
       "Bash(*gh * workflow run*)",
       "Bash(*gh api *dispatches*)",
