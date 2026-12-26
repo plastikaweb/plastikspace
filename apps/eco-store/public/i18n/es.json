@@ -214,6 +214,7 @@
     },
     "confirmEmailChange": {
       "title": "Confirmar el cambio de correo",
+      "loading": "Confirmando el cambio...",
       "description": "Introduce tu contraseña actual para confirmar el cambio de correo electrónico.",
       "passwordLabel": "Contraseña actual",
       "submitButton": "Confirmar el cambio",
@@ -221,7 +222,8 @@
       "error": "No se ha podido confirmar el cambio. El enlace puede haber caducado o la contraseña es incorrecta."
     },
     "error": {
-      "login": "Revisa tus credenciales"
+      "login": "Revisa tus credenciales",
+      "userAddresses": "Ha ocurrido un error al cargar las direcciones"
     }
   },
   "store": {
@@ -475,6 +477,9 @@
     },
     "shipping": {
       "headTitle": "Pedido - entrega",
+      "unavailable": {
+        "headTitle": "Pedido - entrega no disponible"
+      },
       "cost": "Envío",
       "cartCost": "Carrito",
       "free": "GRATIS",
