@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-26] - The email change confirmation says that it is loading (BUG-054)
+
+### Fixed
+
+- **`/confirmar-correu` shows its loading notice while the change is being confirmed**, as the login and password screens do. Until now nothing on the screen said that the request was on its way (BUG-054, [#123kjkdugmj](https://app.clickup.com/t/123kjkdugmj))
+
 ## [2026-12-26] - eco-store shows a text where it showed a translation key (BUG-051)
 
 ### Fixed
