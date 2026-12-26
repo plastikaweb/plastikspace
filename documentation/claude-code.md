@@ -80,6 +80,11 @@ with made-up credentials and links Chrome where Playwright looks for it. It can 
 **The branch** is picked inside the environment dropdown of claude.ai/code, `develop` by default. The session says that it pushes straight to the branch you
 pick: to keep a branch as it is, say so in the prompt.
 
+**The cached machine.** The platform keeps a copy of the machine after the setup script, for about two days or until the script or the allowed hosts change. The
+copy holds the local branch it was made with, and a later session on that branch starts on the old commit, old hooks included (seen twice in the trial). To get
+a new machine, add or change a command in the setup script of the environment, such as `echo "rebuild 2"`, save it and open a new session: in the trial that one
+started on the last commit, with `origin/develop` in place.
+
 **The hook**, `.claude/hooks/cloud-check.mjs`, on two events:
 
 - `SessionStart` fetches `origin/develop` with its history (the clone is shallow and has no `develop`, which `yarn check` and the pre-push compare with), puts the
@@ -105,8 +110,7 @@ affected project and 83 s with 19, the pre-push 4 s and a commit of eco code 6 s
 
 - a change that affects many projects: on 4 cores it can pass the 180 s of `yarn check` and leave its tests to CI;
 - that `cloud-setup.sh` can create the Chrome link: the machine of the trial had Chrome in place already;
-- why the second session of the trial started one commit behind its branch. The platform keeps a copy of the machine after the setup script, for about two days or
-  until the script or the allowed hosts change, and the likely cause is that copy. Changing a comment of the setup script makes a new one.
+- the warning about a branch behind GitHub: the sessions that started behind ran the hook from before it existed.
 
 **Who can merge.** In the trial (2026-12-26) the deny rules refused both merge commands of `gh`, and the session had no GitHub tool of its own. GitHub refused
 nothing: the `develop` ruleset asks for no approval, so the deny rules are the only lock. The session's instructions also named an auto-merge address of the
