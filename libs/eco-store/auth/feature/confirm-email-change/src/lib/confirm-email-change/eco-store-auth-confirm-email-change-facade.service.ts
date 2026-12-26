@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, effect, inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthFormFacade, ConfirmEmailChangeData } from '@plastik/auth/entities';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
@@ -11,7 +11,7 @@ import { StoreNotificationService } from '@plastik/shared/notification/data-acce
  * confirms with the user's current password, then forces re-login.
  */
 @Injectable({ providedIn: 'root' })
-export class EcoStoreAuthConfirmEmailChangeFacadeService implements AuthFormFacade<
+export class EcoStoreAuthConfirmEmailFacadeService implements AuthFormFacade<
   Pick<ConfirmEmailChangeData, 'password'>
 > {
   readonly #router = inject(Router);
@@ -24,23 +24,25 @@ export class EcoStoreAuthConfirmEmailChangeFacadeService implements AuthFormFaca
   readonly formConfig = inject(FORM_TOKEN) as FormConfig<Pick<ConfirmEmailChangeData, 'password'>>;
 
   constructor() {
-    // Clears the app-initializer activity overlay, mirroring the reset-password facade.
-    this.#activityStore.setActivity(this.isLoading(), 'auth.confirmEmailChange.loading');
+    // Its first run also takes away the notice that the application start leaves on.
+    effect(() => {
+      this.#activityStore.setActivity(this.isLoading(), 'auth.confirmEmailChange.loading');
+    });
   }
 
   /**
    * @description Submits the confirmation: confirm email change, then re-login on success.
-   * @param {Partial<Pick<ConfirmEmailChangeData, 'password'>>} data The current password.
+   * @param {Partial<Pick<ConfirmEmailChangeData, 'password'>>} credentials The current password.
    * @returns {Promise<void>} Resolves when handled.
    */
-  async onSubmit(data: Partial<Pick<ConfirmEmailChangeData, 'password'>>): Promise<void> {
-    if (this.token() && data.password) {
-      const success = await this.#profileStore.confirmEmailChange({
+  async onSubmit(credentials: Partial<Pick<ConfirmEmailChangeData, 'password'>>): Promise<void> {
+    if (this.token() && credentials.password) {
+      const isConfirmed = await this.#profileStore.confirmEmailChange({
         token: this.token(),
-        password: data.password,
+        password: credentials.password,
       });
 
-      if (success) {
+      if (isConfirmed) {
         // The email change invalidates the current session token — clear it before
         // sending the user to log in again with the new address.
         this.#profileStore.logout();
