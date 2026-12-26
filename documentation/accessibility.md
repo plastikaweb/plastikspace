@@ -385,8 +385,8 @@ For eco-store that is little: without products the product page never leaves its
   An assertion waits up to 15 s, not Playwright's 5 s: every test loads its app from scratch, and on a saturated machine the first heading of the catalogue took up to 9 s.
   The HTML report, with each test's axe results, is in `dist/.playwright/apps/eco-a11y-e2e/playwright-report`.
 
-The pre-push runs it when Nx finds `eco-a11y-e2e` affected, and `.github/workflows/eco-a11y.yml` after each CI run on `develop`,
-with the HTML report as an artifact when it fails.
+The pre-push and the "Eco a11y suite" step of `ci.yml` on a pull request run it when Nx finds `eco-a11y-e2e` affected,
+and `.github/workflows/eco-a11y.yml` after each CI run on `develop`. Both workflows keep the HTML report as an artifact when it fails.
 
 ### jest axe
 

@@ -240,6 +240,11 @@ fi
 ORIGINAL_HOME=$HOME
 export HOME=/tmp/husky-sandbox
 mkdir -p $HOME
+# A cloud session (META-60) gets Yarn from Corepack, which keeps it under HOME: point it
+# at the copy cloud-setup.sh downloaded, or each new sandbox HOME downloads Yarn again.
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+  export COREPACK_HOME="${COREPACK_HOME:-${XDG_CACHE_HOME:-$ORIGINAL_HOME/.cache}/node/corepack}"
+fi
 # Ensure we use the project-local Yarn (v4) via Corepack/NPX
 alias yarn="npx yarn"
 # ----------------------
@@ -415,6 +420,9 @@ fi
 #     above for a schema staged without eco code.
 #   - no eco code staged: no export and no PocketBase (TECH-12). The export could not join
 #     that commit, so the hook does not say whether the live schema differs.
+#   - a cloud session of Claude Code: no export and no PocketBase (META-60). Its clone has no
+#     pb_data, so the export would put an empty schema in the commit, and nobody edits the
+#     schema in an Admin UI there.
 #   - otherwise the hook exports. A live schema that differs from the staged one joins the
 #     commit once every other check has passed, and stays out of a commit that names its
 #     paths, with a warning.
@@ -456,6 +464,8 @@ elif [ -n "$OPERATION" ]; then
   fi
 elif [ "$ECO_COMMIT" = "false" ]; then
   echo "ℹ️  No eco code is staged (Markdown does not count): the live PocketBase is not exported."
+elif [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+  echo "ℹ️  Cloud session: this clone has no PocketBase data, so no schema is exported."
 else
   PB_HEALTH_URL=http://127.0.0.1:8090/api/health
   pb_is_up() {

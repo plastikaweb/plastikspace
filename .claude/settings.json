@@ -96,6 +96,8 @@
       "Bash(*gh * pr merge*)",
       "Bash(*gh api *pulls/*/merge*)",
       "Bash(*mergePullRequest*)",
+      "Bash(*/auto_merge*)",
+      "Bash(*PullRequestAutoMerge*)",
       "Bash(*gh workflow run*)",
       "Bash(*gh * workflow run*)",
       "Bash(*gh api *dispatches*)",
@@ -189,6 +191,11 @@
           },
           {
             "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cloud-check.mjs",
+            "timeout": 300
+          },
+          {
+            "type": "command",
             "command": "[ \"$(uname)\" = Darwin ] && command -v caffeinate >/dev/null 2>&1 && { nohup caffeinate -i -w \"$PPID\" >/dev/null 2>&1 & } ; exit 0"
           }
         ]
@@ -200,6 +207,11 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-check.mjs"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cloud-check.mjs",
+            "timeout": 300
           }
         ]
       }

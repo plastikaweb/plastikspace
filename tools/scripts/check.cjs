@@ -46,6 +46,7 @@ const SCOPE_TIMEOUT_MS = 60_000;
  * test-check.mjs fails when a test of tools/scripts is neither here nor in its exceptions.
  */
 const CHECKS = [
+  { name: 'cloud-check:test', command: ['tools/scripts/test-cloud-check.mjs'] },
   { name: 'worktree-setup:test', command: ['tools/scripts/test-worktree-setup.mjs'] },
   { name: 'commit-refs:test', command: ['tools/scripts/test-commit-refs.mjs'] },
   { name: 'tasks:test', command: ['tools/scripts/test-sync-tasks.sh'] },
