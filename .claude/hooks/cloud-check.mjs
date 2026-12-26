@@ -6,14 +6,17 @@
  * stop-check.mjs does the work. That one compares with HEAD and blocks once; a cloud session
  * commits as it goes and nobody watches it, so this one checks the whole branch and insists.
  *
- * SessionStart (a new or resumed session): the git hooks (worktree-setup.cjs --hooks-only) and
- * tools/scripts/cloud-setup.sh. This event cannot block, so what failed is printed, and Claude
- * reads it.
+ * SessionStart (a new or resumed session): origin/develop with its history, since the clone is
+ * shallow and holds one branch, and `yarn check` and the pre-push compare with it; the git hooks
+ * (worktree-setup.cjs --hooks-only) and tools/scripts/cloud-setup.sh. This event cannot block, so
+ * what failed is printed, and Claude reads it.
  *
  * Stop: fetches origin/develop and runs tools/scripts/check.cjs (`yarn check`).
  *   - It fails, or cannot run, or the fetch fails: exit 2 with the summary on stderr, and Claude
  *     goes on working. After MAX_TRIES in a row the turn may end, and the user is told that the
  *     branch is still red. The count starts again when the check passes and at each new prompt.
+ *     The platform's own Stop hook asks for a commit and a push at the same time, so the message
+ *     says to fix first.
  *   - Its deadline expires (exit 3): the turn ends, since a second run would not get further, and
  *     the user is told what was not checked.
  *   - A tree that passed already, or that is the same as develop's, is not checked again.
@@ -125,10 +128,10 @@ const workingTree = (root, stateDir) => {
 
 const mergeBase = root => tryGit(root, ['merge-base', 'HEAD', 'origin/develop']);
 
-const fetchDevelop = (root, limitMs) => {
+/** Brings origin/develop with its history: an empty string, or why it could not. */
+const fetchDevelop = async (root, limitMs) => {
   const isShallow = tryGit(root, ['rev-parse', '--is-shallow-repository']) === 'true';
-
-  return run(
+  const { status, output, isExpired } = await run(
     'git',
     [
       'fetch',
@@ -139,8 +142,11 @@ const fetchDevelop = (root, limitMs) => {
       '+refs/heads/develop:refs/remotes/origin/develop',
     ],
     root,
-    limitMs
+    Math.min(FETCH_LIMIT_S * 1000, limitMs)
   );
+  if (status === 0 && !isExpired) return '';
+
+  return `git fetch of origin/develop ${isExpired ? 'did not end in time' : 'failed'}, so there is nothing to compare the branch with.\n${output.trim()}`;
 };
 
 const readState = file => {
@@ -155,7 +161,8 @@ const onSessionStart = async (root, source, limitMs) => {
   // After /clear and a compaction the machine is the same one.
   if (source === 'clear' || source === 'compact') return { code: 0 };
   const deadline = Date.now() + limitMs;
-  const problems = [];
+  const fetchProblem = await fetchDevelop(root, limitMs);
+  const problems = fetchProblem === '' ? [] : [fetchProblem];
   for (const [name, command, args] of [
     ['git hooks', process.execPath, ['tools/scripts/worktree-setup.cjs', '--hooks-only']],
     ['setup', 'bash', ['tools/scripts/cloud-setup.sh']],
@@ -181,12 +188,8 @@ const checkBranch = async (root, stateDir, state, limitMs) => {
   const isUntouched = base !== '' && tree === tryGit(root, ['rev-parse', `${base}^{tree}`]);
   if (isUntouched || (base !== '' && state.checked === `${tree}:${base}`)) return null;
 
-  const fetched = await fetchDevelop(root, Math.min(FETCH_LIMIT_S * 1000, limitMs));
-  if (fetched.status !== 0 || fetched.isExpired)
-    return {
-      status: 2,
-      text: `git fetch of origin/develop ${fetched.isExpired ? 'did not end in time' : 'failed'}, so there is nothing to compare the branch with.\n${fetched.output.trim()}`,
-    };
+  const fetchProblem = await fetchDevelop(root, limitMs);
+  if (fetchProblem !== '') return { status: 2, text: fetchProblem };
   const { status, output, isExpired } = await run(
     process.execPath,
     ['tools/scripts/check.cjs'],
@@ -228,7 +231,7 @@ const onStop = async (root, input, limitMs) => {
 
   return {
     code: 2,
-    stderr: `cloud-check (META-60), try ${state.tries} of ${MAX_TRIES}: the branch would not pass CI. Fix the cause before ending the turn; do not silence a check (eslint-disable, @ts-ignore, .skip). \`yarn check\` runs it again. If it cannot be fixed here, say so in your answer.\n\n${result.text}`,
+    stderr: `cloud-check (META-60), try ${state.tries} of ${MAX_TRIES}: the branch would not pass CI. Fix the cause before you end the turn, and before any commit or push, even if another hook asks for one; do not silence a check (eslint-disable, @ts-ignore, .skip). \`yarn check\` runs it again. If it cannot be fixed here, say so in your answer.\n\n${result.text}`,
   };
 };
 

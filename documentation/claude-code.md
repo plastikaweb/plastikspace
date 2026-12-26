@@ -77,28 +77,34 @@ and `ask` rules of `.claude/settings.json`, but not `allow`, nor anything from `
 `tools/scripts/cloud-setup.sh` installs Yarn, the packages, gitleaks (fixed version and checksum) and the PocketBase binary, writes an `apps/eco-store/.env`
 with made-up credentials and links Chrome where Playwright looks for it. It can run again: what is in place stays.
 
+**The branch** is picked inside the environment dropdown of claude.ai/code, `develop` by default. The session says that it pushes straight to the branch you
+pick: to keep a branch as it is, say so in the prompt.
+
 **The hook**, `.claude/hooks/cloud-check.mjs`, on two events:
 
-- `SessionStart` puts the git hooks in place and runs `cloud-setup.sh` again, since the cached machine can be older than the branch. It cannot stop a session, so
-  it prints what is missing for Claude to read.
+- `SessionStart` fetches `origin/develop` with its history (the clone is shallow and has no `develop`, which `yarn check` and the pre-push compare with), puts the
+  git hooks in place and runs `cloud-setup.sh` again, since the cached machine can be older than the branch. It cannot stop a session, so it prints what is
+  missing for Claude to read.
 - `Stop` fetches `origin/develop` and runs `yarn check` on the whole branch, committed or not. While it fails, the turn stays open with the summary, three times
   in a row at most; then the turn ends and the user is told that the branch is still red. When the 180 s of `yarn check` are not enough, the turn ends and the
   user is told what was not checked. A tree that already passed is not checked again.
 
 `yarn cloud-check:test` covers it.
 
+The platform has a `Stop` hook of its own, which asks for a commit and a push while there are uncommitted changes. Both run at the same stop, so the message of
+`cloud-check.mjs` says to fix the cause before any commit or push. That is an instruction, not a lock: a red branch can still be pushed, and CI judges it.
+
 **The git hooks** run, with two differences: the pre-commit exports no PocketBase schema, since the clone has no data and the export would commit an empty one,
 and the pre-push stops after lint-delta. CI then runs the tests, the builds and the eco accessibility suite on the pull request. `nasa-images:a11y` runs only
 after the merge.
 
-**Not proved in a real session yet** (2026-12-25; the trial of META-60 settles it, and this list goes):
+**Measured in a real session** (2026-12-26, 4 cores, 15 GB): the setup script takes 40 s, `SessionStart` 6 s plus about 3 s of fetch, `yarn check` 18 s with no
+affected project and 83 s with 19, the pre-push 4 s and a commit of eco code 6 s.
 
-- that `CLAUDE_CODE_REMOTE` reaches the `Stop` hook and the Bash tool, which hands it to the git hooks. Without it the pre-commit exports an empty schema, so check
-  it before the first eco commit;
-- where the clone is, and whether it is shallow, when the setup script runs;
-- that Corepack and the PocketBase download work through the proxy, and that the session's user can use what the setup script installs as root;
-- the Chrome link, which the eco accessibility suite needs;
-- the times: on few cores, a change that affects many projects can pass the 180 s of `yarn check` and leave its tests to CI.
+**Not proved yet**:
+
+- a change that affects many projects: on 4 cores it can pass the 180 s of `yarn check` and leave its tests to CI;
+- that `cloud-setup.sh` can create the Chrome link: the machine of the trial had Chrome in place already.
 
 **What it does not guard.** `guard.sh` needs `jq`, and a deny rule stops only the tool it names: the ones for `gh pr merge` do not cover the GitHub tools that a
 cloud session has built in, and the `develop` ruleset asks for no approval. Read what a cloud pull request changes under `.claude/`, in `.husky/` and in

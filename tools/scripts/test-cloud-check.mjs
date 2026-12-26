@@ -13,7 +13,8 @@
  * - a fetch that fails blocks, and the check does not run on an old develop;
  * - a shallow clone gets the history the merge base needs;
  * - a check that does not end is stopped, with what it started, and blocks;
- * - SessionStart prints what failed, says nothing when all went well, and skips a compaction.
+ * - SessionStart prints what failed, says nothing when all went well, and skips a compaction;
+ * - SessionStart brings develop to a shallow clone, and says so when it cannot.
  *
  * Usage: node tools/scripts/test-cloud-check.mjs [<path of the hook>]
  * Run: yarn cloud-check:test (CI: the Lint Affected step of .github/workflows/ci.yml).
@@ -223,7 +224,7 @@ const CASES = [
     const { root } = fixture();
     expect('first failure', await hook(root), {
       status: 2,
-      has: ['try 1 of 3', 'tests of cart', 'expected 1'],
+      has: ['try 1 of 3', 'before any commit or push', 'tests of cart', 'expected 1'],
       lacks: ['slow list'],
     });
     expect('second failure', await hook(root, AGAIN), { status: 2, has: ['try 2 of 3'] });
@@ -315,6 +316,28 @@ const CASES = [
       status: 0,
       has: ['not ready', 'cloud-setup.sh', 'gitleaks is missing'],
     });
+  },
+  async () => {
+    const { origin, root } = fixture({ isShallow: true });
+    const start = { hook_event_name: 'SessionStart', source: 'startup' };
+    const hasBase = () => {
+      try {
+        return git(root, ['merge-base', 'HEAD', 'origin/develop']) !== '';
+      } catch {
+        return false;
+      }
+    };
+    assert('a new clone has no merge base', !hasBase());
+    expect('SessionStart, shallow', await hook(root, start), { status: 0, isSilent: true });
+    assert('it brings develop', hasBase());
+    rmSync(origin, { recursive: true });
+    expect('SessionStart with no origin', await hook(root, start), {
+      status: 0,
+      has: ['not ready', 'git fetch of origin/develop failed'],
+      lacks: ['cloud-setup.sh'],
+    });
+    const log = readFileSync(path.join(root, 'setup.log'), 'utf8');
+    assert('and sets the rest up', log === 'hooks --hooks-only\npackages\n'.repeat(2));
   },
 ];
 

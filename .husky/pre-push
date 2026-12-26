@@ -141,8 +141,15 @@ fi
 # warnings than at its merge base with origin/develop; the ones it had may stay. Fast
 # profile, on the files on disk. CI runs it too, as a failing check.
 echo "📉 Checking that touched files gain no ESLint warnings (lint-delta)..."
-if ! node tools/scripts/lint-delta.cjs; then
+LINT_DELTA=0
+node tools/scripts/lint-delta.cjs || LINT_DELTA=$?
+if [ "$LINT_DELTA" -eq 1 ]; then
   echo "❌ Touched files gained ESLint warnings (listed above). Push aborted."
+  exit 1
+elif [ "$LINT_DELTA" -ne 0 ]; then
+  echo "❌ lint-delta could not run (its reason is above), so nothing was compared. Push aborted."
+  echo "   If it found no merge base, bring develop (with --unshallow too in a shallow clone):"
+  echo "   git fetch origin +refs/heads/develop:refs/remotes/origin/develop"
   exit 1
 fi
 
