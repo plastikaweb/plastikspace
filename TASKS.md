@@ -81,6 +81,7 @@
 | **META-66** | The eco a11y suite flags repeated controls that share one accessible name | `123kjkdu759` |
 | **META-69** | The eco apps serve their own icon font | `123kjkdufme` |
 | **META-70** | PocketBase JS SDK from 0.26.8 to 0.29 | `123kjkdug46` |
+| **META-71** | A pinned PocketOne in local development and CI | `123kjkdug4c` |
 | **META-72** | TypeScript `strict` in every library, and in the ones `yarn eco-lib` creates | `123kjkdug6g` |
 | **META-73** | `yarn i18n:validate`: keys held in constants and route titles, and a report of unused keys | `123kjkdug6h` |
 | **META-74** | ESLint: the zero-finding rules as errors, complexity and size limits as warnings | `123kjkdug6j` |
@@ -93,6 +94,7 @@
 | **META-81** | Signal Store conventions: loading, errors, overlapping reads and where a store splits | `123kjkdug6t` |
 | **META-82** | ESLint: warn on comments longer than five lines of prose | `123kjkdug6u` |
 | **META-83** | CI: show which tests failed in the pull request | `123kjkdug6v` |
+| **META-85** | Claude Code: one task per session, with its ID and title in the window | `123kjkduh27` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -389,6 +391,10 @@ ClickUp `123kjkdufme`. eco-store and eco-admin load Material Symbols from Google
 
 ClickUp `123kjkdug46`. From 0.28.1 `pb.filter()` no longer reads `$` in a value as a replacement pattern, so the allowlist search drops its workaround; it also puts strings in double quotes, through `JSON.stringify`. From 0.29.0 the SDK clears the session on any 401, whatever token the request sent: `pocketBaseFactory` turns that off and keeps its own rule, a 401 to the current token. Checked against PocketBase 0.36.7. The server upgrade and 0.30.0 are not part of it.
 
+### META-71 — PocketOne in local development and CI
+
+ClickUp `123kjkdug4c`. Staging runs PocketOne on PocketHost, so local development, CI and cloud sessions run it too, at the release and SHA-256 sums of `pocketone-release.json`. PocketOne adds system collections of its own, and its defaults depend on the version: the schema export leaves both out, and `yarn eco-store:pb:export:test` checks it. How to move to another release and how to go back: `apps/eco-pocketbase/POCKETBASE.md`, "PocketOne".
+
 ### META-72 — TypeScript strict everywhere
 
 ClickUp `123kjkdug6g`. From the [comparison with NewWebSite](https://claude.ai/artifact/9FZcTq3EbRe3w2yZKEf1xH) (2026-12-25), like META-73 to META-83; every count was taken on `cd55bc1`. `tsconfig.base.json` has `strict: false`, and `libs/eco/util`, `libs/shared/countdown/util`, `libs/eco-admin/members/data-access` and `libs/eco-admin/members/feature` do not turn it on; `yarn eco-lib` writes libraries without it. With every strict flag on, the four compile with 0 errors. The task sets it in the four and in the generator, with its test, and adds a CI check on what each library resolves to. The base itself changes only after measuring the e2e apps and `llecoop-triggers`, which were not tried.
@@ -436,3 +442,9 @@ ClickUp `123kjkdug6u`. NewWebSite has a local rule, `max-comment-lines`, with it
 ### META-83 — Failed tests in the pull request
 
 ClickUp `123kjkdug6v`. The name of a failed test is only in the log. Vitest's built-in `github-actions` reporter goes first, since it needs no new action; a JUnit report and a job summary only if that is not enough.
+
+### META-85 — One task per session
+
+ClickUp `123kjkduh27`. Asked for by the owner: each task starts with `/clear`, and the window shows the ID and title of its task. A `UserPromptSubmit` hook, with its script and tests in `tools/scripts/`, finds the task that a prompt starts in the task docs and sets the session title. When the session already had another task, it stops the prompt and asks for `/clear`, giving the prompt back to paste it afterwards: nothing documented lets Claude or a hook run `/clear`. Naming a task in passing does not start it, and there is a way to go on without clearing.
+
+To check first: the docs do not say whether the VS Code extension shows a title set by a hook. If it does not, Claude sets it with the extension's `renameSession` tool. The hook does not call ClickUp, which has a daily limit of calls, so a task with no entry here shows its ID alone. `permissions.deny` refuses edits to `.claude/settings.json`: the owner applies the hook entry, which the pull request gives as one command.
