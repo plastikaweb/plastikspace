@@ -18,6 +18,7 @@
     "check:test": "node tools/scripts/test-check.mjs",
     "cloud-check:test": "node tools/scripts/test-cloud-check.mjs",
     "lint:profiles": "node tools/scripts/test-eslint-profiles.mjs",
+    "lint:rules": "node tools/scripts/test-eslint-rules.mjs",
     "lint:delta": "node tools/scripts/lint-delta.cjs",
     "audit:delta": "node tools/scripts/audit-delta.cjs",
     "audit:delta:test": "node tools/scripts/test-audit-delta.mjs",
