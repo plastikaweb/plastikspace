@@ -59,6 +59,7 @@ const CHECKS = [
   { name: 'lint:delta:test', command: ['tools/scripts/test-lint-delta.mjs'] },
   { name: 'eco-lib:test', command: ['tools/scripts/test-eco-lib-generator.mjs'] },
   { name: 'feature-map:test', command: ['tools/scripts/test-feature-map.mjs'] },
+  { name: 'staging-deploy:test', command: ['tools/scripts/test-staging-deploy.mjs'] },
   { name: 'pb-hooks:test', command: ['tools/scripts/test-pb-hooks.mjs'] },
   { name: 'nx-tags:test', command: ['tools/scripts/test-nx-tags-check.mjs'] },
   { name: 'lib-strict:test', command: ['tools/scripts/test-lib-strict-check.mjs'] },

@@ -41,6 +41,7 @@
     "feature-map:check": "node tools/scripts/feature-map.cjs --check",
     "feature-map:find": "node tools/scripts/feature-map.cjs --find",
     "feature-map:test": "node tools/scripts/test-feature-map.mjs",
+    "staging-deploy:test": "node tools/scripts/test-staging-deploy.mjs",
     "eco-test-user:test": "node tools/scripts/test-eco-test-user.mjs",
     "pb-sync:test": "node tools/scripts/test-pb-sync-env.mjs",
     "pocketone:test": "node tools/scripts/test-pocketone-install.mjs",
