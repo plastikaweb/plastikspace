@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-27] - eco-store and eco-admin serve their own icon font (META-69)
+
+### Added
+
+- **`yarn icon-fonts`** downloads the Material Symbols subset of each eco app from the names in its `material-symbols.txt`. Run it after adding an icon (META-69, [#123kjkdufme](https://app.clickup.com/t/123kjkdufme))
+
+### Fixed
+
+- **The eco apps no longer ask Google Fonts for their icons**: the font is served with the app, so the addresses of visitors do not reach Google and the accessibility suite no longer depends on that service. eco-store's content security policy drops both Google hosts, and its service worker now stores the fonts of the app (META-69, [#123kjkdufme](https://app.clickup.com/t/123kjkdufme))
+
 ## [2026-12-27] - TypeScript `strict` in every library (META-72)
 
 ### Added

@@ -174,7 +174,7 @@ The brand identity is the **Eco Vibrant** / **"Organic and Kind"** aesthetic, fo
 - **Material 3** with CSS custom properties
 - **OKLCH-derived palettes** (not HSL) for perceptual uniformity across light/dark
 - Light + dark modes both fully supported via `MatThemeToggleComponent` in header
-- **Manrope** for all text (display, headlines, body, labels), loaded from Google Fonts; the M3 type scale is in `libs/eco/styles/src/_eco_tokens.css`
+- **Manrope** for all text (display, headlines, body, labels), served by the app (`public/fonts`), as the icons are; the M3 type scale is in `libs/eco/styles/src/_eco_tokens.css`
 - Tenant-customizable palette is on the roadmap (UI-03)
 
 ### Shape

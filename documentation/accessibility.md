@@ -336,7 +336,7 @@ For eco-store that is little: without products the product page never leaves its
 - **Data.** The production builds talk to the hosted PocketBase; the suite answers every request to it from `src/support/records.ts`
   (a tenant open every day, one category, two products, a member, an administrator, an allowlist with one address in each state,
   requests of every kind, pending and resolved, dated from the day of the run, and an order in flight)
-  and aborts anything else but Google Fonts.
+  and aborts anything else outside the two apps, which serve their own fonts.
   Sign-in accepts any password and returns an unsigned token, which the PocketBase SDK takes as a session;
   as the `users` collection rules, an administrator is first asked for the code of the email, and only `LOGIN_CODE` is accepted.
   A new password is taken with `RESET_LINK` as the link's token and refused with any other.
