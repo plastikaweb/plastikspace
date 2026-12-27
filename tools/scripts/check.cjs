@@ -50,6 +50,7 @@ const CHECKS = [
   { name: 'worktree-setup:test', command: ['tools/scripts/test-worktree-setup.mjs'] },
   { name: 'commit-refs:test', command: ['tools/scripts/test-commit-refs.mjs'] },
   { name: 'changelog:test', command: ['tools/scripts/test-changelog.mjs'] },
+  { name: 'session-task:test', command: ['tools/scripts/test-session-task.mjs'] },
   { name: 'tasks:test', command: ['tools/scripts/test-sync-tasks.sh'] },
   { name: 'risk-lanes:test', command: ['tools/scripts/test-risk-lanes.mjs'] },
   { name: 'audit-unit:test', command: ['tools/scripts/test-audit-unit.mjs'] },

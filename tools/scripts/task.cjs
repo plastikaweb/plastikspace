@@ -370,4 +370,12 @@ function main() {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { run, parseArgs, classify, similarity };
+module.exports = {
+  run,
+  parseArgs,
+  classify,
+  similarity,
+  collectDocs,
+  findDefinitions,
+  tableHeader,
+};

@@ -46,6 +46,7 @@
     "pb-sync:test": "node tools/scripts/test-pb-sync-env.mjs",
     "pocketone:test": "node tools/scripts/test-pocketone-install.mjs",
     "commit-refs:test": "node tools/scripts/test-commit-refs.mjs",
+    "session-task:test": "node tools/scripts/test-session-task.mjs",
     "worktree-setup:test": "node tools/scripts/test-worktree-setup.mjs",
     "guard:test": "node tools/scripts/test-guard.mjs",
     "risk-lanes:test": "node tools/scripts/test-risk-lanes.mjs",
