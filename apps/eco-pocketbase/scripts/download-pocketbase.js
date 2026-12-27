@@ -26,8 +26,9 @@ async function fetchArchive(url) {
 }
 
 /**
- * Whether something answers on the port of the local PocketBase. No answer in time counts as one.
- * @returns {Promise<boolean>} Whether it does.
+ * Whether a server may be using pb_data: only a refused connection proves that none is. A sandbox
+ * that blocks the port, for one, fails in another way.
+ * @returns {Promise<boolean>} Whether it may.
  */
 async function isServing() {
   try {
@@ -35,7 +36,7 @@ async function isServing() {
 
     return true;
   } catch (error) {
-    return error.name === 'TimeoutError';
+    return error.cause?.code !== 'ECONNREFUSED';
   }
 }
 
