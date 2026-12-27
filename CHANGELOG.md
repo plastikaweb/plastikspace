@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-27] - A new push cancels the CI run it replaces (META-76)
+
+### Changed
+
+- **A push to a pull request cancels its CI run in progress**, which until now ran to the end next to the new one. Every push to `develop` still has its full run, which the staging deploys wait for (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
+- **The steps of `ci.yml` that run after a failure stop when the run is cancelled**: they use `!cancelled()` instead of `always()` (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
+
 ## [2026-12-27] - TypeScript `strict` in every library (META-72)
 
 ### Added
