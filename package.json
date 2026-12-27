@@ -291,7 +291,6 @@
     "branch-name-lint": "^3.0.1",
     "chokidar-cli": "^3.0.0",
     "commitizen": "^4.3.1",
-    "cspell": "^9.4.0",
     "cypress": "15.21.2",
     "cypress-pipe": "^2.0.1",
     "cz-customizable": "^7.5.4",

@@ -325,10 +325,6 @@
       "severity": "critical",
       "issue": "shell-quote quote() does not escape newlines in object .op values"
     },
-    "smol-toml GHSA-7w5x-hrqm-74c2": {
-      "severity": "high",
-      "issue": "smol-toml: Denial of Service via malformed TOML documents"
-    },
     "source-map-js GHSA-68fv-2mgg-jv7q": {
       "severity": "high",
       "issue": "source-map-js allows event-loop denial of service through indexed source-map section offsets"
