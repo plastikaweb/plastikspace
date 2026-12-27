@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The eco apps no longer ask Google Fonts for their icons**: the font is served with the app, so the addresses of visitors do not reach Google and the accessibility suite no longer depends on that service. eco-store's content security policy drops both Google hosts, and its service worker now stores the fonts of the app (META-69, [#123kjkdufme](https://app.clickup.com/t/123kjkdufme))
 
+## [2026-12-27] - A new push cancels the CI run it replaces (META-76)
+
+### Changed
+
+- **A push to a pull request cancels its CI run in progress**, which until now ran to the end next to the new one. Every push to `develop` still has its full run, which the staging deploys wait for (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
+- **The steps of `ci.yml` that run after a failure stop when the run is cancelled**: they use `!cancelled()` instead of `always()` (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
+
 ## [2026-12-27] - TypeScript `strict` in every library (META-72)
 
 ### Added

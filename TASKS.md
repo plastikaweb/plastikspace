@@ -402,7 +402,7 @@ ClickUp `123kjkdug6k`. A `var()` with an undeclared name fails silently. In use 
 
 ### META-76 — Cancel superseded CI runs
 
-ClickUp `123kjkdug6m`. A `concurrency` group per pull request, with `cancel-in-progress` for `pull_request` events only. The full suite on push to `develop` stays, although it takes a median of 21 minutes against 4 on pull requests: `develop` does not require a branch to be up to date before merging, and the coverage badge, `eco-a11y.yml` and the staging deploy wait for that run.
+ClickUp `123kjkdug6m`. A `concurrency` group per pull request, with `cancel-in-progress` for `pull_request` events only. The full suite on push to `develop` stays, although it takes a median of 21 minutes against 4 on pull requests: `develop` does not require a branch to be up to date before merging, and the coverage badge, `eco-a11y.yml` and the staging deploy wait for that run. Each push to `develop` gets a group of its own, since a shared one drops the waiting run even with `cancel-in-progress: false`. The `always()` steps become `!cancelled()`: `always()` also runs in a cancelled run, which would keep testing and could overwrite the coverage comment.
 
 ### META-77 — More `task-audit` lenses
 
