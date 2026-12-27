@@ -180,4 +180,16 @@ describe('pocketBaseFactory', () => {
     expect(error).toBeInstanceOf(ClientResponseError);
     expect((error as ClientResponseError).response).toEqual({ mfaId: 'test-mfa-id' });
   });
+
+  it('keeps the open session when a sign-in answers that it needs a second factor', async () => {
+    const session = tokenFor(HOUR);
+
+    client.authStore.save(session);
+    answer(401, { mfaId: 'test-mfa-id' });
+
+    await expect(
+      client.collection('users').authWithPassword('admin@example.test', 'test-password')
+    ).rejects.toMatchObject({ status: 401 });
+    expect(client.authStore.token).toBe(session);
+  });
 });

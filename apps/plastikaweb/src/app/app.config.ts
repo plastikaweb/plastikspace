@@ -28,17 +28,11 @@ export const appConfig: ApplicationConfig = {
         link: httpLink.create({ uri: environment.baseApiUrl }),
         cache: new InMemoryCache(),
         defaultOptions: {
-          watch: {
-            pollInterval: 5000,
-            fetchPolicy: 'network-only',
-            errorPolicy: 'all',
-          },
           watchQuery: {
             fetchPolicy: 'cache-and-network',
           },
           query: {
             fetchPolicy: 'network-only',
-            errorPolicy: 'all',
           },
         },
       };

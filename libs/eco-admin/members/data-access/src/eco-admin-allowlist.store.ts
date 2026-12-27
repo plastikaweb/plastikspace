@@ -172,16 +172,13 @@ export const ecoAdminAllowlistStore = signalStore(
     /**
      * Binds one value into a filter expression.
      *
-     * Each value is bound in a call of its own, on an expression with no user text in it. The SDK
-     * puts values in with `replaceAll`, where a `$` in the value is a replacement pattern (`$'`
-     * would paste the rest of the filter) and a value holding `{:other}` would be rewritten by the
-     * next key. Doubling every `$` makes the SDK write it literally.
+     * The SDK quotes the value and writes it literally, a `$` or a `{:value}` in it included.
      * @param {string} expression The expression, with `{:value}` where the value goes.
      * @param {string} value The value, typed by the administrator or read from the session.
      * @returns {string} The expression with the value quoted and escaped.
      */
     const bind = (expression: string, value: string): string =>
-      store._pb.filter(expression, { value: value.replaceAll('$', '$$$$') });
+      store._pb.filter(expression, { value });
 
     /**
      * The filter of a query for one state.

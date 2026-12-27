@@ -80,6 +80,7 @@
 | **META-65** | Committed regression tests for PocketBase hooks and rule branches | `123kjkdu758` |
 | **META-66** | The eco a11y suite flags repeated controls that share one accessible name | `123kjkdu759` |
 | **META-69** | The eco apps serve their own icon font | `123kjkdufme` |
+| **META-70** | PocketBase JS SDK from 0.26.8 to 0.29 | `123kjkdug46` |
 | **META-72** | TypeScript `strict` in every library, and in the ones `yarn eco-lib` creates | `123kjkdug6g` |
 | **META-73** | `yarn i18n:validate`: keys held in constants and route titles, and a report of unused keys | `123kjkdug6h` |
 | **META-74** | ESLint: the zero-finding rules as errors, complexity and size limits as warnings | `123kjkdug6j` |
@@ -383,6 +384,10 @@ ClickUp `123kjkdu759`. From the META-58 mining. axe has no rule for sibling cont
 ### META-69 — Self-hosted icon font
 
 ClickUp `123kjkdufme`. eco-store and eco-admin load Material Symbols from Google Fonts, so every visit sends an address to Google and the eco a11y suite fails when that service does not answer. Each app serves its own subset from `public/fonts/material-symbols/`, made by `yarn icon-fonts` from the names in its `material-symbols.txt`. The suite passes with `fonts.googleapis.com` and `fonts.gstatic.com` blocked. nasa-images and `libs/core/ng-entry-html` are not part of it.
+
+### META-70 — PocketBase JS SDK 0.29
+
+ClickUp `123kjkdug46`. From 0.28.1 `pb.filter()` no longer reads `$` in a value as a replacement pattern, so the allowlist search drops its workaround; it also puts strings in double quotes, through `JSON.stringify`. From 0.29.0 the SDK clears the session on any 401, whatever token the request sent: `pocketBaseFactory` turns that off and keeps its own rule, a 401 to the current token. Checked against PocketBase 0.36.7. The server upgrade and 0.30.0 are not part of it.
 
 ### META-72 — TypeScript strict everywhere
 

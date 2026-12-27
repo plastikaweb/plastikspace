@@ -90,7 +90,7 @@ describe('ecoAdminAllowlistStore', () => {
 
       expect(collection).toHaveBeenCalledWith('member_allowlist');
       expect(getList).toHaveBeenCalledWith(1, 25, {
-        filter: "tenant = 't1'",
+        filter: 'tenant = "t1"',
         sort: '-created,id',
         expand: 'user',
         fields: '*,expand.user.id,expand.user.name',
@@ -106,10 +106,10 @@ describe('ecoAdminAllowlistStore', () => {
       await store().load(QUERY);
 
       expect(filters()).toEqual([
-        "tenant = 't1'",
-        'tenant = \'t1\' && usedAt = "" && revoked = false',
-        'tenant = \'t1\' && usedAt != ""',
-        'tenant = \'t1\' && usedAt = "" && revoked = true',
+        'tenant = "t1"',
+        'tenant = "t1" && usedAt = "" && revoked = false',
+        'tenant = "t1" && usedAt != ""',
+        'tenant = "t1" && usedAt = "" && revoked = true',
       ]);
       // The page's own total is the count of its filter.
       expect(store().counts()).toEqual({ ALL: 9, PENDING: 4, CONSUMED: 4, REVOKED: 4 });
@@ -119,9 +119,9 @@ describe('ecoAdminAllowlistStore', () => {
       await store().load({ ...QUERY, state: 'REVOKED' });
 
       expect(filters()).toEqual([
-        'tenant = \'t1\' && usedAt = "" && revoked = true',
-        'tenant = \'t1\' && usedAt = "" && revoked = false',
-        'tenant = \'t1\' && usedAt != ""',
+        'tenant = "t1" && usedAt = "" && revoked = true',
+        'tenant = "t1" && usedAt = "" && revoked = false',
+        'tenant = "t1" && usedAt != ""',
       ]);
       expect(store().total()).toBe(9);
       expect(store().counts()).toEqual({ ALL: 17, PENDING: 4, CONSUMED: 4, REVOKED: 9 });
@@ -131,18 +131,18 @@ describe('ecoAdminAllowlistStore', () => {
       await store().load({ ...QUERY, search: '  Anna@ ' });
 
       expect(filters()).toEqual([
-        "tenant = 't1' && email ~ 'anna@'",
-        "tenant = 't1' && email ~ 'anna@' && usedAt = \"\" && revoked = false",
-        "tenant = 't1' && email ~ 'anna@' && usedAt != \"\"",
-        "tenant = 't1' && email ~ 'anna@' && usedAt = \"\" && revoked = true",
+        'tenant = "t1" && email ~ "anna@"',
+        'tenant = "t1" && email ~ "anna@" && usedAt = "" && revoked = false',
+        'tenant = "t1" && email ~ "anna@" && usedAt != ""',
+        'tenant = "t1" && email ~ "anna@" && usedAt = "" && revoked = true',
       ]);
     });
 
     it('sends what is typed in the search literally', async () => {
-      await store().load({ ...QUERY, search: "$' {:value} o'hara $&" });
+      await store().load({ ...QUERY, search: '$\' {:value} o\'hara \\ "x" $&' });
 
-      // Neither a replacement pattern nor a placeholder of the SDK, and the quote is escaped.
-      expect(filters()[0]).toBe("tenant = 't1' && email ~ '$\\' {:value} o\\'hara $&'");
+      // Neither a replacement pattern nor a placeholder of the SDK, and what would end the string is escaped.
+      expect(filters()[0]).toBe('tenant = "t1" && email ~ "$\' {:value} o\'hara \\\\ \\"x\\" $&"');
     });
 
     it('shows no figure for a count that failed, nor a sum that needs it', async () => {
@@ -401,8 +401,8 @@ describe('ecoAdminAllowlistStore', () => {
       expect(getFullList).toHaveBeenCalledTimes(3);
       expect(getFullList.mock.calls[2][0]).toEqual({
         filter:
-          "tenant = 't1' && (email = 'a40@example.test' || email = 'a41@example.test' || " +
-          "email = 'a42@example.test' || email = 'a43@example.test' || email = 'a44@example.test')",
+          'tenant = "t1" && (email = "a40@example.test" || email = "a41@example.test" || ' +
+          'email = "a42@example.test" || email = "a43@example.test" || email = "a44@example.test")',
         fields: 'id,email,usedAt,revoked,user',
         requestKey: null,
       });

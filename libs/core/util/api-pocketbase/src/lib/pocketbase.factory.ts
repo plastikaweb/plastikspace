@@ -32,6 +32,10 @@ function hasToken(options: SendOptions, token: string): boolean {
  * @param {PocketBase} client The client to protect.
  */
 function dropDeadSessions(client: PocketBase): void {
+  // The SDK would close the session on every 401, whatever token the request sent: a late answer to an
+  // old token, or the 401 that asks for a second factor, would sign out the session in use.
+  client.autoClearAuthStore(false);
+
   client.beforeSend = (url, options) => {
     const { token, isValid } = client.authStore;
     const isExpired = !!token && !isValid;
