@@ -57,6 +57,23 @@ that checkout's `node_modules`.
 
 In a cloud session it does nothing: `cloud-check.mjs` takes its place ([Cloud sessions](#cloud-sessions)).
 
+## One task per session
+
+`tools/scripts/session-task.cjs` runs on every prompt (`UserPromptSubmit` in `.claude/settings.json`, META-85). A prompt that starts a task names the session
+`<ID> · <title>`, so the window says what it is working on. When the session already has another task, the prompt is stopped and given back: finish what the
+first task has open, run `/clear` and paste it. The same prompt with `--here` at the end goes on without clearing, and from then on both tasks belong to the session.
+
+- **What starts a task**: a verb joined to its ID, in Spanish or English ("empieza META-70", "haz el plan de BUG-021", "do META-70", "la siguiente: META-70"),
+  or a prompt that is only the ID, or the ID and its title (`META-70 — …`). A task ID or a ClickUp ID, in either case. Naming a task in another way, in a
+  question or in text pasted next to your own words starts nothing; a prompt that is only pasted text is read as your own.
+  A phrase it does not know starts nothing either: the prompt goes through and the title stays as it was.
+- **The title** comes from the task docs of the checkout the session works in, then from the prompt, and else it is the ID alone. The hook never calls ClickUp.
+- **A title you set by hand** stays until the session starts another task.
+- **The state** is a file per session in `claude-session-task/` of the git folder that all worktrees share, deleted after 30 days. The session title cannot hold
+  it: `/clear` gives the session a new ID but leaves the old title.
+
+When the hook fails, the prompt goes through; `claude --debug` shows the reason. Tests: `yarn session-task:test`, in `yarn check`.
+
 ## Cloud sessions
 
 META-60. A cloud session (claude.ai/code, `claude --cloud`) works on a fresh clone of the pushed branch in an Ubuntu machine. It loads the hooks and the `deny`
