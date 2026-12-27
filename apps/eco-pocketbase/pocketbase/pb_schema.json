@@ -2375,7 +2375,8 @@
     "indexes": [
       "CREATE INDEX idx_orders_user_created ON orders (user, created DESC)",
       "CREATE INDEX idx_orders_store_status_created ON orders (tenant, status, created DESC)",
-      "CREATE INDEX `idx_orders_store_delivery` ON `orders` (\n  `tenant`,\n  `deliveryMethod`\n)"
+      "CREATE INDEX `idx_orders_store_delivery` ON `orders` (\n  `tenant`,\n  `deliveryMethod`\n)",
+      "CREATE INDEX `idx_orders_orderCycle` ON `orders` (`orderCycle`)"
     ],
     "listRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
     "viewRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
