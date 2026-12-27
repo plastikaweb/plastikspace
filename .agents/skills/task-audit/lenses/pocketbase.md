@@ -16,4 +16,4 @@ The pre-commit exports the schema; `pb-schema-guard.yml` fails a PR that changes
 
 ## Ground truth
 
-`apps/eco-store/CLAUDE.md` «PocketBase backend», `apps/eco-pocketbase/POCKETBASE.md`, AGENTS.md «PocketBase Schema Workflow», the `pocketbase-best-practices` skill (`rules-locked-vs-open`, `rules-cross-collection`), and the live rules in `pb_schema.json`, never a doc's summary of them.
+`apps/eco-pocketbase/CLAUDE.md`, `apps/eco-pocketbase/POCKETBASE.md`, the `pocketbase-best-practices` skill (`rules-locked-vs-open`, `rules-cross-collection`), and the live rules in `pb_schema.json`, never a doc's summary of them.

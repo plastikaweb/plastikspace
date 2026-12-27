@@ -103,59 +103,10 @@ Do not add them by hand. Coverage goes to the `reportsDirectory` in the project'
 Check the resolved targets with `nx show project <name>`.
 In its `vite.config.mts`, call `angular({ tsconfig: 'tsconfig.spec.json' })` like every other config, or building the graph prints «Unable to resolve tsconfig».
 
-## PocketBase Schema Workflow (eco-store)
+## PocketBase backend (eco-store and eco-admin)
 
-Every worktree shares the PocketBase on :8090, so its schema can hold edits made for another branch.
-The pre-commit exports it only when the commit stages eco code: files under `libs/eco*` or the store, admin and PocketBase folders of `apps/` (their e2e included, `eco-a11y-e2e` not), Markdown aside.
-When the export differs from the staged schema, it stages `pb_schema.json` once every other check has passed.
-A commit that names its paths (`git commit <paths>`) keeps the file as it was, with a warning.
-A commit with no eco code starts no PocketBase and does not say whether the live schema differs (TECH-12): `yarn eco-store:pb:export` and `yarn eco-store:pb:diff` do.
-A `pb_schema.json` you staged yourself is kept and not exported; staged without eco code, it needs `ALLOW_SCHEMA_ONLY=1 git commit ...`.
-A merge (a squash merge too), cherry-pick, revert or rebase in progress skips the export.
-A cloud session of Claude Code skips it too (META-60): its clone has no `pb_data`, so the export would commit an empty schema.
-A squash still needs eco code or `ALLOW_SCHEMA_ONLY=1` for a staged schema: git cannot tell one in progress from the `SQUASH_MSG` an abandoned squash leaves, and the hook says how to recover.
-Next to a real merge or cherry-pick, git puts that `SQUASH_MSG` in the commit message (a cherry-pick then fails commitlint): the hook names the file, and deleting it fixes the message.
-A commit that stops after the pre-commit (commitlint, an empty message) leaves the export staged, or only on disk after `git commit -a`.
-The next commit unstages it and decides again, or keeps it when nothing else is staged or `ALLOW_SCHEMA_ONLY=1` is set; an export left only on disk is put back.
-The hook knows its own export by a record that `.husky/post-commit` deletes once a commit lands with it.
-
-Manual workflow:
-
-1. Make changes in PocketBase Admin UI (`http://localhost:8090/_/`)
-2. `yarn eco-store:pb:export` — exports to `apps/eco-pocketbase/pocketbase/pb_schema.json`
-3. `yarn eco-store:pb:diff` — review changes
-4. Commit schema with code changes
-
-On every PR into develop that changes `pb_schema.json`, `.github/workflows/pb-schema-guard.yml` posts a per-collection summary.
-It fails when no eco code changes (Markdown does not count), or when a collection or field disappears, unless the PR has the `pb-schema` label.
-The staging sync drops a removed field with its data; it never deletes a collection, so a removed one stays on staging.
-Like the sync, the check finds a collection by id or else by name, so a collection whose id changed under the same name is no removal.
-View fields are matched by name, because their `_clone_` ids change each time the view is saved.
-The label covers the schema of the head it was added at, which the workflow records in a comment of its bot.
-Any later run whose schema differs from that head's, as the check reads it, removes the label, even when the check passes; add it again once the new summary is reviewed.
-A record written before the label's latest addition (that run was dropped, or could not write) does not count,
-and neither does a label with no record (added before the workflow kept one): remove it and add it again.
-A re-run of an older run stops once the pull request's head has moved on (push, or remove and add the label); at the same head it takes the labels the pull request has now.
-
-### Tenant isolation (META-44)
-
-`yarn eco-store:pb:isolation` starts a PocketBase of its own (free port, empty data folder, `pb_schema.json` and `pb_hooks`) and runs
-every actor against list, view, create, update and delete of every collection: two cooperatives, one user per role in each.
-The pre-push runs it when the backend changes, and the `tenant-isolation` job of `pb-schema-guard.yml` on every PR that does.
-Who may do what is written in `tools/scripts/pb-tenant-isolation.policy.cjs`, from intent and not copied from the rules.
-A new collection, or a new relation to `tenants` or `users`, fails it until it has its entry there.
-Access that is open and should not be is listed there under `KNOWN` with its task; the change that closes it removes its lines, or the suite fails.
-
-### Hook scenarios (META-65)
-
-`yarn eco-store:pb:scenarios` (`tools/scripts/pb-hook-scenarios.cjs`) starts the same throwaway PocketBase, never the one on `:8090`,
-and runs requests as named actors, checking status and fields where the isolation suite does not look:
-one default address per member (BUG-018), an order with more than 100 € of VAT (BUG-010), a request filed in another member's name, the `user` field of a request,
-`processedAt` and `repliedAt` (server-owned), a resolved request that stays final (B-35), the revocation date of a restored invitation
-and a used invitation that cannot be deleted or readdressed (B-36), the purge of old contact messages (AQ-12), who finds a member by email (B-11)
-and the end date of a new trial (B-15). It runs wherever the isolation suite runs.
-A scenario that fails today goes in its `KNOWN` with its task, and the run fails once it passes.
-`yarn eco-store:pb:scenarios:test` checks that each scenario fails when its fix is taken out (the BUG-018 hook before its fix included).
+- `apps/eco-pocketbase/CLAUDE.md`: the rules for changing the schema, the hooks and the API rules. Read it before any backend work.
+- `apps/eco-pocketbase/POCKETBASE.md`: what the pre-commit exports, the `pb-schema` label, the tenant isolation and hook scenario suites, the scripts and the hooks.
 
 ## Pre-commit Hook (`.husky/pre-commit`)
 
@@ -165,7 +116,7 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 2. Secret scan (META-45): `gitleaks git --pre-commit --staged` stops a commit that adds a secret, Markdown included, and prints the finding redacted.
    A false positive takes a `gitleaks:allow` comment on its line. Without gitleaks the hook stops: `brew install gitleaks` once per machine.
 3. `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task).
-4. PocketBase schema export when eco code is staged (see above): reuses a PocketBase already on :8090, otherwise starts and stops its own.
+4. PocketBase schema export when eco code is staged (`apps/eco-pocketbase/POCKETBASE.md`, "What the pre-commit exports"): reuses a PocketBase already on :8090, otherwise starts and stops its own.
 5. branch-lint and i18n:validate.
 6. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
