@@ -46,6 +46,7 @@ Without that, leave them out: a guess about them costs more review time than it 
 - **`libs/core/util/api-*`**: every backend behind the `api-base` interfaces (HTTP, Firebase, PocketBase), since they share one contract.
 - **A new or moved route**: its guard, and `tools/feature-map.json` regenerated with `yarn feature-map`.
   CI fails a stale map, not a missing guard.
+- **A new lint rule, script, hook or CI step**: the PR says how it was seen to fail (`AGENTS.md`, "Adding a check").
 - **`tools/audit-baseline.json` or `apps/eco-a11y-e2e/src/support/known-violations.ts`**: each new entry names its advisory
   or the task that fixes it, and that task exists. An entry with no task silences a failure for good.
 
