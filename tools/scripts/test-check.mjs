@@ -45,6 +45,7 @@ const EXCEPTIONS = {
   'test-check.mjs': 'ci.yml runs it on its own: a broken check.cjs could not report it',
   'test-pb-hook-scenarios.mjs': 'starts PocketBase; pb-schema-guard.yml runs it',
   'test-pb-schema-check.sh': 'pb-schema-guard.yml runs it',
+  'test-pb-schema-export.mjs': 'starts PocketBase; pb-schema-guard.yml runs it',
   'test-pb-tenant-isolation.mjs': 'starts PocketBase; pb-schema-guard.yml runs it',
 };
 

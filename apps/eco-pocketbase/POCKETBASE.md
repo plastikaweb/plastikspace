@@ -9,6 +9,9 @@ This document covers best practices for managing PocketBase schema changes, Java
   - [Overview](#overview)
     - [Key Components](#key-components)
   - [Installation \& Setup](#installation--setup)
+  - [PocketOne](#pocketone)
+    - [Moving to another release](#moving-to-another-release)
+    - [Going back](#going-back)
   - [Schema Synchronization with Pocketbase Staging Workflow](#schema-synchronization-with-pocketbase-staging-workflow)
     - [Automated Process](#automated-process)
     - [GitHub Workflow Triggers](#github-workflow-triggers)
@@ -35,18 +38,20 @@ One PocketBase instance serves eco-store and eco-admin. The schema and server-si
 
 ### Key Components
 
-1. **Binary**: Managed via `yarn eco-store:pb:download`.
+1. **Binary**: PocketOne, a build of PocketBase, at a pinned release: `yarn eco-store:pb:download` ([PocketOne](#pocketone)).
 2. **Schema**: Defined in `apps/eco-pocketbase/pocketbase/pb_schema.json`.
 3. **Hooks & Cron**: Located in `apps/eco-pocketbase/pocketbase/pb_hooks/`.
 4. **Automation**: Utilities in `apps/eco-pocketbase/scripts/` for data seeding and environment sync.
 
 ```text
 apps/eco-pocketbase/pocketbase/
-├── pocketbase                 # Binary (gitignored)
+├── pocketbase                 # Binary: the pinned PocketOne (gitignored)
+├── pocketone.yaml             # Settings of the local and CI PocketOne (committed)
 ├── pb_schema.json             # Schema export (committed)
 ├── pb_migrations/             # Auto-generated migrations
 ├── pb_hooks/                  # JavaScript hooks (one file per hook)
 ├── pb_data/                   # Local dev data (gitignored)
+├── backup-<version>-<time>/   # pb_data and binary from before a download changed the version (gitignored)
 └── backup-host/, data/        # Staging clone targets
 ```
 
@@ -62,9 +67,44 @@ yarn install:local
 
 This command automatically:
 
-1. Downloads the correct PocketBase binary for your OS.
+1. Downloads the pinned PocketOne for your OS, after a backup when it replaces another version.
 2. Initializes the local database.
 3. Prompts to populate the schema and seed data from staging if no local data is found.
+
+---
+
+## PocketOne
+
+PocketOne is PocketBase with extensions, and it is what PocketHost runs. The binary keeps the name `pocketbase`, which every script starts.
+
+| Where                       | Version                                                                                                                                |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| Local, CI and cloud session | The release in [pocketone-release.json](./scripts/pocketone-release.json), with the SHA-256 of each platform's file (META-71)          |
+| Staging                     | The one PocketHost gives the instance. The repo does not choose it, and it can be ahead of the pinned one, development builds included |
+
+A file with another SHA-256 is not installed, on a computer or in CI. Every release so far is an alpha, so a new one comes in through a pull request that runs the checks below.
+
+[pocketone.yaml](./pocketbase/pocketone.yaml) turns off the extensions that open public routes or write to `pb_data` and that the eco apps do not use.
+Only the local and CI instances read it: a deploy sends `pb_hooks/`. `./pocketbase config` prints every key with its default.
+
+PocketOne adds system collections of its own. `yarn eco-store:pb:export` leaves them out, with the defaults that depend on the version (`scripts/schema-export.js`),
+and `yarn eco-store:pb:export:test` checks in CI that an instance made from `pb_schema.json` gives that file back.
+
+A linked worktree shares the binary and `pb_data` of the main checkout, so `yarn eco-store:pb:download` refuses to run there. It also refuses while something answers on `:8090`.
+
+### Moving to another release
+
+1. Put the version and the six SHA-256 sums of the release's `checksums.txt` in `scripts/pocketone-release.json`. Do not use the binary's own `upgrade` command: it installs the latest release, not the pinned one.
+2. In the main checkout, stop PocketBase and run `yarn eco-store:pb:download`.
+3. Run `yarn pocketone:test`, `yarn eco-store:pb:isolation`, `yarn eco-store:pb:scenarios` and `yarn eco-store:pb:export:test`. CI runs all four on Linux.
+
+A newer version migrates `pb_data` when it opens it, and an older one may not open the result.
+So the download first copies `pb_data` and the old binary to `backup-<version>-<time>/`. Delete that folder by hand once the new version has proved itself: it holds a copy of the local data.
+
+### Going back
+
+Stop PocketBase, and put the `pb_data` and the `pocketbase` of the backup folder in place of the current ones. What was written after the update is lost.
+Revert the pin too, or the next `yarn install:local` installs the newer release again.
 
 ---
 
@@ -119,7 +159,7 @@ The automation logic is located in `apps/eco-pocketbase/scripts/`.
 
 | Script                        | Command                      | Description                                                                                                                   |
 | :---------------------------- | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| `download-pocketbase.js`      | `yarn eco-store:pb:download` | Downloads the PocketBase binary for your OS.                                                                                  |
+| `download-pocketbase.js`      | `yarn eco-store:pb:download` | Installs the pinned PocketOne for your OS, with a backup of `pb_data`.                                                        |
 | `sync-pocketbase-schema.js`   | `yarn eco-store:pb:sync`     | Pushes local `pb_schema.json` to the instance `POCKETBASE_ENV` names (`development` or `staging`); refuses to run without it. |
 | `export-pocketbase-schema.js` | `yarn eco-store:pb:export`   | Pulls schema, data (JSON), and files from local instance to the repo.                                                         |
 | `populate-pocketbase.js`      | `yarn eco-store:pb:populate` | Orchestrator for full local DB initialization.                                                                                |
@@ -163,8 +203,8 @@ Server-side logic is implemented as standard PocketBase JavaScript hooks.
 ESLint does not read `pocketbase/`; `yarn pb-hooks:check` (META-64, `tools/scripts/check-pb-hooks.cjs`) reads every `pb_hooks/*.pb.js` instead,
 in the pre-commit on the staged hooks and in CI. It fails on:
 
-- a top-level identifier read inside a handler: PocketBase runs each handler in a context of its own, so a helper declared at the top of the file
-  is undefined there (PRV-04d, BUG-018). Declare it inside the handler; a top-level function passed as the handler itself is fine;
+- a top-level identifier read inside a handler: PocketBase's own engine runs each handler in a context of its own, so a helper declared at the top of the file
+  is undefined there (PRV-04d, BUG-018). PocketOne does define it; the rule stays, so that the hooks work on both. Declare it inside the handler; a top-level function passed as the handler itself is fine;
 - an `on*` handler with a path that ends without `e.next()` or a thrown error;
 - a `catch` whose only calls go to `console`: log with `e.app.logger()` (`$app.logger()` in a cron), which the dashboard keeps. A `catch` that holds only a comment is allowed.
 
@@ -287,12 +327,12 @@ Run `yarn eco-store:pb:seed` to pull records and images from the staging environ
 | **Clone Staging Data**   | `yarn eco-store:pb:seed`                            | Pulls real records and images from staging to local.            |
 | **Generate Fake Data**   | `yarn eco-store:pb:seed-gen`                        | Generates dummy history for local testing.                      |
 | **Push to Staging**      | `yarn eco-store:pb:push-gen`                        | Pushes local records and files to staging.                      |
-| **Download Binary**      | `yarn eco-store:pb:download`                        | Downloads PocketBase for your OS.                               |
+| **Download Binary**      | `yarn eco-store:pb:download`                        | Installs the pinned PocketOne for your OS.                      |
 | **Initial Populate**     | `yarn eco-store:pb:populate`                        | Sets up superuser, schema, and initial data.                    |
 | **View Diff**            | `yarn eco-store:pb:diff`                            | Shows git diff for the schema file.                             |
 | **Full Local Env**       | `yarn eco-store:local`                              | Starts PB + App + SCSS watcher.                                 |
 
 ---
 
-**Last Updated**: 2026-12-04
+**Last Updated**: 2026-12-27
 **Maintainer**: Carlos Matheu (Plastikaweb)

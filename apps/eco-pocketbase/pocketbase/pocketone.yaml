@@ -1,0 +1,16 @@
+# Settings of the local and CI PocketOne (META-71). It reads this file because it is next to the
+# binary, from any working directory. Off: what opens public routes, or writes to pb_data, that
+# the eco apps do not use. A deploy sends only pb_hooks, so staging does not get this file.
+# Every key and its default: ./pocketbase config, or POCKETBASE.md "PocketOne".
+mcp:
+  enabled: false
+llms-txt:
+  enabled: false
+oauth-server:
+  enabled: false
+litestream:
+  enabled: false
+robots-txt:
+  enabled: false
+sitemap-xml:
+  enabled: false

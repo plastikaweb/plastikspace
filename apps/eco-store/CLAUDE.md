@@ -9,7 +9,7 @@ Guidance for `apps/eco-store/`, `apps/eco-pocketbase/` and `libs/eco-store/*`, o
 **Eco Store** is a multi-tenant SaaS e-commerce frontend for ecological consumer cooperatives. Each cooperative ("tenant") gets a branded storefront over a shared PocketBase backend. First production tenant: **Associació El Llevat**.
 
 - **Public storefront only** here. Internal admin (Tenant Admin, Superadmin) is a separate app, `eco-admin` (`apps/eco-admin/`, described in the root `CLAUDE.md`).
-- **Stack:** Angular 22, NgRx Signal Store, Angular Material 3, Tailwind CSS 4, ngx-translate, PocketBase 0.36.7 (SQLite, self-hosted).
+- **Stack:** Angular 22, NgRx Signal Store, Angular Material 3, Tailwind CSS 4, ngx-translate, PocketBase (SQLite), run as the PocketOne release pinned in `apps/eco-pocketbase/scripts/pocketone-release.json`; staging runs on PocketHost.
 - **User-facing copy is in Catalan by default.** Spanish translations co-exist; English is in schema but no production tenant uses it yet.
 - **Accessibility target:** WCAG 2.2 Level AA. The open points of the META-39 audit are in root `TASKS.md`.
 
