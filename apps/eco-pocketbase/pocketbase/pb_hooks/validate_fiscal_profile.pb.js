@@ -4,22 +4,17 @@
  * Normalizes and validates the nif field on incoming writes.
  *
  * NOTE: isValidNif is intentionally nested inside this handler rather than
- * declared at module top-level. PocketBase's JSVM hook loader does not
- * resolve module-top-level function declarations from inside a named
- * handler passed by reference to onRecordCreateRequest/onRecordUpdateRequest
- * — verified empirically on PocketBase 0.36.7 (see PRV-04d Task 2 report for
- * the reproduction: a top-level `isValidNif` produced a runtime
- * `ReferenceError: isValidNif is not defined` on every create/update,
- * rejecting even checksum-valid NIFs). Sibling hooks in this directory avoid
- * the issue by only ever using inline arrow-function handlers.
+ * declared at module top-level. PocketBase's own engine runs each handler in
+ * a context where the file's top-level functions do not exist: on PocketBase
+ * 0.36.7 a top-level `isValidNif` was a `ReferenceError` on every create and
+ * update, which rejected even checksum-valid NIFs (PRV-04d). PocketOne does
+ * resolve them (checked on 0.0.1-alpha.17), but `yarn pb-hooks:check` keeps
+ * the rule, so that the hooks work on both.
  *
- * NOTE: uses `e.requestEvent.request` (not `e.httpContext.request()` and not
- * `e.request`) to read the bypass header. Neither `httpContext` nor a
- * top-level `request` exist on `RecordRequestEvent` in this PocketBase
- * build (0.36.7) — confirmed by dumping `Object.keys(e)` at runtime, which
- * has neither key. The actual HTTP request lives one level down, on the
- * embedded `requestEvent` (`e.requestEvent.request.header.get(...)`),
- * confirmed empirically (see PRV-04d Task 2 report). The `e.httpContext...`
+ * NOTE: uses `e.requestEvent.request` to read the bypass header. PocketBase
+ * 0.36.7 has no `e.httpContext` and no top-level `e.request` on a
+ * `RecordRequestEvent`; PocketOne 0.0.1-alpha.17 has `e.request` and still no
+ * `e.httpContext`. `e.requestEvent.request` is on both. The `e.httpContext...`
  * pattern used by sibling hooks in this directory always evaluates falsy, so
  * `x-bypass-hooks` is silently a no-op for them — fixed here; sibling hooks
  * left untouched as out of scope for this task.

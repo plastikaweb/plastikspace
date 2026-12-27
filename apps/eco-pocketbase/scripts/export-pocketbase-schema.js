@@ -4,6 +4,7 @@ import PocketBase from 'pocketbase';
 import { fileURLToPath } from 'url';
 import { getPocketBaseUrl, loadDotEnv, loadStagingEnv } from './load-environment.js';
 import { fileNamesOf } from './record-form.js';
+import { isExported, toSchema } from './schema-export.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -128,38 +129,11 @@ async function exportAll() {
     console.log(`📦 Found ${collections.length} collections`);
 
     // 1. Export Schema
-    const schema = collections.map(col => ({
-      id: col.id,
-      name: col.name,
-      type: col.type,
-      system: col.system,
-      fields: col.fields,
-      indexes: col.indexes || [],
-      listRule: col.listRule,
-      viewRule: col.viewRule,
-      createRule: col.createRule,
-      updateRule: col.updateRule,
-      deleteRule: col.deleteRule,
-      options: col.options,
-      viewQuery: col.viewQuery,
-      authRule: col.authRule,
-      manageRule: col.manageRule,
-      authAlert: col.authAlert,
-      oauth2: col.oauth2,
-      passwordAuth: col.passwordAuth,
-      mfa: col.mfa,
-      otp: col.otp,
-      authToken: col.authToken,
-      passwordResetToken: col.passwordResetToken,
-      emailChangeToken: col.emailChangeToken,
-      verificationToken: col.verificationToken,
-      fileToken: col.fileToken,
-      verificationTemplate: col.verificationTemplate,
-      resetPasswordTemplate: col.resetPasswordTemplate,
-      confirmEmailChangeTemplate: col.confirmEmailChangeTemplate,
-    }));
-
     const schemaPath = path.join(__dirname, '..', 'pocketbase', 'pb_schema.json');
+    const previous = fs.existsSync(schemaPath)
+      ? JSON.parse(fs.readFileSync(schemaPath, 'utf8'))
+      : [];
+    const schema = toSchema(collections, previous);
     fs.mkdirSync(path.dirname(schemaPath), { recursive: true });
     fs.writeFileSync(schemaPath, JSON.stringify(schema, null, 2));
     console.log(`✅ Schema exported to ${path.relative(process.cwd(), schemaPath)}`);
@@ -174,7 +148,7 @@ async function exportAll() {
       fs.mkdirSync(dataDir, { recursive: true });
     }
 
-    for (const col of collections) {
+    for (const col of collections.filter(isExported)) {
       if (col.name.startsWith('_') && col.name !== '_superusers') {
         console.log(`⏭️  Skipping system collection data: ${col.name}`);
         continue;

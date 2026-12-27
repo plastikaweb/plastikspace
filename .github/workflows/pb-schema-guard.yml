@@ -18,7 +18,8 @@ name: PocketBase schema guard
 # throwaway PocketBase (tools/scripts/pb-tenant-isolation.cjs), and then its own test.
 # On another throwaway instance it then runs the hook scenarios (META-65,
 # tools/scripts/pb-hook-scenarios.cjs: response fields, server-owned fields, final
-# states, hook side effects) and their test. No label acknowledges a failure.
+# states, hook side effects) and their test, and checks that the export of the installed
+# PocketOne gives pb_schema.json back (META-71). No label acknowledges a failure.
 
 on:
   pull_request:
@@ -26,6 +27,11 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
     paths:
       - 'apps/eco-pocketbase/pocketbase/**'
+      - 'apps/eco-pocketbase/scripts/download-pocketbase.js'
+      - 'apps/eco-pocketbase/scripts/install-pocketone.js'
+      - 'apps/eco-pocketbase/scripts/schema-export.js'
+      - 'apps/eco-pocketbase/scripts/pocketone-release.json'
+      - 'tools/scripts/test-pb-schema-export.mjs'
       - 'tools/scripts/pb-tenant-isolation*.cjs'
       - 'tools/scripts/test-pb-tenant-isolation.mjs'
       - 'tools/scripts/pb-hook-scenarios.cjs'
@@ -207,21 +213,9 @@ jobs:
         with:
           node-version: '22'
 
-      # The release zip, checked against the sum its checksums.txt publishes. A new
-      # PB_VERSION in download-pocketbase.js needs its version and sum here.
-      - name: Download PocketBase
-        env:
-          PB_VERSION: '0.36.7'
-          PB_SHA256: 0e4f28b0447a964dc25d82af28e682097a80457f7bc89a83d29e243e17898ef8
-        run: |
-          if ! grep -qF "PB_VERSION = '$PB_VERSION'" apps/eco-pocketbase/scripts/download-pocketbase.js; then
-            echo "::error::download-pocketbase.js names another PocketBase version than this job."
-            exit 1
-          fi
-          ZIP="$RUNNER_TEMP/pocketbase.zip"
-          curl -fsSL -o "$ZIP" "https://github.com/pocketbase/pocketbase/releases/download/v$PB_VERSION/pocketbase_${PB_VERSION}_linux_amd64.zip"
-          echo "$PB_SHA256  $ZIP" | sha256sum --check -
-          unzip -o "$ZIP" pocketbase -d apps/eco-pocketbase/pocketbase
+      # The release and the SHA-256 of pocketone-release.json, as on a computer (META-71).
+      - name: Download PocketOne
+        run: node apps/eco-pocketbase/scripts/download-pocketbase.js
 
       - name: Check tenant isolation
         run: node tools/scripts/pb-tenant-isolation.cjs
@@ -236,3 +230,7 @@ jobs:
       - name: Check that the scenarios can fail
         if: ${{ !cancelled() }}
         run: node tools/scripts/test-pb-hook-scenarios.mjs
+
+      - name: Check that the export gives pb_schema.json back
+        if: ${{ !cancelled() }}
+        run: node tools/scripts/test-pb-schema-export.mjs
