@@ -11,7 +11,6 @@
     - [Services](#services)
       - [EcoStorePrefixTitleService](#ecostoreprefixtitleservice)
       - [EcoStoreCategoryRouteTitleService](#ecostorecategoryroutetitleservice)
-      - [EcoStoreCategoryProductTitleService](#ecostorecategoryproducttitleservice)
   - [Usage](#usage)
     - [App Configuration](#app-configuration)
     - [Route Configuration](#route-configuration)
@@ -56,11 +55,10 @@ import { EcoStorePrefixTitleService } from '@plastik/eco-store/core/router-state
 
 #### EcoStoreCategoryRouteTitleService
 
-A route title resolver for category listing pages (`/botiga/:category`). Emits a `CATEGORY_TITLE:<categorySlug>` key resolved by `EcoStorePrefixTitleService`.
+A route title resolver for the category listing (`/botiga/:category`) and the product detail (`/botiga/:category/:slug`). `EcoStorePrefixTitleService` resolves the key it emits:
 
-#### EcoStoreCategoryProductTitleService
-
-A route title resolver for product detail pages (`/botiga/:category/:slug`). Emits a `PRODUCT_TITLE:<productSlug>` key resolved by `EcoStorePrefixTitleService`.
+- `PRODUCT_TITLE:<productSlug>` when the route has a `slug`.
+- `CATEGORY_TITLE:<categorySlug>` otherwise.
 
 ## Usage
 
@@ -90,10 +88,7 @@ In your layout routes using the functional resolver pattern:
 ```typescript
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import {
-  EcoStoreCategoryRouteTitleService,
-  EcoStoreCategoryProductTitleService,
-} from '@plastik/eco-store/core/router-state';
+import { EcoStoreCategoryRouteTitleService } from '@plastik/eco-store/core/router-state';
 
 export const layoutRoutes: Route[] = [
   {
@@ -105,7 +100,7 @@ export const layoutRoutes: Route[] = [
   {
     path: 'botiga/:category/:slug',
     title: (route: ActivatedRouteSnapshot) =>
-      inject(EcoStoreCategoryProductTitleService).resolve(route),
+      inject(EcoStoreCategoryRouteTitleService).resolve(route),
     // ...
   },
 ];
