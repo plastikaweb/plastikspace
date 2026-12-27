@@ -152,7 +152,8 @@ Access that is open and should not be is listed there under `KNOWN` with its tas
 and runs requests as named actors, checking status and fields where the isolation suite does not look:
 one default address per member (BUG-018), a request filed in another member's name, the `user` field of a request,
 `processedAt` and `repliedAt` (server-owned), a resolved request that stays final (B-35), the revocation date of a restored invitation
-and a used invitation that cannot be deleted or readdressed (B-36), and the purge of old contact messages (AQ-12). It runs wherever the isolation suite runs.
+and a used invitation that cannot be deleted or readdressed (B-36), the purge of old contact messages (AQ-12), who finds a member by email (B-11)
+and the end date of a new trial (B-15). It runs wherever the isolation suite runs.
 A scenario that fails today goes in its `KNOWN` with its task, and the run fails once it passes.
 `yarn eco-store:pb:scenarios:test` checks that each scenario fails when its fix is taken out (the BUG-018 hook before its fix included).
 

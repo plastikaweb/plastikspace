@@ -49,7 +49,7 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 | _new collection_ | `promo_codes` | — | MKT-02 | Tenant-scoped. ClickUp `86c9uq9vk` |
 | `orders` | drop `PAID` from `status` values (+ migrate legacy rows) | Select values change | eco-admin AQ-07 | Dead value: no writer, frontend `ORDER_STATUSES` already excludes it. Check live data → migrate any legacy rows to `DELIVERED` + `paymentStatus=PAID` → drop |
 | `orders` | `statusHistory` (or minimal `admin_audit` collection) | JSON (append on transition) | eco-admin B-20 | Per-transition time + author for the admin order timeline; pairs with AQ-03 |
-| `users` | `emailVisibility` backfill + create-hook | Hook + data backfill | eco-admin B-11 | Auth collection hides `email` unless `emailVisibility=true`; the TA member list needs it (or a mirrored field) |
+| `users` | `emailVisibility` backfill + create-hook | Hook + data backfill | eco-admin B-11 | A filter by `email` skips the rows without `emailVisibility=true`; the member search of eco-admin needs it |
 | `tenants` | `displayConfig` + `hiddenCategories` | JSON + relation list | eco-admin B-16 | `{showOutOfStockProducts, showEmptyCategories}` defaults TRUE; UI lives in eco-admin Botiga (ACFG-10) |
 | `products` / `product_categories` | `hidden` | Boolean (default `false`) | eco-admin B-16 | Per-row hide behind the admin bulk/row «Amaga» actions |
 | `product_categories_stats` | expose `totalProducts` + `inStockProducts`; stop filtering `inStock = TRUE` | View SQL change | eco-admin B-16 | Today the view silently hides no-stock categories from the storefront |
@@ -73,7 +73,7 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 | --- | --- | --- |
 | `tenants` | `shortName` | Present (text, max 12; PWA `short_name` — BUG-003) |
 | `users` | `membershipStatus` | Present (4 valid values after META-02) |
-| `users` | `trialEndsAt` | Present (nullable date) |
+| `users` | `trialEndsAt` | Present (nullable date); 30 days from creation for a new `TRIAL` (eco-admin B-15) |
 | `users` | `role` | `PARTNER` / `GLOBAL_ADMIN` / `TENANT_ADMIN` |
 | `tenants` | `logisticsConfig`, `languages`, `closed`, `closedReason` |  |
 | `products` | `unitType`, `rating`, `reviewsCount` |  |

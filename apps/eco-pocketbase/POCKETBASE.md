@@ -174,6 +174,10 @@ The automation logic is located in `apps/eco-pocketbase/scripts/`.
 | `seed.ts`            | `yarn eco-store:pb:seed-gen` | **Generate Dummy**: Generates fake history (cycles/orders) for local testing. |
 | `push-to-staging.ts` | `yarn eco-store:pb:push-gen` | Pushes local data and files to the Staging environment.                       |
 
+`POCKETBASE_ENV=<development|staging> yarn eco-store:pb:backfill-users` (`backfill-user-defaults.js`) gives the users from before `new_user_defaults.pb.js`
+what that hook sets. It lists the changes, and makes them only with `--write`; a trial with no end date gets 30 days from that run.
+Run it on the local instance too: `yarn eco-store:pb:push-gen` copies the local users over the staging ones.
+
 > [!NOTE]
 > Scripts using `.ts` extensions (like `seed-gen` and `push-gen`) are executed using the native
 > `node --experimental-strip-types` flag (available in Node 22+). This provides better
@@ -215,6 +219,9 @@ An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before
 - **[on_email_change.pb.js](./pocketbase/pb_hooks/on_email_change.pb.js)**: Localized email-change confirmation email pointing at the app's `/confirmar-correu` page, PRV-02b (overrides the native mailer).
 - **[single_default_address.pb.js](./pocketbase/pb_hooks/single_default_address.pb.js)**: Ensures unique default user addresses (PRV-04c).
 - **[normalize_user_name.pb.js](./pocketbase/pb_hooks/normalize_user_name.pb.js)**: Normalizes user names for search.
+- **[new_user_defaults.pb.js](./pocketbase/pb_hooks/new_user_defaults.pb.js)**: On create and on every update, shows a member's email to whoever may read the member, so that an administrator can search by it (B-11).
+  An administrator's own email stays hidden, a promoted member's included. It also ends a new trial 30 days after the account's creation, unless it comes with a date (B-15).
+  Users from before the hook get the same from `yarn eco-store:pb:backfill-users`.
 - **[validate_fiscal_profile.pb.js](./pocketbase/pb_hooks/validate_fiscal_profile.pb.js)**: NIF/NIE/CIF checksum on `user_fiscal_profiles` create and update (PRV-04d).
 - **[tenant_requests.pb.js](./pocketbase/pb_hooks/tenant_requests.pb.js)**: The fields of `tenant_requests` that the server owns (B-35).
   On create, the email trimmed and in lower case, status `PENDING` and the link to the member account with that email; on update, `processedAt` and `repliedAt`.
