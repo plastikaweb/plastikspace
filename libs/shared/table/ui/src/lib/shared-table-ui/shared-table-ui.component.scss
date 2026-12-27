@@ -60,13 +60,13 @@ mat-table.mat-mdc-table {
     }
 
     &.expanded-row > .mat-mdc-cell {
-      background-color: var(--plastik-mdc-nested-container-bg-color);
+      background-color: var(--plastik-mdc-nested-container-bg-color, transparent);
       border-bottom-width: 0px;
     }
 
     &.expanded-row + .mat-mdc-row > .mat-mdc-cell {
       border-bottom-width: 1px !important;
-      background-color: var(--plastik-mdc-nested-container-bg-color);
+      background-color: var(--plastik-mdc-nested-container-bg-color, transparent);
     }
   }
 
@@ -77,7 +77,7 @@ mat-table.mat-mdc-table {
         container-text-size: var(--mat-sys-body-medium-size),
       )
     );
-    // trick to make the cell with an input field takes the full width and not the default one
+    /* trick to make the cell with an input field takes the full width and not the default one */
     .mat-mdc-form-field-infix {
       width: auto;
     }
@@ -103,7 +103,7 @@ mat-table.mat-mdc-table {
   mat-table {
     @include mat.table-overrides(
       (
-        background-color: var(--plastik-mdc-nested-data-bg-color),
+        background-color: var(--plastik-mdc-nested-data-bg-color, var(--mat-sys-surface)),
       )
     );
 

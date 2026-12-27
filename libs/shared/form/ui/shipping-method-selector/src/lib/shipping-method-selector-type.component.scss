@@ -6,7 +6,6 @@
     &:hover {
       border-color: light-dark(var(--neutral-300), var(--neutral-600)) !important;
       box-shadow: 0 12px 30px -10px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.6)) !important;
-      --mdc-elevated-card-container-elevation: var(--mat-sys-level1);
     }
 
     @each $theme in primary, secondary, tertiary, neutral {
@@ -17,7 +16,6 @@
           border-color: light-dark(var(--#{$theme}-600), var(--#{$theme}-400)) !important;
           border-width: 3px !important;
           background-color: light-dark(var(--#{$theme}-50), var(--#{$theme}-900)) !important;
-          --mdc-elevated-card-container-elevation: var(--mat-sys-level1);
         }
       }
     }

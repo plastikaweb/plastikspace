@@ -10,8 +10,7 @@
   - [Outputs](#outputs)
   - [How to use](#how-to-use)
     - [1. Add it to your feature component](#1-add-it-to-your-feature-component)
-    - [2. Styling](#2-styling)
-    - [3. Snackbar configuration (optional)](#3-snackbar-configuration-optional)
+    - [2. Snackbar configuration (optional)](#2-snackbar-configuration-optional)
   - [Running unit tests](#running-unit-tests)
   - [Resources](#resources)
 
@@ -78,18 +77,7 @@ export class CoreCmsLayoutFeatureComponent {
 }
 ```
 
-### 2. Styling
-
-You can overwrite the styles from your main application declaring these CSS variables in your app `styles/_theme.scss` file:
-
-```css
-- --plastik-error-notification-box-color: rgb(195, 6, 6);
-- --plastik-info-notification-box-color: rgb(14, 122, 190);
-- --plastik-warning-notification-box-color: rgb(221, 148, 20);
-- --plastik-success-notification-box-colors: rgb(22, 134, 40);
-```
-
-### 3. Snackbar configuration (optional)
+### 2. Snackbar configuration (optional)
 
 If you want to adjust some of the snackbar material component properties, use the [`MAT_SNACK_BAR_DEFAULT_OPTIONS`](https://material.angular.io/components/snack-bar/api#MAT_SNACK_BAR_DEFAULT_OPTIONS) token.
 

@@ -51,10 +51,6 @@
       var(--secondary-900),
       var(--secondary-100)
     ) !important;
-    --mat-option-selected-state-icon-color: light-dark(
-      var(--secondary-900),
-      var(--secondary-100)
-    ) !important;
   }
 
   @include mat.menu-overrides(

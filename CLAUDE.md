@@ -75,7 +75,7 @@ ESLint reports each rule at its line (pre-commit, Stop hook, editor); `documenta
 
 ## Styling
 
-Tailwind CSS 4, Angular Material 22 and SCSS, with the theme in `libs/core/styles`; conventions in `documentation/css-styles.md`. In eco code, `yarn eco-conventions:check` (pre-commit and CI) fails on a bare form control or a color outside the token sources; the same document has its rules and the comment that allows an exception.
+Tailwind CSS 4, Angular Material 22 and SCSS, with the theme in `libs/core/styles`; conventions in `documentation/css-styles.md`. In eco code, `yarn eco-conventions:check` (pre-commit and CI) fails on a bare form control, a color outside the token sources or a `var()` that nothing declares; the same document has its rules and the comment that allows an exception.
 
 **The color of a state**: a component takes a `StatusVariant` (`@plastik/core/entities`), puts it on an element as `data-status` and paints with `bg-status-bg text-status-fg border-status-edge`, or with `text-status-ink` where the variant shows as text with no fill under it. An icon inside takes the color of that text with no rule of its own, and no component names a variant next to a color.
 

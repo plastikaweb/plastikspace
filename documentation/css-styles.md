@@ -162,7 +162,13 @@ META-15. It reads the templates and styles of `libs/eco*` and `apps/eco-*`, in t
 - an `<input>`, `<select>` or `<textarea>` without `matInput` or `matNativeControl`;
 - a hex color or a `--mat-sys-*` declaration outside the token sources (`libs/eco/styles/src/_eco_tokens.css` and the eco-store `*-theme.css` files);
 - in `libs/shared` and `libs/core` too, what only the status binding may write (`status-token`): a `--status-*` name other than the four bound
-  properties, or a value for one of them, outside `_eco_tokens.css`.
+  properties, or a value for one of them, outside `_eco_tokens.css`;
+- in the same four places, a CSS custom property that fails in silence (`unknown-token`, META-75): a `var()` with no fallback whose name nothing declares,
+  or a `--mat-*` or `--mdc-*` given a value that the installed Angular Material does not have and nothing reads.
+
+A name counts as declared when eco, `libs/shared`, `libs/core`, Angular Material or the Tailwind theme gives it a value, a template binding or a `setProperty()` included.
+What only llecoop or nasa-images declares does not count, as the eco apps never load it: a shared component that takes such a property reads it with a fallback.
+A name that one eco app declares passes in the other too.
 
 An exception needs `/* eco:check allow <rule>: <reason> */` on the line before (`<!-- eco:check allow <rule>: <reason> -->` in a template).
 
