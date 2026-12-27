@@ -479,22 +479,37 @@ async function attempt(instance, world, { name, action, variant, actor }) {
 }
 
 /**
- * Sorts the results against the policy and the known list.
+ * Runs every case.
  * @param {object} instance The running PocketBase.
  * @param {object} world The seeded ids.
- * @returns {Promise<object>} The number of cases, the known leaks by task and the failures.
+ * @returns {Promise<object[]>} One result per case, for `judge`.
  */
-async function check(instance, world) {
-  const known = new Map(Object.entries(KNOWN).flatMap(([task, ids]) => ids.map(id => [id, task])));
+async function runCases(instance, world) {
+  const results = [];
+  for (const testCase of cases()) {
+    const { id, variant, actor } = testCase;
+    const { outcome, answer } = await attempt(instance, world, testCase);
+    results.push({ id, isAllowed: variant.allowed(actor), outcome, answer });
+  }
+
+  return results;
+}
+
+/**
+ * Sorts the results against the policy and the known list.
+ * @param {{ id: string, isAllowed: boolean, outcome: string, answer: object }[]} results One per case.
+ * @param {Record<string, string[]>} knownLeaks Case ids by the task that closes them.
+ * @returns {{ leaks: Record<string, string[]>, failures: string[] }} The known leaks by task and the failures.
+ */
+function judge(results, knownLeaks) {
+  const known = new Map(
+    Object.entries(knownLeaks).flatMap(([task, ids]) => ids.map(id => [id, task]))
+  );
   const unseen = new Set(known.keys());
   const leaks = {};
   const failures = [];
-  const all = cases();
 
-  for (const testCase of all) {
-    const { id, variant, actor } = testCase;
-    const { outcome, answer } = await attempt(instance, world, testCase);
-    const isAllowed = variant.allowed(actor);
+  for (const { id, isAllowed, outcome, answer } of results) {
     const task = known.get(id);
     unseen.delete(id);
 
@@ -510,7 +525,7 @@ async function check(instance, world) {
   }
   for (const id of unseen) failures.push(`UNKNOWN  ${id}: in the known list, but no such case`);
 
-  return { total: all.length, leaks, failures };
+  return { leaks, failures };
 }
 
 /**
@@ -554,7 +569,9 @@ async function main(argv) {
     }
     instance = await startPocketBase({ schema, hooks: options.hooks });
     const world = await seed(instance);
-    const { total, leaks, failures } = await check(instance, world);
+    const results = await runCases(instance, world);
+    const { leaks, failures } = judge(results, KNOWN);
+    const total = results.length;
 
     for (const [task, ids] of Object.entries(leaks)) {
       print(`Known, open until ${task} (${ids.length}):`);
@@ -581,9 +598,11 @@ async function main(argv) {
 if (require.main === module) main(process.argv.slice(2)).then(code => (process.exitCode = code));
 
 // META-65: the hook scenarios (pb-hook-scenarios.cjs) start and seed the same throwaway instance.
+// The self-test calls `judge` with results of its own.
 module.exports = {
   SetupError,
   asSuperuser,
+  judge,
   loadSchema,
   records,
   request,

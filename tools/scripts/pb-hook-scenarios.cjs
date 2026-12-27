@@ -181,10 +181,11 @@ function context(instance, world) {
     /**
      * A member of its own, so that what a scenario saves meets nothing another one left.
      * @param {'A' | 'B'} tenant The cooperative.
+     * @param {object} [overrides] Fields that differ.
      * @returns {Promise<{ id: string, email: string, client: object }>} The member.
      */
-    async member(tenant) {
-      const { id, email } = await t.user({ tenant: world.tenant[tenant] });
+    async member(tenant, overrides) {
+      const { id, email } = await t.user({ tenant: world.tenant[tenant], ...overrides });
 
       return { id, email, client: client(await tokenOf(instance, id)) };
     },
@@ -277,6 +278,8 @@ const SCENARIOS = [
           orderNumber: world.unique('order'),
           tenant: world.tenant.A,
           user: member.id,
+          status: 'PENDING',
+          paymentStatus: 'UNPAID',
           deliveryMethod: 'pickup',
           address: address(member.id),
           items: [{ productId: product.id, requestedQuantity: 10 }],
@@ -288,6 +291,46 @@ const SCENARIOS = [
         subtotal === 1000 && tax === 210 && total === 1210,
         `the order was stored with subtotal ${subtotal}, tax ${tax} and total ${total}`
       );
+    },
+  },
+  {
+    id: 'TRL-05 only an active member or one on a running trial places an order',
+    async run(t) {
+      const { world } = t;
+      const product = await t.ok(
+        t.superuser.create('products', {
+          name: { ca: 'Producte' },
+          normalizedName: world.unique('trial'),
+          unitType: 'unit',
+          category: world.category,
+          tenant: world.tenant.A,
+          inStock: true,
+          price: 1,
+          iva: 0.21,
+          priceWithIva: 1.21,
+        }),
+        'seeding a product'
+      );
+      const place = async overrides => {
+        const member = await t.member('A', overrides);
+
+        return member.client.create('orders', {
+          orderNumber: world.unique('order'),
+          tenant: world.tenant.A,
+          user: member.id,
+          status: 'PENDING',
+          paymentStatus: 'UNPAID',
+          deliveryMethod: 'pickup',
+          address: address(member.id),
+          items: [{ productId: product.id, requestedQuantity: 1 }],
+        });
+      };
+      const running = { membershipStatus: 'TRIAL', trialEndsAt: daysFromNow(7) };
+      const expired = { membershipStatus: 'TRIAL', trialEndsAt: daysFromNow(-1) };
+
+      await t.ok(place(running), 'an order on a running trial');
+      await t.refused(place(expired), 'an order on an expired trial');
+      await t.refused(place({ membershipStatus: 'INACTIVE' }), 'an order of an inactive member');
     },
   },
   {

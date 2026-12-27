@@ -2380,8 +2380,8 @@
     ],
     "listRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
     "viewRule": "(user = @request.auth.id) || \n(@request.auth.role = \"GLOBAL_ADMIN\") || \n(@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant)",
-    "createRule": "@request.auth.id != \"\" && user = @request.auth.id && (@request.auth.membershipStatus = \"ACTIVE\" || (@request.auth.membershipStatus = \"TRIAL\" && @request.auth.trialEndsAt > @now))",
-    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.user:changed = false && @request.body.tenant:changed = false) || (user = @request.auth.id && status = \"PENDING\" && @request.body.user:changed = false && @request.body.tenant:changed = false)",
+    "createRule": "@request.auth.id != \"\" && user = @request.auth.id && (@request.auth.membershipStatus = \"ACTIVE\" || (@request.auth.membershipStatus = \"TRIAL\" && @request.auth.trialEndsAt > @now)) && tenant = @request.auth.tenant && @request.body.status = \"PENDING\" && @request.body.paymentStatus = \"UNPAID\"",
+    "updateRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant && @request.body.user:changed = false && @request.body.tenant:changed = false)",
     "deleteRule": "(@request.auth.role = \"GLOBAL_ADMIN\") || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || (user = @request.auth.id && status = \"PENDING\")"
   },
   {

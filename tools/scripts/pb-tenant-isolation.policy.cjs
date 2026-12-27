@@ -159,6 +159,9 @@ const COLLECTIONS = {
       },
       { label: 'role', body: () => ({ role: 'TENANT_ADMIN' }), allowed: isGlobal },
       { label: 'tenant', body: world => ({ tenant: world.tenant.B }), allowed: isGlobal },
+      // Other rules trust the tenant and the role of the account, so no spelling may change them.
+      { label: 'role+', body: () => ({ 'role+': 'TENANT_ADMIN' }), allowed: isGlobal },
+      { label: 'tenant+', body: world => ({ 'tenant+': world.tenant.B }), allowed: isGlobal },
     ],
     remove: [{ allowed: actor => actor.name === 'self' || staffA(actor) }],
   },
@@ -311,10 +314,62 @@ const COLLECTIONS = {
         body: world => order(world, 'A', { status: 'PAID', paymentStatus: 'PAID' }),
         allowed: nobody,
       },
+      // One field at a time, so that each clause of the rule has a case that needs it (SEC-09).
+      {
+        label: 'confirmed',
+        body: world => order(world, 'A', { status: 'CONFIRMED' }),
+        allowed: nobody,
+      },
+      {
+        label: 'payment only',
+        body: world => order(world, 'A', { paymentStatus: 'PAID' }),
+        allowed: nobody,
+      },
+      {
+        label: 'tenant+',
+        body: world => order(world, 'A', { 'tenant+': world.tenant.B }),
+        allowed: nobody,
+      },
+      {
+        label: 'status+',
+        body: world => order(world, 'A', { 'status+': 'PAID' }),
+        allowed: nobody,
+      },
+      {
+        label: 'paymentStatus+',
+        body: world => order(world, 'A', { 'paymentStatus+': 'PAID' }),
+        allowed: nobody,
+      },
+      // With a plain `status` in the body, `+status` changes nothing: only alone could it say PAID.
+      {
+        label: '+status',
+        body: world => order(world, 'A', { status: undefined, '+status': 'PAID' }),
+        allowed: nobody,
+      },
+      {
+        label: '+paymentStatus',
+        body: world => order(world, 'A', { paymentStatus: undefined, '+paymentStatus': 'PAID' }),
+        allowed: nobody,
+      },
+      {
+        label: 'status list',
+        body: world => order(world, 'A', { status: ['PENDING', 'PAID'] }),
+        allowed: nobody,
+      },
+      {
+        label: 'paymentStatus list',
+        body: world => order(world, 'A', { paymentStatus: ['UNPAID', 'PAID'] }),
+        allowed: nobody,
+      },
     ],
     update: [
       // A member never edits an order, not even a pending one (SEC-09).
       { body: () => ({ notes: 'changed' }), allowed: staffA },
+      {
+        label: 'status',
+        body: () => ({ status: 'CONFIRMED', paymentStatus: 'PAID' }),
+        allowed: staffA,
+      },
       { label: 'user', body: world => ({ user: world.user.peerA }), allowed: isGlobal },
       { label: 'tenant', body: world => ({ tenant: world.tenant.B }), allowed: isGlobal },
     ],
@@ -392,13 +447,7 @@ const COLLECTIONS = {
  * Access that is open today and should not be, by the task that closes it. A case listed here
  * that turns out to be refused fails the suite: remove it with the fix, so that it stays closed.
  */
-const KNOWN = {
-  'SEC-09': [
-    'orders create (another tenant) by memberA',
-    'orders create (paid) by memberA',
-    'orders update by memberA',
-  ],
-};
+const KNOWN = {};
 
 /**
  * Field validations that stop any record from existing, lifted in the throwaway copy of the
