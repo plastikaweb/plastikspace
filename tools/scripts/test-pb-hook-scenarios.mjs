@@ -27,64 +27,6 @@ const SCRIPT_TMP = fs.mkdtempSync(path.join(WORK, 'tmp-'));
 
 const { judge } = createRequire(import.meta.url)(SCRIPT);
 
-// single_default_address.pb.js before the BUG-018 fix (1e8964df7): the handlers call a function
-// declared at the top of the file, which PocketBase's JSVM does not see from inside them, and
-// the catch hides the ReferenceError. Kept here because CI checks out one commit only.
-const BUG_018_HOOK = `/// <reference path="../pb_data/types.d.ts" />
-
-function clearOtherDefaults(app, record) {
-    const others = app.findAllRecords(
-        "user_addresses",
-        $dbx.exp("user = {:user} AND id != {:id}", {
-            user: record.getString("user"),
-            id: record.id
-        })
-    );
-
-    const stale = [];
-    for (let i = 0; i < others.length; i++) {
-        if (others[i] && others[i].getBool("default")) {
-            stale.push(others[i]);
-        }
-    }
-
-    if (stale.length === 0) {
-        return;
-    }
-
-    app.runInTransaction((txApp) => {
-        for (const other of stale) {
-            other.set("default", false);
-            txApp.save(other);
-        }
-    });
-}
-
-onRecordAfterCreateSuccess(function(e) {
-    if (!e.record.getBool("default")) {
-        return;
-    }
-
-    try {
-        clearOtherDefaults(e.app, e.record);
-    } catch (err) {
-        console.log("single_default_address create error:", err);
-    }
-}, "user_addresses");
-
-onRecordAfterUpdateSuccess(function(e) {
-    if (!e.record.getBool("default")) {
-        return;
-    }
-
-    try {
-        clearOtherDefaults(e.app, e.record);
-    } catch (err) {
-        console.log("single_default_address update error:", err);
-    }
-}, "user_addresses");
-`;
-
 const failures = [];
 
 /**
@@ -209,8 +151,11 @@ try {
   await expect('the tree of the repo passes', [], 0, 'nothing new');
 
   await expect(
-    'the hook before the BUG-018 fix fails its scenario',
-    hooksWith('single_default_address.pb.js', () => BUG_018_HOOK),
+    'a hook that leaves the other default addresses alone fails',
+    hooksWith(
+      'single_default_address.pb.js',
+      replace('      clearOtherDefaults(e.app, e.record);\n', '')
+    ),
     1,
     'FAIL     BUG-018 a default address saved on create or update'
   );

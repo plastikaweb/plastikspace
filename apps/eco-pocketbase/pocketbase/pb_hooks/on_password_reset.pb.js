@@ -19,8 +19,8 @@
 // collection: it is never saved and never returned by the API). The same record is the
 // one the mailer hook receives.
 //
-// The request lives on `e.requestEvent` in this PocketBase build (0.36.7): there is no
-// top-level `e.request` (see the note in `validate_fiscal_profile.pb.js`). Reading the
+// The request is read from `e.requestEvent`, which PocketBase and PocketOne both have (see
+// the note in `validate_fiscal_profile.pb.js`). Reading the
 // header must never be what stops a reset, so any failure here leaves the origin empty
 // and the email falls back to the storefront.
 onRecordRequestPasswordResetRequest(e => {

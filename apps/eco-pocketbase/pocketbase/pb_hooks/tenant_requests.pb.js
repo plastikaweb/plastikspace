@@ -5,8 +5,8 @@
  * server owns. The API rules keep each of them out of the request body, and these hooks
  * write them.
  *
- * Every helper lives inside its handler: PocketBase 0.36.7 runs each handler in a context
- * of its own, where a function declared at the top of this file is not defined (see
+ * Every helper lives inside its handler: PocketBase's own engine runs each handler in a
+ * context of its own, where a function declared at the top of this file is not defined (see
  * validate_fiscal_profile.pb.js).
  */
 

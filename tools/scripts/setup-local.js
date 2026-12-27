@@ -29,7 +29,7 @@ async function setup() {
     console.info('🐶 Installing git hooks (Husky)...');
     execSync('yarn husky-install', { stdio: 'inherit' });
 
-    // 4. Download PocketBase (already skips if exists)
+    // 4. Install the pinned PocketOne, unless it is there
     console.info('⬇️ Checking PocketBase binary...');
     execSync('yarn eco-store:pb:download', { stdio: 'inherit' });
 

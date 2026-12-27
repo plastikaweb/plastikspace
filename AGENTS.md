@@ -229,7 +229,7 @@ It renames the branch to the `--branch` name, checked against `branchNameLint.js
 It runs `yarn install --immutable` when `node_modules` is missing (`--no-install` skips it). It can run again; `yarn worktree-setup:test` covers it.
 `.claude/hooks/guard.sh` still refuses any Bash command that names `core.hooksPath`: this script is the way to change it.
 
-**Do not bypass.** If the PocketBase binary isn't available, the hook may fail — install it via `yarn eco-store:pb:download`.
+**Do not bypass.** If the PocketBase binary isn't available, the hook may fail — install it via `yarn eco-store:pb:download`, in the main checkout when the worktree links it.
 
 ## Adding a check
 

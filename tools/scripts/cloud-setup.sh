@@ -87,26 +87,26 @@ install_gitleaks() {
   fi
 }
 
-# Not `yarn eco-store:pb:download`: it uses node:https, which ignores the proxy of a cloud session.
+# The release that `yarn eco-store:pb:download` installs, from the same pin. Not that script: Node's
+# fetch ignores the proxy of a cloud session.
 install_pocketbase() {
-  local dir=apps/eco-pocketbase/pocketbase version archive
-  [ -x "$dir/pocketbase" ] && return 0
-  version=$(sed -n "s/^const PB_VERSION = '\([0-9.]*\)'.*/\1/p" \
-    apps/eco-pocketbase/scripts/download-pocketbase.js)
-  if [ -z "$version" ]; then
-    echo "no PB_VERSION in apps/eco-pocketbase/scripts/download-pocketbase.js"
-    return 1
-  fi
-  archive="pocketbase_${version}_linux_${PB_ARCH}.zip"
-  download "https://github.com/pocketbase/pocketbase/releases/download/v${version}/${archive}" \
+  local dir=apps/eco-pocketbase/pocketbase pin=./apps/eco-pocketbase/scripts/pocketone-release.json
+  local version sha256 archive
+  version=$(node -p "require('$pin').version") || return 1
+  sha256=$(node -p "require('$pin').sha256.linux_$PB_ARCH") || return 1
+  # "0.0.1-alpha.17 (PocketBase 0.43.3)"
+  case "$("$dir/pocketbase" --version 2> /dev/null)" in "$version "*) return 0 ;; esac
+  archive="pocketone_${version}_linux_${PB_ARCH}.zip"
+  download "https://github.com/pocketonehq/pocketone/releases/download/v${version}/${archive}" \
     "$WORK/$archive" || return 1
-  mkdir "$WORK/pocketbase" || return 1
+  echo "$sha256  $WORK/$archive" | sha256sum --check --quiet || return 1
+  mkdir "$WORK/pocketone" || return 1
   if command -v unzip > /dev/null; then
-    unzip -q "$WORK/$archive" pocketbase -d "$WORK/pocketbase" || return 1
+    unzip -q "$WORK/$archive" pocketone -d "$WORK/pocketone" || return 1
   else
-    python3 -I -m zipfile -e "$WORK/$archive" "$WORK/pocketbase" || return 1
+    python3 -I -m zipfile -e "$WORK/$archive" "$WORK/pocketone" || return 1
   fi
-  install -m 755 "$WORK/pocketbase/pocketbase" "$dir/pocketbase"
+  install -m 755 "$WORK/pocketone/pocketone" "$dir/pocketbase"
 }
 
 write_env() {
