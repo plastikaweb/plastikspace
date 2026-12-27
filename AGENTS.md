@@ -168,7 +168,8 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 5. branch-lint and i18n:validate.
 6. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:
    in eco, no bare form control and no hex color or `--mat-sys-*` declaration outside the token sources; in all three, nothing that only the status binding
-   may write (`status-token`; `documentation/css-styles.md`, "What `yarn eco-conventions:check` fails on").
+   may write (`status-token`) and no CSS custom property that nothing declares (`unknown-token`);
+   `documentation/css-styles.md`, "What `yarn eco-conventions:check` fails on".
 7. `check-pb-hooks` (META-64) when a hook in `apps/eco-pocketbase/pocketbase/pb_hooks/` is staged: no top-level identifier read inside a handler,
    every path of an `on*` handler ends in `e.next()` or a thrown error, and no `catch` whose only calls go to `console`.
    An exception takes `// pb-hooks:check allow <rule>: <reason>` on the line before.

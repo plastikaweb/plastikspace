@@ -281,18 +281,20 @@ i18n_on_index() {
 # The staged eco templates and styles: no bare <input>/<select>/<textarea>, no hex color
 # and no --mat-sys-* declaration outside the token sources (::ng-deep is listed, not
 # failed). And, in those and in the staged files of the shared libraries (libs/shared,
-# libs/core), nothing that only the status binding may write (status-token, AP-0 0.6e). The
-# script of the copy runs on the copy, so it reads the content being committed; it routes
-# the paths itself (scope, extension, specs left out). Under 0.5 s.
+# libs/core), nothing that only the status binding may write (status-token, AP-0 0.6e) and no
+# CSS custom property that nothing declares (unknown-token, META-75). It reads the copy, so
+# the content being committed, but the script is the one of the checkout: unknown-token needs
+# the installed Angular Material, and the copy has no node_modules. It routes the paths itself
+# (scope, extension, specs left out). Under 0.5 s.
 eco_conventions_on_index() {
   if git diff --cached --name-only --diff-filter=ACMR -- 'apps/eco-*' 'libs/eco*' 'libs/shared' 'libs/core' | grep -qE '\.(html|ts|scss|css)$'; then
     snapshot
-    if [ ! -f "$SNAPSHOT/tools/scripts/check-eco-conventions.cjs" ]; then
+    if [ ! -f tools/scripts/check-eco-conventions.cjs ]; then
       echo "ℹ️  This branch has no tools/scripts/check-eco-conventions.cjs (it predates META-15): eco conventions not checked; CI checks them."
       return 0
     fi
     git diff --cached --name-only -z --diff-filter=ACMR -- 'apps/eco-*' 'libs/eco*' 'libs/shared' 'libs/core' |
-      (cd "$SNAPSHOT" && xargs -0 node tools/scripts/check-eco-conventions.cjs --files)
+      xargs -0 node tools/scripts/check-eco-conventions.cjs --root "$SNAPSHOT" --files
   fi
 }
 # --------------------------------

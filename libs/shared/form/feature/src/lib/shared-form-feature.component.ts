@@ -27,7 +27,6 @@ import { Subscription } from 'rxjs';
   selector: 'plastik-shared-form-feature',
   imports: [ReactiveFormsModule, FormlyModule, MatButtonModule, MatIconModule, TranslatePipe],
   templateUrl: './shared-form-feature.component.html',
-  styleUrl: './shared-form-feature.component.scss',
   host: {
     class: 'w-full',
   },

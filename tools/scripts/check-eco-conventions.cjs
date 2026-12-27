@@ -2,8 +2,8 @@
 /**
  * META-15 — template and style conventions of the eco apps, as a check that fails.
  *
- * Scope: libs/eco* and apps/eco-* (specs left out). One rule, status-token, also
- * reads libs/shared and libs/core, whose components show states in the eco apps.
+ * Scope: libs/eco* and apps/eco-* (specs left out). Two rules, status-token and
+ * unknown-token, also read libs/shared and libs/core, which the eco apps render.
  * Read-only. Modeled on NewWebSite scripts/check-css-conventions.cjs.
  *
  *   ERROR bare-form-control  An <input>, <select> or <textarea> without the
@@ -28,14 +28,25 @@
  *                            with the four (`bg-status-bg text-status-fg
  *                            border-status-edge`; `--status-ink` for text with no
  *                            fill), so no two of them show one state in two colors.
+ *   ERROR unknown-token      In a style, a template or a .ts file (META-75): a `var()`
+ *                            without a fallback whose name nothing declares, or a
+ *                            `--mat-*` or `--mdc-*` given a value that Angular
+ *                            Material does not have and nothing reads. Both fail in
+ *                            silence. A name is declared by libs/eco*, apps/eco-*,
+ *                            libs/shared or libs/core (a style, a template binding or
+ *                            setProperty()), by the installed Angular Material or by
+ *                            the Tailwind theme. What another application declares
+ *                            does not count: the eco apps never load it. An
+ *                            interpolated name (`--#{$theme}-900`) needs one declared
+ *                            name that fits.
  *   INFO  ng-deep            Every `::ng-deep`, listed for the reviewer to justify.
  *
  * The token sources (TOKEN_SOURCES: libs/eco/styles/src/_eco_tokens.css and the
  * eco-store `*-theme.css` files) declare the hex scales and the --mat-sys-* roles
  * by design, so raw-hex and sys-redefined skip them. status-token skips
  * _eco_tokens.css alone, which holds the status pairs and their binding. Inline
- * `styles:` of a component are read by status-token alone: eco components keep
- * their styles in .scss files.
+ * `styles:` of a component are read by status-token and unknown-token alone: eco
+ * components keep their styles in .scss files.
  *
  * Comments (`/* *\/` and `//` in styles and TypeScript, `<!-- -->` in
  * templates) are blanked before the analysis, keeping the line numbers. A
@@ -47,8 +58,12 @@
  *
  * Files: tracked plus untracked ones (ignores applied) from git, or the paths
  * given to --files (relative to the root), routed by path and extension: the
- * pre-commit passes the staged files of the eco scope and of the shared libraries
- * and runs inside its copy of the index.
+ * pre-commit passes the staged files of the eco scope and of the shared libraries,
+ * with its copy of the index as --root. unknown-token reads the declarations of the
+ * whole scope from disk even then, as that copy is no git repository. A commit that
+ * removes a declaration still read by a file it does not stage fails in CI alone.
+ * Angular Material and Tailwind come from the node_modules of the root or, as the
+ * copy has none, from those of the checkout that holds this script.
  *
  * Usage:
  *   node tools/scripts/check-eco-conventions.cjs [--files <path>...] [--json] [--root <dir>]
@@ -62,8 +77,9 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const SCOPE = /^(apps\/eco-[^/]+|libs\/eco[^/]*)\//;
-// The libraries eco shares with the other applications. Only status-token reads them: their
-// components show states in the eco apps, and a second binding there is the drift it prevents.
+// The libraries eco shares with the other applications. Only status-token and unknown-token read
+// them, as the eco apps render their components: a second status binding there is the drift the
+// first prevents, and a property that only another application declares is what the second finds.
 const SHARED_SCOPE = /^libs\/(shared|core)\//;
 const SKIPPED = /\.spec\.ts$/;
 const STYLE = /\.(scss|css)$/;
@@ -86,6 +102,27 @@ const STATUS_TOKEN = new RegExp(`--status-(?!${BOUND})(?:[\\w-]|[$#]\\{[^}]*\\})
 // One of the four given a value: a declaration, a style binding of a template, a key of an
 // object or the first argument of setProperty().
 const STATUS_DECLARED = new RegExp(`--status-${BOUND}(?=\\]|\\s*:|['"\`]\\s*[:,])`, 'g');
+// A custom property name, with its Sass (`#{...}`) or TypeScript (`${...}`) interpolations.
+const NAME = '--(?:[\\w-]|[$#]\\{[^}]*\\})+';
+const INTERPOLATION = /[$#]\{[^}]*\}/g;
+// A property read: `var(--x)`, `var(--x, fallback)` or the Tailwind shorthand `bg-(--x)`.
+const TOKEN_READ = new RegExp(`(?:\\bvar\\(\\s*|[a-z]-\\()(${NAME})\\s*([,)])`, 'g');
+// A property given a value: a declaration (not the modifier of a class, `.a--b:hover`), an
+// `@property`, a style binding, a key of an object or the first argument of setProperty().
+const TOKEN_DECLARED = new RegExp(
+  [
+    `(?<![\\w&}-])(${NAME})(?=\\s*:)`,
+    `@property\\s+(${NAME})`,
+    `\\bstyle\\.(${NAME})(?=\\])`,
+    `['"\`](${NAME})['"\`]\\s*:`,
+    `\\bsetProperty\\(\\s*['"\`](${NAME})`,
+  ].join('|'),
+  'g'
+);
+// The component tokens of Angular Material. Its system roles (`--mat-sys-*`) are left to
+// sys-redefined: a theme file adds roles of its own to them.
+const MATERIAL_TOKEN = /^--(?:mat|mdc)-(?!sys-)/;
+const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'pb_data']);
 const MARKER = /^(\/\*|<!--)\s*eco:check\s+allow\s+([a-z-]+)\s*:(.*?)(\*\/|-->)$/;
 const CLOSER = { '/*': '*/', '<!--': '-->' };
 
@@ -461,6 +498,137 @@ function checkStatusTokens(code) {
 }
 
 /**
+ * Lists the files under a folder, leaving out what is installed, built or hidden.
+ * @param {string} folder Absolute path.
+ * @returns {string[]} Absolute paths; none when the folder does not exist.
+ */
+function walk(folder) {
+  if (!fs.existsSync(folder)) return [];
+
+  return fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(folder, entry.name);
+    if (entry.isFile()) return [full];
+    const isSkipped = SKIPPED_FOLDERS.has(entry.name) || entry.name.startsWith('.');
+
+    return entry.isDirectory() && !isSkipped ? walk(full) : [];
+  });
+}
+
+/**
+ * Finds an installed package, or a file of one, in the root or in the checkout of this script.
+ * @param {string} root Workspace root.
+ * @param {string} name Path under node_modules.
+ * @returns {string} Its absolute path.
+ */
+function installed(root, name) {
+  const found = [root, REPO_ROOT]
+    .map(folder => path.join(folder, 'node_modules', name))
+    .find(candidate => fs.existsSync(candidate));
+  if (found === undefined)
+    throw new FatalError(`${name} is not in the node_modules of ${root}: run yarn install`);
+
+  return found;
+}
+
+/**
+ * Lists the custom properties a file gives a value to.
+ * @param {string} code The file with its comments blanked.
+ * @returns {{ index: number, name: string }[]} The names, with their interpolations.
+ */
+function declaredTokens(code) {
+  return [...code.matchAll(TOKEN_DECLARED)].map(match => {
+    const name = match.slice(1).find(Boolean);
+
+    return { index: match.index + match[0].indexOf(name), name };
+  });
+}
+
+/**
+ * Collects the custom properties unknown-token knows, from the whole scope whatever --files says.
+ * @param {string} root Workspace root.
+ * @returns {{ declared: Set<string>, material: Set<string>, read: Set<string> }} `declared` holds
+ *   every name with a value, Material's and Tailwind's included; `material`, those of Angular
+ *   Material; `read`, those the scope reads, with or without a fallback.
+ */
+function collectTokens(root) {
+  const material = new Set();
+  for (const file of walk(installed(root, '@angular/material'))) {
+    if (!/\.(scss|css|mjs)$/.test(file)) continue;
+    for (const [name] of fs.readFileSync(file, 'utf8').matchAll(/--(?:mat|mdc)-[\w-]+/g))
+      material.add(name);
+  }
+  const theme = lexStyle(fs.readFileSync(installed(root, 'tailwindcss/theme.css'), 'utf8')).code;
+  const declared = new Set([...material, ...declaredTokens(theme).map(({ name }) => name)]);
+  const read = new Set();
+  const files = ['apps', 'libs'].flatMap(top => {
+    const folder = path.join(root, top);
+    const names = fs.existsSync(folder) ? fs.readdirSync(folder) : [];
+
+    return names
+      .filter(name => [SCOPE, SHARED_SCOPE].some(scope => scope.test(`${top}/${name}/`)))
+      .flatMap(name => walk(path.join(folder, name)));
+  });
+  for (const full of files) {
+    if (!inScope(path.relative(root, full).split(path.sep).join('/'))) continue;
+    const text = fs.readFileSync(full, 'utf8');
+    if (!text.includes('--')) continue;
+    let code;
+    if (STYLE.test(full)) code = lexStyle(text).code;
+    else code = full.endsWith('.html') ? lexTemplate(text) : lexScript(text).code;
+    for (const { name } of declaredTokens(code)) declared.add(name);
+    for (const [, name] of code.matchAll(TOKEN_READ)) read.add(name);
+  }
+
+  return { declared, material, read };
+}
+
+/**
+ * Tells whether a set has a name. An interpolation, in the name or in the set, stands for any
+ * text: one name that fits is enough.
+ * @param {Set<string>} names The names.
+ * @param {string} name The name to look for.
+ * @returns {boolean} True when one fits.
+ */
+function hasToken(names, name) {
+  if (names.has(name)) return true;
+  const toPattern = text => new RegExp(`^${text.replace(INTERPOLATION, '[\\w-]+')}$`);
+  const wanted = toPattern(name);
+  const sample = name.replace(INTERPOLATION, 'x');
+
+  return [...names].some(
+    other => wanted.test(other) || (other.includes('{') && toPattern(other).test(sample))
+  );
+}
+
+/**
+ * Finds the custom properties that fail in silence: one read without a fallback that nothing
+ * declares, and a token of Angular Material given a value that Material does not have.
+ * @param {string} code The file with its comments blanked.
+ * @param {{ declared: Set<string>, material: Set<string>, read: Set<string> }} tokens What
+ *   collectTokens() returned.
+ * @returns {{ index: number, rule: string, severity: string, detail: string }[]} Its findings.
+ */
+function checkTokens(code, tokens) {
+  const finding = (index, detail) => ({ index, rule: 'unknown-token', severity: 'error', detail });
+  const reads = [...code.matchAll(TOKEN_READ)]
+    .filter(([, name, end]) => end === ')' && !hasToken(tokens.declared, name))
+    .map(match =>
+      finding(
+        match.index + match[0].indexOf(match[1]),
+        `${match[1]}: nothing the eco apps load declares it; read a declared name or give a fallback`
+      )
+    );
+  const writes = declaredTokens(code)
+    .filter(({ name }) => MATERIAL_TOKEN.test(name))
+    .filter(({ name }) => !hasToken(tokens.material, name) && !hasToken(tokens.read, name))
+    .map(({ index, name }) =>
+      finding(index, `${name}: Angular Material has no such token and nothing reads it`)
+    );
+
+  return [...reads, ...writes].sort((first, second) => first.index - second.index);
+}
+
+/**
  * Reads the allow markers on the lines right above a line.
  * @param {string[]} lines The file's lines.
  * @param {number} line The finding's line, 1-based.
@@ -481,9 +649,11 @@ function markersAbove(lines, line) {
  * Checks one file.
  * @param {string} root Workspace root.
  * @param {string} file Path relative to the root.
+ * @param {{ declared: Set<string>, material: Set<string>, read: Set<string> }} tokens What
+ *   collectTokens() returned.
  * @returns {{ file: string, line: number, severity: string, rule: string, detail: string }[]} Its findings.
  */
-function checkFile(root, file) {
+function checkFile(root, file, tokens) {
   let text;
   try {
     text = fs.readFileSync(path.join(root, file), 'utf8');
@@ -507,6 +677,7 @@ function checkFile(root, file) {
     code = script.code;
   }
   if (!STATUS_BINDING.test(file)) found = [...found, ...checkStatusTokens(code)];
+  found = [...found, ...checkTokens(code, tokens)];
   const lines = text.split('\n');
   const lineStarts = [0];
   for (let i = 0; i < text.length; i++) if (text[i] === '\n') lineStarts.push(i + 1);
@@ -548,7 +719,8 @@ function main(argv) {
       return 0;
     }
     const files = listFiles(opts.root, opts.files);
-    const findings = files.flatMap(file => checkFile(opts.root, file));
+    const tokens = files.length > 0 ? collectTokens(opts.root) : undefined;
+    const findings = files.flatMap(file => checkFile(opts.root, file, tokens));
     const errors = findings.filter(finding => finding.severity === 'error').length;
     const infos = findings.length - errors;
     if (opts.json) {
