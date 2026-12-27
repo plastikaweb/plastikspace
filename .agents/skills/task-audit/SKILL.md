@@ -1,16 +1,16 @@
 ---
 name: task-audit
-description: Use when a task branch is finished and about to become a PR, and it is feature-sized (10 or more touched code files: `.ts`, `.html`, `.scss`, `public/i18n/*.json`) or changes a `.ts`, `.html` or PocketBase file in risk lane 2 or 3 (`node tools/scripts/risk-lanes.mjs --base <base>`). Runs the repo's checks once, then up to three read-only review lenses (code, accessibility, PocketBase and tenants) and one triaged report. Not for other small branches, docs-only or tooling-only ones; review those inline.
+description: Use when a task branch is finished and about to become a PR, and it is feature-sized (10 or more touched code files: `.ts`, `.html`, `.scss`, `public/i18n/*.json`) or changes a `.ts`, `.html` or PocketBase file in risk lane 2 or 3 (`node tools/scripts/risk-lanes.mjs --base <base>`). Runs the repo's checks once, then up to five read-only review lenses, picked by the touched files (PocketBase and tenants, security, tests, code, accessibility, i18n) and one triaged report. Not for other small branches, docs-only or tooling-only ones; review those inline.
 metadata:
-  version: '1.0'
-  origin: NewWebSite task-audit 2.0, cut from eight lenses to three (META-23)
+  version: '1.1'
+  origin: NewWebSite task-audit 2.0, cut from eight lenses to three (META-23); tests, security and i18n added after a replay (META-77)
 ---
 
 # Task audit: review of a finished branch before its PR
 
 Audits only what the branch touched. Principle: **tools prove, agents interpret.** Everything with a yes-or-no answer runs as a script first (Step 0.5); the lens agents get those results as facts and spend their tokens on judgement. The audit ends with findings triaged by the user, approved fixes committed and the checks green.
 
-Do not run it on small branches outside risk lanes 2 and 3: three agents each load the repo's instructions again.
+Do not run it on small branches outside risk lanes 2 and 3: every lens is an agent that loads the repo's instructions again, about 100,000 tokens each.
 
 In a worktree, `unset NX_WORKSPACE_ROOT_PATH` before any `yarn nx` command, or Nx reads the main checkout. Nx writes a lock file and its cache, so `yarn nx` runs outside the Bash sandbox.
 
@@ -27,7 +27,7 @@ node tools/scripts/risk-lanes.mjs --base "$BASE"
 - **Stacked branch** (its base is another open PR): use the parent's tip, `BASE=$(git rev-parse <parent-branch>)`, and say so. The parent's code is the parent PR's job.
 - **Fewer than 10 code files** (`ts` + `html` + `scss` + `i18n`) and no `.ts`, `.html` or `apps/eco-pocketbase/pocketbase/` file in lane 2 or 3: stop and review inline.
 
-Before dispatching anything, show the user the base, the file count per group and the lenses that will run or be skipped (Step 1), with the reason for each.
+Before dispatching anything, show the user the base, the file count per group and the lenses that will run or be skipped (Step 1), with the reason for each. A lens left out by the maximum is named as such, so that the user can ask for it.
 
 ## Step 0.5: checks (main thread, once)
 
@@ -50,13 +50,16 @@ What these report is settled: the lenses do not check it again and do not restat
 
 ## Step 1: dispatch the lenses in parallel
 
-One message, one `audit-lens` agent (`.claude/agents/audit-lens.md`: read-only, Sonnet, medium effort) per lens that applies. Skip the others and say why.
+One message, one `audit-lens` agent (`.claude/agents/audit-lens.md`: read-only, Sonnet, medium effort) per lens that applies, **five at most**. When six apply, the last one of the table does not run. Skip the others and say why.
 
-| Lens                                                       | File                   | Dispatch when                                                                                                                                                                         |
-| ---------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Code: Angular, TypeScript, forms, layering                 | `lenses/code.md`       | `ts` not empty                                                                                                                                                                        |
-| Accessibility: WCAG 2.2 AA beyond the lint and axe         | `lenses/a11y.md`       | `html` not empty, or a touched `.ts` has an inline `template:`                                                                                                                        |
-| PocketBase and tenants: API rules, tenant isolation, hooks | `lenses/pocketbase.md` | a touched file under `apps/eco-pocketbase/pocketbase/`, under an eco `data-access` or `api` library, or one that calls `pb.collection(`, `pb.filter(` or builds a PocketBase `filter` |
+| Lens                                                       | File                   | Dispatch when                                                                                                                                                                                             |
+| ---------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PocketBase and tenants: API rules, tenant isolation, hooks | `lenses/pocketbase.md` | a touched file under `apps/eco-pocketbase/pocketbase/`, under an eco `data-access` or `api` library, or one that calls `pb.collection(`, `pb.filter(` or builds a PocketBase `filter`                     |
+| Security: sessions, personal data, untrusted input         | `lenses/security.md`   | a touched `.ts` that is not a spec is a guard or a `*.routes.ts`, or names `pocketBaseUserProfileStore`, `authStore`, `localStorage`, `sessionStorage`, `innerHTML`, `bypassSecurityTrust` or `returnUrl` |
+| Tests: what the specs of the branch prove                  | `lenses/tests.md`      | a touched `.ts` that is not a spec has logic (not only types, constants or a barrel), or a touched spec                                                                                                   |
+| Code: Angular, TypeScript, forms, layering                 | `lenses/code.md`       | `ts` not empty                                                                                                                                                                                            |
+| Accessibility: WCAG 2.2 AA beyond the lint and axe         | `lenses/a11y.md`       | `html` not empty, or a touched `.ts` has an inline `template:`                                                                                                                                            |
+| i18n: what the texts say, keys built from parts            | `lenses/i18n.md`       | `i18n` not empty                                                                                                                                                                                          |
 
 A lens report that comes back thin on a branch with depth gets one second run with `model: "opus"`; do not raise the effort instead. A rule an agent missed that a script could check belongs in a script, not in a longer lens.
 
@@ -118,14 +121,14 @@ After the last unit:
 
 For each approved high or med finding, say whether it leaves a check behind. The default is no: a rule needs a repeated failure (META-51). Propose one only when:
 
-- the same mistake happened before: name the earlier commit, PR or task (`git log`, `CHANGELOG.md`, the task docs, `REVIEW.md`); or
+- the same mistake happened before: name the earlier commit, PR or task (`git log`, `CHANGELOG.md`, `changelog.d/`, the task docs, `REVIEW.md`); or
 - a script can catch it cheaply, with no false alarm on today's code.
 
 Take the first home that can hold it: a script the hooks or CI already run, an ESLint rule, a line in a lens file, a line in the docs. Give the user the list, "none" included, and build nothing from it on this branch: what they accept is its own task.
 
 ## Step 5: hand off
 
-Commits go through `commitizen-git-flow` (its commit-msg check wants the ClickUp ID, the task ID on eco code and the CHANGELOG bullet). The audit is done when the findings are triaged, the approved fixes committed, the checks green and the user has the summary, with what lasts.
+Commits go through `commitizen-git-flow` (its commit-msg check wants the ClickUp ID, the task ID on eco code and the changelog fragment). The audit is done when the findings are triaged, the approved fixes committed, the checks green and the user has the summary, with what lasts.
 
 ## Red flags: stop and correct
 
