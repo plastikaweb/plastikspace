@@ -16,6 +16,12 @@ This document covers best practices for managing PocketBase schema changes, Java
     - [Automated Process](#automated-process)
     - [GitHub Workflow Triggers](#github-workflow-triggers)
     - [Local sync with pb_schema.json](#local-sync-with-pb_schemajson)
+  - [Committing a Schema Change](#committing-a-schema-change)
+    - [What the pre-commit exports](#what-the-pre-commit-exports)
+    - [The pb-schema label](#the-pb-schema-label)
+  - [Backend Test Suites](#backend-test-suites)
+    - [Tenant isolation (META-44)](#tenant-isolation-meta-44)
+    - [Hook scenarios (META-65)](#hook-scenarios-meta-65)
   - [Script Reference](#script-reference)
     - [Core Scripts](#core-scripts)
     - [Data Workflows](#data-workflows)
@@ -148,6 +154,65 @@ If you have modified the schema in the pb_schema.json file, you can sync it with
 ```bash
 POCKETBASE_ENV=development yarn eco-store:pb:sync
 ```
+
+---
+
+## Committing a Schema Change
+
+The steps are in [CLAUDE.md](./CLAUDE.md) "Schema workflow".
+
+### What the pre-commit exports
+
+Every worktree shares the PocketBase on :8090, so its schema can hold edits made for another branch.
+The pre-commit exports it only when the commit stages eco code: files under `libs/eco*` or the store, admin and PocketBase folders of `apps/` (their e2e included, `eco-a11y-e2e` not), Markdown aside.
+When the export differs from the staged schema, it stages `pb_schema.json` once every other check has passed.
+A commit that names its paths (`git commit <paths>`) keeps the file as it was, with a warning.
+A commit with no eco code starts no PocketBase and does not say whether the live schema differs (TECH-12): `yarn eco-store:pb:export` and `yarn eco-store:pb:diff` do.
+A `pb_schema.json` you staged yourself is kept and not exported; staged without eco code, it needs `ALLOW_SCHEMA_ONLY=1 git commit ...`.
+A merge (a squash merge too), cherry-pick, revert or rebase in progress skips the export.
+A cloud session of Claude Code skips it too (META-60): its clone has no `pb_data`, so the export would commit an empty schema.
+A squash still needs eco code or `ALLOW_SCHEMA_ONLY=1` for a staged schema: git cannot tell one in progress from the `SQUASH_MSG` an abandoned squash leaves, and the hook says how to recover.
+Next to a real merge or cherry-pick, git puts that `SQUASH_MSG` in the commit message (a cherry-pick then fails commitlint): the hook names the file, and deleting it fixes the message.
+A commit that stops after the pre-commit (commitlint, an empty message) leaves the export staged, or only on disk after `git commit -a`.
+The next commit unstages it and decides again, or keeps it when nothing else is staged or `ALLOW_SCHEMA_ONLY=1` is set; an export left only on disk is put back.
+The hook knows its own export by a record that `.husky/post-commit` deletes once a commit lands with it.
+
+### The pb-schema label
+
+On every PR into develop that changes `pb_schema.json`, `.github/workflows/pb-schema-guard.yml` posts a per-collection summary.
+It fails when no eco code changes (Markdown does not count), or when a collection or field disappears, unless the PR has the `pb-schema` label.
+The staging sync drops a removed field with its data; it never deletes a collection, so a removed one stays on staging.
+Like the sync, the check finds a collection by id or else by name, so a collection whose id changed under the same name is no removal.
+View fields are matched by name, because their `_clone_` ids change each time the view is saved.
+The label covers the schema of the head it was added at, which the workflow records in a comment of its bot.
+Any later run whose schema differs from that head's, as the check reads it, removes the label, even when the check passes; add it again once the new summary is reviewed.
+A record written before the label's latest addition (that run was dropped, or could not write) does not count,
+and neither does a label with no record (added before the workflow kept one): remove it and add it again.
+A re-run of an older run stops once the pull request's head has moved on (push, or remove and add the label); at the same head it takes the labels the pull request has now.
+
+---
+
+## Backend Test Suites
+
+### Tenant isolation (META-44)
+
+`yarn eco-store:pb:isolation` starts a PocketBase of its own (free port, empty data folder, `pb_schema.json` and `pb_hooks`) and runs
+every actor against list, view, create, update and delete of every collection: two cooperatives, one user per role in each.
+The pre-push runs it when the backend changes, and the `tenant-isolation` job of `pb-schema-guard.yml` on every PR that does.
+Who may do what is written in `tools/scripts/pb-tenant-isolation.policy.cjs`, from intent and not copied from the rules.
+A new collection, or a new relation to `tenants` or `users`, fails it until it has its entry there.
+Access that is open and should not be is listed there under `KNOWN` with its task; the change that closes it removes its lines, or the suite fails.
+
+### Hook scenarios (META-65)
+
+`yarn eco-store:pb:scenarios` (`tools/scripts/pb-hook-scenarios.cjs`) starts the same throwaway PocketBase, never the one on `:8090`,
+and runs requests as named actors, checking status and fields where the isolation suite does not look:
+one default address per member (BUG-018), an order with more than 100 € of VAT (BUG-010), a request filed in another member's name, the `user` field of a request,
+`processedAt` and `repliedAt` (server-owned), a resolved request that stays final (B-35), the revocation date of a restored invitation
+and a used invitation that cannot be deleted or readdressed (B-36), the purge of old contact messages (AQ-12), who finds a member by email (B-11)
+and the end date of a new trial (B-15). It runs wherever the isolation suite runs.
+A scenario that fails today goes in its `KNOWN` with its task, and the run fails once it passes.
+`yarn eco-store:pb:scenarios:test` checks that each scenario fails when its fix is taken out (the BUG-018 hook before its fix included).
 
 ---
 
@@ -294,8 +359,8 @@ The limit counts each address apart, so a sender who rotates addresses gets past
 - **🔴 HIGH RISK**: Changing field types or adding `required` fields to existing collections. Always add as optional first, populate data, then enforce.
 - **🟡 MEDIUM RISK**: Adding unique indexes or stricter validation to collections with existing data.
 
-`yarn eco-store:pb:isolation` checks the API rules and hooks of `pb_schema.json` and `pb_hooks/` on a throwaway instance (AGENTS.md "Tenant isolation"),
-and `yarn eco-store:pb:scenarios` what they write and return (AGENTS.md "Hook scenarios").
+`yarn eco-store:pb:isolation` checks the API rules and hooks of `pb_schema.json` and `pb_hooks/` on a throwaway instance ("Tenant isolation" above),
+and `yarn eco-store:pb:scenarios` what they write and return ("Hook scenarios" above).
 Both read the files, not the instance on `:8090`: export first.
 
 ---
@@ -304,10 +369,7 @@ Both read the files, not the instance on `:8090`: export first.
 
 ### Adding a New Optional Field
 
-1. Modify in local UI.
-2. Export schema: `yarn eco-store:pb:export`.
-3. Verify diff: `yarn eco-store:pb:diff`.
-4. Commit and push.
+Add it as optional in the local UI, then follow [CLAUDE.md](./CLAUDE.md) "Schema workflow" from the export on.
 
 ### Populating Local Data from Staging
 

@@ -4,7 +4,10 @@ Plastikspace is a personal Nx monorepo: Angular 22 apps over Firebase, PocketBas
 
 `develop` is the main branch and Nx's `defaultBase`: many tools assume `main`, and this workspace does not. The package manager is Yarn 4, and tasks run through Nx (`yarn nx <target> <project>`).
 
-Working in `apps/eco-store/`, `apps/eco-pocketbase/` or `libs/eco-store/*`: read `apps/eco-store/CLAUDE.md` alongside this file.
+Read alongside this file:
+
+- `apps/eco-store/CLAUDE.md`, working in `apps/eco-store/` or `libs/eco-store/*`.
+- `apps/eco-pocketbase/CLAUDE.md`, working in `apps/eco-pocketbase/` or on anything that depends on its schema, hooks or API rules, from eco-admin too.
 
 ## Applications
 
@@ -21,7 +24,7 @@ The status, priority, order and blocks of a task live only in ClickUp; the TASKS
 - The eco page map (URL → lib, access) is `tools/feature-map.json`, generated from the routes (`yarn feature-map`); CI fails when it is stale.
 - Workspace scripts and their tests: `tools/scripts/`. MCP servers of the repo: `.mcp.json`.
 - The eco PocketBase backend (schema, hooks, scripts, docs) is `apps/eco-pocketbase/`; its `.env` files stay in `apps/eco-store/`.
-- Long-form docs: `documentation/` (nx-architecture, code-style, accessibility, css-styles, commit-conventions, git-flow, i18n, claude-code). `AGENTS.md` details the hooks, worktrees, PocketBase workflow and CI.
+- Long-form docs: `documentation/` (nx-architecture, code-style, accessibility, css-styles, commit-conventions, git-flow, i18n, claude-code). `AGENTS.md` details the git hooks, worktrees and CI.
 
 ## Common Commands
 

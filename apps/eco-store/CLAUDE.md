@@ -1,6 +1,6 @@
 # CLAUDE.md — eco-store
 
-Guidance for `apps/eco-store/`, `apps/eco-pocketbase/` and `libs/eco-store/*`, on top of the root `CLAUDE.md`.
+Guidance for `apps/eco-store/` and `libs/eco-store/*`, on top of the root `CLAUDE.md`.
 
 ---
 
@@ -80,65 +80,7 @@ Libraries live in `libs/eco-store/<domain>/<type>` behind `@plastik/eco-store/*`
 
 ## PocketBase backend (shared with eco-admin)
 
-> Before editing anything under `apps/eco-pocketbase/pocketbase/` (schema, hooks, migrations, API rules), invoke the `pocketbase-best-practices` skill. For collection-level work, consult the matching `rules-*` sub-rule (e.g. `rules-locked-vs-open` for new collections, `rules-cross-collection` for multi-tenant access).
-
-The PocketBase backend, shared with eco-admin, lives in `apps/eco-pocketbase/` (META-42): schema and hooks in `pocketbase/`, the scripts in `scripts/`. Its `.env` files stay in `apps/eco-store/`. `POCKETBASE.md` maps the folder ("Key Components") and lists the hooks ("PocketBase Hooks & Cron Jobs"); each `pb_hooks/*.pb.js` loads on its own, with no single `main.pb.js`.
-
-### Schema workflow
-
-```bash
-# 1. Edit in Admin UI
-open http://localhost:8090/_/   # superuser login required
-
-# 2. Export to repo
-yarn eco-store:pb:export
-
-# 3. Review diff
-yarn eco-store:pb:diff
-
-# 4. Stage pb_schema.json with the eco code that needs it, and commit. A staged
-#    pb_schema.json is kept as it is and the pre-commit does not export again, so
-#    export after your last Admin UI edit. Left unstaged, it is exported and staged
-#    only when the commit stages eco code (Markdown does not count). A schema-only
-#    commit needs ALLOW_SCHEMA_ONLY=1 git commit ...
-```
-
-A PR into develop that changes `pb_schema.json` without eco code (Markdown does not count), or that removes a collection or field, fails `.github/workflows/pb-schema-guard.yml` unless it has the `pb-schema` label. How the label and its record work: AGENTS.md "PocketBase Schema Workflow".
-
-Pushing to `develop` triggers `.github/workflows/pocketbase-schema.yml`, which syncs the schema to staging (PocketHost).
-
-After changing a rule, a hook or a collection, run `yarn eco-store:pb:isolation` and `yarn eco-store:pb:scenarios` (on the exported schema). A new collection, or a new relation to `tenants` or `users`, needs its entry in `tools/scripts/pb-tenant-isolation.policy.cjs`.
-
-### Conventions
-
-- **Collection names:** `snake_case` (e.g. `user_addresses`, `order_cycles`, `product_categories_stats`)
-- **Field names:** `camelCase` (e.g. `membershipStatus`, `trialEndsAt`, `priceWithIva`, `normalizedName`)
-- **`tenant` field on every multi-tenant collection** (relation to `tenants`); enforce in API rules
-- **i18n fields are `JSON` type** with shape `{ ca: "...", es: "...", en: "..." }` — names, descriptions, closedReason, etc.
-- **Items in carts/orders are stored as `JSON`**, not a separate collection (denormalized snapshot at order time)
-- **`products.rating` and `reviewsCount` are denormalized** — updated by VAL-01 hook (to be built)
-
-### Multi-tenant API rule pattern
-
-For collections where data is tenant-scoped, the read/list rule is typically:
-
-```
-@request.auth.id != "" && tenant = @request.auth.tenant
-```
-
-For collections with membership gates (carts, orders), the target rule is:
-
-```
-user = @request.auth.id
-  && tenant = @request.auth.tenant
-  && (@request.auth.membershipStatus = "ACTIVE"
-      || (@request.auth.membershipStatus = "TRIAL"
-          && @request.auth.trialEndsAt > @now))
-```
-
-`carts.createRule` and `orders.createRule` both have it; read the rest of each rule in `apps/eco-pocketbase/pocketbase/pb_schema.json`. The membership part implements TRL-05 server-side; the frontend block (TRL-04) is for UX only.
-
-The `membershipStatus` enum has exactly **4 values**: `TRIAL`, `ACTIVE`, `INACTIVE`, `SUSPENDED`. Trial expiry is gated by `trialEndsAt > @now`; status stays as `TRIAL` until manually converted.
+Read `apps/eco-pocketbase/CLAUDE.md` before backend work, and for what the storefront takes from it: collection and field conventions, the API rules by tenant and membership, the `membershipStatus` values.
 
 ---
 
@@ -281,7 +223,7 @@ Personal and payment data stay out of localStorage, which any script on the page
 
 1. **`onSameUrlNavigation: 'reload'` is set in router config.** Re-runs guards/resolvers on identical URLs — convenient but can cause double-fetches if you also subscribe to `queryParams` inside a component. Prefer one pattern per route.
 2. **`yarn eco-store:local` first stops every PocketBase** (`pkill -f 'pocketbase serve'`, another worktree's or session's included) and whatever holds port 4200, then starts 3 processes (PocketBase + Angular dev server + SCSS watcher). With a PocketBase already up, use `yarn eco-store:serve`. Stop all three when tearing down.
-3. **PocketBase pre-commit export.** Every worktree shares the PocketBase on :8090, so its schema can carry edits made for another branch. The hook exports it, and stages `pb_schema.json` when it differs, only when the commit stages eco code (Markdown does not count); the full rules are in AGENTS.md "PocketBase Schema Workflow". If no PocketBase answers and the binary is missing, the hook fails: `yarn eco-store:pb:download`.
+3. **PocketBase pre-commit export.** A commit that stages eco code exports the schema of the PocketBase on :8090, which every worktree shares, so `pb_schema.json` can come in with edits made for another branch (`apps/eco-pocketbase/POCKETBASE.md` "What the pre-commit exports"). If no PocketBase answers and the binary is missing, the hook fails: `yarn eco-store:pb:download`.
 4. **Trial badge in header uses `lg:flex` (hidden on mobile by default).** If product wants trial visibility on mobile too, change in `header.component.html`.
 5. **Cart merge uses `SharedConfirmDialogService`**, not `MatSnackBar`. Don't "fix" this back to snackbar unless product asks — the dialog allows a CTA to navigate to `/cistella`.
 
@@ -289,4 +231,4 @@ Personal and payment data stay out of localStorage, which any script on the page
 
 ## When you're stuck
 
-Read the PRD section and the task (`yarn task <ID>`), then its ClickUp ticket for status, priority and dependencies; look at a sibling feature in the same domain (`profile/addresses` for `profile/basic`), `documentation/signal-store.md` for Signal Store patterns, and `POCKETBASE.md` for backend work. Then ask Carlos.
+Read the PRD section and the task (`yarn task <ID>`), then its ClickUp ticket for status, priority and dependencies; look at a sibling feature in the same domain (`profile/addresses` for `profile/basic`), `documentation/signal-store.md` for Signal Store patterns, and `apps/eco-pocketbase/CLAUDE.md` for backend work. Then ask Carlos.
