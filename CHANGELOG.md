@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-27] - TypeScript `strict` in every library (META-72)
+
+### Added
+
+- **`yarn lib-strict:check`** fails when a library compiles without `strict`, wherever its configuration says so. `yarn check` and CI run it (META-72, [#123kjkdug6g](https://app.clickup.com/t/123kjkdug6g))
+
+### Changed
+
+- **`tsconfig.base.json` is `strict`**, so a new project starts with it. The four libraries that did not turn it on now have the same strict options as the rest, templates included, and the discontinued `llecoop-triggers` is the one project that opts out (META-72, [#123kjkdug6g](https://app.clickup.com/t/123kjkdug6g))
+
+### Fixed
+
+- **`yarn eco-lib` writes strict libraries**: until now they came without `strict` and without the strict options of the templates (META-72, [#123kjkdug6g](https://app.clickup.com/t/123kjkdug6g))
+
 ## [2026-12-27] - eco-store without the translations and code that nothing uses (BUG-051)
 
 ### Removed
