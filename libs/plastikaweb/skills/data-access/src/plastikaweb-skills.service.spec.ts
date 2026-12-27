@@ -1,44 +1,64 @@
-import { of } from 'rxjs';
+import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ApolloQueryResult } from '@apollo/client/core';
-import { GetSkillsGQL, SkillNode } from '@plastik/plastikaweb/graphql-models';
+import { GetSkillsDocument, SkillNode } from '@plastik/plastikaweb/graphql-models';
 
 import { PlastikawebSkillsService } from './plastikaweb-skills.service';
 
 describe('PlastikawebSkillsService', () => {
   let service: PlastikawebSkillsService;
-  let getSkillsGQLMock: Partial<GetSkillsGQL>;
+  let apolloController: ApolloTestingController;
 
   beforeEach(() => {
-    const mockSkills: (SkillNode | null)[] = [
-      { title: 'Skill 1', excerpt: 'Description 1', skillsData: { skillMainUrl: 'url1' } },
-      { title: 'Skill 2', excerpt: 'Description 2', skillsData: { skillMainUrl: 'url2' } },
-    ];
-
-    getSkillsGQLMock = {
-      document: {} as GetSkillsGQL['document'],
-      watch: vi.fn().mockReturnValue({
-        valueChanges: of({
-          data: { skills: { nodes: mockSkills } },
-          loading: false,
-          networkStatus: 7,
-        } as ApolloQueryResult<{ skills: { nodes: (SkillNode | null)[] } }>),
-      }),
-    };
-
     TestBed.configureTestingModule({
-      providers: [
-        provideZonelessChangeDetection(),
-        { provide: GetSkillsGQL, useValue: getSkillsGQLMock },
-      ],
+      imports: [ApolloTestingModule],
+      providers: [provideZonelessChangeDetection()],
     });
 
     service = TestBed.inject(PlastikawebSkillsService);
+    apolloController = TestBed.inject(ApolloTestingController);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  afterEach(() => apolloController.verify());
+
+  it('should emit nothing until the skills arrive', async () => {
+    const emissions: (SkillNode | null)[][] = [];
+    const subscription = service.allSkills$.subscribe(skills => emissions.push(skills));
+
+    await Promise.resolve();
+
+    expect(emissions).toEqual([]);
+
+    apolloController.expectOne(GetSkillsDocument).flushData({
+      skills: {
+        __typename: 'Skills',
+        nodes: [
+          {
+            __typename: 'SkillNode',
+            title: 'Angular',
+            excerpt: 'Framework',
+            skillsData: { __typename: 'SkillData', skillMainUrl: 'https://angular.dev' },
+          },
+        ],
+      },
+    });
+
+    await vi.waitFor(() => expect(emissions).toHaveLength(1));
+    expect(emissions[0].map(skill => skill?.title)).toEqual(['Angular']);
+    subscription.unsubscribe();
+  });
+
+  it('should fail when the request fails, instead of emitting an empty list', async () => {
+    const next = vi.fn();
+    const error = vi.fn();
+
+    service.allSkills$.subscribe({ next, error });
+
+    apolloController.expectOne(GetSkillsDocument).networkError(new Error('No connection'));
+
+    await vi.waitFor(() => expect(error).toHaveBeenCalledOnce());
+    expect(error.mock.calls[0][0].message).toBe('No connection');
+    expect(next).not.toHaveBeenCalled();
   });
 });
