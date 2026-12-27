@@ -230,6 +230,11 @@ It runs `yarn install --immutable` when `node_modules` is missing (`--no-install
 
 **Do not bypass.** If the PocketBase binary isn't available, the hook may fail — install it via `yarn eco-store:pb:download`.
 
+## Adding a check
+
+A new lint rule, script, hook or CI step is seen to fail once on purpose before it is trusted, and the pull request says how it was made to fail (META-79).
+A check that never fires looks the same as a clean repo: the lint rule for private fields had never fired until META-29.
+
 ## CI Strategy
 
 - **PR:** `nx affected --target=test` (fast feedback)
