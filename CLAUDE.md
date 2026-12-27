@@ -47,7 +47,7 @@ POCKETBASE_ENV=development yarn eco-store:pb:sync   # push pb_schema.json to the
 
 Libraries are organized by scope (`core`, `shared`, `eco` for what eco-store and eco-admin share, or one app) and by type (`feature`, `data-access`, `ui`, `util`, `entity`), and each carries both tags. ESLint enforces who may import whom: read the matrix in `documentation/nx-architecture.md` "Module boundaries" before you place a library or add a dependency between two. Import across libraries only through the aliases of `tsconfig.base.json` (`@plastik/core/util/api-http`); each library exports through its `index.ts`.
 
-Each backend has its data-access layer in `libs/core/util/api-*`, on the interfaces of `api-base`; the NgRx Signal Store features per backend are in `libs/shared/signal-state/`, and auth in `libs/shared/auth/`.
+Each backend has its data-access layer in `libs/core/util/api-*`, on the interfaces of `api-base`; the NgRx Signal Store features per backend are in `libs/shared/signal-state/`, and auth in `libs/shared/auth/`. Read `documentation/signal-store.md` before you write or change a store.
 
 ### Naming and Generating Libraries
 
