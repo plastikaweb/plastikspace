@@ -10,3 +10,7 @@ oauth-server:
   enabled: false
 litestream:
   enabled: false
+robots-txt:
+  enabled: false
+sitemap-xml:
+  enabled: false
