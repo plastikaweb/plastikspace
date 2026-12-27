@@ -34,7 +34,6 @@
       "@plastik/core/cms-layout/header": ["./libs/core/cms-layout/ui/header/src/index.ts"],
       "@plastik/core/cms-layout/sidenav": ["./libs/core/cms-layout/ui/sidenav/src/index.ts"],
       "@plastik/core/cms-layout/user-menu": ["./libs/core/cms-layout/ui/user-menu/src/index.ts"],
-      "@plastik/core/cypress-commands": ["./libs/core/util/cypress-commands/src/index.ts"],
       "@plastik/core/detail-edit-view": ["./libs/core/detail-item-form/src/index.ts"],
       "@plastik/core/entities": ["./libs/core/entities/src/index.ts"],
       "@plastik/core/environments": ["./libs/core/util/environments/src/index.ts"],
@@ -349,16 +348,5 @@
   "angularCompilerOptions": {
     "strictTemplates": true
   },
-  "exclude": [
-    "node_modules",
-    "tmp",
-    "cypress",
-    "./cypress.config.ts",
-    "**/*.cy.tsx",
-    "dist",
-    "coverage",
-    ".angular",
-    ".nx",
-    "**/*.log"
-  ]
+  "exclude": ["node_modules", "tmp", "dist", "coverage", ".angular", ".nx", "**/*.log"]
 }

@@ -32,7 +32,6 @@ and projects, serving as a demonstration of modern web development techniques us
 - **Serve**: `yarn plastikaweb:serve`
 - **Lint**: `yarn plastikaweb:lint`
 - **Test**: `yarn plastikaweb:test`
-- **E2E**: `yarn plastikaweb:e2e`
 - **Build**: `yarn plastikaweb:build`
 
 ## Architecture & Libraries

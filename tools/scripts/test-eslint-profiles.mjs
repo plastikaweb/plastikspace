@@ -23,7 +23,7 @@
  * - On CI (CI=true), ESLINT_TYPED must be 1, since the same step then lints the projects.
  *
  * Rules are told apart by their metadata (`requiresTypeChecking`). A rule that only uses type
- * information when it gets some, such as cypress/unsafe-to-chain-command, is out of its reach.
+ * information when it gets some is out of its reach.
  *
  * Each profile runs in a process of its own: ESLint imports eslint.config.mjs once per process,
  * so the environment the process starts with fixes the profile.

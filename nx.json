@@ -47,7 +47,6 @@
               "@nx/eslint-plugin",
               "@ngrx/eslint-plugin",
               "eslint-plugin-jsdoc",
-              "eslint-plugin-cypress",
               "eslint-config-prettier",
               "@eslint/js",
               "globals",
@@ -68,9 +67,6 @@
       "!{projectRoot}/jest.config.[jt]s",
       "!{projectRoot}/src/test-setup.[jt]s",
       "!{projectRoot}/test-setup.[jt]s",
-      "!{projectRoot}/cypress/**/*",
-      "!{projectRoot}/**/*.cy.[jt]s?(x)",
-      "!{projectRoot}/cypress.config.[jt]s",
       "!{projectRoot}/eslint.config.mjs"
     ],
     "sharedGlobals": []
@@ -79,16 +75,6 @@
     "packageManager": "yarn"
   },
   "plugins": [
-    {
-      "plugin": "@nx/cypress/plugin",
-      "options": {
-        "targetName": "e2e",
-        "openTargetName": "open-cypress",
-        "componentTestingTargetName": "component-test",
-        "ciTargetName": "e2e-ci",
-        "installBinary": false
-      }
-    },
     {
       "plugin": "@nx/eslint/plugin",
       "options": {
@@ -113,7 +99,7 @@
   ],
   "generators": {
     "@nx/angular:application": {
-      "e2eTestRunner": "cypress",
+      "e2eTestRunner": "playwright",
       "linter": "eslint",
       "style": "scss",
       "unitTestRunner": "vitest-analog"

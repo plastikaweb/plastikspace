@@ -67,7 +67,7 @@ The rules live in the root `eslint.config.mjs`; the module boundaries are in
 [NX architecture](nx-architecture.md#module-boundaries). The root `CLAUDE.md` keeps a short list of what to know before
 writing code. This is the full list, with the severity, the files and the lint profile of each rule:
 
-- `no-console` is an error in TypeScript files other than `*.spec.*` (Cypress `*.cy.ts` included) - use proper logging or remove debug statements
+- `no-console` is an error in TypeScript files other than `*.spec.*` - use proper logging or remove debug statements
 - **Correctness and flow** (META-74, errors in TypeScript and JavaScript, specs included): `eqeqeq` (`== null` is
   allowed: it covers `undefined` too), `no-eval`, `no-else-return`, `no-lonely-if`, `max-depth` 4, and
   `no-restricted-imports` for `@angular/animations` and `@angular/platform-browser/animations`, which Angular
@@ -90,8 +90,7 @@ writing code. This is the full list, with the severity, the files and the lint p
   block that exists, a missing `@param`/`@returns` tag or its `{type}` is a warning too. A description must start with a
   capital letter and contain a period (`jsdoc/match-description`, `/^[A-Z].+[.]/`): an error
 - **Deprecation warnings** (`@typescript-eslint/no-deprecated`): warns on deprecated API usage in TypeScript files other
-  than `*.spec.*` and `worker-configuration.d.ts` (test setup files and Cypress `*.cy.ts` included), in CI only (see the
-  last item)
+  than `*.spec.*` and `worker-configuration.d.ts` (test setup files included), in CI only (see the last item)
 - **NgRx** (`@ngrx/eslint-plugin`): `select-style` and `no-effects-in-providers` are errors; the other 23 rules kept from the former `eslint-plugin-ngrx` recommended set warn
 - **Angular** (META-17, errors in every project, specs included): `@angular-eslint/prefer-signals` (signal inputs and
   queries instead of decorators, and `readonly` on every signal property), `prefer-inject`, `prefer-output-emitter-ref`
@@ -117,14 +116,13 @@ writing code. This is the full list, with the severity, the files and the lint p
 - **Statement padding** (`padding-line-between-statements`, a warning): a blank line before every `return` and after a block of variable declarations
 - **Rules that need type information run in CI only** (META-13): `prefer-readonly` (an error: a private member never
   reassigned outside the constructor must be `readonly`), `no-deprecated` and the boolean `naming-convention` selector
-  (warnings); `cypress/unsafe-to-chain-command` also flags chains that start at a helper function only there. They need
-  `ESLINT_TYPED=1`, which CI's lint step and `yarn lint:ci` set. ESLint in hooks, editors and `nx lint` builds no
-  TypeScript program and skips them; `yarn lint:profiles` checks both profiles. With `ESLINT_TYPED=1`, the project
-  service types each file from its nearest `tsconfig.json`, the tsconfigs that one references or a `tsconfig.json`
-  further up (the repo has none), never from `tsconfig.base.json`. A TypeScript file it cannot place fails the CI lint
-  with "was not found by the project service": include it in one of those tsconfigs, or list it in `TS_DEFAULT_PROJECT`
-  in the root `eslint.config.mjs`. A listed file that a tsconfig later takes in fails with "was included by
-  allowDefaultProject but also was found in the project service": take it off the list
+  (warnings). They need `ESLINT_TYPED=1`, which CI's lint step and `yarn lint:ci` set. ESLint in hooks, editors and
+  `nx lint` builds no TypeScript program and skips them; `yarn lint:profiles` checks both profiles. With `ESLINT_TYPED=1`,
+  the project service types each file from its nearest `tsconfig.json`, the tsconfigs that one references or a
+  `tsconfig.json` further up (the repo has none), never from `tsconfig.base.json`. A TypeScript file it cannot place
+  fails the CI lint with "was not found by the project service": include it in one of those tsconfigs, or list it in
+  `TS_DEFAULT_PROJECT` in the root `eslint.config.mjs`. A listed file that a tsconfig later takes in fails with "was
+  included by allowDefaultProject but also was found in the project service": take it off the list
 
 To see every rule that applies to one file, with its severity: `yarn eslint --print-config <file>`. Prefix it with
 `ESLINT_TYPED=1` for the profile that CI runs.

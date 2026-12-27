@@ -37,7 +37,6 @@
 - **Serve**: `yarn llecoop:serve`
 - **Lint**: `yarn llecoop:lint`
 - **Test**: `yarn llecoop:test`
-- **E2E**: `yarn llecoop:e2e`
 - **Build**: `yarn llecoop:build`
 
 ## Architecture & Libraries

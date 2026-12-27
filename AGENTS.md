@@ -75,9 +75,9 @@ yarn lint:ci                                         # affected projects with th
 yarn nx build <project>
 yarn <app>:build:github                              # production build for CI
 
-# E2E (Cypress; Playwright in eco-admin)
-yarn <app>:e2e                                       # headless
-yarn <app>:e2e:local                                 # interactive + watch
+# E2E (Playwright, eco-admin only)
+yarn eco-admin:e2e                                   # headless
+yarn eco-admin:e2e:local                             # interactive
 
 # Accessibility
 yarn eco-a11y:e2e                                    # eco-store and eco-admin: Playwright + axe
@@ -185,7 +185,6 @@ pre-push keeps the Nx tags check, format check, tenant isolation and the hook sc
 lint-delta (no new ESLint warnings in touched files), affected test and build (one Nx call, META-47) and a11y.
 In a cloud session it stops after lint-delta and leaves tests, builds and the eco a11y suite to CI (`documentation/claude-code.md`, "Cloud sessions").
 ESLint in the hooks builds no TypeScript program, so the rules that need one (`no-deprecated`, `prefer-readonly`, the boolean `naming-convention` selector) only report in CI or with `yarn lint:ci` (META-13).
-`cypress/unsafe-to-chain-command` also flags chains that start at a helper function only there.
 Where a worktree still runs another checkout's hooks («Worktrees» below) on a branch older than META-12, which has neither lint-staged nor `lint-staged.config.mjs`, the hook uses those of its own checkout.
 
 While a commit runs, lint-staged keeps a `lint-staged automatic backup` entry on the stash, which every worktree shares.

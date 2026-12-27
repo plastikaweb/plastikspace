@@ -36,7 +36,6 @@
 - **Serve**: `yarn nasa-images:serve`
 - **Lint**: `yarn nasa-images:lint`
 - **Test**: `yarn nasa-images:test`
-- **E2E**: `yarn nasa-images:e2e`
 - **Build**: `yarn nasa-images:build`
 
 ## Architecture & Libraries
