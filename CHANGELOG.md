@@ -5,13 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2026-12-27] - ESLint: more rules as errors, and limits on size and complexity (META-74)
+## [2026-12-27] - A new push cancels the CI run it replaces (META-76)
 
 ### Changed
 
-- **ESLint fails for what was only a warning or not checked**: loose equality, `eval`, bitwise operators, more than four nested blocks, an `else` after a `return`, an `if` alone in an `else`, `any`, unused names, `src` instead of `ngSrc`, and the deprecated animation providers of Angular. Specs follow the same rules (META-74, [#123kjkdug6j](https://app.clickup.com/t/123kjkdug6j))
-- **ESLint warns about complex functions, more than four parameters, files over 450 lines and shadowed names**, and `yarn lint:delta` keeps a file from getting more of them (META-74, [#123kjkdug6j](https://app.clickup.com/t/123kjkdug6j))
-- **CI fails for an `eslint-disable` comment that disables nothing**, and the 17 there were are gone (META-74, [#123kjkdug6j](https://app.clickup.com/t/123kjkdug6j))
+- **A push to a pull request cancels its CI run in progress**, which until now ran to the end next to the new one. Every push to `develop` still has its full run, which the staging deploys wait for (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
+- **The steps of `ci.yml` that run after a failure stop when the run is cancelled**: they use `!cancelled()` instead of `always()` (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
 
 ## [2026-12-27] - TypeScript `strict` in every library (META-72)
 
