@@ -24,7 +24,10 @@ The state of the members section of eco-admin. Today it holds the member allowli
   of free text (lower-cased, once each), and `ecoAdminAllowlistLookupChunks()` splits a lookup so
   its filter fits in a URL.
 
-Every value that goes into a filter is bound alone, with its `$` doubled: the SDK's `pb.filter()` substitutes with `String.replaceAll`, which reads `$'` and `$&` in the value as patterns.
+Every value that goes into a filter goes through the SDK's `pb.filter()`, which quotes it. It needs
+`pocketbase` 0.28.1 or later: earlier versions read `$'` and `$&` in the value as replacement
+patterns. A backslash finds nothing: the SDK doubles it and PocketBase 0.36 does not undo that. No
+address on the list has one.
 
 `@plastik/eco-admin/members/data-access/testing` exports `mockEcoAdminAllowlistStore()` and `ecoMemberAllowlistEntryOf()` for the specs of a consumer.
 
