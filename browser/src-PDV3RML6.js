@@ -4440,12 +4440,12 @@ var SharedUtilFormattersService = class _SharedUtilFormattersService {
    * Formats a given number as a quantity string with optional prefix and suffix.
    * @template T - The type parameter for the base entity.
    * @param {number} value - The numeric value to format.
-   * @param {T} item - The item containing the value.
-   * @param {(item: T) => Partial<Pick<FormattingExtras<'QUANTITY'>, 'numberDigitsInfo' | 'locale' | 'suffix' | 'prefix'>>} [extras] - Optional function that returns additional formatting options.
+   * @param {T} element - The element containing the value.
+   * @param {(element: T) => Partial<Pick<FormattingExtras<'QUANTITY'>, 'numberDigitsInfo' | 'locale' | 'suffix' | 'prefix'>>} [extras] - Optional function that returns additional formatting options.
    * @returns {string} The formatted quantity string.
    */
-  quantityFormatter(value, item, extras) {
-    const options = extras?.(item);
+  quantityFormatter(value, element, extras) {
+    const options = extras?.(element);
     const numberDigitsInfo = options?.numberDigitsInfo ?? "1.2-2";
     const locale = options?.locale ?? this.#locale;
     const prefix = options?.prefix ?? "";
@@ -6522,5 +6522,5 @@ export {
   SharedTableCellDirective,
   SharedTableUiComponent
 };
-//# debugId=8bcfd6fb-1dd3-5db4-a925-73d25f0bd2de
-//# sourceMappingURL=src-IDUT6B6N.js.map
+//# debugId=d9d9aaf6-554c-547c-8d68-aa969b67cd8b
+//# sourceMappingURL=src-PDV3RML6.js.map
