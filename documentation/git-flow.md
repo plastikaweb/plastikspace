@@ -187,7 +187,9 @@ without one or whose upstream is gone from the remote; a push whose upstream sha
 
 - `check-nx-tags` (META-16) — runs first, for every push: each `libs/**/project.json` needs a `scope:*` tag that the root
   `eslint.config.mjs` names and a `type:*` tag. It takes a fraction of a second; `yarn nx-tags:check` runs it by hand.
-- `nx format:check` — runs for every push (including markdown-only ones, since Prettier also formats `.md`). On failure: run `yarn format:write`, amend/rebase the affected commit(s), then re-push.
+- `nx format:check --all` — runs for every push (including markdown-only ones, since Prettier also formats `.md`), on the whole repo and not on the pushed range:
+  without `--all`, Nx skips the files of `.nxignore`, every `.md` among them (META-86). An unformatted untracked file stops the push too.
+  On failure: run `yarn format:write`, amend/rebase the affected commit(s), then re-push.
 - `pb-tenant-isolation` (META-44) — when the push touches `apps/eco-pocketbase/pocketbase/`, the pinned PocketOne release or the suite: the API rules and hooks, case by case
   on a throwaway PocketBase (about 15 s). `yarn eco-store:pb:isolation` runs it by hand; it needs the binary (`yarn eco-store:pb:download`).
 - `lint-delta` (META-18) — on non-markdown pushes, before the tests: each touched file may not have more ESLint warnings than at

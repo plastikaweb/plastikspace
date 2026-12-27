@@ -2,3 +2,7 @@
 !.secret.local
 !.runtimeconfig.json
 .claude
+
+# A document does not make its app or library affected (META-86).
+# `nx format` also skips what is listed here unless it gets --all, so every call to it does.
+*.md

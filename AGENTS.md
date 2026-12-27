@@ -241,11 +241,12 @@ A check that never fires looks the same as a clean repo: the lint rule for priva
 - **PR:** `nx affected --target=test` (fast feedback)
 - **Push to develop:** `nx run-many --target=test --all` (full validation + coverage badge)
 - **A PR that only changes Markdown** skips the test, build and eco a11y steps (META-84); format, lint, the fast checks and the audit still run. If the changed files cannot be read, every step runs
+- **A Markdown file never makes its app or library affected**: `.nxignore` lists `*.md` (META-86). `nx format` skips those files too unless it gets `--all`, so every call to it does
 - **Format check** runs first, then lint → test → build (in that order)
 - **Lint** runs with `ESLINT_TYPED=1`, the profile with the rules that need type information (META-13)
 - Before it, `node tools/scripts/check.cjs --list` runs the fast checks in parallel (META-60). The list is `CHECKS` in that file and nowhere else:
   a new check, or the test of a new script, goes there, and `yarn check:test`, which CI runs just before, fails when a `tools/scripts/test-*` is missing from it
-- **The same list before a push**: `yarn check` adds Prettier, ESLint errors and lint-delta on the files the branch touches, and the tests of the affected
+- **The same list before a push**: `yarn check` adds Prettier on the whole repo, ESLint errors and lint-delta on the files the branch touches, and the tests of the affected
   projects. It compares with the merge base with `origin/develop` (`--base <ref>` for a stacked branch) and does not fetch
 - It exits 1 when something fails, 2 on a usage or git error, and 3 when what ran passed but the deadline (180 s, `--deadline <seconds>`) left tests
   unchecked, which it names. It always prints what it leaves for the pre-push and CI

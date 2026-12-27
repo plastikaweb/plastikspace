@@ -79,12 +79,13 @@ fi
 # the only hook that always runs regardless of how a commit was created, so this is
 # where that drift is caught — locally, before it reaches the remote and CI. Prettier
 # formats .md too, so this runs even for doc-only pushes (before the markdown
-# fast-path below).
+# fast-path below). It checks the whole repo, as CI does: without --all, Nx skips the
+# files of .nxignore, every .md among them (META-86).
 # Lint is not repeated here (META-12): lint-staged checks every commit's staged files,
 # and CI runs `nx affected --target=lint` on every pull request and every push to
 # develop, rebased commits included.
 echo "🎨 Checking formatting (Prettier)..."
-if ! yarn nx format:check --base="$BASE" --head=HEAD; then
+if ! yarn nx format:check --all; then
   echo "❌ Formatting drift detected — often from a rebase, merge or cherry-pick, which skip the pre-commit hook."
   echo "   Fix: run 'yarn format:write', then amend/rebase the affected commit(s) and re-push."
   exit 1

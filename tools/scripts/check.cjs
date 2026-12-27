@@ -6,8 +6,9 @@
  * changes and untracked files included. It runs:
  *
  * 1. CHECKS, the list below: the same one CI runs with `--list`, so it lives here only.
- * 2. Prettier, ESLint errors (fast profile) and lint-delta on the files the branch touches.
- *    lint-delta counts warnings and lets errors through, so both are needed.
+ * 2. Prettier on the whole repo, as CI runs it; ESLint errors (fast profile) and lint-delta on
+ *    the files the branch touches. lint-delta counts warnings and lets errors through, so both
+ *    are needed.
  * 3. The unit tests of the affected projects.
  *
  * - Base: `git merge-base HEAD origin/develop`, or `--base <ref>` (a stacked branch passes its
@@ -199,7 +200,8 @@ async function branchScope(root, baseRef) {
     {
       name: 'format:check',
       hint: 'yarn format:write fixes it',
-      command: ['node_modules/.bin/nx', 'format:check', `--base=${base}`],
+      // Without --all, Nx skips the files of .nxignore, every .md among them (META-86).
+      command: ['node_modules/.bin/nx', 'format:check', '--all'],
       env: nxEnv,
     },
     {
