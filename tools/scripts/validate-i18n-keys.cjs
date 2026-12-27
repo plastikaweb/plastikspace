@@ -49,7 +49,6 @@ const NEVER_SHOWN = {
     'auth.login.code.label': 'only eco-admin uses loginCodeFormConfig',
     'auth.login.code.submit': 'only eco-admin uses loginCodeFormConfig',
     'products.category': 'the routes with this title always have a category',
-    'products.details': 'no route uses EcoStoreCategoryProductTitleService',
   },
 };
 
