@@ -98,6 +98,7 @@ On any PR creation:
 
 - **CI**: this action is fired to pass different steps for markdownlint, code lint, unit testing and build in this branch.
   - **Strategy**: Uses `npx nx affected --target=test --coverage` for fast feedback by only testing what changed.
+  - **Failed tests**: Vitest's `github-actions` reporter annotates each one in the pull request with its name, file and line. GitHub shows ten errors per step at most: the rest are in the log.
   - **Self-Healing**: Integrates with Nx Cloud for AI-assisted failure analysis and automated PR comments.
 
 - **`a11y {app-name}`**: this action is fired to execute accessibility test using `pa11y-cy` runner.
