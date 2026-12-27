@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Styles that reached no screen**: the snackbar and date picker sheets of `libs/core/styles`, which no application has loaded since the move to Tailwind 4, the CSS file of the Tailwind preset, and the sheet of the shared form, whose only rule was for a class that no template has. The README of the snackbar no longer offers four color variables that did nothing (META-75, [#123kjkdug6k](https://app.clickup.com/t/123kjkdug6k))
 - **Two overrides with no effect**, for tokens that Angular Material does not have: the color of the check mark in the eco-store selects and the elevation of the delivery cards (META-75, [#123kjkdug6k](https://app.clickup.com/t/123kjkdug6k))
 
+## [2026-12-27] - A new push cancels the CI run it replaces (META-76)
+
+### Changed
+
+- **A push to a pull request cancels its CI run in progress**, which until now ran to the end next to the new one. Every push to `develop` still has its full run, which the staging deploys wait for (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
+- **The steps of `ci.yml` that run after a failure stop when the run is cancelled**: they use `!cancelled()` instead of `always()` (META-76, [#123kjkdug6m](https://app.clickup.com/t/123kjkdug6m))
+
 ## [2026-12-27] - TypeScript `strict` in every library (META-72)
 
 ### Added
