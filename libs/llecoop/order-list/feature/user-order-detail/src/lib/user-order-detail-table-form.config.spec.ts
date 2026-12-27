@@ -14,7 +14,6 @@ import { LlecoopUserOrderDetailFormTableConfig } from './user-order-detail-table
 
 describe('LlecoopUserOrderDetailFormTableConfig', () => {
   let service: LlecoopUserOrderDetailFormTableConfig;
-  let sanitizer: DomSanitizer;
   let injector: Injector;
 
   beforeEach(() => {
@@ -42,7 +41,6 @@ describe('LlecoopUserOrderDetailFormTableConfig', () => {
       ],
     });
     service = TestBed.inject(LlecoopUserOrderDetailFormTableConfig);
-    sanitizer = TestBed.inject(DomSanitizer);
     injector = TestBed.inject(Injector);
   });
 

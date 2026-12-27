@@ -116,7 +116,7 @@ interface AxeInPage {
  * @returns { ControlFinding[] } What fails, in document order.
  */
 function findControlsAlike(): ControlFinding[] {
-  const axe = (window as unknown as { axe: AxeInPage }).axe;
+  const axeInPage = (window as unknown as { axe: AxeInPage }).axe;
   const DISCLOSURE_ICONS = new Set([
     'expand_more',
     'expand_less',
@@ -152,26 +152,45 @@ function findControlsAlike(): ControlFinding[] {
 
     return ancestor;
   };
+  // Whether two controls that do different things sit in sibling items, such as the rows of a list.
+  const areInItemsOfOneSet = (first: Element, second: Element): boolean => {
+    const isSameLink =
+      first instanceof HTMLAnchorElement &&
+      second instanceof HTMLAnchorElement &&
+      first.href === second.href;
+
+    // An element contains itself, so a control is never compared with itself.
+    if (isSameLink || first.contains(second) || second.contains(first)) return false;
+
+    const ancestor = commonAncestor(first, second);
+
+    if (!ancestor) return false;
+    const firstItem = branchOf(ancestor, first);
+    const secondItem = branchOf(ancestor, second);
+
+    // Two controls side by side are not in items of their own.
+    return firstItem !== first && secondItem !== second && firstItem.tagName === secondItem.tagName;
+  };
 
   // axe reads names and roles off the tree it builds; a run that ended has torn it down already.
-  axe.teardown();
-  axe.setup(document);
+  axeInPage.teardown();
+  axeInPage.setup(document);
 
   try {
     const controls = Array.from(
       document.querySelectorAll('a[href], button, [role="button"], [role="link"]')
     )
-      .map(element => ({ element, role: axe.commons.aria.getRole(element) ?? '' }))
+      .map(element => ({ element, role: axeInPage.commons.aria.getRole(element) ?? '' }))
       .filter(
         ({ element, role }) =>
           // Not `isVisibleOnScreen`: a card below the fold, still faded out by its entrance
           // animation, is read all the same.
           (role === 'button' || role === 'link') &&
-          axe.commons.dom.isVisibleToScreenReaders(element)
+          axeInPage.commons.dom.isVisibleToScreenReaders(element)
       )
       .map(control => ({
         ...control,
-        name: axe.commons.text.accessibleText(control.element).replace(/\s+/g, ' ').trim(),
+        name: axeInPage.commons.text.accessibleText(control.element).replace(/\s+/g, ' ').trim(),
       }));
     const findings: ControlFinding[] = [];
     const repeated = new Set<Element>();
@@ -185,31 +204,8 @@ function findControlsAlike(): ControlFinding[] {
     }
 
     for (const group of byName.values()) {
-      for (let i = 0; i < group.length; i++) {
-        for (let j = i + 1; j < group.length; j++) {
-          const first = group[i].element;
-          const second = group[j].element;
-          const isSameLink =
-            first instanceof HTMLAnchorElement &&
-            second instanceof HTMLAnchorElement &&
-            first.href === second.href;
-
-          if (isSameLink || first.contains(second) || second.contains(first)) continue;
-
-          const ancestor = commonAncestor(first, second);
-
-          if (!ancestor) continue;
-          const firstItem = branchOf(ancestor, first);
-          const secondItem = branchOf(ancestor, second);
-
-          // Two controls side by side are not in items of their own.
-          if (firstItem === first || secondItem === second) continue;
-
-          if (firstItem.tagName === secondItem.tagName) {
-            repeated.add(first);
-            repeated.add(second);
-          }
-        }
+      for (const { element } of group) {
+        if (group.some(other => areInItemsOfOneSet(element, other.element))) repeated.add(element);
       }
     }
 
@@ -257,6 +253,6 @@ function findControlsAlike(): ControlFinding[] {
 
     return findings;
   } finally {
-    axe.teardown();
+    axeInPage.teardown();
   }
 }

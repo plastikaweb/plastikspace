@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SharedFormUiSelectWithIconsComponent } from './shared-form-ui-select-with-icons.component';
 
 describe('SharedFormUiSelectWithIconsComponent', () => {
@@ -9,7 +8,7 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedFormUiSelectWithIconsComponent, ReactiveFormsModule, NoopAnimationsModule],
+      imports: [SharedFormUiSelectWithIconsComponent, ReactiveFormsModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SharedFormUiSelectWithIconsComponent);
@@ -25,7 +24,7 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
           { value: 'DELIVERED', label: 'Delivered', icon: 'check_circle', type: 'success' },
         ],
       },
-    } as any;
+    } as unknown as typeof component.field;
 
     fixture.detectChanges();
   });
@@ -55,8 +54,8 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
 
     expect(trigger).toBeTruthy();
     expect(trigger.getAttribute('data-status')).toBe('warning');
-    expect(trigger.querySelector('mat-icon').textContent).toContain('pending');
-    expect(trigger.querySelector('span').textContent).toContain('Pending');
+    expect(trigger.querySelector('mat-icon')?.textContent).toContain('pending');
+    expect(trigger.querySelector('span')?.textContent).toContain('Pending');
   });
 
   it('should render all options with icons', async () => {
@@ -72,11 +71,11 @@ describe('SharedFormUiSelectWithIconsComponent', () => {
     expect(options.length).toBe(2);
 
     expect(options[0].getAttribute('data-status')).toBe('warning');
-    expect(options[0].querySelector('mat-icon').textContent).toContain('pending');
-    expect(options[0].querySelector('span').textContent).toContain('Pending');
+    expect(options[0].querySelector('mat-icon')?.textContent).toContain('pending');
+    expect(options[0].querySelector('span')?.textContent).toContain('Pending');
 
     expect(options[1].getAttribute('data-status')).toBe('success');
-    expect(options[1].querySelector('mat-icon').textContent).toContain('check_circle');
-    expect(options[1].querySelector('span').textContent).toContain('Delivered');
+    expect(options[1].querySelector('mat-icon')?.textContent).toContain('check_circle');
+    expect(options[1].querySelector('span')?.textContent).toContain('Delivered');
   });
 });

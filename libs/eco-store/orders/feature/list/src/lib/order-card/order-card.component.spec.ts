@@ -30,9 +30,7 @@ describe('OrderCardComponent', () => {
       address: 'Street 1',
       zip: '12345',
       city: 'City',
-      province: undefined,
-      country: 'ES',
-      phone: undefined,
+      phone: '',
     },
     deliveryMethod: 'pickup',
     day: null,
@@ -60,8 +58,8 @@ describe('OrderCardComponent', () => {
         {
           provide: DomSanitizer,
           useValue: {
-            bypassSecurityTrustHtml: (val: string) => val,
-            sanitize: (ctx: any, val: string) => val,
+            bypassSecurityTrustHtml: (html: string) => html,
+            sanitize: (_context: unknown, html: string) => html,
           },
         },
       ],
@@ -99,7 +97,9 @@ describe('OrderCardComponent', () => {
   it('should pass highlight input to item names display', () => {
     const mockOrderWithItems: EcoStoreOrder = {
       ...mockOrder,
-      items: [{ name: { ca: 'Pizza Margarita' }, quantity: 1, price: 10, total: 10 } as any],
+      items: [
+        { name: { ca: 'Pizza Margarita' }, quantity: 1, price: 10, total: 10 },
+      ] as unknown as EcoStoreOrder['items'],
     };
 
     fixture.componentRef.setInput('order', mockOrderWithItems);

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { FormlyFieldConfig } from '@ngx-formly/core';

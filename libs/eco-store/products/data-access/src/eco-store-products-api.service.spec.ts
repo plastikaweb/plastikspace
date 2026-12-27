@@ -8,7 +8,7 @@ import { EcoStoreProductsApiService } from './eco-store-products-api.service';
 
 describe('EcoStoreProductsApiService', () => {
   let service: EcoStoreProductsApiService;
-  let mockCrudService: any;
+  let mockCrudService: Record<'getFullList' | 'getList' | 'getOne', ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -29,7 +29,10 @@ describe('EcoStoreProductsApiService', () => {
     };
 
     // Spy on the protected method createPocketCrudService
-    vi.spyOn(service as any, 'createPocketCrudService').mockReturnValue(mockCrudService);
+    vi.spyOn(
+      service as unknown as { createPocketCrudService: () => unknown },
+      'createPocketCrudService'
+    ).mockReturnValue(mockCrudService);
   });
 
   it('should be created', () => {
@@ -37,7 +40,7 @@ describe('EcoStoreProductsApiService', () => {
   });
 
   it('lists no products and asks PocketBase nothing when the browser has no tenant', async () => {
-    const tenantSpy = vi.spyOn(mockEcoStoreTenantStore, 'tenant').mockReturnValue(null);
+    const tenantSpy = vi.spyOn(mockEcoStoreTenantStore, 'tenant').mockReturnValue(null as never);
 
     const result = await firstValueFrom(service.getList({ page: 1, perPage: 10 }));
 

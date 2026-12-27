@@ -90,7 +90,7 @@ describe('EcoStorePrefixTitleService', () => {
   });
 
   it('should fallback to environment name if tenant name is empty', async () => {
-    mockEcoStoreTenantStore.tenant.set(null as any);
+    mockEcoStoreTenantStore.tenant.set(null as never);
     vi.spyOn(service, 'buildTitle').mockImplementation(() => 'section');
     service.updateTitle(routerStateSnapshot);
     TestBed.flushEffects();

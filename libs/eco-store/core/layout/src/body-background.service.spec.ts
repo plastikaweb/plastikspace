@@ -7,10 +7,9 @@ import { BodyBackgroundService } from './body-background.service';
 
 describe('BodyBackgroundService', () => {
   let service: BodyBackgroundService;
-  let router: Router;
   let document: Document;
-  let renderer: any;
-  let routerEvents: Subject<any>;
+  let renderer: Record<'addClass' | 'removeClass', ReturnType<typeof vi.fn>>;
+  let routerEvents: Subject<NavigationEnd>;
 
   beforeEach(() => {
     routerEvents = new Subject();
@@ -39,7 +38,6 @@ describe('BodyBackgroundService', () => {
     });
 
     service = TestBed.inject(BodyBackgroundService);
-    router = TestBed.inject(Router);
     document = TestBed.inject(DOCUMENT);
   });
 

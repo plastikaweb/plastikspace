@@ -81,6 +81,7 @@ function makeFixture(dotEnv, stagingEnv, base = path.join(ROOT, 'tmp')) {
     'sync-pocketbase-schema.js',
     'export-pocketbase-schema.js',
     'load-environment.js',
+    'record-form.js',
     'package.json',
   ]) {
     fs.copyFileSync(path.join(SCRIPTS, file), path.join(scripts, file));

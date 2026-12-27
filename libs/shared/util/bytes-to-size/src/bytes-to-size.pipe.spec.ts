@@ -16,8 +16,8 @@ describe('BytesToSizePipe', () => {
   });
 
   it('should return "n/a" if value is null, undefined, or NaN', () => {
-    expect(pipe.transform(null as any)).toBe('n/a');
-    expect(pipe.transform(undefined as any)).toBe('n/a');
+    expect(pipe.transform(null as unknown as number)).toBe('n/a');
+    expect(pipe.transform(undefined as unknown as number)).toBe('n/a');
     expect(pipe.transform(NaN)).toBe('n/a');
   });
 

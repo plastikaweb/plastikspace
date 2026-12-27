@@ -145,8 +145,7 @@ describe('Object Util', () => {
       expect.assertions(1);
 
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        getQueryParams(false as any, {});
+        getQueryParams(false as unknown as string, {});
       } catch (error) {
         expect(error).toBeInstanceOf(Error);
       }
@@ -217,16 +216,18 @@ describe('Object Util', () => {
     });
 
     it('should return false if one is null', () => {
-      expect(areObjectEntriesEqual({ a: 1 }, null as any)).toBe(false);
+      expect(areObjectEntriesEqual({ a: 1 }, null as unknown as object)).toBe(false);
     });
 
     it('should return true if both are null', () => {
-      expect(areObjectEntriesEqual(null as any, null as any)).toBe(true);
+      expect(areObjectEntriesEqual(null as unknown as object, null as unknown as object)).toBe(
+        true
+      );
     });
 
     it('should handle different types that stringify the same but are not equal', () => {
       // My new implementation uses === so this should be false
-      expect(areObjectEntriesEqual({ a: 1 }, { a: '1' } as any)).toBe(false);
+      expect(areObjectEntriesEqual({ a: 1 }, { a: '1' })).toBe(false);
     });
 
     it('should return false when the first object has extra entries', () => {
@@ -325,7 +326,6 @@ describe('Object Util', () => {
     });
 
     it('should return an empty string if we set a function as input', () => {
-      // eslint-disable-next-line @typescript-eslint/no-empty-function
       const result = transformToString(() => {});
 
       expect(result).toBe('');

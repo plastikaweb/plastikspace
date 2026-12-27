@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
-import { EcoStoreCartItem } from '@plastik/eco-store/entities';
+import { EcoStoreCartItem, EcoStoreProductWithCategoryName } from '@plastik/eco-store/entities';
 import { axe } from 'vitest-axe';
 import { CartProductCardComponent } from './cart-product-card.component';
 
@@ -20,7 +20,7 @@ describe('CartProductCardComponent', () => {
     categorySlug: 'test-category',
     normalizedName: 'test-product',
     images: ['image1.jpg'],
-  } as any;
+  } as EcoStoreProductWithCategoryName;
 
   const mockItem: EcoStoreCartItem = {
     product: mockProduct,

@@ -38,10 +38,7 @@ describe('InputImgLoaderTypeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the title from props signal', () => {
-    const titleElement = fixture.nativeElement.querySelector('h3');
-    // The component might render the title via plastik-input-img-loader which might have its own internal template
-    // Let's check for the presence of the child component and its inputs
+  it('should render the image loader', () => {
     const loaderComponent = fixture.nativeElement.querySelector('plastik-input-img-loader');
 
     expect(loaderComponent).toBeTruthy();

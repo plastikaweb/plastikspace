@@ -44,11 +44,9 @@ describe('AppComponent', () => {
 
     expect(skipLink).not.toBeNull();
     expect(outlet).not.toBeNull();
-    expect(
-      skipLink &&
-        outlet &&
-        skipLink.compareDocumentPosition(outlet) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    expect(skipLink?.compareDocumentPosition(outlet as Element)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
   });
 
   it('registers the languages of the environment', () => {

@@ -70,7 +70,7 @@ describe('SharedFormFeatureComponent', () => {
       componentRef.setInput('model', null);
       component.changeEvent.subscribe(() => (submitEvent = true));
       // Make form invalid by manually setting errors
-      (component as any).form.setErrors({ invalid: true });
+      component['form'].setErrors({ invalid: true });
       fixture.detectChanges();
 
       component.onSubmit(new Event('submit'));
@@ -108,7 +108,7 @@ describe('SharedFormFeatureComponent', () => {
         .triggerEventHandler('submit', new Event('submit'));
 
       expect(emitted).not.toHaveBeenCalled();
-      expect((component as any).form.get('name').touched).toBe(true);
+      expect(component['form'].get('name')?.touched).toBe(true);
       expect(document.activeElement).toBe(fixture.nativeElement.querySelector('input'));
     });
 
@@ -119,7 +119,7 @@ describe('SharedFormFeatureComponent', () => {
       componentRef.setInput('fields', REQUIRED_FIELD);
       fixture.detectChanges();
       component.changeEvent.subscribe(emitted);
-      (component as any).form.get('name').setValue('Núria');
+      component['form'].get<string>('name')?.setValue('Núria' as never);
 
       fixture.debugElement
         .query(By.directive(FormGroupDirective))
@@ -137,7 +137,7 @@ describe('SharedFormFeatureComponent', () => {
       componentRef.setInput('model', null);
       componentRef.setInput('submitConfig', { submitAvailable: false });
       component.changeEvent.subscribe(() => (submitEvent = true));
-      component.onModelChange(model as any);
+      component.onModelChange(model);
 
       expect(submitEvent).toBeTruthy();
     });
@@ -150,7 +150,7 @@ describe('SharedFormFeatureComponent', () => {
       component.temporaryChangeEvent.subscribe(m => (emittedModel = m));
 
       // Form is valid by default in this test setup
-      component.onModelChange(model as any);
+      component.onModelChange(model);
       expect(emittedModel).toEqual(model);
     });
 
@@ -162,17 +162,17 @@ describe('SharedFormFeatureComponent', () => {
       component.temporaryChangeEvent.subscribe(() => (emitted = true));
 
       // Make form invalid
-      (component as any).form.setErrors({ invalid: true });
+      component['form'].setErrors({ invalid: true });
       fixture.detectChanges();
 
-      component.onModelChange(model as any);
+      component.onModelChange(model);
       expect(emitted).toBeFalsy();
     });
   });
 
   describe('resetForm', () => {
     it('forces a full form reset when resetForm changes to a truthy value', () => {
-      const resetSpy = vi.spyOn((component as any).form, 'reset');
+      const resetSpy = vi.spyOn(component['form'], 'reset');
 
       componentRef.setInput('resetForm', 1);
       fixture.detectChanges();
@@ -181,7 +181,7 @@ describe('SharedFormFeatureComponent', () => {
     });
 
     it('resets again on each counter increment', () => {
-      const resetSpy = vi.spyOn((component as any).form, 'reset');
+      const resetSpy = vi.spyOn(component['form'], 'reset');
 
       componentRef.setInput('resetForm', 1);
       fixture.detectChanges();
@@ -205,7 +205,7 @@ describe('SharedFormFeatureComponent', () => {
     });
 
     it('does not reset form values while resetForm stays falsy', () => {
-      const resetSpy = vi.spyOn((component as any).form, 'reset');
+      const resetSpy = vi.spyOn(component['form'], 'reset');
 
       fixture.detectChanges();
 

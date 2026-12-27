@@ -310,10 +310,10 @@ describe('EcoAdminAuthLoginComponent', () => {
     beforeEach(() => render());
 
     it('keeps the button of the form on, even before the fields can be sent', () => {
-      const button = find<HTMLButtonElement>(SUBMIT);
+      const submitButton = find<HTMLButtonElement>(SUBMIT);
 
-      expect(button.disabled).toBe(false);
-      expect(button.textContent).toContain('auth.login.submit');
+      expect(submitButton.disabled).toBe(false);
+      expect(submitButton.textContent).toContain('auth.login.submit');
     });
 
     it('says what the empty fields lack on a submit and moves the focus to the first one', async () => {
@@ -643,9 +643,9 @@ describe('EcoAdminAuthLoginComponent', () => {
       ];
 
       for (let index = 1; index < order.length; index++) {
-        expect(
-          order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING
-        ).toBeTruthy();
+        expect(order[index - 1].compareDocumentPosition(order[index])).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING
+        );
       }
 
       expect(find(SUBMIT).textContent).toContain('auth.login.code.submit');

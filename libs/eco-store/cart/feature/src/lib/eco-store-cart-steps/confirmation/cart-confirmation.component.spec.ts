@@ -5,38 +5,35 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideEnvironmentPocketBaseTranslationMock } from '@plastik/core/environments/testing';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { mockEcoStoreCartStore } from '@plastik/eco-store/cart/data-access/testing';
+import { EcoStoreCartItem } from '@plastik/eco-store/entities';
 import { ecoStoreOrdersStore } from '@plastik/eco-store/orders/data-access';
 import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
 import { mockEcoStoreTenantStore } from '@plastik/eco-store/tenant/testing';
 import { axe } from 'vitest-axe';
 import { CartConfirmationComponent } from './cart-confirmation.component';
 
+const createCartStoreMock = () => ({
+  ...mockEcoStoreCartStore,
+  notes: signal('initial notes'),
+  method: signal('delivery'),
+  day: signal('monday'),
+  time: signal('10:00 - 12:00'),
+  address: signal({ address: 'Street 1', zip: '12345', city: 'City' }),
+  subtotal: signal(100),
+  tax: signal(21),
+  shipping: signal(5),
+  total: signal(126),
+  items: signal<EcoStoreCartItem[]>([]),
+  updateLogistics: vi.fn(),
+});
+
 describe('CartConfirmationComponent', () => {
   let component: CartConfirmationComponent;
   let fixture: ComponentFixture<CartConfirmationComponent>;
-  let cartStoreMock: any;
-  let ordersStoreMock: any;
+  let cartStoreMock: ReturnType<typeof createCartStoreMock>;
 
   beforeEach(async () => {
-    cartStoreMock = {
-      ...mockEcoStoreCartStore,
-      notes: signal('initial notes'),
-      method: signal('delivery'),
-      day: signal('monday'),
-      time: signal('10:00 - 12:00'),
-      address: signal({ address: 'Street 1', zip: '12345', city: 'City' }),
-      subtotal: signal(100),
-      tax: signal(21),
-      shipping: signal(5),
-      total: signal(126),
-      items: signal([]),
-      itemsGroupedByCategory: signal({} as any),
-      updateLogistics: vi.fn(),
-    };
-
-    ordersStoreMock = {
-      createOrder: vi.fn(),
-    };
+    cartStoreMock = createCartStoreMock();
 
     await TestBed.configureTestingModule({
       imports: [CartConfirmationComponent],
@@ -45,7 +42,7 @@ describe('CartConfirmationComponent', () => {
         provideEnvironmentPocketBaseTranslationMock(),
         provideTranslateService(),
         { provide: ecoStoreCartStore, useValue: cartStoreMock },
-        { provide: ecoStoreOrdersStore, useValue: ordersStoreMock },
+        { provide: ecoStoreOrdersStore, useValue: { createOrder: vi.fn() } },
         { provide: ecoStoreTenantStore, useValue: mockEcoStoreTenantStore },
       ],
     }).compileComponents();
@@ -82,7 +79,7 @@ describe('CartConfirmationComponent', () => {
       {
         product: { id: '1', name: 'P1', price: 10, priceWithIva: 12.1, iva: 21 },
         quantity: 1,
-      },
+      } as EcoStoreCartItem,
     ]);
     fixture.detectChanges();
 

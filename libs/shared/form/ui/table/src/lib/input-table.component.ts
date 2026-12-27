@@ -60,19 +60,10 @@ export class InputTableComponent<T extends BaseEntity> implements ControlValueAc
       return this.value();
     }
     if (this.value() && this.value().length > 0) {
-      const data = this.tableData().map(element => {
-        const isSelected = this.value().find(selectedElement => {
-          return selectedElement.id === element.id;
-        });
-
-        if (isSelected) {
-          return isSelected;
-        }
-
-        return element;
-      });
-
-      return data || [];
+      return this.tableData().map(
+        element =>
+          this.value().find(selectedElement => selectedElement.id === element.id) ?? element
+      );
     }
 
     return this.tableData();
@@ -96,18 +87,20 @@ export class InputTableComponent<T extends BaseEntity> implements ControlValueAc
     this.disabled.set(isDisabled);
   }
 
-  protected onGetChangedData(data?: T): void {
-    const addOrRemoveElement = data ? this.tableRowValueConditionFn()?.(data) : false;
+  protected onGetChangedData(changed?: T): void {
+    const addOrRemoveElement = changed ? this.tableRowValueConditionFn()?.(changed) : false;
 
     const currentValue = this.value();
-    const dataExists = currentValue.some(element => element.id === data?.id);
+    const isInValue = currentValue.some(element => element.id === changed?.id);
 
-    if (addOrRemoveElement && !dataExists && data) {
-      this.value.set([...currentValue, data]);
-    } else if (!addOrRemoveElement && dataExists) {
-      this.value.set(currentValue.filter(element => element.id !== data?.id));
-    } else if (addOrRemoveElement && dataExists && data) {
-      const updatedValue = currentValue.map(element => (element.id === data?.id ? data : element));
+    if (addOrRemoveElement && !isInValue && changed) {
+      this.value.set([...currentValue, changed]);
+    } else if (!addOrRemoveElement && isInValue) {
+      this.value.set(currentValue.filter(element => element.id !== changed?.id));
+    } else if (addOrRemoveElement && isInValue && changed) {
+      const updatedValue = currentValue.map(element =>
+        element.id === changed?.id ? changed : element
+      );
 
       this.value.set(updatedValue);
     } else {
@@ -119,7 +112,7 @@ export class InputTableComponent<T extends BaseEntity> implements ControlValueAc
     this.cdr.detectChanges();
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-explicit-any
   #onChange: (_: any) => void = () => {};
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   #onTouch: () => void = () => {};

@@ -19,7 +19,7 @@ describe('ViewportTransitionNameDirective', () => {
     observeMock = vi.fn();
     disconnectMock = vi.fn();
 
-    intersectionObserverMock = vi.fn(function (callback) {
+    intersectionObserverMock = vi.fn(function () {
       return {
         observe: observeMock,
         disconnect: disconnectMock,
@@ -27,7 +27,8 @@ describe('ViewportTransitionNameDirective', () => {
       };
     }) as unknown as Mock;
 
-    window.IntersectionObserver = intersectionObserverMock as any;
+    window.IntersectionObserver =
+      intersectionObserverMock as unknown as typeof IntersectionObserver;
 
     TestBed.configureTestingModule({
       imports: [TestComponent],

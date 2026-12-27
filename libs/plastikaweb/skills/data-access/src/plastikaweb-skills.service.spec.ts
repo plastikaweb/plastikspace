@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApolloQueryResult } from '@apollo/client/core';
-import { GetSkillsGQL } from '@plastik/plastikaweb/graphql-models';
+import { GetSkillsGQL, SkillNode } from '@plastik/plastikaweb/graphql-models';
 
 import { PlastikawebSkillsService } from './plastikaweb-skills.service';
 
@@ -18,8 +18,7 @@ describe('PlastikawebSkillsService', () => {
     ];
 
     getSkillsGQLMock = {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      document: {} as any,
+      document: {} as GetSkillsGQL['document'],
       watch: vi.fn().mockReturnValue({
         valueChanges: of({
           data: { skills: { nodes: mockSkills } },

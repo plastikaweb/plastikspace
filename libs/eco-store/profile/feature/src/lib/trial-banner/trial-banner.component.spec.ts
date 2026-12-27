@@ -36,13 +36,13 @@ describe('TrialBannerComponent', () => {
   it('should use the error alert type when trial has expired', () => {
     fixture.componentRef.setInput('trialEndsAt', new Date(Date.now() - 1000));
     fixture.detectChanges();
-    expect((component as any).alertType()).toBe('error');
+    expect(component['alertType']()).toBe('error');
   });
 
   it('should use the warning alert type when trial is active', () => {
     fixture.componentRef.setInput('trialEndsAt', new Date(Date.now() + 1000000));
     fixture.detectChanges();
-    expect((component as any).alertType()).toBe('warning');
+    expect(component['alertType']()).toBe('warning');
   });
 
   it('should have no accessibility violations', async () => {

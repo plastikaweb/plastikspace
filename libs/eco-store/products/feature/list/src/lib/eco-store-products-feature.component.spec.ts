@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { mockPocketBase } from '@plastik/core/api-pocketbase/testing';
+import { SortConfig } from '@plastik/core/entities';
 import { provideEnvironmentPocketBaseTranslationMock } from '@plastik/core/environments/testing';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
 import { mockEcoStoreCartStore } from '@plastik/eco-store/cart/data-access/testing';
@@ -61,9 +62,9 @@ describe('EcoStoreProductsFeature', () => {
   it('should navigate when sort is called', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigate');
-    const sortConfig = { active: 'priceWithIva', direction: 'asc' };
+    const sortConfig: SortConfig = { active: 'priceWithIva', direction: 'asc' };
 
-    component.sort(sortConfig as any);
+    component.sort(sortConfig);
 
     expect(navigateSpy).toHaveBeenCalledWith([], {
       queryParams: { ...sortConfig, page: 0 },

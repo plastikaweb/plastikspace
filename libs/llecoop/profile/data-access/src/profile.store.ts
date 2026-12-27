@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { filter, pipe, switchMap, tap } from 'rxjs';
 
 import { updateState, withDevtools } from '@angular-architects/ngrx-toolkit';

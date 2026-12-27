@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { cold, hot } from 'jasmine-marbles';
 import { Observable, of, throwError } from 'rxjs';
 
@@ -37,7 +36,7 @@ describe('NasaImagesEffects', () => {
   let effects: NasaImagesEffects;
   let metadata: EffectsMetadata<NasaImagesEffects>;
   let dataService: DataGetList<NasaImage, NasaImagesSearch, NasaImagesSearchApiParams>;
-  let activityStoreInstance: any;
+  let activityStoreInstance: InstanceType<typeof activityStore>;
   let store: MockStore;
 
   beforeEach(() => {
@@ -197,7 +196,7 @@ describe('NasaImagesEffects', () => {
       // Mock para verificar que se llama a setActivity
       const mockAction = { type: '[Activity] Set Activity False' };
 
-      vi.spyOn(activityStoreInstance, 'setActivity').mockReturnValue(mockAction);
+      vi.spyOn(activityStoreInstance, 'setActivity').mockReturnValue(mockAction as never);
       const expected = hot('-a-|', { a: mockAction });
 
       expect(effects.activeOff$).toBeObservable(expected);

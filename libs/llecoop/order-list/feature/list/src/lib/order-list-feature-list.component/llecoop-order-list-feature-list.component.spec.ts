@@ -1,5 +1,4 @@
 import { provideTranslateService } from '@ngx-translate/core';
-/* eslint-disable no-console */
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PageEventConfig } from '@plastik/shared/table/entities';
