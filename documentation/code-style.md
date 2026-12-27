@@ -109,6 +109,11 @@ writing code. This is the full list, with the severity, the files and the lint p
   `@typescript-eslint/naming-convention` enforces camelCase by default (variables may also be UPPER_CASE or PascalCase;
   properties are not checked), PascalCase types, and `is`/`has`/`can`/`should`/`will` prefixes on boolean variables. The
   boolean selector needs type information, so it runs in CI only (see the last item), and never on `*.spec.ts`
+- **Comment length** (`workspace/max-comment-lines`, a warning, specs included; META-82): a comment has at most 5 lines
+  of prose. Consecutive `//` lines are one comment. Blank lines, `eslint-disable` and other tool directives, and
+  everything from the first JSDoc tag on do not count; the text of `@description` does. Move a longer explanation to
+  `documentation/` or to the pull request. The rule is in `tools/scripts/eslint-rules/`, and `yarn lint:rules` tests it.
+  `yarn lint:delta` counts warnings, so it stops a new long comment, not one that was already too long and grows
 - **Warnings may not grow** (META-18): `yarn lint:delta` compares each file a branch touches with its version at the
   merge base with `origin/develop` (or `--base <ref>`) and fails when the file has more ESLint warnings than before; the
   warnings it already had may stay. Fast profile, both versions linted with the current config. It runs in the pre-push
