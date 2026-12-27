@@ -229,6 +229,10 @@ What `@nx/enforce-module-boundaries` in the root `eslint.config.mjs` allows toda
 Every library carries both a `scope:*` and a `type:*` tag: the rules are ANDed, and a library with a scope alone cannot be imported by any app.
 `yarn nx-tags:check` enforces it on every `libs/**/project.json` (first step of the pre-push, and one of the checks of `yarn check` and of CI's Lint Affected step).
 
+Every library with TypeScript compiles with `strict`: `tsconfig.base.json` turns it on and no library turns it off.
+`yarn lib-strict:check` enforces it on what each `tsconfig*.json` of a library resolves to (`yarn check` and CI's Lint Affected step).
+`apps/llecoop-triggers`, discontinued, is the one project that opts out.
+
 ### Inferred `lint` and `test` targets
 
 **`lint` and `test` are inferred, not declared.** Since Nx 24, `@nx/eslint/plugin` and `@nx/vitest` (both registered

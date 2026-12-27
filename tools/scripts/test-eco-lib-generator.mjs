@@ -6,7 +6,7 @@
  *   and the errors for options the scheme does not allow.
  * - The generator on the real workspace, in memory (an FsTree reads the disk and keeps the
  *   writes; nothing is flushed): the files of a feature, a ui and an empty library, the
- *   root files it must leave alone, the alias, and the collisions it stops on.
+ *   root files it must leave alone, the strict options, the alias, and the collisions it stops on.
  *
  * The acceptance run, lint and test on generated libraries, is in the PR of META-19; this
  * checks the generator's output without running the slow tools on it.
@@ -20,6 +20,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const generator = require(path.join(ROOT, 'tools/generators/eco-lib/generator.cjs'));
 const { FsTree } = require('nx/src/generators/tree');
+const ts = require('typescript');
 
 const failures = [];
 
@@ -48,6 +49,54 @@ async function generate(options) {
   } catch (error) {
     return { tree, error };
   }
+}
+
+/** What a library must resolve to, whether its own tsconfig says it or the base does. */
+const STRICT_OPTIONS = [
+  'strict',
+  'noImplicitOverride',
+  'noPropertyAccessFromIndexSignature',
+  'noImplicitReturns',
+  'noFallthroughCasesInSwitch',
+];
+const STRICT_ANGULAR_OPTIONS = [
+  'strictInjectionParameters',
+  'strictInputAccessModifiers',
+  'strictTemplates',
+];
+
+/**
+ * Checks that a generated library compiles with every strict option, `extends` included.
+ * @param {string} name The case name.
+ * @param {FsTree} tree The tree with the library.
+ * @param {string} dir The library folder.
+ */
+function checkStrict(name, tree, dir) {
+  const readFile = file => tree.read(path.relative(ROOT, file), 'utf-8') ?? undefined;
+  const missing = ['tsconfig.json', 'tsconfig.lib.json', 'tsconfig.spec.json'].flatMap(file => {
+    const absolute = path.join(ROOT, dir, file);
+    const { config, error } = ts.readConfigFile(absolute, readFile);
+    const { options, raw } = ts.parseJsonConfigFileContent(
+      config ?? {},
+      {
+        ...ts.sys,
+        readFile,
+        fileExists: found => tree.exists(path.relative(ROOT, found)),
+        readDirectory: () => [],
+      },
+      path.dirname(absolute),
+      undefined,
+      absolute
+    );
+    const angular = file === 'tsconfig.json' ? (raw.angularCompilerOptions ?? {}) : null;
+
+    return [
+      ...(error ? ['unreadable'] : []),
+      ...STRICT_OPTIONS.filter(option => options[option] !== true),
+      ...STRICT_ANGULAR_OPTIONS.filter(option => angular && angular[option] !== true),
+    ].map(option => `${file} ${option}`);
+  });
+  check(name, missing.length === 0, missing.join(', '));
 }
 
 const NAMES = [
@@ -186,6 +235,7 @@ else {
       Object.keys(project.targets ?? {}).length === 0,
     JSON.stringify(project)
   );
+  checkStrict('a feature library resolves to every strict option', tree, dir);
   const vite = tree.read(`${dir}/vite.config.mts`, 'utf-8');
   check(
     'vite.config.mts: angular({ tsconfig }), the root vitest-setup.ts and the json-summary coverage',
@@ -217,6 +267,7 @@ const ui = await generate({ app: 'eco-store', domain: 'probe', type: 'ui', name:
 if (ui.error) failures.push(`ui generation: ${ui.error.message}`);
 else {
   const base = 'libs/eco-store/probe/ui/card';
+  checkStrict('a ui library resolves to every strict option', ui.tree, base);
   const eslint = ui.tree.read(`${base}/eslint.config.mjs`, 'utf-8');
   check(
     'a ui library: a component, no routes, the eco prefix',
@@ -236,6 +287,7 @@ const empty = await generate({
 if (empty.error) failures.push(`data-access generation: ${empty.error.message}`);
 else {
   const base = 'libs/eco-store/core/probe-state';
+  checkStrict('a data-access library resolves to every strict option', empty.tree, base);
   const created = empty.tree
     .listChanges()
     .filter(change => change.type === 'CREATE' && change.path.startsWith(`${base}/src/`))

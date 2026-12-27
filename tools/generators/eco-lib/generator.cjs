@@ -287,6 +287,8 @@ async function ecoLibGenerator(tree, options) {
     prefix: lib.prefix,
     standalone: true,
     skipModule: true,
+    // The generator's schema defaults to true, but a direct call does not get the schema's defaults.
+    strict: true,
     style: 'scss',
     linter: 'eslint',
     unitTestRunner: 'vitest-analog',

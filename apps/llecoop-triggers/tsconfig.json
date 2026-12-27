@@ -11,6 +11,8 @@
     }
   ],
   "compilerOptions": {
+    // Discontinued: its untyped trigger handlers do not compile with the strict of the base (META-72).
+    "strict": false,
     "esModuleInterop": true,
     "module": "preserve",
     "moduleResolution": "bundler",
