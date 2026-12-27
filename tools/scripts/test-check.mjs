@@ -13,7 +13,7 @@
  * - exit 3 when the deadline expires: the projects that did not end are named, and nothing is
  *   left running; exit 1 when one that did end had failed;
  * - SIGTERM stops everything as well;
- * - Nx gets the base and never `--head`.
+ * - Nx gets the base and never `--head`, and Prettier runs with `--all` (META-86).
  *
  * It also fails when a test of tools/scripts is neither in the list nor in EXCEPTIONS, and when
  * ci.yml stops running the list.
@@ -211,7 +211,8 @@ const CASES = [
       lacks: ['Not checked', '✗'],
     });
     const calls = readFileSync(path.join(root, 'nx.log'), 'utf8');
-    assert('Nx gets the base', calls.split(`--base=${base}`).length === 3);
+    assert('Nx gets the base', calls.includes(`show projects --affected --base=${base} `));
+    assert('Prettier checks the whole repo', calls.split('\n').includes('format:check --all'));
     assert('Nx gets no --head', !calls.includes('--head'));
   },
   async () => {
