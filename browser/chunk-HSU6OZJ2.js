@@ -1425,8 +1425,8 @@ var DevtoolsSyncer = class _DevtoolsSyncer {
         throw new Error(`An instance of the store ${storeName2} already exists. Enable automatic indexing via withDevTools('${storeName2}', { indexNames: true }), or rename it upon instantiation.`);
       }
     }
-    for (let i = 1; names.includes(storeName2); i++) {
-      storeName2 = `${name2}-${i}`;
+    for (let i2 = 1; names.includes(storeName2); i2++) {
+      storeName2 = `${name2}-${i2}`;
     }
     this.#stores[id] = { name: storeName2, options };
     const tracker = options.tracker;
@@ -1467,7 +1467,7 @@ var DevtoolsSyncer = class _DevtoolsSyncer {
     if (oldName === newName) {
       return;
     }
-    const otherStoreNames = Object.entries(this.#stores).filter(([entryId]) => entryId !== id).map(([, s2]) => s2.name);
+    const otherStoreNames = Object.entries(this.#stores).filter(([entryId]) => entryId !== id).map(([, s]) => s.name);
     if (otherStoreNames.includes(newName)) {
       throw new Error(`NgRx Toolkit/DevTools: cannot rename from ${oldName} to ${newName}. ${newName} is already assigned to another SignalStore instance.`);
     }
@@ -1845,14 +1845,17 @@ function createDataGetListServiceToken(description = "DATA_GET_LIST_SERVICE") {
 var POCKETBASE_INSTANCE = new InjectionToken("PocketBase");
 
 // node_modules/pocketbase/dist/pocketbase.es.mjs
-var t = "undefined" != typeof navigator && "ReactNative" === navigator.product || "undefined" != typeof global && global.HermesInternal;
-var s;
-s = "function" != typeof atob || t ? (e) => {
-  let t2 = String(e).replace(/=+$/, "");
-  if (t2.length % 4 == 1) throw new Error("'atob' failed: The string to be decoded is not correctly encoded.");
-  for (var s2, i, n = 0, r = 0, o = ""; i = t2.charAt(r++); ~i && (s2 = n % 4 ? 64 * s2 + i : i, n++ % 4) ? o += String.fromCharCode(255 & s2 >> (-2 * n & 6)) : 0) i = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(i);
+var i = "undefined" != typeof navigator && "ReactNative" === navigator.product || "undefined" != typeof global && global.HermesInternal;
+var n;
+n = "function" != typeof atob || i ? (e) => {
+  let t = String(e).replace(/=+$/, "");
+  if (t.length % 4 == 1) throw new Error("'atob' failed: The string to be decoded is not correctly encoded.");
+  for (var s, i2, n2 = 0, r = 0, o = ""; i2 = t.charAt(r++); ~i2 && (s = n2 % 4 ? 64 * s + i2 : i2, n2++ % 4) ? o += String.fromCharCode(255 & s >> (-2 * n2 & 6)) : 0) i2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=".indexOf(i2);
   return o;
 } : atob;
+RegExp.escape || (RegExp.escape = function(e) {
+  return e.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
+});
 
 // libs/core/cms-layout/data-access/src/lib/+state/layout.facade.ts
 var LayoutFacade = class _LayoutFacade {
@@ -2079,9 +2082,9 @@ var PrefixTitleService = class _PrefixTitleService extends TitleStrategy {
   updateTitle(snapshot) {
     const builtTitle = this.buildTitle(snapshot);
     if (isObservable(builtTitle)) {
-      builtTitle.pipe(take(1)).subscribe((t2) => this.titleSignal.set(t2));
+      builtTitle.pipe(take(1)).subscribe((t) => this.titleSignal.set(t));
     } else if (builtTitle instanceof Promise) {
-      builtTitle.then((t2) => this.titleSignal.set(t2));
+      builtTitle.then((t) => this.titleSignal.set(t));
     } else {
       this.titleSignal.set(builtTitle);
     }
@@ -2221,5 +2224,5 @@ export {
   NavigationFilterService,
   PrefixTitleService
 };
-//# debugId=0d61ff1c-33d9-598c-a2d5-866e435686e0
-//# sourceMappingURL=chunk-QZM4KLFG.js.map
+//# debugId=03da9c17-ffd5-5292-91be-41ab4465fae4
+//# sourceMappingURL=chunk-HSU6OZJ2.js.map
