@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * META-22: tools/scripts/check-commit-refs.cjs, the commit-msg check for what commitlint
- * cannot see (the branch's ClickUp ID, a task ID on eco code, a CHANGELOG bullet).
+ * cannot see (the branch's ClickUp ID, a task ID on eco code, a changelog fragment).
  *
  * Every case builds a throwaway git repository under the system temp folder, with its own
  * develop, origin/develop and branch, stages files there and runs the script on a message
@@ -24,6 +24,7 @@ const SCRIPT = path.resolve(
 const CU = '123kjkdqv3d';
 const OTHER_CU = '123kjkdr15x';
 const BRANCH = `feat/${CU}-thing`;
+const FRAGMENT = `changelog.d/${CU}-thing.md`;
 const GIT_ENV = {
   ...process.env,
   GIT_CONFIG_GLOBAL: '/dev/null',
@@ -88,10 +89,9 @@ function commit(dir, files, message) {
 /**
  * Builds a repository with develop, origin/develop and a feature branch.
  * @param {string} branch The branch to leave checked out.
- * @param {string} [developChangelog] An extra CHANGELOG.md line already on develop.
  * @returns {string} The repository folder.
  */
-function makeRepo(branch, developChangelog = '') {
+function makeRepo(branch) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-refs-'));
 
   repos.push(dir);
@@ -99,7 +99,7 @@ function makeRepo(branch, developChangelog = '') {
   commit(
     dir,
     {
-      'CHANGELOG.md': `# Changelog\n\n## [2026-11-01] - Old\n\n- Old entry ([#86aaaaaa1](https://app.clickup.com/t/86aaaaaa1))\n${developChangelog}`,
+      'CHANGELOG.md': `# Changelog\n\n## [2026-11-01] - Old\n\n- Old entry ([#86aaaaaa1](https://app.clickup.com/t/86aaaaaa1))\n`,
       'README.md': 'Fixture.\n',
       'libs/eco-store/cart/src/cart.ts': 'export const cart = 1;\n',
       'libs/shared/util/src/util.ts': 'export const util = 1;\n',
@@ -113,11 +113,21 @@ function makeRepo(branch, developChangelog = '') {
 }
 
 /**
- * Adds a CHANGELOG.md bullet to the working copy.
+ * Adds a changelog fragment to the working copy.
  * @param {string} dir The repository.
- * @param {string} line The bullet.
+ * @param {string} line Its bullet.
+ * @param {string} [file] Its path.
  */
-function addBullet(dir, line) {
+function addFragment(dir, line, file = FRAGMENT) {
+  write(dir, { [file]: `## [2026-11-24] - New\n\n### Added\n\n${line}\n` });
+}
+
+/**
+ * Adds an entry at the top of CHANGELOG.md, as branches did before META-78.
+ * @param {string} dir The repository.
+ * @param {string} line Its bullet.
+ */
+function addOldBullet(dir, line) {
   const file = path.join(dir, 'CHANGELOG.md');
   const [title, ...rest] = fs.readFileSync(file, 'utf8').split('\n\n');
 
@@ -343,69 +353,93 @@ try {
     ['names no task ID']
   );
 
-  // 3. CHANGELOG bullet for feat, fix and perf with code.
+  // 3. Changelog fragment for feat, fix and perf with code.
   const bullet = `- Added a ([#${CU}](https://app.clickup.com/t/${CU}))`;
+  const otherBullet = `- Fixed a ([#${OTHER_CU}](https://app.clickup.com/t/${OTHER_CU}))`;
 
   expect(
-    'CHANGELOG: feat with code and a staged bullet naming the task passes',
+    'Changelog: feat with code and a staged fragment naming the task passes',
     stageAndCheck({
       files: TOOL_FILE,
       message: `feat(tools): #${CU} add a\n`,
-      before: dir => addBullet(dir, bullet),
+      before: dir => addFragment(dir, bullet),
     }),
     null
   );
   expect(
-    'CHANGELOG: feat with code and no bullet fails',
+    'Changelog: feat with code and no fragment fails, and says how to write it',
     stageAndCheck({ files: TOOL_FILE, message: `feat(tools): #${CU} add a\n` }),
-    [`CHANGELOG.md bullet that names #${CU}`]
+    [`changelog fragment that names #${CU}`, 'yarn changelog:new', FRAGMENT]
   );
   expect(
-    'CHANGELOG: a bullet that names another task fails',
+    'Changelog: a bullet in CHANGELOG.md only fails, and says where to move it',
+    stageAndCheck({
+      files: TOOL_FILE,
+      message: `feat(tools): #${CU} add a\n`,
+      before: dir => addOldBullet(dir, bullet),
+    }),
+    ['Its entry is in CHANGELOG.md', FRAGMENT]
+  );
+  expect(
+    'Changelog: a fragment that names another task fails',
     stageAndCheck({
       files: TOOL_FILE,
       message: `fix(tools): #${CU} fix a\n`,
-      before: dir =>
-        addBullet(dir, `- Fixed a ([#${OTHER_CU}](https://app.clickup.com/t/${OTHER_CU}))`),
+      before: dir => addFragment(dir, otherBullet),
     }),
     [`names #${CU}`]
   );
   expect(
-    'CHANGELOG: a bullet from an earlier commit of the branch is reused',
+    'Changelog: a fragment from an earlier commit of the branch is reused',
     stageAndCheck({
       files: TOOL_FILE,
       message: `fix(tools): #${CU} fix a\n`,
       before: dir => {
-        addBullet(dir, bullet);
+        addFragment(dir, bullet);
         commit(dir, { 'tools/b.js': 'b\n' }, `feat(tools): #${CU} add b`);
       },
     }),
     null
   );
   {
-    // A second PR of the same task: the branch starts after part one's bullet landed.
+    // A second PR of the same task: the branch starts after part one's fragment landed.
     const dir = makeRepo(BRANCH);
 
     gitOk(dir, ['switch', '-q', 'develop']);
-    addBullet(dir, bullet);
+    addFragment(dir, bullet);
     commit(dir, {}, `feat(tools): #${CU} part one`);
     gitOk(dir, ['update-ref', 'refs/remotes/origin/develop', 'HEAD']);
     gitOk(dir, ['switch', '-q', '-C', BRANCH]);
     write(dir, TOOL_FILE);
     gitOk(dir, ['add', '-A']);
     expect(
-      'CHANGELOG: a bullet of the task already on develop does not count',
+      'Changelog: a fragment of the task already on develop does not count',
       runCheck(dir, `feat(tools): #${CU} part two\n`),
       [`names #${CU}`]
     );
   }
   {
-    // The bullet reaches the branch through a merge of develop, after the branch started.
+    // Two open branches with an entry each: the case CHANGELOG.md could not merge.
+    const dir = makeRepo(BRANCH);
+
+    addFragment(dir, bullet);
+    commit(dir, TOOL_FILE, `feat(tools): #${CU} add a`);
+    gitOk(dir, ['switch', '-q', '-c', `fix/${OTHER_CU}-other`, 'develop']);
+    addFragment(dir, otherBullet, `changelog.d/${OTHER_CU}-other.md`);
+    commit(dir, { 'tools/b.js': 'b\n' }, `fix(tools): #${OTHER_CU} fix b`);
+    expect(
+      'Changelog: two branches with a fragment each merge without a conflict',
+      git(dir, ['merge', '-q', '--no-edit', BRANCH]),
+      null
+    );
+  }
+  {
+    // The fragment reaches the branch through a merge of develop, after the branch started.
     const dir = makeRepo(BRANCH);
 
     commit(dir, { 'tools/w.js': 'w\n' }, `chore(tools): #${CU} start`);
     gitOk(dir, ['switch', '-q', 'develop']);
-    addBullet(dir, bullet);
+    addFragment(dir, bullet);
     commit(dir, {}, `feat(tools): #${CU} part one`);
     gitOk(dir, ['update-ref', 'refs/remotes/origin/develop', 'HEAD']);
     gitOk(dir, ['switch', '-q', BRANCH]);
@@ -413,18 +447,18 @@ try {
     write(dir, TOOL_FILE);
     gitOk(dir, ['add', '-A']);
     expect(
-      'CHANGELOG: nor one that a merge of develop brought in',
+      'Changelog: nor one that a merge of develop brought in',
       runCheck(dir, `feat(tools): #${CU} part two\n`),
       [`names #${CU}`]
     );
   }
   expect(
-    'CHANGELOG: fix with Markdown only needs none',
+    'Changelog: fix with Markdown only needs none',
     stageAndCheck({ files: { 'docs/a.md': 'a\n' }, message: `fix(docs): #${CU} fix a\n` }),
     null
   );
   expect(
-    'CHANGELOG: chore with code needs none',
+    'Changelog: chore with code needs none',
     stageAndCheck({ files: TOOL_FILE, message: `chore(tools): #${CU} add a\n` }),
     null
   );
@@ -434,48 +468,48 @@ try {
     `feat: #${CU} add a`,
   ]) {
     expect(
-      `CHANGELOG: «${header}» needs one`,
+      `Changelog: «${header}» needs one`,
       stageAndCheck({ files: TOOL_FILE, message: `${header}\n` }),
-      ['CHANGELOG.md bullet']
+      ['changelog fragment']
     );
   }
   expect(
-    'CHANGELOG: on a branch with no ClickUp ID any added line passes',
+    'Changelog: on a branch with no ClickUp ID any added line passes',
     stageAndCheck({
       branch: 'feat/thing',
       files: TOOL_FILE,
       message: 'feat(tools): add a\n',
-      before: dir => addBullet(dir, '- Added a'),
+      before: dir => addFragment(dir, '- Added a', 'changelog.d/thing.md'),
     }),
     null
   );
   expect(
-    'CHANGELOG: on a branch with no ClickUp ID no added line fails',
+    'Changelog: on a branch with no ClickUp ID no added line fails',
     stageAndCheck({ branch: 'feat/thing', files: TOOL_FILE, message: 'feat(tools): add a\n' }),
-    ['this branch adds no line']
+    ['this branch adds none', 'changelog.d/thing.md']
   );
   expect(
-    'CHANGELOG: with no origin/develop, the local develop is the base',
+    'Changelog: with no origin/develop, the local develop is the base',
     stageAndCheck({
       files: TOOL_FILE,
       message: `feat(tools): #${CU} add a\n`,
       before: dir => {
         gitOk(dir, ['update-ref', '-d', 'refs/remotes/origin/develop']);
-        addBullet(dir, bullet);
+        addFragment(dir, bullet);
         commit(dir, { 'tools/b.js': 'b\n' }, `feat(tools): #${CU} add b`);
       },
     }),
     null
   );
   expect(
-    'CHANGELOG: with no develop at all, the staged bullet is enough',
+    'Changelog: with no develop at all, the staged fragment is enough',
     stageAndCheck({
       files: TOOL_FILE,
       message: `feat(tools): #${CU} add a\n`,
       before: dir => {
         gitOk(dir, ['update-ref', '-d', 'refs/remotes/origin/develop']);
         gitOk(dir, ['branch', '-q', '-D', 'develop']);
-        addBullet(dir, bullet);
+        addFragment(dir, bullet);
       },
     }),
     null
@@ -495,9 +529,10 @@ try {
       git(dir, ['commit', '-a', '-m', `feat(eco-store): #${CU} add a`]),
       ['names no task ID', `names #${CU}`]
     );
-    addBullet(dir, `- Added a (BOT-04, [#${CU}](https://app.clickup.com/t/${CU}))`);
+    addFragment(dir, `- Added a (BOT-04, [#${CU}](https://app.clickup.com/t/${CU}))`);
+    gitOk(dir, ['add', '-A']);
     expect(
-      'git commit <paths>: the hook sees the paths named (the bullet left out)',
+      'git commit <paths>: the hook sees the paths named (the fragment left out)',
       git(dir, [
         'commit',
         '-m',
@@ -508,7 +543,7 @@ try {
       [`names #${CU}`]
     );
     expect(
-      'git commit <paths>: and passes with the bullet named too',
+      'git commit <paths>: and passes with the fragment named too',
       git(dir, [
         'commit',
         '-q',
@@ -516,14 +551,14 @@ try {
         `feat(eco-store): #${CU} BOT-04 add a`,
         '--',
         'libs/eco-store/cart/src/cart.ts',
-        'CHANGELOG.md',
+        FRAGMENT,
       ]),
       null
     );
     write(dir, { 'libs/eco-store/cart/src/cart.ts': 'export const cart = 4;\n' });
     gitOk(dir, ['add', '-A']);
     expect(
-      'git commit --amend: the bullet the commit already holds counts',
+      'git commit --amend: the fragment the commit already holds counts',
       git(dir, ['commit', '-q', '--amend', '--no-edit']),
       null
     );

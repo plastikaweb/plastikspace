@@ -109,10 +109,27 @@ Commitizen will show us a summary of the commit message and ask for confirmation
 [Commitlint](https://github.com/conventional-changelog/commitlint) checks that the message of the commit complies with the default format.
 
 Then `tools/scripts/check-commit-refs.cjs` checks three rules commitlint cannot see: the branch's ClickUp ID in the header,
-a task ID in the header of a commit with eco code, and a CHANGELOG.md bullet on the branch for a `feat`, `fix` or `perf` with code
+a task ID in the header of a commit with eco code, and a changelog fragment on the branch for a `feat`, `fix` or `perf` with code
 (AGENTS.md, "Commit-msg Hook").
 
 > **Tip:** In the same way any script added to a pre-commit hook or similar (linting, test ...), will be executed at this point.
+
+## Changelog fragments
+
+A branch never edits `CHANGELOG.md`: its entry goes in a file of its own in `changelog.d/`, so two open branches do not conflict (META-78).
+
+```bash
+yarn changelog:new "<title>" --task <TASK-ID>   # writes changelog.d/<branch without its type>.md, to fill in
+yarn changelog:check                            # fails on a fragment that could not be joined (yarn check and CI run it)
+```
+
+The file holds the entry as `CHANGELOG.md` will show it: its `## [YYYY-MM-DD] - Title (TASK-ID)` heading,
+then `### Added`, `### Changed`, `### Fixed` or `### Removed` with their bullets, in the past tense.
+Commit it with the change it describes, and edit it when a later commit of the branch changes what it says.
+
+The repo cuts no versions, so no release joins the fragments. The owner runs `yarn changelog:join` when enough of them have piled up,
+in a docs pull request of its own: it moves each one into `CHANGELOG.md` by its date and deletes the files.
+Until then, the latest changes are in `changelog.d/`, so search there too.
 
 ## AI Agent Skill
 

@@ -9,10 +9,11 @@
  *    does not count, as in the pre-commit) names in its header a task ID of a family in
  *    tools/scripts/task-homes.json (BOT-04, META-22) or an eco-admin row (AP-0 0.7)
  *    (apps/eco-store/CLAUDE.md, «Referencing task identifiers»).
- * 3. CHANGELOG: a feat, fix or perf commit that stages anything but Markdown needs a
- *    CHANGELOG.md bullet on its branch: a line the branch adds to CHANGELOG.md since it left
+ * 3. Changelog: a feat, fix or perf commit that stages anything but Markdown needs a changelog
+ *    fragment on its branch (META-78): a line the branch adds to changelog.d/ since it left
  *    develop, this commit's staged lines included, that names the branch's ClickUp ID (any
- *    added line on a branch without one). Later commits of the same branch reuse that bullet.
+ *    added line on a branch without one). Later commits of the same branch reuse that fragment.
+ *    A line added to CHANGELOG.md does not count: two branches that add one conflict.
  *
  * Not checked: merge, revert, fixup!, squash! and amend! messages, and a commit made while a
  * merge, cherry-pick, revert or rebase is in progress (message and changes come from elsewhere).
@@ -22,6 +23,7 @@
  */
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const { CHANGELOG, FRAGMENTS_DIR, fragmentPath } = require('./changelog.cjs');
 const { buildGrammar, loadConfig } = require('./sync-eco-store-tasks.cjs');
 
 // The ClickUp ID shapes of sync-eco-store-tasks.cjs (CU_ID_RE): 86 + 7, or 123 + 8, with a letter.
@@ -100,19 +102,27 @@ function developBase() {
 }
 
 /**
- * Lists the CHANGELOG.md lines the branch adds, the staged ones included.
- * @returns {string[]} The added lines, without their leading +.
+ * Says whether the branch adds an entry under a path, the staged lines included.
+ * @param {string} target CHANGELOG.md or the folder of the fragments.
+ * @param {string} clickUpId The ClickUp ID the entry names, or an empty string for any line.
+ * @returns {boolean} True when an added line names the ID.
  */
-function changelogLinesAdded() {
+function hasEntryAdded(target, clickUpId) {
   const base =
     developBase() ?? (git(['rev-parse', '-q', '--verify', 'HEAD']) !== null ? 'HEAD' : null);
-  const args = ['diff', '--cached', '--no-color', '--unified=0'];
-  const diff = git(base ? [...args, base, '--', 'CHANGELOG.md'] : [...args, '--', 'CHANGELOG.md']);
-
-  return (diff ?? '')
+  const diff = git([
+    ...['diff', '--cached', '--no-color', '--no-renames', '--unified=0'],
+    ...(base ? [base] : []),
+    ...['--', target],
+  ]);
+  const added = (diff ?? '')
     .split('\n')
     .filter(line => line.startsWith('+') && !line.startsWith('+++'))
     .map(line => line.slice(1));
+
+  return clickUpId
+    ? added.some(line => line.includes(`#${clickUpId}`) || line.includes(`/t/${clickUpId}`))
+    : added.some(line => line.trim());
 }
 
 /**
@@ -164,30 +174,28 @@ function check(messageFile) {
     }
   }
 
-  if (CHANGELOG_TYPES.has(type) && code.length) {
-    const added = changelogLinesAdded();
-    const hasBullet = clickUpId
-      ? added.some(line => line.includes(`#${clickUpId}`) || line.includes(`/t/${clickUpId}`))
-      : added.some(line => line.trim());
+  if (CHANGELOG_TYPES.has(type) && code.length && !hasEntryAdded(`${FRAGMENTS_DIR}/`, clickUpId)) {
+    const file = branch ? fragmentPath(branch) : `${FRAGMENTS_DIR}/<words>.md`;
 
-    if (!hasBullet) {
-      failures.push(
-        [
-          clickUpId
-            ? `A ${type} commit with code needs a CHANGELOG.md bullet that names #${clickUpId}, and no`
-            : `A ${type} commit with code needs a CHANGELOG.md bullet, and this branch adds no line`,
-          clickUpId
-            ? 'line this branch adds to CHANGELOG.md (this commit included) does.'
-            : 'to CHANGELOG.md (this commit included).',
-          'Add the bullet under a new entry at the top and stage it with this commit, e.g.',
-          clickUpId
-            ? `  - Added … (<TASK-ID>, ([#${clickUpId}](https://app.clickup.com/t/${clickUpId})))`
-            : '  - Added … (<TASK-ID>, ([#<clickup-id>](https://app.clickup.com/t/<clickup-id>)))',
-          'Later commits of the branch reuse it. Nothing a user or a developer would notice? Then it',
-          'is not a feat, fix or perf: use refactor, test, chore, build or ci.',
-        ].join('\n')
-      );
-    }
+    failures.push(
+      [
+        `A ${type} commit with code needs a changelog fragment${clickUpId && ` that names #${clickUpId}`},`,
+        `and this branch adds none to ${FRAGMENTS_DIR}/ (this commit included).`,
+        ...(hasEntryAdded(CHANGELOG, clickUpId)
+          ? [
+              `Its entry is in ${CHANGELOG}, where branches conflict: move it as it is to`,
+              `  ${file}`,
+              `leave ${CHANGELOG} as develop has it, and stage both files.`,
+            ]
+          : [
+              'Write it, fill it in and stage it with this commit:',
+              '  yarn changelog:new "<title>" --task <TASK-ID>',
+              `which creates ${file}`,
+            ]),
+        'Later commits of the branch reuse it. Nothing a user or a developer would notice? Then it',
+        'is not a feat, fix or perf: use refactor, test, chore, build or ci.',
+      ].join('\n')
+    );
   }
 
   return failures;

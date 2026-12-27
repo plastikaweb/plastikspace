@@ -62,5 +62,5 @@ Since META-68 it compares the language files, so a label missing in one language
 ## Not measured, and why
 
 - **The commit rules of `commitizen-git-flow`** need no model to check:
-  `tools/scripts/check-commit-refs.cjs` refuses a commit without the ClickUp ID, the task ID or the CHANGELOG bullet, and commitlint covers the rest.
+  `tools/scripts/check-commit-refs.cjs` refuses a commit without the ClickUp ID, the task ID or the changelog fragment, and commitlint covers the rest.
 - **The task docs** are already checked on every commit and push by `yarn tasks:check`.
