@@ -10,6 +10,7 @@
  */
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -19,6 +20,8 @@ const SCHEMA = path.join(ROOT, 'apps/eco-pocketbase/pocketbase/pb_schema.json');
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-isolation-test-'));
 // The suite makes its data folder under TMPDIR: its own, to see that it leaves nothing.
 const SCRIPT_TMP = fs.mkdtempSync(path.join(WORK, 'tmp-'));
+
+const { judge } = createRequire(import.meta.url)(SCRIPT);
 
 const failures = [];
 
@@ -89,6 +92,26 @@ async function expect(name, args, code, text) {
 const zip = collections => collections.tenant_addresses.fields.find(field => field.name === 'zip');
 
 try {
+  // The known list, without a server: it is empty while no leak is open.
+  const result = (id, outcome) => ({ id, isAllowed: false, outcome, answer: { status: 200 } });
+  let report = judge([result('a', 'allowed')], { 'TASK-1': ['a'] });
+  check(
+    'a known leak does not fail the run',
+    report.failures.length === 0 && report.leaks['TASK-1']?.includes('a')
+  );
+  report = judge([result('a', 'refused')], { 'TASK-1': ['a'] });
+  check(
+    'a known leak that closes must leave the list',
+    report.failures.length === 1 &&
+      report.failures[0].startsWith('FIXED    a') &&
+      report.failures[0].includes('TASK-1')
+  );
+  report = judge([result('a', 'refused')], { 'TASK-1': ['gone'] });
+  check(
+    'a known id with no case fails the run',
+    report.failures.length === 1 && report.failures[0].startsWith('UNKNOWN  gone')
+  );
+
   await expect('the schema of the repo passes', [], 0, 'nothing new');
 
   await expect(
@@ -96,18 +119,6 @@ try {
     ['--schema', schemaWith(({ orders }) => (orders.viewRule = ''))],
     1,
     'LEAK     orders view by memberB'
-  );
-  await expect(
-    'a known leak that closes must leave the list',
-    [
-      '--schema',
-      schemaWith(
-        ({ orders }) =>
-          (orders.createRule = `(${orders.createRule}) && tenant = @request.auth.tenant`)
-      ),
-    ],
-    1,
-    'FIXED    orders create (another tenant) by memberA'
   );
   await expect(
     'a rule that shuts out who should get in is reported',

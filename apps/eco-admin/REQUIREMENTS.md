@@ -282,7 +282,7 @@ eco-admin's authorization model rests on `users.role` being trustworthy. Until t
 
 | ID | ClickUp | Fix | Why | When |
 | --- | --- | --- | --- | --- |
-| B-01 | `123kjkdp22u` (SEC-09) | `orders.createRule`: add `tenant = @request.auth.tenant` | Members can currently create orders pointing at another tenant; admin order lists would show foreign junk | With first AORD work |
+| B-01 | `123kjkdp22u` (SEC-09) | `orders.createRule` has `tenant = @request.auth.tenant`, and asks for `PENDING` and `UNPAID`; `orders.updateRule` lets no member edit an order | Members could create orders pointing at another tenant, which the admin order lists would have shown | With first AORD work |
 | B-02 | `123kjkdp4n0` | `products.normalizedName` **and `product_categories.normalizedName`** UNIQUE → per-tenant composite `(tenant, normalizedName)` | Both indexes are global: tenant #2 cannot reuse a product name, and category names like "Verdura" or "Fruita" are even likelier to collide | Before ATNT-02 (tenant #2 onboarding) |
 | B-09 | `123kjkdrgty` | Indexes: `users(tenant)`, `users(membershipStatus)`, `orders(orderCycle)` | AMBR-01 filters by tenant + membershipStatus, and the order list of a cycle by `orderCycle` (AORD-01). `pb_schema.json` has the three indexes; the first two came with the PR of B-11 | With AP-1 / AP-2 |
 | B-10 | `123kjkdp22v` (SEC-10) | `tenant_addresses.tenant` is `required: false` with public list/view | The ACFG-08 pickup-point form would create tenant-less, publicly readable rows; hard-set `tenant` and revisit with B-03 | With ACFG-08 |
