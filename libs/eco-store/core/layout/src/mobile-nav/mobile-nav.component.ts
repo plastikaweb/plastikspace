@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterModule, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
 import { ecoStoreCartStore } from '@plastik/eco-store/cart/data-access';
@@ -14,7 +14,6 @@ import { MobileNavItemComponent } from './mobile-nav-item.component';
 @Component({
   selector: 'eco-mobile-nav',
   imports: [
-    RouterModule,
     MatIconModule,
     MatButtonModule,
     TranslatePipe,
