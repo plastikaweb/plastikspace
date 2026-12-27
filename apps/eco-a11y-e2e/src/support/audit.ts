@@ -146,8 +146,8 @@ async function expectNoAxeViolations(
 /**
  * Waits for Material Symbols.
  * Until it loads, an icon is the plain word of its ligature («favorite»), and axe reads that
- * word as the button's visible text. Both apps load the font from Google Fonts with a stylesheet
- * that applies late, so `document.fonts.ready` can resolve before the font is even declared.
+ * word as the button's visible text. `document.fonts.ready` is not enough: it also resolves when
+ * the font failed to load.
  * @param { Page } page - The page to wait on.
  */
 async function iconFontLoaded(page: Page): Promise<void> {
@@ -168,7 +168,7 @@ async function iconFontLoaded(page: Page): Promise<void> {
       { timeout: 15_000 }
     )
     .catch(() => {
-      throw new Error('Material Symbols did not load from Google Fonts: is the machine offline?');
+      throw new Error('Material Symbols did not load from /fonts/material-symbols of the app.');
     });
 }
 

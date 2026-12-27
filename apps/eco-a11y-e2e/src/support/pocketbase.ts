@@ -8,9 +8,8 @@ import { LOGIN_CODE, RECORDS, RESET_LINK, TENANT, type PocketBaseRecord } from '
  */
 const POCKETBASE = /^https:\/\/eco-botiga\.pockethost\.io\//;
 
-/** Anything that is not the two apps, the loopback or Google Fonts is aborted and reported. */
-const OUTSIDE =
-  /^https?:\/\/(?!el-llevat\.localhost|localhost|127\.0\.0\.1|fonts\.(googleapis|gstatic)\.com)/;
+/** Anything that is not the two apps or the loopback is aborted and reported. */
+const OUTSIDE = /^https?:\/\/(?!el-llevat\.localhost|localhost|127\.0\.0\.1)/;
 
 /** A 1×1 transparent PNG for every file PocketBase would serve (product photos, avatars). */
 const PNG = Buffer.from(

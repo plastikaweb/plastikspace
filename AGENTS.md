@@ -198,8 +198,9 @@ commitlint (`commitlint.config.cjs`: type, header up to 100 characters, body up 
 
 1. On a branch named `<type>/<clickup-id>-<words>`, the header names `#<clickup-id>`.
 2. A commit that stages eco code (Markdown does not count) names a task ID in its header: a family of `tools/scripts/task-homes.json` (`BOT-04`, `META-22`) or an eco-admin row (`AP-0 0.7`).
-3. A `feat`, `fix` or `perf` commit that stages anything but Markdown needs a CHANGELOG.md bullet that names the branch's ClickUp ID,
-   added on the branch since it left develop (this commit included); later commits of the branch reuse it.
+3. A `feat`, `fix` or `perf` commit that stages anything but Markdown needs a changelog fragment that names the branch's ClickUp ID (META-78):
+   a file in `changelog.d/`, added on the branch since it left develop (this commit included); later commits of the branch reuse it.
+   A bullet in `CHANGELOG.md` does not count. How to write one: `documentation/commit-conventions.md`, "Changelog fragments".
 
 Merge, revert, `fixup!` and `squash!` messages, and commits made during a merge, cherry-pick, revert or rebase, are not checked. `yarn commit-refs:test` covers the script.
 

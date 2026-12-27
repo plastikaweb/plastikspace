@@ -41,7 +41,7 @@ This is **in addition to** the ClickUp `#<task>` ID the `commitizen-git-flow` sk
   `feat(eco-store): #86c9uq646 BOT-04 add dynamic add-to-cart button`
   (If a commit covers multiple TASKS IDs, comma-separate: `BOT-04, BOT-11`.)
 - **Commit body** — when context helps, expand the PRD ID with one-line intent (e.g. `BOT-04: initial pill → [− N +] selector on first tap`).
-- **CHANGELOG.md** — include the PRD ID in the bullet, before or alongside the ClickUp link, e.g. `Added dynamic add-to-cart button (BOT-04, [#86c9uq646](…))`.
+- **Changelog fragment** (`changelog.d/`) — include the PRD ID in the bullet, before or alongside the ClickUp link, e.g. `Added dynamic add-to-cart button (BOT-04, [#86c9uq646](…))`.
 - **PR titles & descriptions** — same rule.
 
 If you can't find a matching ID in ClickUp or TASKS.md, **stop and ask** rather than inventing one. New cross-cutting work without a PRD section should be filed under the appropriate non-PRD family (`BUG-`, `META-`, `OPS-`, `TECH-`, `SEO-`, `MKT-research-`) — propose the ID before committing.
@@ -56,9 +56,9 @@ Before creating the ClickUp task: inspect a same-family analog already in the bo
 
 It is a planning doc, not a release artifact:
 
-- It goes in its own commit, never with code (the pre-commit rejects the mix). The code commit carries the CHANGELOG bullet, which describes the work with its PRD and ClickUp IDs; the task-doc commit gets none.
+- It goes in its own commit, never with code (the pre-commit rejects the mix). The code commit carries the changelog fragment, which describes the work with its PRD and ClickUp IDs; the task-doc commit gets none.
 - A grooming pass with no code (audits, ID corrections) is a `docs(eco-store):` commit in the next feature branch, or in a META-08 docs PR.
-- Deleting an obsolete document (META-01) or a similar one-off cleanup is a deliverable: it gets a CHANGELOG bullet and a PR.
+- Deleting an obsolete document (META-01) or a similar one-off cleanup is a deliverable: it gets a changelog fragment and a PR.
 
 ---
 
@@ -174,7 +174,7 @@ The brand identity is the **Eco Vibrant** / **"Organic and Kind"** aesthetic, fo
 - **Material 3** with CSS custom properties
 - **OKLCH-derived palettes** (not HSL) for perceptual uniformity across light/dark
 - Light + dark modes both fully supported via `MatThemeToggleComponent` in header
-- **Manrope** for all text (display, headlines, body, labels), loaded from Google Fonts; the M3 type scale is in `libs/eco/styles/src/_eco_tokens.css`
+- **Manrope** for all text (display, headlines, body, labels), served by the app (`public/fonts`), as the icons are; the M3 type scale is in `libs/eco/styles/src/_eco_tokens.css`
 - Tenant-customizable palette is on the roadmap (UI-03)
 
 ### Shape

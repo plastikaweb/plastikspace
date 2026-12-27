@@ -32,8 +32,8 @@ The app has **three complementary strategies** for loading states:
 
 To ensure a smooth initial loading experience and minimize the impact of external assets on the critical path, the following optimizations are applied in `index.html`:
 
-1. **Early Preconnect & DNS-Prefetch**: Critical origins like Google Fonts and the API backend are pre-connected at the very top of the `<head>`.
-2. **Asynchronous Material Symbols**: The Material Symbols stylesheet is loaded using a `preload` pattern to avoid blocking the initial render of the app's splash screen.
+1. **Fonts from the app itself**: Manrope and Material Symbols are served from `public/fonts`, preloaded and declared inline, so no stylesheet or third-party host stands before them.
+2. **A subset of Material Symbols**: the font holds only the icons listed in `apps/eco-store/material-symbols.txt`; `yarn icon-fonts` rebuilds it after a change to the list.
 3. **Critical CSS Inlining**: Essential styles for the bootstrap loader are inlined in the document to prevent a Flash of Unstyled Content (FOUC).
 
 ---

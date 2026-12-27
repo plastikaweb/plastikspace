@@ -17,7 +17,7 @@ The shell ([`@plastik/eco-admin/layout`](../layout/README.md)) draws these entri
 The order is the frozen one of `00 Components/Rail` and `10 Superadmin/Vista Superadmin` (round 40.18).
 Each `EcoAdminNavItem` carries `path`, `icon`, `labelKey` (`shell.nav.*`, which is also the route title) and, for Cicles, `needsCyclesSection`.
 
-A new icon has to be added to the `icon_names` list of the Material Symbols link in `apps/eco-admin/src/index.html`, or it renders as its name.
+A new icon has to be added to `apps/eco-admin/material-symbols.txt`, followed by `yarn icon-fonts` to rebuild the font, or it renders as its name.
 
 ## `EcoAdminNavigation`
 
