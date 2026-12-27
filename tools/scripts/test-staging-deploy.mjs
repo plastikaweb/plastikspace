@@ -212,7 +212,8 @@ async function testApi() {
 function runCommand(args, status, body) {
   const output = path.join(temp, 'output');
   writeFileSync(output, '');
-  const stub = `globalThis.fetch = async () => new Response(${JSON.stringify(JSON.stringify(body))}, { status: ${status} });`;
+  const stub =
+    'globalThis.fetch = async () => new Response(process.env.STUB_BODY, { status: Number(process.env.STUB_STATUS) });';
   const run = spawnSync(
     process.execPath,
     ['--import', `data:text/javascript,${encodeURIComponent(stub)}`, SCRIPT, ...args],
@@ -223,6 +224,8 @@ function runCommand(args, status, body) {
         GITHUB_OUTPUT: output,
         GITHUB_REPOSITORY: GITHUB.repository,
         GITHUB_TOKEN: GITHUB.token,
+        STUB_BODY: JSON.stringify(body),
+        STUB_STATUS: String(status),
       },
     }
   );
