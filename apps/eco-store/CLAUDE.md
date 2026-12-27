@@ -203,7 +203,7 @@ SCSS uses `@layer base / @layer components / @layer utilities`. M3 colors come t
 
 ### Cart store (`ecoStoreCartStore`)
 
-Reference implementation for non-trivial NgRx Signal Store features in this app. Read it before building similar stores.
+How to build a new store, with an example for each convention: `documentation/signal-store.md`.
 
 Key patterns:
 
@@ -289,4 +289,4 @@ Personal and payment data stay out of localStorage, which any script on the page
 
 ## When you're stuck
 
-Read the PRD section and the task (`yarn task <ID>`), then its ClickUp ticket for status, priority and dependencies; look at a sibling feature in the same domain (`profile/addresses` for `profile/basic`), the cart store for Signal Store patterns, and `POCKETBASE.md` for backend work. Then ask Carlos.
+Read the PRD section and the task (`yarn task <ID>`), then its ClickUp ticket for status, priority and dependencies; look at a sibling feature in the same domain (`profile/addresses` for `profile/basic`), `documentation/signal-store.md` for Signal Store patterns, and `POCKETBASE.md` for backend work. Then ask Carlos.
