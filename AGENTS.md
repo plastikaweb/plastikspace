@@ -239,6 +239,7 @@ A check that never fires looks the same as a clean repo: the lint rule for priva
 
 - **PR:** `nx affected --target=test` (fast feedback)
 - **Push to develop:** `nx run-many --target=test --all` (full validation + coverage badge)
+- **A PR that only changes Markdown** skips the test, build and eco a11y steps (META-84); format, lint, the fast checks and the audit still run. If the changed files cannot be read, every step runs
 - **Format check** runs first, then lint → test → build (in that order)
 - **Lint** runs with `ESLINT_TYPED=1`, the profile with the rules that need type information (META-13)
 - Before it, `node tools/scripts/check.cjs --list` runs the fast checks in parallel (META-60). The list is `CHECKS` in that file and nowhere else:
