@@ -256,6 +256,15 @@ try {
     'the email of a new GLOBAL_ADMIN is visible'
   );
   await expect(
+    'a promoted member who keeps a visible email fails',
+    hooksWith(
+      'new_user_defaults.pb.js',
+      replace("onRecordUpdate(showEmailOfMembersOnly, 'users');", '')
+    ),
+    1,
+    'adminA reads the email of a member promoted to GLOBAL_ADMIN'
+  );
+  await expect(
     'a trial with no end date fails',
     hooksWith('new_user_defaults.pb.js', replace("e.record.set('trialEndsAt'", "('unset'")),
     1,

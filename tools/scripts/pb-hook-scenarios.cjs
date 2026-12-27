@@ -480,7 +480,7 @@ const SCENARIOS = [
     },
   },
   {
-    id: 'B-11 only who may read a member finds them by email, and a new admin’s email stays hidden',
+    id: 'B-11 only who may read a member finds them by email, and an admin’s email stays hidden',
     async run(t) {
       const member = await t.member('A');
       const found = async (actor, collection, field) =>
@@ -516,6 +516,40 @@ const SCENARIOS = [
         const admin = await t.user({ role, emailVisibility: true });
         t.expect(!admin.emailVisibility, `the email of a new ${role} is visible`);
       }
+    },
+  },
+  {
+    id: 'B-11 the email follows the role on every update, whatever the member sends',
+    async run(t) {
+      const { memberA } = t.world.user;
+      await t.ok(
+        t.as('memberA').update('users', memberA, { emailVisibility: false }),
+        'memberA hiding their email'
+      );
+      t.expect(
+        (await t.stored('users', memberA)).emailVisibility,
+        'a member hid their email from the search'
+      );
+
+      const promoted = await t.member('A');
+      const asAdminA = async () =>
+        (await t.ok(t.as('adminA').list('users', `id = "${promoted.id}"`), 'adminA reading them'))
+          .items[0];
+      const setRole = role =>
+        t.ok(t.as('globalA').update('users', promoted.id, { role }), `globalA setting ${role}`);
+
+      t.expect((await asAdminA())?.email, 'adminA cannot read the member before the promotion');
+      await setRole('GLOBAL_ADMIN');
+      const hidden = await asAdminA();
+      t.expect(
+        hidden?.role === 'GLOBAL_ADMIN' && !hidden.email,
+        'adminA reads the email of a member promoted to GLOBAL_ADMIN'
+      );
+      await setRole('PARTNER');
+      t.expect(
+        (await t.stored('users', promoted.id)).emailVisibility,
+        'an administrator back to member is still hidden'
+      );
     },
   },
   {

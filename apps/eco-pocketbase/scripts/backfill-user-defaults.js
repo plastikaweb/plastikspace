@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Gives the users created before pb_hooks/new_user_defaults.pb.js what that hook sets on new
- * ones (B-11, B-15): a visible email for members, and an end date for trials without one. Those
- * trials get 30 days from today, as counting from the day they joined would end most at once.
+ * Gives the users created before pb_hooks/new_user_defaults.pb.js what that hook sets (B-11,
+ * B-15): a visible email for members only, and an end date for trials without one. Those trials
+ * get 30 days from today, as counting from the day they joined would end most at once.
  *
  *   POCKETBASE_ENV=<development|staging> yarn eco-store:pb:backfill-users [--write]
  *
@@ -33,14 +33,16 @@ const url = getPocketBaseUrl(environment);
 const pb = new PocketBase(url);
 
 /**
- * The fields of a user that the create hook would have set.
+ * The fields of a user that differ from what the hook sets.
  * @param {import('pocketbase').RecordModel} user The stored user.
  * @param {string} trialEndsAt The end date for a trial that has none.
  * @returns {Record<string, unknown>} The changes, empty when there are none.
  */
 function missingDefaults(user, trialEndsAt) {
+  const emailVisibility = user.role === 'PARTNER';
+
   return {
-    ...(user.role === 'PARTNER' && !user.emailVisibility && { emailVisibility: true }),
+    ...(user.emailVisibility !== emailVisibility && { emailVisibility }),
     ...(user.membershipStatus === 'TRIAL' && !user.trialEndsAt && { trialEndsAt }),
   };
 }
