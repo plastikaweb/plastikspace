@@ -5,7 +5,12 @@
  * - two language files of an app differ in their keys, or in the arguments of a message;
  * - an app that uses the ICU compiler has a message with `{{name}}`, which ICU writes `{name}`;
  * - the code uses a key that no language file of the app has. The code is `apps/<app>`,
- *   `libs/<app>` and every library they reach through their `@plastik/*` imports.
+ *   `libs/<app>` and every library they reach through their `@plastik/*` imports. A key is what
+ *   the pipe or the service receives, and any quoted text that starts with a group of the app's
+ *   files (`orders.…`), wherever it is written: a route title, a constant, an argument (META-73);
+ * - an exception of `NEVER_SHOWN` is no longer needed.
+ *
+ * With --report-unused it also lists the keys that the code does not name. That list fails nothing.
  *
  * What it does not see: documentation/i18n.md, "Validation".
  *
@@ -27,6 +32,37 @@ const NOT_APP_CODE = /(\.spec|\.stories|\.d|test-setup)\.ts$/;
 const OWN_FOLDERS_ONLY = {
   llecoop: 'discontinued, kept only as Firebase reference code',
 };
+
+/**
+ * Keys that the code an app reads names, and that the app never shows: app → key → reason. They
+ * need no text there. One that the pipe or the service receives directly cannot be here.
+ */
+const NEVER_SHOWN = {
+  'eco-admin': {
+    'auth.error.login': 'its login passes notifyOnFailure: false and shows its own message',
+    'auth.login.error.secondStep.title': 'its login has the step that asks for the code',
+    'auth.login.error.secondStep.body': 'its login has the step that asks for the code',
+    'orders.deliveryMethod.delivery': 'only eco-store uses ORDER_DELIVERY_LABEL_MAP',
+    'orders.deliveryMethod.pickup': 'only eco-store uses ORDER_DELIVERY_LABEL_MAP',
+  },
+  'eco-store': {
+    'auth.login.code.label': 'only eco-admin uses loginCodeFormConfig',
+    'auth.login.code.submit': 'only eco-admin uses loginCodeFormConfig',
+    'products.category': 'the routes with this title always have a category',
+    'products.details': 'no route uses EcoStoreCategoryProductTitleService',
+  },
+};
+
+// 'orders.list.title', anywhere. Not 'orders.' nor 'orders.' + status, which are parts of a key.
+const DOTTED = /(['"`])([A-Za-z][\w-]*(?:\.[\w-]+)+)\1(?!\s*\+)/g;
+// [items]="orders.list", (saved)="cart.save" and *ngIf="orders.list" hold code, not a text.
+const BINDING = /(?:[\])]|\*[\w-]+)\s*=\s*$/;
+// `orders.status.${status}`: a key built from parts, with its first group written out.
+const TEMPLATE = /`([A-Za-z][\w-]*\.(?:[\w.-]|\$\{[^}`]*\})*)`/g;
+// 'orders.status.' + status.
+const PREFIX = /(['"])([A-Za-z][\w-]*\.(?:[\w-]+\.)*)\1\s*\+/g;
+// Any quoted text that could be a whole key, one of a single word included.
+const QUOTED = /(['"`])([\w.-]+)\1/g;
 
 // 'key' | translate. The first group marks the end of a concatenation: that literal is no key.
 const PIPE = /(\+\s*)?(['"`])([^'"`$\n]+)\2\s*\|\s*translate\b/g;
@@ -297,13 +333,137 @@ function usedKeys(text) {
 }
 
 /**
+ * Finds the texts with the shape of a key: dotted, and starting with a group of the app's files.
+ * @param {string} text The text of a template or a class.
+ * @param {Set<string>} groups The groups of the app's files.
+ * @returns {Set<string>} The texts, without the ones that name a group (`'cart.steps'`), which the
+ *   code completes later.
+ */
+function namedKeys(text, groups) {
+  const named = [...text.matchAll(DOTTED)]
+    .filter(
+      ({ 1: quote, index }) =>
+        quote !== '"' || !BINDING.test(text.slice(Math.max(0, index - 80), index))
+    )
+    .map(match => match[2])
+    .filter(key => groups.has(key.split('.')[0]) && !groups.has(key));
+
+  return new Set(named);
+}
+
+/**
+ * Lists the groups that hold the keys: `a.b.c` is in `a` and in `a.b`.
+ * @param {Set<string>} keys The keys.
+ * @returns {Set<string>} The groups.
+ */
+function groupsOf(keys) {
+  const groups = new Set();
+
+  for (const key of keys) {
+    const names = key.split('.');
+    names.slice(1).forEach((_, index) => groups.add(names.slice(0, index + 1).join('.')));
+  }
+
+  return groups;
+}
+
+/**
+ * Finds the keys that the code uses and no language file has.
+ * @param {string} app The app.
+ * @param {Map<string, string>} code Its code, path → text.
+ * @param {Set<string>} keys The keys of its files.
+ * @returns {Array<{file: string, problem: string}>} The missing keys, and the exceptions that
+ *   nothing needs any more.
+ */
+function missingKeys(app, code, keys) {
+  const groups = groupsOf(keys);
+  const exceptions = NEVER_SHOWN[app] ?? {};
+  const needed = new Set();
+  const problems = [];
+
+  for (const [file, text] of code) {
+    const used = usedKeys(text);
+
+    for (const key of new Set([...used, ...namedKeys(text, groups)])) {
+      if (keys.has(key)) continue;
+
+      if (!used.has(key) && Object.hasOwn(exceptions, key)) needed.add(key);
+      else problems.push({ file, problem: `Missing key: "${key}"` });
+    }
+  }
+
+  for (const key of Object.keys(exceptions).filter(name => !needed.has(name))) {
+    problems.push({
+      file: __filename,
+      problem: `Exception not needed: "${key}" of ${app}. Delete it from NEVER_SHOWN`,
+    });
+  }
+
+  return problems;
+}
+
+/**
+ * Lists the keys that the code does not name whole. Nothing fails for them.
+ * @param {string} app The app.
+ * @param {Map<string, string>} code Its code, path → text.
+ * @param {Set<string>} keys The keys of its files.
+ */
+function reportUnused(app, code, keys) {
+  if (OWN_FOLDERS_ONLY[app]) {
+    console.log('   Unused keys not listed: its shared libraries are not read');
+
+    return;
+  }
+
+  const text = [...code.values()].join('\n');
+  const groups = groupsOf(keys);
+  const quoted = new Set([...text.matchAll(QUOTED)].map(match => match[2]));
+  const unnamed = [...keys].filter(key => !quoted.has(key));
+  // What the code writes of a key → the keys it can become.
+  const parts = new Map();
+
+  for (const [, template] of text.matchAll(TEMPLATE)) {
+    if (!template.includes('${')) continue;
+
+    const source = template
+      .split(/\$\{[^}]*\}/)
+      .map(part => part.replaceAll('.', '\\.'))
+      .join('[^.]+');
+    parts.set(template, new RegExp(`^${source}$`));
+  }
+
+  for (const prefix of [
+    ...[...text.matchAll(PREFIX)].map(match => match[2]),
+    ...[...quoted].filter(name => name.includes('.') && groups.has(name)).map(name => `${name}.`),
+  ]) {
+    parts.set(`${prefix}…`, new RegExp(`^${prefix.replaceAll('.', '\\.')}`));
+  }
+
+  const built = [...parts]
+    .map(([part, pattern]) => ({ part, matches: unnamed.filter(key => pattern.test(key)) }))
+    .filter(({ matches }) => matches.length > 0)
+    .sort((one, other) => one.part.localeCompare(other.part));
+  const covered = new Set(built.flatMap(({ matches }) => matches));
+  const unused = unnamed.filter(key => !covered.has(key));
+
+  console.log(`   ${unused.length} keys that no code names:`);
+  unused.forEach(key => console.log(`     ${key}`));
+  console.log(`   ${covered.size} keys that the code may build from parts:`);
+  built.forEach(({ part, matches }) => {
+    console.log(`     ${part}`);
+    matches.forEach(key => console.log(`       ${key}`));
+  });
+}
+
+/**
  * Checks one app.
  * @param {string} app The app.
  * @param {string} folder The folder of its language files.
  * @param {(specifier: string) => string | undefined} findLibrary Import → folder of the library.
+ * @param {boolean} listUnused Whether to list the keys that the code does not name.
  * @returns {Array<{file: string, problem: string}>} What is wrong.
  */
-function checkApp(app, folder, findLibrary) {
+function checkApp(app, folder, findLibrary, listUnused) {
   const { languages, broken } = readLanguages(folder);
   const code = readAppCode(app, findLibrary);
   const isIcu = [...code.values()].some(text => ICU_COMPILER.test(text));
@@ -311,13 +471,7 @@ function checkApp(app, folder, findLibrary) {
   const keys = new Set(languages.flatMap(({ messages }) => [...messages.keys()]));
 
   // With a file that does not parse, every key could be the one it holds.
-  if (broken.length === 0) {
-    for (const [file, text] of code) {
-      for (const key of usedKeys(text)) {
-        if (!keys.has(key)) problems.push({ file, problem: `Missing key: "${key}"` });
-      }
-    }
-  }
+  if (broken.length === 0) problems.push(...missingKeys(app, code, keys));
 
   const names = languages.map(({ file }) => path.basename(file, '.json')).join(', ');
   console.log(`📦 ${app}: ${keys.size} keys in ${names || 'no language'}, ${code.size} files read`);
@@ -325,6 +479,8 @@ function checkApp(app, folder, findLibrary) {
   if (OWN_FOLDERS_ONLY[app]) {
     console.log(`   Only apps/${app} and libs/${app}: ${OWN_FOLDERS_ONLY[app]}`);
   }
+
+  if (listUnused) reportUnused(app, code, keys);
 
   return problems;
 }
@@ -350,6 +506,13 @@ function report(app, problems) {
  * @returns {number} The exit code: 1 when something is wrong.
  */
 function main() {
+  const unknown = process.argv.slice(2).filter(argument => argument !== '--report-unused');
+
+  if (unknown.length > 0) {
+    throw new Error(`Unknown option: ${unknown.join(' ')}. The only one is --report-unused`);
+  }
+
+  const listUnused = process.argv.includes('--report-unused');
   const apps = discoverI18nApps();
 
   if (apps.length === 0) {
@@ -360,7 +523,7 @@ function main() {
 
   const findLibrary = libraryFinder();
   const failed = apps
-    .map(({ app, folder }) => ({ app, problems: checkApp(app, folder, findLibrary) }))
+    .map(({ app, folder }) => ({ app, problems: checkApp(app, folder, findLibrary, listUnused) }))
     .filter(({ problems }) => problems.length > 0);
 
   failed.forEach(({ app, problems }) => report(app, problems));

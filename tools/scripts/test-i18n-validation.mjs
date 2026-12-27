@@ -48,8 +48,9 @@ const LIBRARIES = {
 };
 
 /**
- * What a case expects. `says` are texts the output has, and `omits` texts it does not have.
- * @typedef {{name: string, files: Record<string, unknown>, passes: boolean, says?: string[], omits?: string[]}} Case
+ * What a case expects. `says` are texts the output has, and `omits` texts it does not have. `args`
+ * are the options of the script.
+ * @typedef {{name: string, files: Record<string, unknown>, passes: boolean, args?: string[], says?: string[], omits?: string[]}} Case
  */
 
 /** @type {Case[]} */
@@ -329,6 +330,125 @@ const CASES = [
     },
     passes: true,
   },
+
+  // Keys written away from the pipe and the call (META-73).
+  {
+    name: 'a key in a route title, a constant, an argument or a condition is read',
+    files: {
+      [`${I18N}/en.json`]: TITLE,
+      'apps/shop/src/shop.routes.ts': "export const routes = [{ path: '', title: 'app.route' }];",
+      'apps/shop/src/errors.ts': "export const ERRORS = { wrong: { body: 'app.constant' } };",
+      [CLASS]: "this.notifications.create('app.argument', 'error');",
+      [PAGE]:
+        "{{ (isOpen() ? 'app.open' : 'app.title') | translate }}<shop-tab label=\"app.tab\" />",
+    },
+    passes: false,
+    says: [
+      '5 problem(s)',
+      '"app.route"',
+      '"app.constant"',
+      '"app.argument"',
+      '"app.open"',
+      '"app.tab"',
+    ],
+  },
+  {
+    name: 'a missing key that the pipe also receives is reported once',
+    files: { [`${I18N}/en.json`]: TITLE, [PAGE]: "{{ 'app.lost' | translate }}" },
+    passes: false,
+    says: ['1 problem(s)'],
+  },
+  {
+    name: 'a group, the start of a key, a binding and a text of no group are not keys',
+    files: {
+      [`${I18N}/en.json`]: { app: { steps: { one: 'One' }, title: 'Title' } },
+      [CLASS]: [
+        "const step = { label: 'app.steps' };",
+        "const start = 'app.steps.' + step;",
+        "const joined = 'app.step' + suffix;",
+        "const file = 'main.server';",
+        "import { App } from './app.component';",
+      ].join('\n'),
+      [PAGE]: '<shop-list [items]="app.items" (saved)="app.saved" *ngIf="app.ready" />',
+    },
+    passes: true,
+  },
+  {
+    name: 'a group that the pipe receives is not a key, and fails',
+    files: {
+      [`${I18N}/en.json`]: { app: { steps: { one: 'One' } } },
+      [PAGE]: "{{ 'app.steps' | translate }}",
+    },
+    passes: false,
+    says: ['"app.steps"'],
+  },
+  {
+    name: 'an exception passes, and one that nothing needs any more fails',
+    files: {
+      'apps/eco-store/public/i18n/ca.json': { auth: { title: 'T' }, products: { title: 'T' } },
+      'apps/eco-store/src/form.ts': "['auth.login.code.label', 'products.category']",
+    },
+    passes: false,
+    says: [
+      '2 problem(s)',
+      'Exception not needed: "auth.login.code.submit" of eco-store',
+      'Exception not needed: "products.details" of eco-store',
+    ],
+    omits: ['Missing key'],
+  },
+  {
+    name: 'an exception does not cover a key that the pipe receives',
+    files: {
+      'apps/eco-store/public/i18n/ca.json': { products: { title: 'T' } },
+      'apps/eco-store/src/page.html': "{{ 'products.category' | translate }}",
+    },
+    passes: false,
+    says: ['Missing key: "products.category"'],
+  },
+
+  // --report-unused.
+  {
+    name: '--report-unused lists the keys that no code names, and passes',
+    args: ['--report-unused'],
+    files: {
+      [`${I18N}/en.json`]: {
+        app: { title: 'T', titleLong: 'T', lost: 'L' },
+        days: { monday: 'M' },
+        steps: { one: { title: '1' } },
+        unit: { kg: 'Kg', deep: { kg: 'Kg' } },
+      },
+      [PAGE]: "{{ 'app.titleLong' | translate }}{{ 'days.' + day | translate }}",
+      [CLASS]: "const step = 'steps.one'; translate.instant(`unit.${type}`);",
+    },
+    passes: true,
+    says: [
+      '3 keys that no code names:\n     app.title\n     app.lost\n     unit.deep.kg\n',
+      '3 keys that the code may build from parts:',
+      'days.…\n       days.monday',
+      'steps.one.…\n       steps.one.title',
+      'unit.${type}\n       unit.kg',
+    ],
+  },
+  {
+    name: '--report-unused still fails for a missing key',
+    args: ['--report-unused'],
+    files: { [`${I18N}/en.json`]: TITLE, [CLASS]: "const key = 'app.lost';" },
+    passes: false,
+    says: ['Missing key: "app.lost"', '1 keys that no code names'],
+  },
+  {
+    name: 'without --report-unused nothing is listed',
+    files: { [`${I18N}/en.json`]: TITLE },
+    passes: true,
+    omits: ['no code names'],
+  },
+  {
+    name: 'an unknown option fails',
+    args: ['--unused'],
+    files: { [`${I18N}/en.json`]: TITLE },
+    passes: false,
+    says: ['Unknown option: --unused'],
+  },
 ];
 
 const failures = [];
@@ -359,8 +479,8 @@ function workspace(files) {
  * @param {Omit<Case, 'files'>} expected The expectations.
  * @param {string} cwd The workspace.
  */
-function expectCheck({ name, passes, says = [], omits = [] }, cwd) {
-  const { status, stdout, stderr } = spawnSync('node', [CHECK], { cwd, encoding: 'utf8' });
+function expectCheck({ name, passes, args = [], says = [], omits = [] }, cwd) {
+  const { status, stdout, stderr } = spawnSync('node', [CHECK, ...args], { cwd, encoding: 'utf8' });
   const output = `${stdout}${stderr}`;
   const wrong = [
     ...(status === (passes ? 0 : 1) ? [] : [`exit code ${status}`]),

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-26] - `yarn i18n:validate` finds the keys written away from the pipe (META-73)
+
+### Added
+
+- **`yarn i18n:validate --report-unused`** lists the translation keys that no code names, and apart the ones that the code may build from parts. Nothing fails for them (META-73, [#123kjkdug6h](https://app.clickup.com/t/123kjkdug6h))
+- **`missingTranslationKeys` in `@plastik/eco/util`**, for the specs of the keys built at run time. eco-store and eco-admin check theirs in every language: states, units, weekdays, delivery methods and roles (META-73, [#123kjkdug6h](https://app.clickup.com/t/123kjkdug6h))
+
+### Changed
+
+- **`yarn i18n:validate` fails for a missing key wherever it is written**: a route title, a constant, a Formly label or an argument. Until now it read only the pipe and the calls to the service, and that is how the keys of BUG-051 got through. A key that an app never shows is an exception with its reason, and an exception that nothing needs fails too (META-73, [#123kjkdug6h](https://app.clickup.com/t/123kjkdug6h))
+
 ## [2026-12-26] - The pages that need the addresses open when these fail to load (BUG-052)
 
 ### Fixed

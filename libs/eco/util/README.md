@@ -26,6 +26,12 @@ Each app keeps its own chip: the storefront shows the state with a countdown, th
 between the day and the time (`2026-12-02 10:00:00.000Z`), a form WebKit does not parse; this puts
 the `T` back. A `Date` goes through unchanged.
 
+## Translation keys built at run time (`missing-translation-keys.ts`)
+
+`missingTranslationKeys(texts, keys)` returns the keys that a language file has no text for. It is for
+specs: `yarn i18n:validate` cannot read a key such as `` `orders.status.${status}` ``, so
+`src/i18n-keys.spec.ts` of each app builds those keys from the same constants and checks every language.
+
 ## Running unit tests
 
 Run `yarn nx test eco-util` to execute the unit tests.
