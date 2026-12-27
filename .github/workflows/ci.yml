@@ -82,15 +82,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: yarn audit:delta
 
+      # The github-actions reporter annotates each failed test with its name, file and line
+      # (META-83). Every vite.config.mts sets `reporters`, so Vitest does not add it by itself.
+      # Without the unset it would also write one summary block of counts per project.
       - name: Test
         if: ${{ !cancelled() }}
         run: |
+          unset GITHUB_STEP_SUMMARY
           if [ "${{ github.event_name }}" == "pull_request" ]; then
             echo "Running affected tests for Pull Request"
-            npx nx affected --target=test --exclude=llecoop-firebase --parallel=3 --coverage
+            npx nx affected --target=test --exclude=llecoop-firebase --parallel=3 --coverage --reporter=default --reporter=github-actions
           else
             echo "Running all tests for push to develop"
-            npx nx run-many --target=test --all --exclude=llecoop-firebase --parallel=3 --coverage
+            npx nx run-many --target=test --all --exclude=llecoop-firebase --parallel=3 --coverage --reporter=default --reporter=github-actions
           fi
 
       - name: Build Affected
