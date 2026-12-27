@@ -20,12 +20,34 @@ import isolation from './pb-tenant-isolation.cjs';
 const BACKEND = path.resolve(import.meta.dirname, '../../apps/eco-pocketbase/pocketbase');
 
 /**
- * The collections as text, by name.
+ * The collections by name.
  * @param {object[]} schema The collections.
- * @returns {Map<string, string>} The JSON of each.
+ * @returns {Map<string, object>} Each collection.
  */
-const byName = schema =>
-  new Map(schema.map(col => [col.name, JSON.stringify(col).replace(/"_clone_\w+"/g, '"_clone_"')]));
+const byName = schema => new Map(schema.map(col => [col.name, col]));
+
+/**
+ * A value as text, to compare it.
+ * @param {unknown} value A collection, or what one of its keys holds.
+ * @returns {string | undefined} Its JSON.
+ */
+const toText = value => JSON.stringify(value)?.replace(/"_clone_\w+"/g, '"_clone_"');
+
+/**
+ * What differs in a collection. It names the keys and not their values, which are the sign-in
+ * settings of the collection and do not belong in a CI log.
+ * @param {object | undefined} inFile The collection in pb_schema.json.
+ * @param {object | undefined} exported The collection as the export gives it.
+ * @returns {string} The difference.
+ */
+function describeDifference(inFile, exported) {
+  if (!inFile) return 'the file does not have it';
+  if (!exported) return 'the export does not have it';
+  const keys = [...new Set([...Object.keys(inFile), ...Object.keys(exported)])];
+  const different = keys.filter(key => toText(inFile[key]) !== toText(exported[key]));
+
+  return different.length ? `differs in ${different.join(', ')}` : 'has its keys in another order';
+}
 
 const schema = isolation.loadSchema(path.join(BACKEND, 'pb_schema.json'));
 const instance = await isolation.startPocketBase({ schema, hooks: path.join(BACKEND, 'pb_hooks') });
@@ -46,10 +68,9 @@ try {
   superusers.mfa = { ...superusers.mfa, duration: superusers.mfa.duration + 1 };
   const actual = byName(toSchema(items, schema));
   for (const name of new Set([...expected.keys(), ...actual.keys()])) {
-    if (expected.get(name) === actual.get(name)) continue;
-    failures.push(
-      `${name}\n    file:   ${expected.get(name) ?? 'does not have it'}\n    export: ${actual.get(name) ?? 'does not have it'}`
-    );
+    const [inFile, exported] = [expected.get(name), actual.get(name)];
+    if (toText(inFile) === toText(exported)) continue;
+    failures.push(`${name}: ${describeDifference(inFile, exported)}`);
   }
   console.log(`The instance has ${items.length} collections, and pb_schema.json ${schema.length}.`);
 } finally {
