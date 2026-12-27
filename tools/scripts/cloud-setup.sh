@@ -42,7 +42,7 @@ case "$(uname -m)" in
 esac
 
 # The variables of the cloud environment do not reach its setup script, so they are set here.
-export NX_NO_CLOUD=true CYPRESS_INSTALL_BINARY=0 PUPPETEER_SKIP_DOWNLOAD=true
+export NX_NO_CLOUD=true PUPPETEER_SKIP_DOWNLOAD=true
 # Corepack takes Yarn from repo.yarnpkg.com, which the default network list leaves out; the npm
 # registry has the same release.
 export COREPACK_NPM_REGISTRY=https://registry.npmjs.org COREPACK_ENABLE_DOWNLOAD_PROMPT=0

@@ -28,7 +28,7 @@ export default [
   },
   ...nx.configs['flat/angular-template'],
   {
-    files: ['**/*.js', '**/*.jsx', 'cypress/**/*.js'],
+    files: ['**/*.js', '**/*.jsx'],
     // Override or add rules here
     rules: {},
     languageOptions: {

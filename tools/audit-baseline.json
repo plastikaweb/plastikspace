@@ -89,10 +89,6 @@
       "severity": "high",
       "issue": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation"
     },
-    "braces GHSA-grv7-fg5c-xmjg": {
-      "severity": "high",
-      "issue": "Uncontrolled resource consumption in braces"
-    },
     "browserslist GHSA-73wf-gq98-2v4g": {
       "severity": "high",
       "issue": "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)"
@@ -116,10 +112,6 @@
     "cross-spawn GHSA-w3gc-668g-rf8f": {
       "severity": "high",
       "issue": "cross-spawn: Command injection on Windows when the command is not a plain program name or path"
-    },
-    "decode-uri-component GHSA-qr28-fpjm-wq7f": {
-      "severity": "high",
-      "issue": "decode-uri-component vulnerable to denial of service via quadratic replacement of percent-encoded runs"
     },
     "domutils GHSA-42h4-gpjh-8xhf": {
       "severity": "high",
@@ -313,10 +305,6 @@
       "severity": "critical",
       "issue": "proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet"
     },
-    "serialize-javascript GHSA-5c6j-r48x-rmvq": {
-      "severity": "high",
-      "issue": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()"
-    },
     "shell-quote GHSA-395f-4hp3-45gv": {
       "severity": "high",
       "issue": "shell-quote: Quadratic-complexity Denial of Service in `parse()` (CWE-407)"
@@ -328,18 +316,6 @@
     "source-map-js GHSA-68fv-2mgg-jv7q": {
       "severity": "high",
       "issue": "source-map-js allows event-loop denial of service through indexed source-map section offsets"
-    },
-    "systeminformation GHSA-3f7j-7jwc-fxfj": {
-      "severity": "high",
-      "issue": "systeminformation vulnerable to Windows command injection in services() through Unicode quotation marks"
-    },
-    "systeminformation GHSA-5xpp-75jx-m839": {
-      "severity": "high",
-      "issue": "systeminformation: OS command injection in networkInterfaces() via interfaces(5) source-directive path on Linux"
-    },
-    "systeminformation GHSA-hvx9-hwr7-wjj9": {
-      "severity": "high",
-      "issue": "Systeminformation vulnerable to Linux command injection in networkInterfaces() via unsanitized NetworkManager connection profile name"
     },
     "tar GHSA-23hp-3jrh-7fpw": {
       "severity": "critical",

@@ -13,7 +13,7 @@ This file provides comprehensive guidance to the Gemini CLI agent for working wi
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/) & Angular Material (M3).
 - **State Management:** [NgRx Signal Store](https://ngrx.io/guide/signals/signal-store).
 - **Backends:** Firebase (llecoop), PocketBase (eco-store), GraphQL/Apollo (plastikaweb).
-- **Quality:** Vitest, Cypress, Pa11y, ESLint.
+- **Quality:** Vitest, Playwright, Pa11y, ESLint.
 
 ---
 

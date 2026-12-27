@@ -1,13 +1,11 @@
 // Root ESLint flat config. Every project's eslint.config.mjs spreads it and then adds its own
-// blocks; the five Cypress e2e configs put the Cypress preset before it, as their .eslintrc.json
-// did. The blocks keep the order of the overrides of the former .eslintrc.json, so a later block
+// blocks. The blocks keep the order of the overrides of the former .eslintrc.json, so a later block
 // wins where a later override did. META-25 converted it; the comments say where flat config needs
 // something eslintrc did on its own.
 //
 // Two profiles (META-13). By default no rule needs type information, so ESLint builds no
 // TypeScript program: hooks, editors and local runs. ESLINT_TYPED=1 (CI's lint step and
-// `yarn lint:ci`) adds the three rules that need it, in the last but one block. Without a program,
-// cypress/unsafe-to-chain-command (e2e configs) also skips chains that start at a helper function.
+// `yarn lint:ci`) adds the three rules that need it, in the last but one block.
 // `yarn lint:profiles` checks both profiles.
 import nx from '@nx/eslint-plugin';
 import ngrxConfigs from '@ngrx/eslint-plugin';
@@ -70,8 +68,7 @@ const BOOLEAN_NAMING = {
 };
 // TypeScript files the project service cannot place. It looks in the nearest tsconfig.json, the
 // tsconfigs that one references and any tsconfig.json further up (this repo has none), never in
-// tsconfig.base.json: the e2e Vite and Vitest configs are in a tsconfig.spec.json that the e2e
-// tsconfig.json does not reference, no project tsconfig takes in the eco PocketBase scripts, and the
+// tsconfig.base.json: no project tsconfig takes in the eco PocketBase scripts, and the
 // product-categories mock store is excluded by its tsconfig.lib.json. Unlisted, each stops the
 // typed lint with a parse error ("was not found by the project service"); listed, it gets the
 // options of tsconfig.base.json, as every non-spec file did before META-13. A listed file that one
@@ -79,8 +76,6 @@ const BOOLEAN_NAMING = {
 // also was found in the project service"): take it off the list. The globs may not contain `**`,
 // and at most 8 files of one lint task may match them.
 const TS_DEFAULT_PROJECT = [
-  'apps/*-e2e/vite.config.mts',
-  'apps/*-e2e/vitest.config.mts',
   'apps/eco-pocketbase/scripts/*.ts',
   'libs/eco-store/product-categories/data-access/src/eco-store-product-categories.store.mock.ts',
 ];

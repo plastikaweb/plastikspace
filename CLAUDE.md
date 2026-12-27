@@ -69,7 +69,7 @@ ESLint reports each rule at its line (pre-commit, Stop hook, editor); `documenta
 ## Testing and Accessibility
 
 - **Vitest** for unit tests, set up in each project's `src/test-setup.ts`.
-- **E2E** (`yarn <app>:e2e`): no hook or CI job runs these suites and they are no acceptance check, so do not run them to verify a change. New ones use Playwright, as eco-admin does; nasa-images, llecoop and plastikaweb have Cypress.
+- **E2E** (`yarn eco-admin:e2e`, Playwright): no hook or CI job runs it and it is no acceptance check, so do not run it to verify a change. New suites use Playwright too; the other apps have none.
 - Every app targets **WCAG 2.2 AA**. `yarn eco-a11y:e2e` checks the eco apps screen by screen, with no PocketBase; the pre-push and a PR's CI run it when Nx finds it affected. `yarn nasa-images:a11y` runs Pa11y; plastikaweb has no accessibility check. What the tools miss and has to be checked by hand: `documentation/accessibility.md`.
 - **i18n** is ngx-translate, checked by `yarn i18n:validate`. What it misses: `documentation/i18n.md` "Validation".
 
