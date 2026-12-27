@@ -31,12 +31,15 @@
           [attr.title]="headerTitle">
           <div class="gap-sub flex items-center justify-center">
             @if (headerConfig.mainIcon; as icon) {
+              <!-- ngSrc needs the dimensions, and here the class sizes the icon; llecoop is discontinued. -->
+              <!-- eslint-disable @angular-eslint/template/prefer-ngsrc -->
               <img
                 loading="lazy"
                 [attr.name]="extendedTitle"
                 [attr.alt]="extendedTitle"
                 [src]="icon.iconPath"
                 [attr.class]="icon.svgClass" />
+              <!-- eslint-enable @angular-eslint/template/prefer-ngsrc -->
             }
 
             <span class="hidden sm:block">{{ extendedTitle || headerTitle }}</span>

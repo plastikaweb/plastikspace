@@ -184,20 +184,22 @@ export default class EcoStoreProductFeatureComponent {
         key: 'products.stock.out',
         icon: 'cancel',
       };
-    } else if (stock < 10) {
+    }
+
+    if (stock < 10) {
       return {
         status: 'low' as const,
         key: 'products.stock.low',
         params: { stock },
         icon: 'warning',
       };
-    } else {
-      return {
-        status: 'available' as const,
-        key: 'products.stock.available',
-        icon: 'check_circle',
-      };
     }
+
+    return {
+      status: 'available' as const,
+      key: 'products.stock.available',
+      icon: 'check_circle',
+    };
   });
 
   // Related products (mock with random products from store)

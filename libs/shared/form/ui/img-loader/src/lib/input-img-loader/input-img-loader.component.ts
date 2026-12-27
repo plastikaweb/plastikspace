@@ -174,7 +174,7 @@ export class InputImgLoaderComponent implements ControlValueAccessor {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function, @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   private onChange(_: string | null) {}
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   private onTouch() {}

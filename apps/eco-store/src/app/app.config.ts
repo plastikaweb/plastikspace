@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { IMAGE_LOADER, registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import localeCa from '@angular/common/locales/ca';

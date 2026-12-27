@@ -124,7 +124,7 @@ async function seed() {
                 // Ignored
               }
 
-              const data = {
+              const cycleFields = {
                 tenant: elLlevatTenant.id,
                 name,
                 code,
@@ -137,9 +137,9 @@ async function seed() {
               let cycle;
 
               if (existingCycle) {
-                cycle = await pb.collection('order_cycles').update(existingCycle.id, data);
+                cycle = await pb.collection('order_cycles').update(existingCycle.id, cycleFields);
               } else {
-                cycle = await pb.collection('order_cycles').create(data);
+                cycle = await pb.collection('order_cycles').create(cycleFields);
               }
 
               return cycle as unknown as SeedOrderCycle;
@@ -168,7 +168,7 @@ async function seed() {
 
     for (const user of users) {
       const tenantId = user.tenant;
-      const userProducts = allProducts.filter(p => p.tenant === tenantId);
+      const userProducts = allProducts.filter(product => product.tenant === tenantId);
 
       if (userProducts.length === 0) {
         console.warn(
@@ -181,12 +181,10 @@ async function seed() {
 
       if (isElLlevat) {
         // Lògica per El Llevat: per cada cicle, probabilitat de compra
-        for (const cycle of orderCyclesCreated) {
-          // Probabilitat 40-60%
-          if (Math.random() > 0.5) {
-            orderPromises.push(createRandomOrder(user, tenantId, userProducts, cycle));
-            totalOrders++;
-          }
+        // (40-60%)
+        for (const cycle of orderCyclesCreated.filter(() => Math.random() > 0.5)) {
+          orderPromises.push(createRandomOrder(user, tenantId, userProducts, cycle));
+          totalOrders++;
         }
       } else {
         // Altres tenants: 3-8 comandes aleatòries
@@ -238,20 +236,20 @@ async function createRandomOrder(
     selectedProducts.push(tempProducts.splice(idx, 1)[0]);
   }
 
-  const items = selectedProducts.map(p => {
+  const items = selectedProducts.map(product => {
     const qty = Math.floor(Math.random() * 3) + 1;
-    const price = p.price || Math.random() * 10 + 2;
+    const price = product.price || Math.random() * 10 + 2;
 
     return {
-      productId: p.id,
-      productName: p.name,
+      productId: product.id,
+      productName: product.name,
       requestedQuantity: qty, // Hook espera requestedQuantity
       price: price,
       subtotal: qty * price,
     };
   });
 
-  const subtotal = items.reduce((acc, item) => acc + item.subtotal, 0);
+  const subtotal = items.reduce((acc, line) => acc + line.subtotal, 0);
 
   const deliveryMethod = Math.random() > 0.5 ? 'delivery' : 'pickup';
   let shipping = 0;
@@ -291,7 +289,7 @@ async function createRandomOrder(
     status = statuses[Math.floor(Math.random() * statuses.length)];
   }
 
-  const data = {
+  const order = {
     orderNumber,
     tenant: tenantId,
     user: user.id,
@@ -316,7 +314,7 @@ async function createRandomOrder(
 
   try {
     // Afegim el bypass per seguretat encara que hem arreglat els camps
-    await pb.collection('orders').create(data, {
+    await pb.collection('orders').create(order, {
       headers: { 'x-bypass-hooks': 'true' },
     });
   } catch (err) {
@@ -324,10 +322,10 @@ async function createRandomOrder(
 
     // Si falla per orderNumber duplicat, ignorem silenciosament o provem un altre
     if (pbErr.message.includes('unique')) {
-      data.orderNumber += 'B';
+      order.orderNumber += 'B';
       await pb
         .collection('orders')
-        .create(data)
+        .create(order)
         .catch(() => {
           /* Ignored duplicate */
         });

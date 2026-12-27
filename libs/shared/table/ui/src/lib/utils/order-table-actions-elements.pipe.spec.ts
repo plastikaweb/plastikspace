@@ -1,7 +1,9 @@
 import { OrderTableActionsElementsPipe } from './order-table-actions-elements.pipe';
 
+type ActionList = Parameters<OrderTableActionsElementsPipe<unknown>['transform']>[0];
+
 describe('OrderTableActionsElementsPipe', () => {
-  let pipe: OrderTableActionsElementsPipe<any>;
+  let pipe: OrderTableActionsElementsPipe<unknown>;
 
   beforeEach(() => {
     pipe = new OrderTableActionsElementsPipe();
@@ -12,7 +14,7 @@ describe('OrderTableActionsElementsPipe', () => {
   });
 
   it('should throw an error if list is not provided', () => {
-    expect(() => pipe.transform(null as any)).toThrow(
+    expect(() => pipe.transform(null as unknown as ActionList)).toThrow(
       'An Array List is required to use OrderArrayElementsPipe'
     );
   });
@@ -22,7 +24,7 @@ describe('OrderTableActionsElementsPipe', () => {
       { key: 'ACTION2', value: { order: 2 } },
       { key: 'ACTION1', value: { order: 1 } },
       { key: 'ACTION3', value: { order: 3 } },
-    ] as any;
+    ] as ActionList;
 
     const result = pipe.transform(actions);
 
@@ -36,7 +38,7 @@ describe('OrderTableActionsElementsPipe', () => {
       { key: 'ACTION2', value: { order: 2 } },
       { key: 'ACTION0', value: {} }, // missing order, should be treated as 0
       { key: 'ACTION1', value: { order: 1 } },
-    ] as any;
+    ] as ActionList;
 
     const result = pipe.transform(actions);
 
@@ -49,7 +51,7 @@ describe('OrderTableActionsElementsPipe', () => {
     const actions = [
       { key: 'A', value: { order: 1 } },
       { key: 'B', value: { order: 1 } },
-    ] as any;
+    ] as ActionList;
 
     const result = pipe.transform(actions);
 

@@ -10,7 +10,6 @@ import { LlecoopUserOrderResumeTableConfig } from './user-order-feature-resume-t
 
 describe('LlecoopUserOrderResumeTableConfig', () => {
   let service: LlecoopUserOrderResumeTableConfig;
-  let sanitizer: DomSanitizer;
   let injector: Injector;
 
   beforeEach(() => {
@@ -30,7 +29,6 @@ describe('LlecoopUserOrderResumeTableConfig', () => {
       ],
     });
     service = TestBed.inject(LlecoopUserOrderResumeTableConfig);
-    sanitizer = TestBed.inject(DomSanitizer);
     injector = TestBed.inject(Injector);
   });
 

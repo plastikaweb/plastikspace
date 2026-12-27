@@ -3,6 +3,7 @@ import path from 'path';
 import PocketBase from 'pocketbase';
 import { fileURLToPath } from 'url';
 import { loadDotEnv, loadStagingEnv } from './load-environment.js';
+import { appendFields, fileNamesOf, hasRecord } from './record-form.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,6 +42,93 @@ const pbStaging = STAGING_URL ? new PocketBase(STAGING_URL) : null;
 
 pbLocal.autoCancellation(false);
 if (pbStaging) pbStaging.autoCancellation(false);
+
+/**
+ * Reads a file of a record: the local copy, or the staging one when there is none.
+ * @param {object} record The record that names the file.
+ * @param {string} fileName The file.
+ * @param {string} recordFilesDir The local folder with the files of the record.
+ * @returns {Promise<Blob | null>} The file, or null when neither place gives it.
+ */
+async function readRecordFile(record, fileName, recordFilesDir) {
+  const localFilePath = path.join(recordFilesDir, fileName);
+  if (fs.existsSync(localFilePath)) return new Blob([fs.readFileSync(localFilePath)]);
+  if (!pbStaging?.authStore.isValid) return null;
+
+  console.log(`      ⬇️ Missing locally, pulling ${fileName} from staging...`);
+  try {
+    // Use staging file token for protected files
+    const fileUrl = pbStaging.files.getURL(record, fileName, {
+      token: pbStaging.authStore.token,
+    });
+    const response = await fetch(fileUrl);
+    if (!response.ok) {
+      console.error(`         ❌ Failed to pull ${fileName}: ${response.status}`);
+      return null;
+    }
+    const blob = new Blob([await response.arrayBuffer()]);
+    console.log(`         ✅ Successfully pulled ${fileName}.`);
+
+    return blob;
+  } catch (e) {
+    console.error(`         ❌ Error pulling from staging: ${e.message}`);
+    return null;
+  }
+}
+
+/**
+ * Prints why a record was not imported, with the detail PocketBase gives.
+ * @param {string} colName The collection.
+ * @param {string} recordId The record.
+ * @param {Error & { response?: { data?: object } }} err The error of the request.
+ */
+function logImportError(colName, recordId, err) {
+  console.error(`   ❌ Failed to import record ${recordId} in ${colName}:`, err.message);
+  if (err.response?.data) {
+    console.error('      Details:', JSON.stringify(err.response.data, null, 2));
+  }
+}
+
+/**
+ * Creates or updates a record in the local PocketBase, as a multipart form when it has files.
+ * @param {string} colName The collection.
+ * @param {object} record The exported record.
+ * @param {string[]} fileFieldNames The file fields of the collection.
+ * @param {string} recordFilesDir The local folder with the files of the record.
+ */
+async function importRecord(colName, record, fileFieldNames, recordFilesDir) {
+  const exists = await hasRecord(pbLocal, colName, record.id);
+
+  const data = { ...record };
+  // Remove system/generated fields
+  delete data.collectionId;
+  delete data.collectionName;
+  delete data.created;
+  delete data.updated;
+  delete data.expand;
+
+  const formData = new FormData();
+  let hasFiles = false;
+
+  for (const fieldName of fileFieldNames) {
+    for (const fileName of fileNamesOf(record[fieldName])) {
+      const blob = await readRecordFile(record, fileName, recordFilesDir);
+      if (blob) {
+        formData.append(fieldName, blob, fileName);
+        hasFiles = true;
+      }
+    }
+  }
+
+  if (hasFiles) appendFields(formData, data, fileFieldNames);
+  const payload = hasFiles ? formData : data;
+
+  if (exists) {
+    await pbLocal.collection(colName).update(record.id, payload);
+  } else {
+    await pbLocal.collection(colName).create(payload);
+  }
+}
 
 /**
  * Main import function
@@ -125,99 +213,14 @@ async function importAll() {
         continue;
       }
 
-      const fileFields = collection.fields.filter(f => f.type === 'file');
-      const fileFieldNames = new Set(fileFields.map(f => f.name));
+      const fileFieldNames = collection.fields.filter(f => f.type === 'file').map(f => f.name);
 
       for (const record of records) {
         try {
-          // Check if record exists locally
-          let exists = false;
-          try {
-            await pbLocal.collection(colName).getOne(record.id);
-            exists = true;
-          } catch {
-            // Not found
-          }
-
-          const data = { ...record };
-          // Remove system/generated fields
-          delete data.collectionId;
-          delete data.collectionName;
-          delete data.created;
-          delete data.updated;
-          delete data.expand;
-
-          // Prepare FormData if there are files
-          let payload = data;
-          const formData = new FormData();
-          let hasFiles = false;
-
-          if (fileFields.length > 0) {
-            for (const field of fileFields) {
-              const fieldValue = record[field.name];
-              if (!fieldValue || (Array.isArray(fieldValue) && fieldValue.length === 0)) {
-                continue;
-              }
-
-              const fileList = Array.isArray(fieldValue) ? fieldValue : [fieldValue];
-              const recordLocalDir = path.join(storageDir, collection.id, record.id);
-
-              for (const fileName of fileList) {
-                if (!fileName) continue;
-                const localFilePath = path.join(recordLocalDir, fileName);
-
-                if (fs.existsSync(localFilePath)) {
-                  const blob = new Blob([fs.readFileSync(localFilePath)]);
-                  formData.append(field.name, blob, fileName);
-                  hasFiles = true;
-                } else if (pbStaging && pbStaging.authStore.isValid) {
-                  console.log(`      ⬇️ Missing locally, pulling ${fileName} from staging...`);
-                  try {
-                    // Use staging file token for protected files
-                    const fileUrl = pbStaging.files.getURL(record, fileName, {
-                      token: pbStaging.authStore.token,
-                    });
-                    const response = await fetch(fileUrl);
-                    if (response.ok) {
-                      const buffer = await response.arrayBuffer();
-                      formData.append(field.name, new Blob([buffer]), fileName);
-                      hasFiles = true;
-                      console.log(`         ✅ Successfully pulled ${fileName}.`);
-                    } else {
-                      console.error(`         ❌ Failed to pull ${fileName}: ${response.status}`);
-                    }
-                  } catch (e) {
-                    console.error(`         ❌ Error pulling from staging: ${e.message}`);
-                  }
-                }
-              }
-            }
-          }
-
-          if (hasFiles) {
-            // Add all other fields to formData
-            for (const key in data) {
-              if (fileFieldNames.has(key)) continue;
-              const value = data[key];
-              if (Array.isArray(value) || (typeof value === 'object' && value !== null)) {
-                formData.append(key, JSON.stringify(value));
-              } else if (value !== undefined && value !== null) {
-                formData.append(key, value);
-              }
-            }
-            payload = formData;
-          }
-
-          if (exists) {
-            await pbLocal.collection(colName).update(record.id, payload);
-          } else {
-            await pbLocal.collection(colName).create(payload);
-          }
+          const recordFilesDir = path.join(storageDir, collection.id, record.id);
+          await importRecord(colName, record, fileFieldNames, recordFilesDir);
         } catch (err) {
-          console.error(`   ❌ Failed to import record ${record.id} in ${colName}:`, err.message);
-          if (err.response?.data) {
-            console.error('      Details:', JSON.stringify(err.response.data, null, 2));
-          }
+          logImportError(colName, record.id, err);
         }
       }
       console.log(`   ✅ Finished ${colName}.`);

@@ -86,6 +86,16 @@ const TS_DEFAULT_PROJECT = [
 // Untyped in both profiles: Wrangler generates worker-configuration.d.ts, which starts with
 // `/* eslint-disable */`.
 const TS_UNTYPED = ['**/worker-configuration.d.ts'];
+// A name that starts with `_` says it is unused on purpose.
+const UNUSED_VARS = [
+  'error',
+  {
+    argsIgnorePattern: '^_',
+    varsIgnorePattern: '^_',
+    caughtErrorsIgnorePattern: '^_',
+    destructuredArrayIgnorePattern: '^_',
+  },
+];
 // Angular's initializer APIs (META-17). The compiler rejects any of them on an ES private field,
 // and input(), model() and output() on a TypeScript `private` one too (NG1053); a query may be
 // `private`. `.required` variants are calls on input, model, viewChild and contentChild.
@@ -145,9 +155,10 @@ export default [
     ],
   },
   ...nx.configs['flat/base'],
-  // ESLint 9 started warning about eslint-disable comments that disable nothing; ESLint 8 did not.
-  // Cleaning them up is a task of its own, so they stay unreported for now.
-  { linterOptions: { reportUnusedDisableDirectives: 'off' } },
+  // An eslint-disable comment that disables nothing is an error in the typed profile only (META-74).
+  // The fast one cannot tell: a comment for a rule that needs types looks unused there, and
+  // `eslint --fix` would delete it.
+  { linterOptions: { reportUnusedDisableDirectives: isTyped ? 'error' : 'off' } },
   // eslintrc registered these plugins for every file, so a directive in any file may name their rules.
   {
     plugins: {
@@ -334,6 +345,40 @@ export default [
     files: JS,
     rules: {
       'no-extra-semi': 'off',
+      '@typescript-eslint/no-unused-vars': UNUSED_VARS,
+    },
+  },
+  // META-74, specs included. The errors had no finding left when they came in; the warnings had,
+  // and `yarn lint:delta` keeps a file from getting more of them.
+  {
+    files: [...TS, ...JS],
+    rules: {
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-bitwise': 'error',
+      'no-eval': 'error',
+      'no-else-return': 'error',
+      'no-lonely-if': 'error',
+      'max-depth': ['error', 4],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@angular/animations',
+                '@angular/animations/**',
+                '@angular/platform-browser/animations',
+                '@angular/platform-browser/animations/**',
+              ],
+              message:
+                'Deprecated by Angular: use CSS transitions, animate.enter and animate.leave (.claude/CLAUDE.md).',
+            },
+          ],
+        },
+      ],
+      complexity: ['warn', 20],
+      'max-params': ['warn', 4],
+      'max-lines': ['warn', 450],
     },
   },
   {
@@ -403,6 +448,9 @@ export default [
         },
       ],
       '@typescript-eslint/naming-convention': ['warn', ...NAMING],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-shadow': 'warn',
+      '@typescript-eslint/no-unused-vars': UNUSED_VARS,
       'padding-line-between-statements': [
         'warn',
         {
@@ -469,6 +517,7 @@ export default [
       // TypeScript through nx's flat/angular preset anyway).
       '@angular-eslint/template/prefer-control-flow': 'error',
       '@angular-eslint/template/button-has-type': 'error',
+      '@angular-eslint/template/prefer-ngsrc': 'error',
       'no-restricted-syntax': [
         'error',
         {
@@ -481,6 +530,13 @@ export default [
           message: 'Use class or style attributes instead of ngClass/ngStyle (.claude/CLAUDE.md).',
         },
       ],
+    },
+  },
+  // The page an app boots from is no Angular template: ngSrc does nothing there.
+  {
+    files: ['**/index.html'],
+    rules: {
+      '@angular-eslint/template/prefer-ngsrc': 'off',
     },
   },
   {

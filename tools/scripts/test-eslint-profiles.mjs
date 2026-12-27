@@ -17,6 +17,9 @@
  *   reports the line of a `private` field and nothing else, not a `#` field, a `private` signal
  *   query (META-17) or a `private` method. A selector that matches no node fails silently
  *   otherwise, as `ClassProperty` did.
+ * - The error rules of META-74, in the fast profile: each one reports the snippet that breaks it,
+ *   in a spec too. Comments that disable nothing are errors in the typed profile and unreported
+ *   in the fast one.
  * - On CI (CI=true), ESLINT_TYPED must be 1, since the same step then lints the projects.
  *
  * Rules are told apart by their metadata (`requiresTypeChecking`). A rule that only uses type
@@ -62,6 +65,23 @@ const PRIVATE_FIELDS_PROBE = {
   ].join('\n'),
   lines: [2],
 };
+// META-74: each snippet breaks one rule, which must report it as an error.
+const nestedIfs = depth => (depth === 0 ? 'run();' : `if (a) { ${nestedIfs(depth - 1)} }`);
+const ERROR_PROBES = [
+  ['eqeqeq', 'export const same = a == b;'],
+  ['no-eval', "eval('1');"],
+  ['no-bitwise', 'export const mask = a & b;'],
+  ['no-else-return', 'export const pick = () => { if (a) { return 1; } else { return 2; } };'],
+  ['no-lonely-if', 'if (a) { run(); } else { if (b) { run(); } }'],
+  ['max-depth', `export const deep = () => { ${nestedIfs(5)} };`],
+  ['no-restricted-imports', "import { trigger } from '@angular/animations';"],
+  ['no-restricted-imports', "import { AnimationDriver } from '@angular/animations/browser';"],
+  ['no-restricted-imports', "import { X } from '@angular/platform-browser/animations';"],
+  ['no-restricted-imports', "import { X } from '@angular/platform-browser/animations/async';"],
+  ['@typescript-eslint/no-explicit-any', 'export const loose: any = 1;'],
+  ['@typescript-eslint/no-unused-vars', 'const unused = 1;'],
+  ['@angular-eslint/template/prefer-ngsrc', '<img src="a.png" alt="A" />', 'html'],
+];
 const SEVERITIES = { 1: 'warn', 2: 'error' };
 
 /**
@@ -215,6 +235,8 @@ async function lintFixture() {
       scan: isFast ? await scanBlocks(configFiles) : null,
       sweep: isFast ? await sweepConfigs(ESLint, configFiles) : null,
       privateFields: isFast ? await probePrivateFields(eslint) : null,
+      silentErrors: isFast ? await probeErrors(eslint) : null,
+      unusedDirectives: config.linterOptions?.reportUnusedDisableDirectives,
     };
   } catch (error) {
     result = { thrown: String(error?.message ?? error) };
@@ -238,6 +260,28 @@ async function probePrivateFields(eslint) {
   return report.messages
     .filter(({ ruleId }) => ruleId === 'no-restricted-syntax')
     .map(({ line }) => line);
+}
+
+/**
+ * Lints each snippet of ERROR_PROBES as a virtual file: a TypeScript one also as a spec, which
+ * the rules cover too.
+ * @param {import('eslint').ESLint} eslint The worker's ESLint instance.
+ * @returns {Promise<string[]>} The snippets whose rule did not report an error, with the file.
+ */
+async function probeErrors(eslint) {
+  const silent = [];
+  for (const [rule, code, extension] of ERROR_PROBES) {
+    for (const suffix of extension ? [extension] : ['ts', 'spec.ts']) {
+      const [report] = await eslint.lintText(`${code}\n`, {
+        filePath: path.join(ROOT, `libs/eslint-profile-probe/src/errors.${suffix}`),
+      });
+      if (!report.messages.some(({ ruleId, severity }) => ruleId === rule && severity === 2)) {
+        silent.push(`${rule} on \`${code}\` in a .${suffix} file`);
+      }
+    }
+  }
+
+  return silent;
 }
 
 /**
@@ -316,6 +360,12 @@ function main() {
     for (const { message } of result.messages.filter(({ fatal }) => fatal)) {
       failures.push(`${name}: ${message}`);
     }
+    if (result.unusedDirectives !== (isTyped ? 2 : 0)) {
+      failures.push(
+        `${name}: unused eslint-disable comments must be ${isTyped ? 'errors' : 'unreported'}, ` +
+          `but reportUnusedDisableDirectives is ${result.unusedDirectives}`
+      );
+    }
     const rules = result.rulesNeedingTypes.join(', ');
     const found = typedFindings(result.messages);
     if (isTyped) {
@@ -339,6 +389,7 @@ function main() {
       result.scan.offenders.forEach(offender => failures.push(`${name}: ${offender}`));
       if (result.sweep.probed === 0) failures.push(`${name}: the config sweep probed no file`);
       result.sweep.offenders.forEach(offender => failures.push(`${name}: ${offender}`));
+      result.silentErrors.forEach(probe => failures.push(`${name}: no error from ${probe}`));
       if (result.privateFields.join() !== PRIVATE_FIELDS_PROBE.lines.join()) {
         failures.push(
           `${name}: the private-fields rule reported lines [${result.privateFields.join(', ')}] of ` +
@@ -369,6 +420,10 @@ function main() {
   );
   console.log(
     '✓ private-fields rule: reports a `private` field, not a `#` field, a `private` query or a method'
+  );
+  console.log(
+    `✓ ${ERROR_PROBES.length} snippets that break a rule of META-74 fail, in specs too; unused ` +
+      'eslint-disable comments are errors in the typed profile only'
   );
 }
 

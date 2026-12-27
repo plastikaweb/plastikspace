@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   formatCurrency,
   formatDate,
@@ -153,20 +152,20 @@ export class SharedUtilFormattersService {
    * Formats a given number as a quantity string with optional prefix and suffix.
    * @template T - The type parameter for the base entity.
    * @param {number} value - The numeric value to format.
-   * @param {T} item - The item containing the value.
-   * @param {(item: T) => Partial<Pick<FormattingExtras<'QUANTITY'>, 'numberDigitsInfo' | 'locale' | 'suffix' | 'prefix'>>} [extras] - Optional function that returns additional formatting options.
+   * @param {T} element - The element containing the value.
+   * @param {(element: T) => Partial<Pick<FormattingExtras<'QUANTITY'>, 'numberDigitsInfo' | 'locale' | 'suffix' | 'prefix'>>} [extras] - Optional function that returns additional formatting options.
    * @returns {string} The formatted quantity string.
    */
   quantityFormatter<T extends BaseEntity>(
     value: number,
-    item: T,
+    element: T,
     extras?: (
-      item: T
+      element: T
     ) => Partial<
       Pick<FormattingExtras<'QUANTITY'>, 'numberDigitsInfo' | 'locale' | 'suffix' | 'prefix'>
     >
   ): string {
-    const options = extras?.(item);
+    const options = extras?.(element);
     const numberDigitsInfo = options?.numberDigitsInfo ?? '1.2-2';
     const locale = options?.locale ?? this.#locale;
     const prefix = options?.prefix ?? '';

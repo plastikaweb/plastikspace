@@ -7,6 +7,7 @@ import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access
 import { mockPocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access/testing';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { mockPocketBase } from '@plastik/core/api-pocketbase/testing';
+import { PocketBaseUser, UserContact } from '@plastik/core/entities';
 import { POCKETBASE_ENVIRONMENT } from '@plastik/core/environments';
 import { EcoStoreProductWithCategoryName } from '@plastik/eco-store/entities';
 import { EcoStoreProductsApiService } from '@plastik/eco-store/products/data-access';
@@ -231,17 +232,17 @@ describe('ecoStoreCartStore', () => {
 
   it('should update logistics and reset day/time when address changes', () => {
     const { store } = setup();
-    const mockAddress1 = { id: 'addr1', name: 'Address 1' } as any;
-    const mockAddress2 = { id: 'addr2', name: 'Address 2' } as any;
+    const mockAddress1 = { id: 'addr1', name: 'Address 1' } as UserContact;
+    const mockAddress2 = { id: 'addr2', name: 'Address 2' } as UserContact;
 
     // Cart must have items, otherwise _resetWhenEmpty() resets logistics state.
     store.addToCart(mockProduct, 1);
     // Update address
     store.updateLogistics({ address: mockAddress1 });
     // Update day
-    store.updateLogistics({ day: 'monday' as any });
+    store.updateLogistics({ day: 'monday' });
     // Update time
-    store.updateLogistics({ time: '08:00' as any });
+    store.updateLogistics({ time: '08:00' });
 
     expect(store.address()?.id).toBe('addr1');
     expect(store.day()).toBe('monday');
@@ -260,14 +261,14 @@ describe('ecoStoreCartStore', () => {
 
     // Cart must have items, otherwise _resetWhenEmpty() resets logistics state.
     store.addToCart(mockProduct, 1);
-    store.updateLogistics({ day: 'monday' as any });
-    store.updateLogistics({ time: '08:00' as any });
+    store.updateLogistics({ day: 'monday' });
+    store.updateLogistics({ time: '08:00' });
 
     expect(store.day()).toBe('monday');
     expect(store.time()).toBe('08:00');
 
     // Change day
-    store.updateLogistics({ day: 'tuesday' as any });
+    store.updateLogistics({ day: 'tuesday' });
 
     expect(store.day()).toBe('tuesday');
     expect(store.time()).toBeNull();
@@ -296,8 +297,8 @@ describe('ecoStoreCartStore', () => {
 
   it('should return isShippingOk as true if method and address are set and no slots required', () => {
     const { store } = setup();
-    const mockAddress = { id: 'addr1', name: 'Address 1' } as any;
-    const mockMethod = 'pickup' as any;
+    const mockAddress = { id: 'addr1', name: 'Address 1' } as UserContact;
+    const mockMethod = 'pickup' as const;
 
     mockEcoStoreTenantStore.getTenantDeliveryOptionSlotsDays.mockReturnValue([]);
 
@@ -310,8 +311,8 @@ describe('ecoStoreCartStore', () => {
 
   it('should return isShippingOk as false if slots required but not set', () => {
     const { store } = setup();
-    const mockAddress = { id: 'addr1', name: 'Address 1' } as any;
-    const mockMethod = 'delivery' as any;
+    const mockAddress = { id: 'addr1', name: 'Address 1' } as UserContact;
+    const mockMethod = 'delivery' as const;
 
     mockEcoStoreTenantStore.getTenantDeliveryOptionSlotsDays.mockReturnValue(['monday']);
 
@@ -322,8 +323,8 @@ describe('ecoStoreCartStore', () => {
     expect(store.isShippingOk()).toBe(false);
 
     // updateLogistics resets time when day changes, so set them in separate calls.
-    store.updateLogistics({ day: 'monday' as any });
-    store.updateLogistics({ time: { start: '08:00', end: '10:00' } as any });
+    store.updateLogistics({ day: 'monday' });
+    store.updateLogistics({ time: '08:00 - 10:00' });
     expect(store.isShippingOk()).toBe(true);
   });
 
@@ -335,7 +336,7 @@ describe('ecoStoreCartStore', () => {
     const { store } = setup();
 
     store.addToCart(mockProduct, 1);
-    store.updateLogistics({ method: 'pickup' as any });
+    store.updateLogistics({ method: 'pickup' });
     expect(store.method()).toBe('pickup');
 
     emptyCart(store);
@@ -362,7 +363,7 @@ describe('ecoStoreCartStore', () => {
     beforeEach(() => {
       // _loadAndMergeUserCart short-circuits without an authenticated user.
       mockPocketBaseUserProfileStore.isAuthenticated.set(true);
-      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as any);
+      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as PocketBaseUser);
     });
 
     it('should save localStorage items to PocketBase when no remote cart exists', async () => {
@@ -481,17 +482,15 @@ describe('ecoStoreCartStore', () => {
 
       localStorage.setItem('test-tenant-cart-v1', JSON.stringify(localCartState));
 
-      const { store } = setup({
+      const { store, mockProductsService } = setup({
         cartsServiceOverrides: {
           getFirstListItem: vi.fn().mockReturnValue(of(null)),
           create: vi.fn().mockReturnValue(of({ id: 'new-cart' })),
         },
       });
 
-      // Override products service to return updated prices
-      const productsService = TestBed.inject(EcoStoreProductsApiService) as any;
-
-      productsService.getFullList = vi.fn().mockReturnValue(of([updatedProduct]));
+      // The products service returns updated prices.
+      mockProductsService.getFullList.mockReturnValue(of([updatedProduct]));
 
       await store.loadAndMergeUserCart();
 
@@ -510,7 +509,7 @@ describe('ecoStoreCartStore', () => {
     it('should clear cart entities and localStorage on logout to prevent quantity doubling on next login', async () => {
       // Start logged in with a remote cart
       mockPocketBaseUserProfileStore.isAuthenticated.set(true);
-      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as any);
+      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as PocketBaseUser);
 
       const { store } = setup({
         cartsServiceOverrides: {
@@ -541,7 +540,7 @@ describe('ecoStoreCartStore', () => {
 
     it('should not persist cart to localStorage after logout', async () => {
       mockPocketBaseUserProfileStore.isAuthenticated.set(true);
-      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as any);
+      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as PocketBaseUser);
 
       const { store } = setup({
         cartsServiceOverrides: {
@@ -576,7 +575,7 @@ describe('ecoStoreCartStore', () => {
     });
 
     const signIn = (id: string) => {
-      mockPocketBaseUserProfileStore.user.set({ id } as any);
+      mockPocketBaseUserProfileStore.user.set({ id } as PocketBaseUser);
       mockPocketBaseUserProfileStore.isAuthenticated.set(true);
     };
 
@@ -623,7 +622,7 @@ describe('ecoStoreCartStore', () => {
     it('should reset the note on logout', async () => {
       signIn('user-1');
 
-      const address = { id: 'address-1' } as any;
+      const address = { id: 'address-1' } as UserContact;
       const { store, mockCartsService } = setup();
 
       await store.loadAndMergeUserCart();
@@ -702,7 +701,7 @@ describe('ecoStoreCartStore', () => {
      * @param {string | null} id The member, or null for a guest.
      */
     const signIn = (id: string | null) => {
-      mockPocketBaseUserProfileStore.user.set(id ? ({ id } as any) : null);
+      mockPocketBaseUserProfileStore.user.set(id ? ({ id } as PocketBaseUser) : null);
       mockPocketBaseUserProfileStore.isAuthenticated.set(id !== null);
     };
 
@@ -928,7 +927,7 @@ describe('ecoStoreCartStore', () => {
       mockCartsService.getFirstListItem.mockClear();
       store.reset();
       store.addToCart(otherProduct, 1);
-      mockPocketBaseUserProfileStore.user.set({ id: 'ana', name: 'New name' } as any);
+      mockPocketBaseUserProfileStore.user.set({ id: 'ana', name: 'New name' } as PocketBaseUser);
       await flush();
 
       expect(mockCartsService.getFirstListItem).not.toHaveBeenCalled();
@@ -1021,7 +1020,7 @@ describe('ecoStoreCartStore', () => {
 
     const signIn = () => {
       mockPocketBaseUserProfileStore.isAuthenticated.set(true);
-      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as any);
+      mockPocketBaseUserProfileStore.user.set({ id: 'user-1' } as PocketBaseUser);
     };
 
     const setupWithRemoteCart = (items: { product: typeof mockProduct; quantity: number }[]) =>
@@ -1168,7 +1167,7 @@ describe('ecoStoreCartStore', () => {
       const amounts = { subtotal: 50, tax: 10.5, shipping: 5, total: 65.5 };
 
       store.addToCart(productWithIva, 1);
-      store.updateLogistics({ method: 'delivery', address: { id: 'address-1' } as any });
+      store.updateLogistics({ method: 'delivery', address: { id: 'address-1' } as UserContact });
       signIn();
       store.addToCart(productWithIva, 5);
 

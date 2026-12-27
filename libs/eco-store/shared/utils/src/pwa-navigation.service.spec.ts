@@ -7,7 +7,6 @@ import { PwaNavigationService } from './pwa-navigation.service';
 describe('PwaNavigationService', () => {
   let service: PwaNavigationService;
   let breakpointObserver: BreakpointObserver;
-  let platform: Platform;
 
   beforeEach(() => {
     const breakpointObserverMock = {
@@ -28,7 +27,6 @@ describe('PwaNavigationService', () => {
 
     service = TestBed.inject(PwaNavigationService);
     breakpointObserver = TestBed.inject(BreakpointObserver);
-    platform = TestBed.inject(Platform);
   });
 
   it('should be created', () => {

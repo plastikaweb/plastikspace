@@ -35,15 +35,32 @@ describe('SharedNotificationUiHotToastService', () => {
     expect(show.mock.calls[0][1]).toMatchObject({ id: 'cart:1' });
   });
 
-  it('maps vertical/horizontal position into a hot-toast position', () => {
+  it.each([
+    ['top', 'left', 'top-left'],
+    ['top', 'start', 'top-left'],
+    ['top', 'center', 'top-center'],
+    ['top', 'right', 'top-right'],
+    ['top', 'end', 'top-right'],
+    ['bottom', 'left', 'bottom-left'],
+    ['bottom', 'start', 'bottom-left'],
+    ['bottom', 'center', 'bottom-center'],
+    ['bottom', 'right', 'bottom-right'],
+    ['bottom', 'end', 'bottom-right'],
+    [undefined, undefined, 'bottom-center'],
+  ] as const)('maps the position %s and %s to %s', (vertical, horizontal, position) => {
     const { service, show } = setup();
 
     service.show(
-      { message: 'm', type: 'info', verticalPosition: 'top', horizontalPosition: 'right' },
+      {
+        message: 'm',
+        type: 'info',
+        verticalPosition: vertical,
+        horizontalPosition: horizontal,
+      },
       template
     );
 
-    expect(show.mock.calls[0][1]).toMatchObject({ position: 'top-right' });
+    expect(show.mock.calls[0][1]).toMatchObject({ position });
   });
 
   it('puts the type on the bar as the variant of the status binding, with no class for it', () => {

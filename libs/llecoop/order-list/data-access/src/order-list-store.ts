@@ -1,7 +1,6 @@
 import { EMPTY, filter, pipe, switchMap, tap } from 'rxjs';
 
 import { updateState } from '@angular-architects/ngrx-toolkit';
-/* eslint-disable no-console */
 import { computed, effect } from '@angular/core';
 import { tapResponse } from '@ngrx/operators';
 import { signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';

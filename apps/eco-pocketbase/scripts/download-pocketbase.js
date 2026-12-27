@@ -117,7 +117,7 @@ function extractZipFallback(zipPath, destinationDir) {
   try {
     execFileSync('unzip', ['-o', zipPath, '-d', destinationDir], { stdio: 'inherit' });
     return;
-  } catch (e) {
+  } catch {
     console.warn('⚠️  "unzip" not found or failed.');
   }
 
@@ -126,7 +126,7 @@ function extractZipFallback(zipPath, destinationDir) {
     console.info('🐍 Trying "python3 -m zipfile"...');
     execFileSync('python3', ['-m', 'zipfile', '-e', zipPath, destinationDir], { stdio: 'inherit' });
     return;
-  } catch (e) {
+  } catch {
     console.warn('⚠️  "python3" not found or failed.');
   }
 
@@ -135,7 +135,7 @@ function extractZipFallback(zipPath, destinationDir) {
     console.info('🐍 Trying "python -m zipfile"...');
     execFileSync('python', ['-m', 'zipfile', '-e', zipPath, destinationDir], { stdio: 'inherit' });
     return;
-  } catch (e) {
+  } catch {
     console.warn('⚠️  "python" not found or failed.');
   }
 
@@ -144,7 +144,7 @@ function extractZipFallback(zipPath, destinationDir) {
     console.info('📦 Trying "tar -xf"...');
     execFileSync('tar', ['-xf', zipPath, '-C', destinationDir], { stdio: 'inherit' });
     return;
-  } catch (e) {
+  } catch {
     console.warn('⚠️  "tar" not found or failed.');
   }
 

@@ -4,8 +4,8 @@
 
 The ones it does check are in the root `CLAUDE.md`, "Code Quality Rules (ESLint)".
 
-- **Animations:** CSS transitions and the compiler's `animate.enter` / `animate.leave`; `provideAnimations()` and `provideAnimationsAsync()` are deprecated.
-- **Images:** `NgOptimizedImage` for every static image; it does not work for inline base64 images.
+- **Animations:** CSS transitions and the compiler's `animate.enter` / `animate.leave`. ESLint only rejects importing the deprecated `@angular/animations` providers.
+- **Images:** ESLint asks for `ngSrc` on every `<img>`; give it `width` and `height`, or `fill`, and `priority` on the largest image of the first screen.
 - **Components:** `changeDetection: ChangeDetectionStrategy.OnPush`, hand-written components included.
 - **Services:** `providedIn: 'root'` for singletons; component-specific services in the component's `providers`.
 - **Routing:** lazy-load feature routes from a `*.routes.ts` entry point per feature or scope. Guards are functional (`CanActivateFn`) and run before resolvers, so a guard cannot rely on resolver data of the same route.

@@ -68,6 +68,17 @@ The rules live in the root `eslint.config.mjs`; the module boundaries are in
 writing code. This is the full list, with the severity, the files and the lint profile of each rule:
 
 - `no-console` is an error in TypeScript files other than `*.spec.*` (Cypress `*.cy.ts` included) - use proper logging or remove debug statements
+- **Correctness and flow** (META-74, errors in TypeScript and JavaScript, specs included): `eqeqeq` (`== null` is
+  allowed: it covers `undefined` too), `no-eval`, `no-else-return`, `no-lonely-if`, `max-depth` 4, and
+  `no-restricted-imports` for `@angular/animations` and `@angular/platform-browser/animations`, which Angular
+  deprecated
+- **`any`, unused names and bitwise operators** (META-74, errors, specs included): `@typescript-eslint/no-explicit-any`,
+  `@typescript-eslint/no-unused-vars` (a name that starts with `_` is unused on purpose) and `no-bitwise`
+- **Size and complexity** (META-74, warnings, specs included): `complexity` 20, `max-params` 4, `max-lines` 450 and
+  `@typescript-eslint/no-shadow`. The files over a limit stay as they are; `yarn lint:delta` stops a file from getting
+  more of these warnings
+- **`eslint-disable` comments that disable nothing** are an error in CI only (META-74): the fast profile cannot tell
+  them from the comments for a rule that needs types
 - **Private fields**: a class field must be an ES6 private field (`#fieldName`), not a TypeScript `private` one: an
   error (`no-restricted-syntax`). Private methods and constructor parameter properties keep the `private` modifier, and
   so do fields set by `input()`, `model()`, `output()`, `outputFromObservable()` or a signal query, where the Angular
@@ -86,8 +97,9 @@ writing code. This is the full list, with the severity, the files and the lint p
   queries instead of decorators, and `readonly` on every signal property), `prefer-inject`, `prefer-output-emitter-ref`
   and `prefer-output-readonly`; `no-restricted-syntax` rejects `standalone: true` in `@Component`/`@Directive`/`@Pipe`,
   `@HostBinding`/`@HostListener`, and importing `NgClass`/`NgStyle`. In templates: `template/prefer-control-flow`,
-  `template/button-has-type` (every `<button>` states `type="button"` or `type="submit"`) and no `ngClass`/`ngStyle`,
-  bound or static. No rule covers an `effect()` that writes a signal (4 do today)
+  `template/button-has-type` (every `<button>` states `type="button"` or `type="submit"`), no `ngClass`/`ngStyle`,
+  bound or static, and `template/prefer-ngsrc` (`ngSrc` instead of `src` on an `<img>`, base64 images and `index.html`
+  left out). No rule covers an `effect()` that writes a signal (4 do today)
 - **Templates and accessibility**: angular-eslint's `templateRecommended` and `templateAccessibility` presets plus the
   template rules of the root config's `*.html` block (no-positive-tabindex, alt-text, label-has-associated-control,
   etc., and the template rules of the Angular item), all errors, on `*.html` files and on inline `template:` strings,

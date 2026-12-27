@@ -31,26 +31,15 @@ export class SharedNotificationUiHotToastService {
     const vPos = verticalPosition || 'bottom';
     const hPos = horizontalPosition || 'center';
 
-    let position: ToastPosition;
+    let side: 'left' | 'center' | 'right' = 'center';
 
-    if (vPos === 'top') {
-      if (hPos === 'start' || hPos === 'left') {
-        position = 'top-left';
-      } else if (hPos === 'end' || hPos === 'right') {
-        position = 'top-right';
-      } else {
-        position = 'top-center';
-      }
-    } else {
-      if (hPos === 'start' || hPos === 'left') {
-        position = 'bottom-left';
-      } else if (hPos === 'end' || hPos === 'right') {
-        position = 'bottom-right';
-      } else {
-        position = 'bottom-center';
-      }
+    if (hPos === 'start' || hPos === 'left') {
+      side = 'left';
+    } else if (hPos === 'end' || hPos === 'right') {
+      side = 'right';
     }
 
+    const position: ToastPosition = `${vPos === 'top' ? 'top' : 'bottom'}-${side}`;
     const configuration: ToastOptions<void> = {
       duration: duration || 5000,
       position,

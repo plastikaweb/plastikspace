@@ -17,7 +17,6 @@ import { EcoStoreAuthLoginComponent } from './eco-store-auth-login.component';
 describe('EcoStoreAuthLoginComponent', () => {
   let component: EcoStoreAuthLoginComponent;
   let fixture: ComponentFixture<EcoStoreAuthLoginComponent>;
-  let navigationService: NavigationService;
 
   const authFacadeMock = {
     formConfig: {
@@ -55,7 +54,6 @@ describe('EcoStoreAuthLoginComponent', () => {
 
     fixture = TestBed.createComponent(EcoStoreAuthLoginComponent);
     component = fixture.componentInstance;
-    navigationService = TestBed.inject(NavigationService);
     fixture.detectChanges();
   });
 

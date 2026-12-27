@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/naming-convention, id-length */
+/* eslint-disable id-length */
 const characters: Record<string, string> = {
   Á: 'A',
   Ă: 'A',

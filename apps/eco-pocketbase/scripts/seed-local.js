@@ -1,5 +1,6 @@
 import PocketBase from 'pocketbase';
 import { loadDotEnv, loadStagingEnv } from './load-environment.js';
+import { appendFields, fileNamesOf, hasRecord } from './record-form.js';
 
 // The local credentials from .env; the staging ones, the source of the pull, from .env.staging.
 loadDotEnv();
@@ -31,6 +32,98 @@ pbLocal.autoCancellation(false);
 pbStaging.autoCancellation(false);
 
 /**
+ * Downloads a file of a staging record.
+ * @param {object} record The record that names the file.
+ * @param {string} filename The file.
+ * @returns {Promise<Blob | null>} The file, or null when the download fails.
+ */
+async function pullFile(record, filename) {
+  try {
+    const fileUrl = pbStaging.files.getURL(record, filename, {
+      token: pbStaging.authStore.token,
+    });
+    const response = await fetch(fileUrl);
+    if (response.ok) return await response.blob();
+    console.error(`      ❌ Failed to fetch file ${filename}: ${response.status}`);
+  } catch (fileErr) {
+    console.error(`      ⚠️ Could not pull file ${filename}:`, fileErr.message);
+  }
+
+  return null;
+}
+
+/**
+ * Creates or updates a staging record in the local PocketBase, as a multipart form when it has files.
+ * @param {string} collectionName The collection.
+ * @param {object} record The staging record.
+ * @param {{ name: string, maxSelect?: number }[]} fileFields The file fields of the local collection.
+ */
+async function pullRecord(collectionName, record, fileFields) {
+  const recordId = record.id;
+  const exists = await hasRecord(pbLocal, collectionName, recordId);
+
+  // Prepare data
+  const data = { ...record };
+  delete data.created;
+  delete data.updated;
+  delete data.collectionId;
+  delete data.collectionName;
+  delete data.expand;
+
+  // If it's an auth collection (like 'users'), we might need to provide a password
+  // because it's required in the schema but not returned by staging API.
+  if (collectionName === 'users' && !exists && !data.password) {
+    data.password = 'seed-password-123';
+    data.passwordConfirm = 'seed-password-123';
+  }
+
+  const formData = new FormData();
+  let hasFiles = false;
+
+  for (const { name, maxSelect } of fileFields) {
+    let fileList = fileNamesOf(record[name]);
+
+    // ENFORCE FILE LIMITS: Staging might have more files than local schema allows
+    if (maxSelect && fileList.length > maxSelect) {
+      console.warn(
+        `      ⚠️ Truncating files for field ${name} in ${collectionName} (${recordId}): ${fileList.length} -> ${maxSelect}`
+      );
+      fileList = fileList.slice(0, maxSelect);
+    }
+
+    for (const filename of fileList) {
+      const blob = await pullFile(record, filename);
+      if (blob) {
+        formData.append(name, blob, filename);
+        hasFiles = true;
+      }
+    }
+  }
+
+  if (hasFiles) {
+    appendFields(
+      formData,
+      data,
+      fileFields.map(f => f.name)
+    );
+  }
+  const payload = hasFiles ? formData : data;
+  const options = {
+    headers: {
+      'x-bypass-hooks': 'true',
+    },
+  };
+
+  if (exists) {
+    console.log(`   Updating local record ${recordId}...`);
+    await pbLocal.collection(collectionName).update(recordId, payload, options);
+  } else {
+    console.log(`   Creating local record ${recordId}...`);
+    await pbLocal.collection(collectionName).create(payload, options);
+  }
+}
+
+/**
  * Pulls a collection from staging PocketBase to local.
  * @param {string} collectionName - The name of the collection to pull.
  */
@@ -58,104 +151,7 @@ async function pullCollection(collectionName) {
     for (const record of records) {
       const recordId = record.id;
       try {
-        // 2. Check if record exists in local
-        let exists = false;
-        try {
-          await pbLocal.collection(collectionName).getOne(recordId);
-          exists = true;
-        } catch {
-          // Record doesn't exist locally
-        }
-
-        // Prepare data
-        const data = { ...record };
-        delete data.created;
-        delete data.updated;
-        delete data.collectionId;
-        delete data.collectionName;
-        delete data.expand;
-
-        // If it's an auth collection (like 'users'), we might need to provide a password
-        // because it's required in the schema but not returned by staging API.
-        if (collectionName === 'users' && !exists) {
-          if (!data.password) {
-            data.password = 'seed-password-123';
-            data.passwordConfirm = 'seed-password-123';
-          }
-        }
-
-        const formData = new FormData();
-        let hasFiles = false;
-
-        // Download files from staging and add to formData
-        if (fileFields.length > 0) {
-          for (const field of fileFields) {
-            let files = record[field.name];
-            if (files) {
-              let fileList = Array.isArray(files) ? files : [files];
-
-              // ENFORCE FILE LIMITS: Staging might have more files than local schema allows
-              if (field.maxSelect && fileList.length > field.maxSelect) {
-                console.warn(
-                  `      ⚠️ Truncating files for field ${field.name} in ${collectionName} (${recordId}): ${fileList.length} -> ${field.maxSelect}`
-                );
-                fileList = fileList.slice(0, field.maxSelect);
-              }
-
-              for (const filename of fileList) {
-                if (!filename) continue;
-                try {
-                  const fileUrl = pbStaging.files.getURL(record, filename, {
-                    token: pbStaging.authStore.token,
-                  });
-                  const response = await fetch(fileUrl);
-                  if (response.ok) {
-                    const blob = await response.blob();
-                    formData.append(field.name, blob, filename);
-                    hasFiles = true;
-                  } else {
-                    console.error(`      ❌ Failed to fetch file ${filename}: ${response.status}`);
-                  }
-                } catch (fileErr) {
-                  console.error(`      ⚠️ Could not pull file ${filename}:`, fileErr.message);
-                }
-              }
-            }
-          }
-        }
-
-        let payload;
-        if (hasFiles) {
-          // Add all other fields to formData
-          for (const key in data) {
-            // Skip file fields as we handled them separately
-            if (fileFields.find(f => f.name === key)) continue;
-
-            const value = data[key];
-            if (Array.isArray(value) || (typeof value === 'object' && value !== null)) {
-              formData.append(key, JSON.stringify(value));
-            } else if (value !== undefined && value !== null) {
-              formData.append(key, value);
-            }
-          }
-          payload = formData;
-        } else {
-          payload = data;
-        }
-
-        const options = {
-          headers: {
-            'x-bypass-hooks': 'true',
-          },
-        };
-
-        if (exists) {
-          console.log(`   Updating local record ${recordId}...`);
-          await pbLocal.collection(collectionName).update(recordId, payload, options);
-        } else {
-          console.log(`   Creating local record ${recordId}...`);
-          await pbLocal.collection(collectionName).create(payload, options);
-        }
+        await pullRecord(collectionName, record, fileFields);
       } catch (err) {
         console.error(
           `   ❌ Error processing record ${recordId} in ${collectionName}:`,

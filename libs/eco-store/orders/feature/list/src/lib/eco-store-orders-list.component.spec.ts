@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { FormlyModule } from '@ngx-formly/core';
 import { provideTranslateService } from '@ngx-translate/core';
+import { SortConfig } from '@plastik/core/entities';
 import { ecoStoreOrdersStore } from '@plastik/eco-store/orders/data-access';
 import { SharedConfirmDialogService } from '@plastik/shared/confirm';
 import { InputSearchTypeComponent } from '@plastik/shared/form/input-search';
@@ -112,9 +113,9 @@ describe('EcoStoreOrdersListComponent', () => {
   it('should navigate when sort is called', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigate');
-    const sortConfig = { active: 'status', direction: 'asc' };
+    const sortConfig: SortConfig = { active: 'status', direction: 'asc' };
 
-    component.sort(sortConfig as any);
+    component.sort(sortConfig);
 
     expect(navigateSpy).toHaveBeenCalledWith([], {
       queryParams: { ...sortConfig, page: 0 },

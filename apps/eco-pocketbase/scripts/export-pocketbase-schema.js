@@ -3,6 +3,7 @@ import path from 'path';
 import PocketBase from 'pocketbase';
 import { fileURLToPath } from 'url';
 import { getPocketBaseUrl, loadDotEnv, loadStagingEnv } from './load-environment.js';
+import { fileNamesOf } from './record-form.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,6 +77,30 @@ async function downloadFile(record, fileName, destinationFolder) {
     console.error(`      ⚠️ Error downloading file ${fileName}:`, error.message);
     return false;
   }
+}
+
+/**
+ * Downloads the files of every record of a collection.
+ * @param {{ id: string, name: string }} col The collection.
+ * @param {object[]} records Its records.
+ * @param {{ name: string }[]} fileFields Its file fields.
+ * @param {string} storageDir The folder that receives them, as `<collection id>/<record id>/<file>`.
+ * @returns {Promise<number>} How many files it downloaded.
+ */
+async function downloadRecordFiles(col, records, fileFields, storageDir) {
+  let fileCount = 0;
+  for (const record of records) {
+    const recordStorageDir = path.join(storageDir, col.id, record.id);
+    const fileNames = fileFields.flatMap(field => fileNamesOf(record[field.name]));
+
+    for (const fileName of fileNames) {
+      console.log(`      ⬇️ Downloading ${fileName} from ${col.name} (${record.id})...`);
+      const success = await downloadFile(record, fileName, recordStorageDir);
+      if (success) fileCount++;
+    }
+  }
+
+  return fileCount;
 }
 
 /**
@@ -170,25 +195,7 @@ async function exportAll() {
           console.log(
             `   🖼️  Detected file fields: ${fileFields.map(f => f.name).join(', ')}. Checking records...`
           );
-          let fileCount = 0;
-          for (const record of records) {
-            for (const field of fileFields) {
-              const fieldValue = record[field.name];
-              if (!fieldValue || (Array.isArray(fieldValue) && fieldValue.length === 0)) {
-                continue;
-              }
-
-              const fileList = Array.isArray(fieldValue) ? fieldValue : [fieldValue];
-              const recordStorageDir = path.join(storageDir, col.id, record.id);
-
-              for (const fileName of fileList) {
-                if (!fileName) continue;
-                console.log(`      ⬇️ Downloading ${fileName} from ${col.name} (${record.id})...`);
-                const success = await downloadFile(record, fileName, recordStorageDir);
-                if (success) fileCount++;
-              }
-            }
-          }
+          const fileCount = await downloadRecordFiles(col, records, fileFields, storageDir);
           console.log(`   ✅ Downloaded ${fileCount} files for ${col.name}.`);
         }
       } catch (err) {

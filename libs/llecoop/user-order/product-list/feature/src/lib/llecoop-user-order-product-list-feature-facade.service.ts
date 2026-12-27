@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LlecoopProductWithQuantity } from '@plastik/llecoop/entities';

@@ -51,7 +51,6 @@ export default [
       globals: { ...globals.node },
     },
     rules: {
-      '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-empty-function': 'off',
       'no-undef': 'error',
     },
