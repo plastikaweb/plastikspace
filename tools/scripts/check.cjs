@@ -55,6 +55,7 @@ const CHECKS = [
   { name: 'audit-unit:test', command: ['tools/scripts/test-audit-unit.mjs'] },
   { name: 'guard:test', command: ['tools/scripts/test-guard.mjs'] },
   { name: 'lint:profiles', command: ['tools/scripts/test-eslint-profiles.mjs'] },
+  { name: 'lint:rules', command: ['tools/scripts/test-eslint-rules.mjs'] },
   { name: 'lint:delta:test', command: ['tools/scripts/test-lint-delta.mjs'] },
   { name: 'eco-lib:test', command: ['tools/scripts/test-eco-lib-generator.mjs'] },
   { name: 'feature-map:test', command: ['tools/scripts/test-feature-map.mjs'] },

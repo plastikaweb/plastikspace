@@ -16,6 +16,7 @@ import jsdoc from 'eslint-plugin-jsdoc';
 import globals from 'globals';
 import jsoncParser from 'jsonc-eslint-parser';
 import tseslint from 'typescript-eslint';
+import maxCommentLines from './tools/scripts/eslint-rules/max-comment-lines.cjs';
 
 const TS = ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'];
 const TS_SPECS = ['**/*.spec.ts', '**/*.spec.tsx', '**/*.spec.mts', '**/*.spec.cts'];
@@ -543,6 +544,17 @@ export default [
     files: ['**/*.json', '**/*.jsonc', '**/*.webmanifest'],
     languageOptions: {
       parser: jsoncParser,
+    },
+  },
+  // META-82: the workspace's own rules, specs included. `yarn lint:delta` keeps a file from getting
+  // more of these warnings.
+  {
+    files: [...TS, ...JS],
+    plugins: {
+      workspace: { rules: { 'max-comment-lines': maxCommentLines } },
+    },
+    rules: {
+      'workspace/max-comment-lines': ['warn', { max: 5 }],
     },
   },
   // The typed profile (ESLINT_TYPED=1): the three rules that need type information, on TypeScript
