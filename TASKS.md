@@ -79,6 +79,7 @@
 | **META-64** | A static check over `pb_hooks`: helpers inside the handler, `e.next()`, no swallowed errors | `123kjkdu757` |
 | **META-65** | Committed regression tests for PocketBase hooks and rule branches | `123kjkdu758` |
 | **META-66** | The eco a11y suite flags repeated controls that share one accessible name | `123kjkdu759` |
+| **META-69** | The eco apps serve their own icon font | `123kjkdufme` |
 | **META-72** | TypeScript `strict` in every library, and in the ones `yarn eco-lib` creates | `123kjkdug6g` |
 | **META-73** | `yarn i18n:validate`: keys held in constants and route titles, and a report of unused keys | `123kjkdug6h` |
 | **META-74** | ESLint: the zero-finding rules as errors, complexity and size limits as warnings | `123kjkdug6j` |
@@ -378,6 +379,10 @@ ClickUp `123kjkdu758`. From the META-58 mining. What #1659 and #1660 (B-35, B-36
 ### META-66 — Repeated controls with one accessible name
 
 ClickUp `123kjkdu759`. From the META-58 mining. axe has no rule for sibling controls that share one accessible name, and the repo shipped it twice: the shared table's expand buttons, all "expand row" and without `aria-expanded` (#1688, A11Y-012), and the mini-cart remove buttons (A11Y-018, open). A check in `apps/eco-a11y-e2e`, on every screen and viewport the suite visits, fails on two or more visible buttons or links with the same name in different rows or items of one list, table or grid, and on a control that toggles a region without `aria-expanded`. Known failures go in `known-violations.ts` with their task, A11Y-018 first. Reverting the A11Y-012 fix must make the suite fail. When it lands, the repeated-name example leaves the WCAG bullet of `REVIEW.md`.
+
+### META-69 — Self-hosted icon font
+
+ClickUp `123kjkdufme`. eco-store and eco-admin load Material Symbols from Google Fonts, so every visit sends an address to Google and the eco a11y suite fails when that service does not answer. Each app serves its own subset from `public/fonts/material-symbols/`, made by `yarn icon-fonts` from the names in its `material-symbols.txt`. The suite passes with `fonts.googleapis.com` and `fonts.gstatic.com` blocked. nasa-images and `libs/core/ng-entry-html` are not part of it.
 
 ### META-72 — TypeScript strict everywhere
 

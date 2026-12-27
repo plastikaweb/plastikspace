@@ -47,6 +47,7 @@
     "guard:test": "node tools/scripts/test-guard.mjs",
     "risk-lanes:test": "node tools/scripts/test-risk-lanes.mjs",
     "audit-unit:test": "node tools/scripts/test-audit-unit.mjs",
+    "icon-fonts": "node tools/scripts/icon-fonts.cjs",
     "i18n:validate": "node tools/scripts/validate-i18n-keys.cjs",
     "i18n:test": "node tools/scripts/test-i18n-validation.mjs",
     "tasks:test": "bash tools/scripts/test-sync-tasks.sh",
