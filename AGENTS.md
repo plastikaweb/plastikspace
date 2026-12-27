@@ -150,7 +150,7 @@ Access that is open and should not be is listed there under `KNOWN` with its tas
 
 `yarn eco-store:pb:scenarios` (`tools/scripts/pb-hook-scenarios.cjs`) starts the same throwaway PocketBase, never the one on `:8090`,
 and runs requests as named actors, checking status and fields where the isolation suite does not look:
-one default address per member (BUG-018), a request filed in another member's name, the `user` field of a request,
+one default address per member (BUG-018), an order with more than 100 € of VAT (BUG-010), a request filed in another member's name, the `user` field of a request,
 `processedAt` and `repliedAt` (server-owned), a resolved request that stays final (B-35), the revocation date of a restored invitation
 and a used invitation that cannot be deleted or readdressed (B-36), the purge of old contact messages (AQ-12), who finds a member by email (B-11)
 and the end date of a new trial (B-15). It runs wherever the isolation suite runs.

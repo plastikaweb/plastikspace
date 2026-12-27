@@ -21,7 +21,7 @@
 
 | ID | Description | MoSCoW | ClickUp | Notes |
 | --- | --- | --- | --- | --- |
-| **BUG-010** | `orders.tax` capped at 100 — blocks large orders | — | `123kjkdp1wa` | `orders.tax` is declared `{min: 0, max: 100}` but stores a currency **amount**, not a rate → checkout is rejected once cart VAT exceeds 100 € (~476 € subtotal at 21%). `carts.tax` is unbounded. Schema-only fix: drop `max`, keep `min: 0`. See spec below |
+| **BUG-010** | `orders.tax` capped at 100 — blocks large orders | — | `123kjkdp1wa` | `orders.tax` was declared `{min: 0, max: 100}` but stores a currency **amount**, not a rate → checkout was rejected with a 400 once cart VAT exceeded 100 € (~476 € subtotal at 21%). `pb_schema.json` has it with no `max` and `min: 0`. See spec below |
 | **BUG-011** | `tenant_addresses.zip` pattern has literal slashes — valid zips rejected | MUST | `123kjkdp22w` | `pb_schema.json:2466` stores `/^(0[1-9]\|[1-4]\d\|5[0-2])\d{3}$/`; PocketBase patterns are bare regex, so the slashes are matched literally and every real zip fails. The other two copies of this province-aware pattern (`user_addresses` l. 2030, `user_fiscal_profiles` l. 3211) are stored without slashes and work. Fix: drop the slashes. **Blocks** ACFG-08 (eco-admin TASKS 4.5); the tenant-isolation suite lifts the pattern in its `WORKAROUNDS`, so the SEC-10 pin test does not wait on it. B-10, BUG-011 and SEC-10 all touch `tenant_addresses`: read together |
 | **BUG-012** | `x-bypass-hooks` guard is inert in `normalize_user_name` / `on_create_order` — fix with a superuser gate | SHOULD | `123kjkdp22x` | Both hooks read `e.httpContext` (`normalize_user_name.pb.js:5`, `:29`; `on_create_order.pb.js:8`), which does not exist, so the header is silently ignored. Fix: read `e.requestEvent.request` and honour the header only when `e.requestEvent.hasSuperuserAuth()`, as `validate_fiscal_profile.pb.js` does. A path-only fix opens order-total tampering: see the PRV-04d known follow-up below |
 
@@ -56,19 +56,11 @@ Subtotal at which the cap bites, by blended rate:
 
 Spanish food is mostly 4% / 10%, so the ceiling is high — but a cooperative bulk order with meaningful 21% content (non-food, drinks, cleaning) reaches it.
 
-**Open verification — not done.**
+**What was checked** (2026-12-27, on a throwaway PocketBase with the hooks of the repo). An order with 210 € of VAT was **rejected, not clamped**: `400 {"data":{"tax":{"code":"validation_max_number_constraint","message":"Must be less than 100.000000."}}}`. With no `max`, the same order is stored with `subtotal` 1000, `tax` 210 and `total` 1210. The BUG-010 scenario of `yarn eco-store:pb:scenarios` holds it.
 
-- [ ] `orders` sorted `-tax`, `perPage=1` on staging/prod → record the max `tax` ever written (needs superuser read)
-- [ ] If any order sits near 100 €, raise priority and check for silently failed checkouts in the PocketBase request logs
-- [ ] Confirm the failure mode is a **400 rejection**, not a silent clamp to 100 (inferred from the schema reference, not executed against a running instance). A clamp would be worse: `subtotal + tax ≠ total` in the email and order history.
+**The fix** is in the schema alone: `orders.tax` loses its `max` and keeps `min: 0`. `carts.tax` has no limits and is not part of this bug.
 
-**Proposed fix** (schema-only; no application code changes):
-
-1. Admin UI → `orders` → `tax` → **remove `max`**, **keep `min: 0`** (`carts.tax` should arguably gain the same `min: 0` for symmetry).
-2. `yarn eco-store:pb:export` → `yarn eco-store:pb:diff` → commit `pb_schema.json`.
-3. Merge to `develop` triggers `.github/workflows/pocketbase-schema.yml`, which syncs staging.
-
-Do **not** hand-edit `pb_schema.json` — the pre-commit hook re-exports it from the live instance and would revert the edit.
+**Not checked:** whether staging refused an order for this. It needs a superuser read of `orders` sorted by `-tax`, and the request logs.
 
 ### Security and tenant isolation
 

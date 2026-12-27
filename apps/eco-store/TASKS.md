@@ -65,7 +65,6 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 | `tenants` | birth defaults for minimal creation | Required-field + default changes | eco-admin B-29 | `languages ['ca']`, neutral `logisticsConfig`, phone/address un-required, **born `closed=true`** — unblocks the minimal onboarding wizard; pairs with B-27 (handover flips the state) |
 | `languages` | open create/update to `GLOBAL_ADMIN` (`Active`/`order` management) | API-rule change | eco-admin AQ-02 | One line; add/remove stays engineering (B-30); no delete rule |
 | `tenants.languages` ↔ `languages` | sync or relation decision | Schema decision | eco-admin B-30 | The select values `['ca','es','en']` are hardcoded and disconnected from the catalog; adding a language also needs translation files |
-| `orders` | `tax` — drop `max` | Number (keep `min: 0`) | **BUG-010** | Field holds a currency amount, not a rate; `max: 100` rejects any order whose VAT exceeds 100 € |
 
 ### Already in schema
 
