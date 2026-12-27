@@ -253,6 +253,44 @@ const SCENARIOS = [
     },
   },
   {
+    id: 'BUG-010 an order with more than 100 € of VAT is saved with its amounts',
+    async run(t) {
+      const { world } = t;
+      const member = await t.member('A');
+      const product = await t.ok(
+        t.superuser.create('products', {
+          name: { ca: 'Producte' },
+          normalizedName: world.unique('bulk'),
+          unitType: 'unit',
+          category: world.category,
+          tenant: world.tenant.A,
+          inStock: true,
+          price: 100,
+          iva: 0.21,
+          priceWithIva: 121,
+        }),
+        'seeding a product'
+      );
+
+      const order = await t.ok(
+        member.client.create('orders', {
+          orderNumber: world.unique('order'),
+          tenant: world.tenant.A,
+          user: member.id,
+          deliveryMethod: 'pickup',
+          address: address(member.id),
+          items: [{ productId: product.id, requestedQuantity: 10 }],
+        }),
+        'a member placing an order with 210 € of VAT'
+      );
+      const { subtotal, tax, total } = await t.stored('orders', order.id);
+      t.expect(
+        subtotal === 1000 && tax === 210 && total === 1210,
+        `the order was stored with subtotal ${subtotal}, tax ${tax} and total ${total}`
+      );
+    },
+  },
+  {
     id: 'B-35 a member cannot file a request in another member’s name',
     async run(t) {
       const { world } = t;

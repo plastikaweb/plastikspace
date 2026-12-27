@@ -2318,7 +2318,7 @@
       {
         "hidden": false,
         "id": "number2390866550",
-        "max": 100,
+        "max": null,
         "min": 0,
         "name": "tax",
         "onlyInt": false,

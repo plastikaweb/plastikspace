@@ -160,6 +160,12 @@ try {
     'FAIL     BUG-018 a default address saved on create or update'
   );
   await expect(
+    'an order tax capped at 100 fails',
+    schemaWith(({ orders }) => (orders.fields.find(({ name }) => name === 'tax').max = 100)),
+    1,
+    'FAIL     BUG-010 an order with more than 100 € of VAT is saved'
+  );
+  await expect(
     'a member who may file in another email fails',
     schemaWith(
       ({ tenant_requests }) =>
