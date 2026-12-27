@@ -803,7 +803,9 @@
     ],
     "indexes": [
       "CREATE UNIQUE INDEX `idx_tokenKey__pb_users_auth_` ON `users` (`tokenKey`)",
-      "CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `users` (`email`) WHERE `email` != ''"
+      "CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `users` (`email`) WHERE `email` != ''",
+      "CREATE INDEX `idx_users_tenant` ON `users` (`tenant`)",
+      "CREATE INDEX `idx_users_membershipStatus` ON `users` (`membershipStatus`)"
     ],
     "listRule": "(id = @request.auth.id) || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || (@request.auth.role = \"GLOBAL_ADMIN\")",
     "viewRule": "(id = @request.auth.id) || (@request.auth.role = \"TENANT_ADMIN\" && tenant = @request.auth.tenant) || (@request.auth.role = \"GLOBAL_ADMIN\")",
