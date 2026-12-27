@@ -158,26 +158,35 @@ function context(instance, world) {
       return json;
     },
     /**
+     * A new user, an active member of A unless told otherwise.
+     * @param {object} [overrides] Fields that differ.
+     * @returns {Promise<any>} The record, as the superuser reads it.
+     */
+    user(overrides) {
+      const password = 'scenario-password';
+
+      return asSuperuser(instance, 'POST', records('users'), {
+        email: `${world.unique('scenario')}@example.test`,
+        password,
+        passwordConfirm: password,
+        name: 'Scenario',
+        normalizedName: 'scenario',
+        tenant: world.tenant.A,
+        role: 'PARTNER',
+        membershipStatus: 'ACTIVE',
+        verified: true,
+        ...overrides,
+      });
+    },
+    /**
      * A member of its own, so that what a scenario saves meets nothing another one left.
      * @param {'A' | 'B'} tenant The cooperative.
      * @returns {Promise<{ id: string, email: string, client: object }>} The member.
      */
     async member(tenant) {
-      const email = `${world.unique('scenario')}@example.test`;
-      const password = 'scenario-password';
-      const user = await asSuperuser(instance, 'POST', records('users'), {
-        email,
-        password,
-        passwordConfirm: password,
-        name: 'Scenario',
-        normalizedName: 'scenario',
-        tenant: world.tenant[tenant],
-        role: 'PARTNER',
-        membershipStatus: 'ACTIVE',
-        verified: true,
-      });
+      const { id, email } = await t.user({ tenant: world.tenant[tenant] });
 
-      return { id: user.id, email, client: client(await tokenOf(instance, user.id)) };
+      return { id, email, client: client(await tokenOf(instance, id)) };
     },
   };
 
@@ -468,6 +477,67 @@ const SCENARIOS = [
         !(await t.stored('member_allowlist', unused.id)),
         'the unused invitation is still there'
       );
+    },
+  },
+  {
+    id: 'B-11 only who may read a member finds them by email, and a new admin’s email stays hidden',
+    async run(t) {
+      const member = await t.member('A');
+      const found = async (actor, collection, field) =>
+        (
+          await t.ok(
+            t.as(actor).list(collection, `${field} ?= "${member.email}"`),
+            `${actor} searching ${collection} by ${field}`
+          )
+        ).items;
+
+      const [match] = await found('adminA', 'users', 'email');
+      t.expect(
+        match?.id === member.id && match.email === member.email,
+        `adminA did not find the member by email: ${JSON.stringify(match)}`
+      );
+      // `tenants` is readable by anyone, and a filter can cross into its users.
+      t.expect(
+        (await found('adminA', 'tenants', 'users_via_tenant.email')).length === 1,
+        'adminA did not match the member through tenants, so the next checks prove nothing'
+      );
+      for (const actor of ['guest', 'memberA', 'memberB', 'adminB']) {
+        t.expect(
+          !(await found(actor, 'users', 'email')).length,
+          `${actor} found the member by email`
+        );
+        t.expect(
+          !(await found(actor, 'tenants', 'users_via_tenant.email')).length,
+          `${actor} confirmed the member’s email through tenants`
+        );
+      }
+
+      for (const role of ['TENANT_ADMIN', 'GLOBAL_ADMIN']) {
+        const admin = await t.user({ role, emailVisibility: true });
+        t.expect(!admin.emailVisibility, `the email of a new ${role} is visible`);
+      }
+    },
+  },
+  {
+    id: 'B-15 a new trial ends in 30 days, unless it comes with a date',
+    async run(t) {
+      const before = Date.now();
+      const trial = await t.user({ membershipStatus: 'TRIAL' });
+      const start = timeOf(trial.trialEndsAt) - 30 * DAY_MS;
+      t.expect(
+        start >= before - 5000 && start <= Date.now() + 5000,
+        `a new trial ends at "${trial.trialEndsAt}"`
+      );
+
+      const trialEndsAt = daysFromNow(7);
+      const dated = await t.user({ membershipStatus: 'TRIAL', trialEndsAt });
+      t.expect(
+        dated.trialEndsAt === trialEndsAt,
+        `a trial created until ${trialEndsAt} ends at "${dated.trialEndsAt}"`
+      );
+
+      const active = await t.user({ membershipStatus: 'ACTIVE' });
+      t.expect(!active.trialEndsAt, `an active member got a trial until ${active.trialEndsAt}`);
     },
   },
   {

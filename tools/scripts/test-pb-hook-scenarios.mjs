@@ -295,6 +295,36 @@ try {
     1,
     'FAIL     AQ-12 the purge deletes only dismissed contact messages'
   );
+  await expect(
+    'a new member with a hidden email fails',
+    hooksWith('new_user_defaults.pb.js', replace("e.record.set('emailVisibility'", "('unset'")),
+    1,
+    'adminA did not find the member by email'
+  );
+  await expect(
+    'a new administrator with a visible email fails',
+    hooksWith(
+      'new_user_defaults.pb.js',
+      replace("e.record.getString('role') === 'PARTNER'", 'true')
+    ),
+    1,
+    'the email of a new GLOBAL_ADMIN is visible'
+  );
+  await expect(
+    'a trial with no end date fails',
+    hooksWith('new_user_defaults.pb.js', replace("e.record.set('trialEndsAt'", "('unset'")),
+    1,
+    'FAIL     B-15 a new trial ends in 30 days'
+  );
+  await expect(
+    'a trial that loses the date it came with fails',
+    hooksWith(
+      'new_user_defaults.pb.js',
+      replace("e.record.getDateTime('trialEndsAt').isZero()", 'true')
+    ),
+    1,
+    'FAIL     B-15 a new trial ends in 30 days'
+  );
   await expect('no option names another instance', ['--url', 'http://127.0.0.1:8090'], 2, 'usage');
 
   const left = fs.readdirSync(SCRIPT_TMP);

@@ -133,6 +133,7 @@
     "eco-store:pb:pull": "node apps/eco-pocketbase/scripts/seed-local.js",
     "eco-store:pb:export": "node apps/eco-pocketbase/scripts/export-pocketbase-schema.js",
     "eco-store:pb:import": "node apps/eco-pocketbase/scripts/import-pocketbase-data.js",
+    "eco-store:pb:backfill-users": "node apps/eco-pocketbase/scripts/backfill-user-defaults.js",
     "eco-store:pb:sync": "node apps/eco-pocketbase/scripts/sync-pocketbase-schema.js",
     "eco-store:pb:diff": "git diff apps/eco-pocketbase/pocketbase/pb_schema.json",
     "eco-store:pb:isolation": "node tools/scripts/pb-tenant-isolation.cjs",
