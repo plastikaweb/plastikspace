@@ -23,7 +23,9 @@ onRecordCreate(e => {
     e.record.getString('membershipStatus') === 'TRIAL' &&
     e.record.getDateTime('trialEndsAt').isZero()
   ) {
-    e.record.set('trialEndsAt', new DateTime().addDate(0, 0, 30));
+    // A duration in nanoseconds: `addDate` counts days in the server's local time, so a trial
+    // across a clock change would end an hour off.
+    e.record.set('trialEndsAt', new DateTime().add(30 * 24 * 60 * 60 * 1e9));
   }
 
   e.next();
