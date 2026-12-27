@@ -51,7 +51,7 @@ store with two reads has two: `pendingStatus` and `resolvedStatus` in `ecoAdminR
 The stores on the PocketBase features have `isLoading` and `error` instead. Their state also has a `loaded` field that the features never set: do not wait for it.
 
 - **A load never rejects.** It settles the store, and the screen reads the status (`load` in `ecoAdminTenantContextStore`).
-- **A failed reload keeps the rows on screen** and sets the status to `error` (`load` in `ecoAdminAllowlistStore`).
+- **A failed reload keeps the rows on screen**, as long as they are of the same owner, and sets the status to `error`: `fetchTenant` in `ecoAdminTenantContextStore`.
 - **A secondary figure that fails is `null`, never 0**, and does not fail the page: the counts of `ecoAdminAllowlistStore`, `inFlightOrders` in `ecoAdminRequestsStore`.
 - **The screen says that a read failed, with a button to retry**, and then the store raises no notification: `getUserAddresses` in `pocketBaseUserProfileStore`. The list of the PocketBase
   features does raise one, so its screen does not repeat it.
@@ -59,8 +59,8 @@ The stores on the PocketBase features have `isLoading` and `error` instead. Thei
 
 ## Writes
 
-- **A write returns how it ended**, and the caller decides what to show. A boolean is enough when there are two ends (`createAddress` in `pocketBaseUserProfileStore`). With more, a union:
-  `EcoAdminAllowlistWriteResult` tells a conflict from a write that nobody could confirm.
+- **A write with several ends returns which one**, as a union, and the caller shows it: `EcoAdminAllowlistWriteResult` tells a conflict from a write that nobody could confirm.
+- **A write that only lands or fails** raises its own notification and returns whether it landed: `delete` in `withPocketBaseCrud`.
 - **A write with no answer may have landed.** Read the record before saying that it failed: `write` and `readRow` in `ecoAdminAllowlistStore`, `settleUnanswered` in `ecoAdminRequestsStore`.
 - **Read the list again before the write resolves**, so that whoever awaits it finds the new rows: `write` in both stores.
 
@@ -68,12 +68,12 @@ The stores on the PocketBase features have `isLoading` and `error` instead. Thei
 
 A second read can start before the first one ends, and the answers can arrive in any order. Only the newest may write. Choose by what the caller needs:
 
-| Case                                                         | Technique                                                         | Example                                        |
-| ------------------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------- |
-| The parameters change and only the last answer counts        | A run counter                                                     | `load` in `ecoAdminAllowlistStore`             |
-| The same, with a service that returns an observable          | `rxMethod` with `switchMap`                                       | `getStats` in `ecoStoreProductCategoriesStore` |
-| Whoever awaits an overtaken read still needs a settled store | The running entry, whose promise follows the one that replaced it | `start` in `ecoAdminTenantContextStore`        |
-| Several callers ask for the same thing at once               | Join the read in flight                                           | `refresh` in `ecoAdminRequestsStore`           |
+| Case                                                         | Technique                                                         | Example                                  |
+| ------------------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------- |
+| The parameters change and only the last answer counts        | A run counter                                                     | `load` in `ecoAdminAllowlistStore`       |
+| The same, with a service that returns an observable          | `rxMethod` with `switchMap`                                       | `getList` in `withPocketBaseListFeature` |
+| Whoever awaits an overtaken read still needs a settled store | The running entry, whose promise follows the one that replaced it | `start` in `ecoAdminTenantContextStore`  |
+| Several callers ask for the same thing at once               | Join the read in flight                                           | `refresh` in `ecoAdminRequestsStore`     |
 
 The run counter, in short:
 
@@ -114,9 +114,10 @@ A root store lives until the page is reloaded, and a session does not. **A store
 
 First, decide whose the records are. In the eco-admin stores they belong to the cooperative (`tenantId` of `ecoAdminTenantContextStore`); the orders, the cart and the profile belong to the member.
 
-- **On a PocketBase feature**, pass `owner`, a factory of the function that says whose the records are: `ecoStoreOrdersStore`.
-- **In a store with its own methods**, an `effect` in `onInit` reads the id, a primitive, and reloads or empties inside `untracked`: `ecoAdminRequestsStore`. An effect on the whole user object
-  would run on every edit of the profile.
+- **On `withPocketBaseCrud`**, pass `owner`, a factory of the function that says whose the records are: `ecoStoreOrdersStore`. `withPocketBaseGet` and `withPocketBaseGetList` do not take it.
+- **In a store with its own methods**, an `effect` in `onInit` reads the id, a primitive, and reloads or empties inside `untracked`: `ecoAdminTenantContextStore`. An effect on the whole user
+  object would run on every edit of the profile.
+- **Emptying also disowns every read in flight**, and a new owner never sees the records of the last one while theirs load: `clear` and `fetchTenant` in `ecoAdminTenantContextStore`.
 
 **The effect alone is not enough.** It runs after guards, resolvers and answers that were on their way. So:
 
@@ -138,7 +139,7 @@ The signs: a method that can only be tested through a fake backend although it o
 | What to take out                                      | Where to                                | Example                                                              |
 | ----------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------- |
 | Logic that computes and injects nothing               | A file next to the store, with its spec | `cart-amounts.ts`, `eco-admin-request-outcome.ts`                    |
-| Methods and state that several stores repeat          | A `signalStoreFeature`                  | `withPocketBaseParamsFeature`, inside `withPocketBaseListFeature`    |
+| Methods and state that several stores repeat          | A `signalStoreFeature`                  | `withPocketBaseListFeature`, shared by the three PocketBase features |
 | State with a life of its own, which other stores read | Its own store, injected in `withProps`  | `ecoAdminTenantContextStore`, read by the requests and the allowlist |
 
 Start with the first: it changes nothing for whoever uses the store. A feature with a single user only moves the code to another file.
