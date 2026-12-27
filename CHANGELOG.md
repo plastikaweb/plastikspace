@@ -20,6 +20,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Styles that reached no screen**: the snackbar and date picker sheets of `libs/core/styles`, which no application has loaded since the move to Tailwind 4, the CSS file of the Tailwind preset, and the sheet of the shared form, whose only rule was for a class that no template has. The README of the snackbar no longer offers four color variables that did nothing (META-75, [#123kjkdug6k](https://app.clickup.com/t/123kjkdug6k))
 - **Two overrides with no effect**, for tokens that Angular Material does not have: the color of the check mark in the eco-store selects and the elevation of the delivery cards (META-75, [#123kjkdug6k](https://app.clickup.com/t/123kjkdug6k))
 
+## [2026-12-27] - TypeScript `strict` in every library (META-72)
+
+### Added
+
+- **`yarn lib-strict:check`** fails when a library compiles without `strict`, wherever its configuration says so. `yarn check` and CI run it (META-72, [#123kjkdug6g](https://app.clickup.com/t/123kjkdug6g))
+
+### Changed
+
+- **`tsconfig.base.json` is `strict`**, so a new project starts with it. The four libraries that did not turn it on now have the same strict options as the rest, templates included, and the discontinued `llecoop-triggers` is the one project that opts out (META-72, [#123kjkdug6g](https://app.clickup.com/t/123kjkdug6g))
+
+### Fixed
+
+- **`yarn eco-lib` writes strict libraries**: until now they came without `strict` and without the strict options of the templates (META-72, [#123kjkdug6g](https://app.clickup.com/t/123kjkdug6g))
+
 ## [2026-12-27] - eco-store without the translations and code that nothing uses (BUG-051)
 
 ### Removed
