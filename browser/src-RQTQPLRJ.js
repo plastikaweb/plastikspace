@@ -7034,7 +7034,7 @@ var SharedFormFeatureComponent = class _SharedFormFeatureComponent {
       \u0275\u0275advance(2);
       \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(6, 14, ctx.formSubmitConfig().label) || "Submit", " ");
     }
-  }, dependencies: [ReactiveFormsModule, \u0275NgNoValidate, NgControlStatusGroup, FormGroupDirective, FormlyModule, LegacyFormlyForm, MatButtonModule, MatButton, MatIconModule, TranslatePipe], styles: ["\n.shared-form--%NS%extraLinks-container[_ngcontent-%COMP%]     > .extraLinks {\n  font-size: 13px;\n  gap: var(--%NS%sub);\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-direction: column;\n}\n/*# sourceMappingURL=shared-form-feature.component.css.map */"] });
+  }, dependencies: [ReactiveFormsModule, \u0275NgNoValidate, NgControlStatusGroup, FormGroupDirective, FormlyModule, LegacyFormlyForm, MatButtonModule, MatButton, MatIconModule, TranslatePipe], encapsulation: 2 });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SharedFormFeatureComponent, [{
@@ -7069,11 +7069,11 @@ var SharedFormFeatureComponent = class _SharedFormFeatureComponent {
     {{ (formSubmitConfig().label | translate) || 'Submit' }}
   </button>
 </form>
-`, styles: ["/* libs/shared/form/feature/src/lib/shared-form-feature.component.scss */\n.shared-form--extraLinks-container ::ng-deep > .extraLinks {\n  font-size: 13px;\n  gap: var(--sub);\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-direction: column;\n}\n/*# sourceMappingURL=shared-form-feature.component.css.map */\n"] }]
+` }]
   }], () => [], { fields: [{ type: Input, args: [{ isSignal: true, alias: "fields", required: true }] }], model: [{ type: Input, args: [{ isSignal: true, alias: "model", required: false }] }], submitConfig: [{ type: Input, args: [{ isSignal: true, alias: "submitConfig", required: false }] }], autoFocus: [{ type: Input, args: [{ isSignal: true, alias: "autoFocus", required: false }] }], disableForm: [{ type: Input, args: [{ isSignal: true, alias: "disableForm", required: false }] }], resetForm: [{ type: Input, args: [{ isSignal: true, alias: "resetForm", required: false }] }], changeEvent: [{ type: Output, args: ["changeEvent"] }], temporaryChangeEvent: [{ type: Output, args: ["temporaryChangeEvent"] }], pendingChangesEvent: [{ type: Output, args: ["pendingChangesEvent"] }], validChange: [{ type: Output, args: ["validChange"] }], formGroupDirective: [{ type: ViewChild, args: [forwardRef(() => FormGroupDirective), { isSignal: true }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SharedFormFeatureComponent, { className: "SharedFormFeatureComponent", filePath: "libs/shared/form/feature/src/lib/shared-form-feature.component.ts", lineNumber: 36 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SharedFormFeatureComponent, { className: "SharedFormFeatureComponent", filePath: "libs/shared/form/feature/src/lib/shared-form-feature.component.ts", lineNumber: 35 });
 })();
 
 // libs/shared/form/feature/src/lib/shared-form-feature.module.ts
@@ -18836,7 +18836,7 @@ var NasaImagesSearchFeatureComponent_Defer_4_DepsFn = () => [SharedFormFeatureCo
 var NasaImagesSearchFeatureComponent_Defer_7_DepsFn = () => [
   LetDirective,
   /* @ts-ignore */
-  import("./src-VLJXY4FO.js").then((m) => m.SharedTableUiComponent),
+  import("./src-IDUT6B6N.js").then((m) => m.SharedTableUiComponent),
   /* @ts-ignore */
   import("./src-CTOPADZX.js").then((m) => m.NasaImagesSearchUiNoResultsComponent)
 ];
@@ -19000,7 +19000,7 @@ var NasaImagesSearchFeatureComponent = class _NasaImagesSearchFeatureComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NasaImagesSearchFeatureComponent, () => [
     /* @ts-ignore */
-    import("./src-VLJXY4FO.js").then((m) => m.SharedTableUiComponent),
+    import("./src-IDUT6B6N.js").then((m) => m.SharedTableUiComponent),
     /* @ts-ignore */
     import("./src-CTOPADZX.js").then((m) => m.NasaImagesSearchUiNoResultsComponent)
   ], (SharedTableUiComponent, NasaImagesSearchUiNoResultsComponent) => {
@@ -19108,5 +19108,5 @@ export {
   NasaImagesSearchFeatureComponent,
   nasaImagesSearchFeatureRoutes
 };
-//# debugId=a2f2303a-f5d1-5014-8a91-2b033b9b114e
-//# sourceMappingURL=src-OWIGJDSY.js.map
+//# debugId=20692c14-9410-589d-9dfa-09ad93f6817b
+//# sourceMappingURL=src-RQTQPLRJ.js.map

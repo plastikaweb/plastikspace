@@ -98,10 +98,7 @@
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   --default-font-family: var(--font-sans);
   --default-mono-font-family: var(--font-mono);
-  --color-primary-light: var(--primary-light);
   --color-primary: var(--primary);
-  --color-primary-dark: var(--primary-dark);
-  --color-secondary-light: var(--secondary-light);
   --color-secondary: var(--secondary);
   --color-secondary-dark: var(--secondary-dark);
   --color-gray-10: #e6e6e6;
@@ -1622,6 +1619,9 @@ html {
   .w-\[calc\(100\%-2rem\)\] {
     width: calc(100% - 2rem);
   }
+  .w-\[var\(--from-key\)\] {
+    width: var(--from-key);
+  }
   .w-auto {
     width: auto;
   }
@@ -2378,6 +2378,15 @@ html {
   }
   .border-b-gray-10 {
     border-bottom-color: var(--color-gray-10);
+  }
+  .bg-\(--eco-local\) {
+    background-color: var(--eco-local);
+  }
+  .bg-\(--gone\) {
+    background-color: var(--gone);
+  }
+  .bg-\(--x\) {
+    background-color: var(--x);
   }
   .bg-\[light-dark\(var\(--current-theme-100\)\,var\(--current-theme-700\)\)\] {
     --csstools-light-dark-toggle--51: var(--csstools-color-scheme--light) var(--current-theme-700);

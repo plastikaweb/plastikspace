@@ -6663,7 +6663,7 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-OWIGJDSY.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-RQTQPLRJ.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
