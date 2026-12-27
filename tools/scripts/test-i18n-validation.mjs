@@ -389,11 +389,7 @@ const CASES = [
       'apps/eco-store/src/form.ts': "['auth.login.code.label', 'products.category']",
     },
     passes: false,
-    says: [
-      '2 problem(s)',
-      'Exception not needed: "auth.login.code.submit" of eco-store',
-      'Exception not needed: "products.details" of eco-store',
-    ],
+    says: ['1 problem(s)', 'Exception not needed: "auth.login.code.submit" of eco-store'],
     omits: ['Missing key'],
   },
   {

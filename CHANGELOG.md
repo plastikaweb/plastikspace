@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Styles that reached no screen**: the snackbar and date picker sheets of `libs/core/styles`, which no application has loaded since the move to Tailwind 4, the CSS file of the Tailwind preset, and the sheet of the shared form, whose only rule was for a class that no template has. The README of the snackbar no longer offers four color variables that did nothing (META-75, [#123kjkdug6k](https://app.clickup.com/t/123kjkdug6k))
 - **Two overrides with no effect**, for tokens that Angular Material does not have: the color of the check mark in the eco-store selects and the elevation of the delivery cards (META-75, [#123kjkdug6k](https://app.clickup.com/t/123kjkdug6k))
 
+## [2026-12-27] - eco-store without the translations and code that nothing uses (BUG-051)
+
+### Removed
+
+- **62 translation keys of eco-store that no code uses**, in the three languages. Each was also searched for as a key built at run time; `orders.delete.success`, `orders.delete.error` and `orders.getOne.notFound` stay, because the orders store builds them (BUG-051, [#123kjkdug6y](https://app.clickup.com/t/123kjkdug6y))
+- **The copy of `EcoStoreUnitChipComponent` in `product-card`** and `EcoStoreCategoryProductTitleService`, which nothing imported. The chip in use is the one of `product-price`, and `EcoStoreCategoryRouteTitleService` already titles the product page (BUG-051, [#123kjkdug6y](https://app.clickup.com/t/123kjkdug6y))
+
 ## [2026-12-26] - `yarn i18n:validate` finds the keys written away from the pipe (META-73)
 
 ### Added

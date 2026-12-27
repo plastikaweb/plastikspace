@@ -2,13 +2,8 @@
   "common": {
     "loading": "Collint les dades més fresques...",
     "close": "Tancar",
-    "edit": "Editar",
-    "add": "Afegir",
-    "remove": "Eliminar",
     "cancel": "Cancel·lar",
-    "submit": "Enviar",
     "save": "Guardar",
-    "update": "Actualitzar",
     "pwa": {
       "title": "Porta l'Eco al teu mòbil",
       "description": "Aquest lloc té funcionalitats d'aplicació. Instal·la'l al teu dispositiu per a una àmplia experiència i fàcil accés.",
@@ -18,8 +13,6 @@
       "iosInstructionsStep2": "Desplaça't cap avall fins a trobar l'opció.",
       "iosInstructionsStep3": "Selecciona 'Afegeix a la pantalla d'inici'.",
       "iosSafariRequired": "Per instal·lar l'app a iOS, has d'obrir aquesta pàgina amb el navegador Safari.",
-      "androidInstructionsStep1": "Toca la icona de menú del navegador",
-      "androidInstructionsStep2": "Selecciona 'Instal·lar aplicació' o 'Afegeix a la pantalla d'inici'.",
       "install": "Instal·lar",
       "later": "Més tard",
       "close": "Entès, tancar"
@@ -27,7 +20,6 @@
     "delete": "Eliminar",
     "navigation": {
       "previous": "Tornar a la pàgina anterior",
-      "next": "Anar a la pàgina següent",
       "backToStore": "Tornar a la botiga"
     },
     "weekdays": {
@@ -41,7 +33,6 @@
     },
     "retry": "Torna-ho a provar",
     "address": {
-      "default": "Adreça per defecte",
       "loadError": "No s'han pogut carregar les adreces.",
       "retrying": "Tornant a carregar les adreces…",
       "loaded": "Les adreces s'han carregat."
@@ -78,21 +69,15 @@
     "a11y": {
       "skipToContent": "Saltar al contingut principal",
       "skipToContentAnnounce": "Has navegat al contingut principal",
-      "loading": "Carregant dades",
       "mainNavigation": "Navegació principal",
       "userActions": "Accions de l''usuari",
-      "categoriesNavigation": "Navegació de categories",
       "productCategories": "Categories de productes",
       "productQuantity": "Quantitat de {product} - {quantity}",
       "productList": "Llista de productes",
-      "sortProducts": "Ordenar productes",
       "productsCount": "{count} productes",
-      "categoryIcon": "Icona de la categoria {category}",
       "closeSidenav": "Tancar menú lateral",
       "openSidenav": "Obrir menú lateral",
       "ecoIcon": "Icona ecològica",
-      "expandRow": "Desplegar la fila {name}",
-      "collapseRow": "Plegar la fila {name}",
       "breadcrumbsNavigation": "Fil d'Ariadna"
     },
     "paginator": {
@@ -102,11 +87,7 @@
       "nextPage": "Página següent",
       "noItems": "{length} elements",
       "previousPage": "Página anterior",
-      "range": "{start} - {end} de {total}",
-      "rangeLabel": "de"
-    },
-    "error": {
-      "image": "Hi ha hagut un error al carregar la imatge"
+      "range": "{start} - {end} de {total}"
     },
     "image": {
       "crop": {
@@ -122,7 +103,6 @@
       },
       "upload": {
         "title": "Puja una imatge",
-        "description": "Puja la teva imatge",
         "instruccions": "Fes clic o arrossega una imatge aquí",
         "size": "Mínim {minWidth}x{minHeight}px. Màx {maxSize}."
       },
@@ -137,9 +117,7 @@
         "notImage": "El fitxer seleccionat no és una imatge",
         "read": "Hi ha hagut un error al llegir la imatge"
       }
-    },
-    "actions": "Accions",
-    "details": "Detalls"
+    }
   },
   "auth": {
     "common": {
@@ -153,7 +131,6 @@
       "loading": "Iniciant sessió...",
       "email": "Correu electrònic",
       "password": "Contrasenya",
-      "rememberMe": "Recorda''m",
       "recoverAccess": "Has oblidat la contrasenya?",
       "join": {
         "question": "Encara no ets sòcia?",
@@ -193,17 +170,14 @@
     },
     "resetPassword": {
       "title": "Tria una contrasenya nova",
-      "description": "Escriu la nova contrasenya per al teu compte.",
       "passwordLabel": "Contrasenya nova",
       "passwordPlaceholder": "Contrasenya nova",
       "passwordConfirmLabel": "Repeteix la contrasenya",
       "passwordConfirmPlaceholder": "Repeteix la contrasenya",
-      "passwordsDoNotMatch": "Les contrasenyes no coincideixen",
       "submitButton": "Desar la contrasenya",
       "loading": "Desant la contrasenya...",
       "passwordError": "La contrasenya ha de tenir almenys 8 caràcters",
       "passwordMatchError": "Les contrasenyes no coincideixen",
-      "errorInvalidToken": "Token de restabliment de contrasenya invàlid",
       "passwordHint": "Ha de tenir 8 caràcters com a mínim",
       "done": {
         "title": "Contrasenya canviada",
@@ -231,7 +205,6 @@
   },
   "store": {
     "title": "Botiga Eco",
-    "pageTitle": "Botiga Eco - Productes ecològics i sostenibles",
     "search": {
       "placeholder": "Buscar productes o categories",
       "label": "Buscar productes o categories",
@@ -246,14 +219,11 @@
       "closingSoon": "TANCA AVIAT",
       "opensIn": "Obre en",
       "cancelled": "No disponible",
-      "closedOpensAt": "Tancat. Obre el {date} a les {time}",
       "closedMessage": "La botiga està tancada. No pots modificar la teva cistella."
     },
     "menu": {
       "home": "Inici",
       "store": "Botiga",
-      "about": "Qui Som",
-      "contact": "Contacte",
       "cart": "Cistella",
       "favorites": "Favorits",
       "orders": "Comandes",
@@ -297,7 +267,6 @@
   },
   "products": {
     "all": "Tots els productes",
-    "total": "productes trobats",
     "origin": "Origen",
     "provider": "Productor",
     "technicalInfo": "Detalls i Especificacions",
@@ -315,7 +284,6 @@
     "favoriteAdd": "Afegir a preferits",
     "favoriteRemove": "Treure de preferits",
     "related": "També et podria agradar",
-    "storeClosed": "Botiga Tancada",
     "stock": {
       "out": "Esgotat",
       "low": "Poques unitats ({stock} disponibles)",
@@ -327,7 +295,6 @@
       "offer": "OFERTA"
     },
     "categories": {
-      "all": "Totes les categories",
       "error": "Hi ha hagut un error al carregar les categories"
     },
     "filter": {
@@ -338,11 +305,9 @@
         "priceWithIvaDesc": "Preu descendent",
         "updatedAsc": "Més antics",
         "updatedDesc": "Més recents"
-      },
-      "ecologic": "Ecològic"
+      }
     },
     "quantity": {
-      "label": "Qt:",
       "add": "Afegir",
       "addLong": "Afegir al cabàs",
       "remove": "Eliminar {value}",
@@ -356,11 +321,6 @@
       "leave": "Sortir sense guardar"
     },
     "unit": {
-      "price": {
-        "unit": "Preu per unitat",
-        "weight": "Preu per kg",
-        "volume": "Preu per L"
-      },
       "measure": {
         "unit": "Preu per unitat",
         "weight": "Pesa {value}",
@@ -441,10 +401,6 @@
             "goToShop": "Tornar a la botiga"
           }
         }
-      },
-      "payment": {
-        "title": "Pagament",
-        "subtitle": "Tria com vols pagar la teva comanda."
       },
       "confirmation": {
         "title": "Confirmació",
@@ -557,7 +513,6 @@
       "confirmOrder": "Confirmar Comanda"
     },
     "finish": {
-      "headTitle": "Comanda - finalitzada",
       "title": "Gràcies per la teva comanda!",
       "creatingOrder": "Generant comanda... un moment si us plau",
       "orderNumber": "Comanda Número:",
@@ -578,11 +533,8 @@
   "orders": {
     "list": {
       "title": "Les meves comandes",
-      "description": "Gestiona i consulta l'historial de les teves compres sostenibles.",
       "loading": "Carregant comandes",
       "loadedCount": "{count, plural, =0 {No s'han trobat comandes} one {Mostrant 1 comanda} other {Mostrant # comandes}}",
-      "filterTitle": "Filtrar comandes",
-      "list": "Llista de comandes",
       "empty": "Encara no tens cap comanda.",
       "emptyWithStatus": "No tens cap comanda amb l'estat {status}.",
       "emptyImage": "Il·lustració d'estat buit",
@@ -606,7 +558,6 @@
       "date": "Data",
       "pricingInfo": "Informació de preu",
       "total": "Total",
-      "itemsList": "Productes inclosos",
       "items": "{count, plural, one {# producte} other {# productes}}",
       "deliveryMethod": "Mètode d'entrega",
       "viewDetail": "Veure detall",
@@ -645,7 +596,6 @@
     "detail": {
       "back": "Torna a comandes",
       "title": "Comanda #{orderNumber}",
-      "downloadPdf": "Descarregar PDF",
       "loading": "Carregant comanda...",
       "openOrder": "Comanda oberta: Pots modificar-la completament o cancel·lar-la fins que es tanqui el cicle de preparació.",
       "orderDate": "Comanda realitzada el",
@@ -663,25 +613,10 @@
         "saturday": "Dissabte",
         "sunday": "Diumenge"
       },
-      "logistics": {
-        "deliveryType": "Mètode d'entrega",
-        "scheduledDelivery": "Previsió de lliurament",
-        "address": "Adreça de lliurament",
-        "notes": "Notes per al repartidor"
-      },
       "cart": {
-        "title": "La teva cistella",
-        "articles": "{count, plural, one {# article} other {# articles}}",
-        "unitPrice": "Preu unitari"
+        "articles": "{count, plural, one {# article} other {# articles}}"
       },
       "summary": {
-        "title": "Detall del tiquet",
-        "subtotal": "Subtotal productes",
-        "vat": "IVA ({rate}%)",
-        "shipping": "Despeses d'enviament",
-        "free": "GRATIS",
-        "total": "Total estimat",
-        "invoiceNote": "Pots descarregar la factura oficial un cop el repartidor hagi lliurat la teva comanda.",
         "viewPdf": "Factura"
       },
       "actions": {
@@ -702,11 +637,6 @@
   "shared": {
     "translation": {
       "selectLanguage": "Seleccionar idioma"
-    },
-    "language": {
-      "ca": "Català",
-      "es": "Castellà",
-      "en": "Anglès"
     }
   },
   "profile": {
@@ -778,9 +708,7 @@
       },
       "delete": {
         "label": "Eliminar adreça",
-        "message": "Estàs segur que vols eliminar \"{address}\"? Aquesta acció no es pot desfer.",
-        "cancel": "Cancel·lar",
-        "confirm": "Eliminar adreça"
+        "message": "Estàs segur que vols eliminar \"{address}\"? Aquesta acció no es pot desfer."
       },
       "success": {
         "setDefault": "Adreça establerta com a predeterminada",

@@ -2,13 +2,8 @@
   "common": {
     "loading": "Harvesting the freshest data...",
     "close": "Close",
-    "edit": "Edit",
-    "add": "Add",
-    "remove": "Remove",
     "cancel": "Cancel",
-    "submit": "Submit",
     "save": "Save",
-    "update": "Update",
     "pwa": {
       "title": "Bring Eco to your mobile",
       "description": "Install our app for a faster, more secure experience with offline access to your orders.",
@@ -18,8 +13,6 @@
       "iosInstructionsStep2": "Scroll down until you find the option.",
       "iosInstructionsStep3": "Select 'Add to Home Screen'.",
       "iosSafariRequired": "To install the app on iOS, you must open this page with the Safari browser.",
-      "androidInstructionsStep1": "Tap the browser menu icon",
-      "androidInstructionsStep2": "Select 'Install app' or 'Add to home screen'.",
       "install": "Install",
       "later": "Later",
       "close": "Got it, close"
@@ -27,7 +20,6 @@
     "delete": "Delete",
     "navigation": {
       "previous": "Go to previous page",
-      "next": "Go to next page",
       "backToStore": "Back to store"
     },
     "weekdays": {
@@ -41,7 +33,6 @@
     },
     "retry": "Try again",
     "address": {
-      "default": "Default address",
       "loadError": "The addresses could not be loaded.",
       "retrying": "Loading the addresses again…",
       "loaded": "The addresses have loaded."
@@ -78,21 +69,15 @@
     "a11y": {
       "skipToContent": "Skip to main content",
       "skipToContentAnnounce": "You have navigated to the main content",
-      "loading": "Loading data",
       "mainNavigation": "Main navigation",
       "userActions": "User actions",
-      "categoriesNavigation": "Categories navigation",
       "productCategories": "Product categories",
       "productQuantity": "Quantity of {product} - {quantity}",
       "productList": "Product list",
-      "sortProducts": "Sort products",
       "productsCount": "{count} products",
-      "categoryIcon": "{category} icon",
       "closeSidenav": "Close side menu",
       "openSidenav": "Open side menu",
       "ecoIcon": "Eco icon",
-      "expandRow": "Expand row {name}",
-      "collapseRow": "Collapse row {name}",
       "breadcrumbsNavigation": "Breadcrumb"
     },
     "paginator": {
@@ -102,11 +87,7 @@
       "nextPage": "Next page",
       "noItems": "{length} items",
       "previousPage": "Previous page",
-      "range": "{start} - {end} of {total}",
-      "rangeLabel": "of"
-    },
-    "error": {
-      "image": "This image could not be loaded"
+      "range": "{start} - {end} of {total}"
     },
     "image": {
       "crop": {
@@ -122,7 +103,6 @@
       },
       "upload": {
         "title": "Upload an image",
-        "description": "Upload your image",
         "instruccions": "Click or drag an image here",
         "size": "Minimum {minWidth}x{minHeight}px. Max {maxSize}."
       },
@@ -137,9 +117,7 @@
         "notImage": "The selected file is not an image",
         "read": "There was an error reading the image"
       }
-    },
-    "actions": "Actions",
-    "details": "Details"
+    }
   },
   "auth": {
     "common": {
@@ -153,7 +131,6 @@
       "loading": "Logging in...",
       "email": "Email",
       "password": "Password",
-      "rememberMe": "Remember me",
       "recoverAccess": "Forgot password?",
       "join": {
         "question": "Not a member yet?",
@@ -193,17 +170,14 @@
     },
     "resetPassword": {
       "title": "Choose a new password",
-      "description": "Enter the new password for your account.",
       "passwordLabel": "New password",
       "passwordPlaceholder": "New password",
       "passwordConfirmLabel": "Repeat the password",
       "passwordConfirmPlaceholder": "Repeat the password",
-      "passwordsDoNotMatch": "Passwords do not match",
       "submitButton": "Save password",
       "loading": "Saving password...",
       "passwordError": "Password must be at least 8 characters",
       "passwordMatchError": "Passwords do not match",
-      "errorInvalidToken": "Invalid password reset token",
       "passwordHint": "It must be at least 8 characters long",
       "done": {
         "title": "Password changed",
@@ -231,7 +205,6 @@
   },
   "store": {
     "title": "Eco Store",
-    "pageTitle": "Eco Store - Ecological and sustainable products",
     "search": {
       "placeholder": "Search products or categories",
       "label": "Search products or categories",
@@ -246,14 +219,11 @@
       "closingSoon": "CLOSING SOON",
       "opensIn": "Opens in",
       "cancelled": "Not available",
-      "closedOpensAt": "Closed. Opens {date} at {time}",
       "closedMessage": "The store is closed. You cannot modify your cart."
     },
     "menu": {
       "home": "Home",
       "store": "Store",
-      "about": "About Us",
-      "contact": "Contact",
       "cart": "Cart",
       "favorites": "Favorites",
       "orders": "Orders",
@@ -297,7 +267,6 @@
   },
   "products": {
     "all": "All products",
-    "total": "products found",
     "origin": "Origin",
     "provider": "Producer",
     "technicalInfo": "Details and Specifications",
@@ -315,7 +284,6 @@
     "favoriteAdd": "Add to favorites",
     "favoriteRemove": "Remove from favorites",
     "related": "You might also like",
-    "storeClosed": "Store closed",
     "stock": {
       "out": "Out of stock",
       "low": "Few units ({stock} available)",
@@ -327,7 +295,6 @@
       "offer": "OFFER"
     },
     "categories": {
-      "all": "All categories",
       "error": "An error occurred while loading categories"
     },
     "filter": {
@@ -338,11 +305,9 @@
         "priceWithIvaDesc": "Price descending",
         "updatedAsc": "Oldest",
         "updatedDesc": "Most recent"
-      },
-      "ecologic": "Ecological"
+      }
     },
     "quantity": {
-      "label": "Qt:",
       "add": "Add",
       "addLong": "Add to cart",
       "remove": "Remove {value}",
@@ -356,11 +321,6 @@
       "leave": "Leave without saving"
     },
     "unit": {
-      "price": {
-        "unit": "Price per unit",
-        "weight": "Price per kg",
-        "volume": "Price per L"
-      },
       "measure": {
         "unit": "Price per unit",
         "weight": "It weighs {value} kg",
@@ -441,10 +401,6 @@
             "goToShop": "Go back to shop"
           }
         }
-      },
-      "payment": {
-        "title": "Payment",
-        "subtitle": "Choose how you would like to pay your order."
       },
       "confirmation": {
         "title": "Confirmation",
@@ -557,7 +513,6 @@
       "confirmOrder": "Confirm Order"
     },
     "finish": {
-      "headTitle": "Order - finished",
       "title": "Thank you for your order!",
       "creatingOrder": "Generating order... please wait a moment",
       "orderNumber": "Order Number:",
@@ -578,11 +533,8 @@
   "orders": {
     "list": {
       "title": "My orders",
-      "description": "Manage and view your sustainable purchase history.",
       "loading": "Loading orders",
       "loadedCount": "{count, plural, =0 {No orders found} one {Showing 1 order} other {Showing # orders}}",
-      "filterTitle": "Filter orders",
-      "list": "List of orders",
       "empty": "You don't have any orders yet.",
       "emptyWithStatus": "You don't have any orders with the status {status}.",
       "emptyImage": "Empty state illustration",
@@ -606,7 +558,6 @@
       "date": "Date",
       "pricingInfo": "Price information",
       "total": "Total",
-      "itemsList": "Included products",
       "items": "{count, plural, one {# product} other {# products}}",
       "deliveryMethod": "Delivery method",
       "viewDetail": "View detail",
@@ -645,7 +596,6 @@
     "detail": {
       "back": "Back to orders",
       "title": "Order #{orderNumber}",
-      "downloadPdf": "Download PDF",
       "loading": "Loading order...",
       "openOrder": "Open order: You can modify it completely or cancel it until the preparation cycle closes.",
       "orderDate": "Order placed on",
@@ -663,25 +613,10 @@
         "saturday": "Saturday",
         "sunday": "Sunday"
       },
-      "logistics": {
-        "deliveryType": "Delivery method",
-        "scheduledDelivery": "Estimated delivery",
-        "address": "Delivery address",
-        "notes": "Notes for the courier"
-      },
       "cart": {
-        "title": "Your basket",
-        "articles": "{count, plural, one {# item} other {# items}}",
-        "unitPrice": "Unit price"
+        "articles": "{count, plural, one {# item} other {# items}}"
       },
       "summary": {
-        "title": "Receipt details",
-        "subtotal": "Products subtotal",
-        "vat": "VAT ({rate}%)",
-        "shipping": "Shipping costs",
-        "free": "FREE",
-        "total": "Estimated total",
-        "invoiceNote": "You can download the official invoice once the courier has delivered your order.",
         "viewPdf": "Invoice"
       },
       "actions": {
@@ -702,11 +637,6 @@
   "shared": {
     "translation": {
       "selectLanguage": "Select language"
-    },
-    "language": {
-      "ca": "Catalan",
-      "es": "Spanish",
-      "en": "English"
     }
   },
   "profile": {
@@ -778,9 +708,7 @@
       },
       "delete": {
         "label": "Delete address",
-        "message": "Are you sure you want to delete \"{address}\"? This action cannot be undone.",
-        "cancel": "Cancel",
-        "confirm": "Delete address"
+        "message": "Are you sure you want to delete \"{address}\"? This action cannot be undone."
       },
       "success": {
         "setDefault": "Address set as default",
