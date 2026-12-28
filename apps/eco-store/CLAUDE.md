@@ -20,8 +20,8 @@ Guidance for `apps/eco-store/` and `libs/eco-store/*`, on top of the root `CLAUD
 When working here, these are authoritative — consult them before assuming:
 
 - **PRD v1.8**, the master for functional requirements: `/Volumes/Feina/Projects-modeling/eco/eco-store/ecostoreprdv1_8ca.pdf` (outside the repo, binary, slow-changing)
-- **ClickUp**, for the work itself: which tasks exist, their status, priority, order and blocks (list «Eco Store» `901521018763`, «Eco Shared» `1200240000011187`). No doc repeats any of it (META-06)
-- **TASKS** (`apps/eco-store/TASKS.md`; `libs/eco/TASKS.md` for what both eco apps need): what each task specifies or found, per PRD ID, with its ClickUp ID
+- **ClickUp**, for the state of the work: status, priority, order and blocks (list «Eco Store» `901521018763`, «Eco Shared» `1200240000011187`). No doc repeats any of it (META-06)
+- **TASKS** (`apps/eco-store/TASKS.md`; `libs/eco/TASKS.md` for what both eco apps need): what each task specifies or found, per PRD ID, with its ClickUp ID. A task is written here first, and its ticket is created from its entry (META-89)
 - **PocketBase** (`apps/eco-pocketbase/POCKETBASE.md`): schema, hooks, cron, scripts
 - **Email and SMTP** (`apps/eco-pocketbase/MAILTRAP.md`): transactional email and the Mailtrap SMTP setup (dev, staging)
 - **Loading strategies** (`apps/eco-store/LOADING_STRATEGIES.md`) and **SSR** (`apps/eco-store/SSR.md`)
@@ -29,7 +29,7 @@ When working here, these are authoritative — consult them before assuming:
 
 Read one task with `yarn task <ID>` (`tools/scripts/task.cjs`: task ID, ClickUp ID, or a row label with `--home`), never the whole TASKS.md. It prints the definition plus every other line that names the ID. Exit 2 means no definition was found. The status is in the ClickUp ticket.
 
-After editing a task doc, run `yarn tasks:check`; the pre-commit runs it when a TASKS or REQUIREMENTS doc changes, and CI on every push. It fails on a task or requirement without a ticket and on any state in a TASKS doc (status marks, a status or priority column, «Current focus», a changelog). Escape `|` in a cell as `\|`, even inside backticks.
+After editing a task doc, run `yarn tasks:check`; the pre-commit runs it when a TASKS or REQUIREMENTS doc changes, and CI on every push. It fails on a task or requirement with neither a ticket nor `` `pending-ticket` ``, and on any state in a TASKS doc (status marks, a status or priority column, «Current focus», a changelog). Escape `|` in a cell as `\|`, even inside backticks.
 
 ### Referencing task identifiers
 

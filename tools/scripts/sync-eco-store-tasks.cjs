@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * META-05 / META-06 / META-07 — checks that every task the repo names has its
- * ClickUp ticket.
+ * META-05 / META-06 / META-07 / META-89 — checks that every task the repo
+ * names has its ClickUp ticket, or says that it waits for one.
  *
- * Which tasks exist, their status, priority, order and blocks live only in
- * ClickUp; the docs hold specifications, each with its ClickUp ID. A task home
+ * A task is written first in its TASKS doc, and its ticket is created from that
+ * entry; until then `pending-ticket` stands in place of the ClickUp ID. Status,
+ * priority, order and blocks live only in ClickUp. A task home
  * (tools/scripts/task-homes.json) pairs one ClickUp list with the docs that
  * specify its tasks: a TASKS doc and, optionally, specs. Read-only.
  *
@@ -13,8 +14,10 @@
  *     ClickUp column, without a ClickUp ID; and a requirement row of a spec
  *     that neither carries one nor is named in the key cell of a row that does,
  *     unless it is a resolved decision or a WON'T;
+ *   - stale-pending: `pending-ticket` left on a task that has its ticket;
  *   - cross-home-duplicate: one task ID or ticket defined in two TASKS docs;
  *   - unrecognized-family: an ID-shaped key outside idFamilies.
+ * It lists (without failing) the tasks marked `pending-ticket`.
  * With ClickUp it also fails on unknown-ticket, a cited ticket in none of the
  * lists, and lists (without failing) the open tickets no doc names.
  *
@@ -35,6 +38,9 @@ const CLICKUP_API_BASE = 'https://api.clickup.com/api/v2';
 // ClickUp IDs only count inside backticks: legacy `86c…` (9 chars) and newer
 // `123…` (11 chars). Pinned lengths keep short git SHAs out.
 const CU_ID_RE = /`(86(?=[a-z0-9]*[a-z])[a-z0-9]{7}|123(?=[a-z0-9]*[a-z])[a-z0-9]{8})`/g;
+
+// Stands where the ClickUp ID goes while a task has no ticket yet (META-89).
+const PENDING_TICKET = '`pending-ticket`';
 
 // What may sit between the IDs of one leading run (key cells, headings, bold
 // bullets) and of a ticket name.
@@ -103,7 +109,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`sync-eco-store-tasks — every task the repo names has its ClickUp ticket (read-only)
+  console.log(`sync-eco-store-tasks — every task the repo names has its ClickUp ticket, or \`pending-ticket\` in its place (read-only)
 
 Options:
   --ref <git-ref>           Read the docs at a git ref (e.g. origin/develop); missing docs are tolerated
@@ -355,15 +361,17 @@ function parseTasksText(text, opts = {}) {
 
   const skipped = () => Boolean(headings.at(-1)?.skip);
   const mention = (cuIds, line) => cuIds.forEach(cu => out.mentions.push({ home, doc, line, cu }));
+  // `ticketText`: where the ticket of the entry is written, its ID or the pending mark.
   // `covers`: every ID the key text names, beyond the leading run in `taskIds`.
-  const add = (line, shape, taskIds, cuIds, label, covers = taskIds, isRuledOut = false) =>
+  const add = (line, shape, taskIds, ticketText, label, covers = taskIds, isRuledOut = false) =>
     out.occurrences.push({
       home,
       doc,
       line,
       shape,
       taskIds: unique(taskIds),
-      cuIds: unique(cuIds),
+      cuIds: extractCuIds(ticketText),
+      isPending: ticketText.includes(PENDING_TICKET),
       covers: unique(covers),
       record: isRuledOut || Boolean(headings.at(-1)?.record),
       label,
@@ -401,7 +409,7 @@ function parseTasksText(text, opts = {}) {
         !skipped() && level >= 2 && level <= 4
           ? leadingRun(heading[2].replace(/[*`]/g, ''), grammar)
           : [];
-      if (taskIds.length) add(line, 'heading', taskIds, cuIds, clean.slice(0, 60));
+      if (taskIds.length) add(line, 'heading', taskIds, raw, clean.slice(0, 60));
       else mention(cuIds, line);
 
       return;
@@ -443,7 +451,8 @@ function parseTasksText(text, opts = {}) {
 
         return;
       }
-      const rowCu = cols.cu >= 0 ? extractCuIds(cells[cols.cu]) : cuIds;
+      const ticketText = cols.cu >= 0 ? (cells[cols.cu] ?? '') : raw;
+      const rowCu = extractCuIds(ticketText);
       mention(
         cuIds.filter(cu => !rowCu.includes(cu)),
         line
@@ -455,7 +464,7 @@ function parseTasksText(text, opts = {}) {
           .split(/ — | \(/)[0]
           .slice(0, 60);
       const isRuledOut = RULED_OUT_RE.test(cells[cols.moscow] ?? '');
-      add(line, 'table', taskIds, rowCu, label, extractPrdIds(keyCell, grammar), isRuledOut);
+      add(line, 'table', taskIds, ticketText, label, extractPrdIds(keyCell, grammar), isRuledOut);
 
       return;
     }
@@ -463,7 +472,7 @@ function parseTasksText(text, opts = {}) {
     const bullet = raw.match(/^\s*[-*]\s+\*\*([^*]+)\*\*/);
     const bulletIds = bullet ? leadingRun(bullet[1].replace(/`/g, ''), grammar) : [];
     if (bulletIds.length) {
-      add(line, 'bullet', bulletIds, cuIds, bullet[1].trim().slice(0, 60));
+      add(line, 'bullet', bulletIds, raw, bullet[1].trim().slice(0, 60));
 
       return;
     }
@@ -471,7 +480,7 @@ function parseTasksText(text, opts = {}) {
     // "BOT-01 `86c…`, BOT-02 `86c…`": two or more ID + ticket pairs.
     const pairs = [...raw.matchAll(pairRe)];
     if (pairs.length >= 2) {
-      for (const m of pairs) add(line, 'pair', [`${m[1]}-${m[2]}${m[3]}${m[4]}`], [m[5]], m[0]);
+      for (const m of pairs) add(line, 'pair', [`${m[1]}-${m[2]}${m[3]}${m[4]}`], m[0], m[0]);
 
       return;
     }
@@ -573,15 +582,17 @@ function crossHomeDuplicates(tasks) {
  * @param {object} input {docs, tickets, grammar}; docs is a list of parsed docs
  * ({rel, role, occurrences, mentions, warnings}); tickets maps listId → ClickUp
  * tasks, or is null when offline.
- * @returns {{problems: object[], openWithoutDoc: object[], counts: object}} Report body.
+ * @returns {{problems: object[], pending: object[], openWithoutDoc: object[], counts: object}} Report body.
  */
 function summarize({ docs, tickets, grammar }) {
   const all = docs.flatMap(doc => doc.occurrences.map(occ => ({ ...occ, role: doc.role })));
   const tasks = all.filter(occ => occ.role === 'tasks');
-  const ticketed = new Set(
-    all.filter(occ => occ.cuIds.length).flatMap(occ => [...occ.taskIds, ...occ.covers])
-  );
+  const coveredBy = occurrences =>
+    new Set(occurrences.flatMap(occ => [...occ.taskIds, ...occ.covers]));
+  const ticketed = coveredBy(all.filter(occ => occ.cuIds.length));
+  const waiting = coveredBy(all.filter(occ => occ.isPending));
   const problems = [];
+  const pending = new Map();
 
   for (const doc of docs) {
     for (const warning of doc.warnings) {
@@ -594,9 +605,17 @@ function summarize({ docs, tickets, grammar }) {
   }
   problems.push(...crossHomeDuplicates(tasks));
 
+  for (const occ of all.filter(({ isPending }) => isPending)) {
+    const ids = idsOf(occ);
+    const detail = `${occ.doc}:${occ.line}`;
+    if (occ.cuIds.length || occ.taskIds.some(id => ticketed.has(id))) {
+      problems.push({ type: 'stale-pending', ids, detail });
+    } else if (!pending.has(ids)) pending.set(ids, { ids, detail });
+  }
+
   for (const occ of all) {
-    if (occ.cuIds.length || occ.record) continue;
-    const missing = occ.taskIds.filter(id => !ticketed.has(id));
+    if (occ.cuIds.length || occ.record || occ.isPending) continue;
+    const missing = occ.taskIds.filter(id => !ticketed.has(id) && !waiting.has(id));
     if (occ.taskIds.length ? !missing.length : occ.role === 'spec') continue;
     problems.push({
       type: 'no-ticket',
@@ -635,7 +654,7 @@ function summarize({ docs, tickets, grammar }) {
     counts.open = open.length;
   }
 
-  return { problems, openWithoutDoc, counts };
+  return { problems, pending: [...pending.values()], openWithoutDoc, counts };
 }
 
 /**
@@ -656,6 +675,10 @@ function formatReport(report) {
   report.problems.forEach(problem =>
     out.push(`✗ [${problem.type}] ${problem.ids}  ${problem.detail}`)
   );
+  if (report.pending.length) {
+    out.push(`· ${report.pending.length} task(s) wait for their ClickUp ticket:`);
+    report.pending.forEach(task => out.push(`    ${task.ids}  ${task.detail}`));
+  }
   if (report.openWithoutDoc.length) {
     out.push(`· ${report.openWithoutDoc.length} open ticket(s) no doc names:`);
     report.openWithoutDoc.forEach(ticket =>
@@ -665,7 +688,7 @@ function formatReport(report) {
   out.push(
     report.problems.length
       ? `✗ ${report.problems.length} problem(s)`
-      : '✓ every task the docs name has its ticket'
+      : `✓ every ${report.pending.length ? 'other ' : ''}task the docs name has its ticket`
   );
 
   return out.join('\n');

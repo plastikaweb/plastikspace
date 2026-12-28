@@ -29,6 +29,7 @@
 #   ✓ Table rows, headings, bullets and pair lines
 #   ✓ Skipped sections and blockquotes define nothing
 #   ✓ no-ticket: rows, headings, bullets, decision rows, requirements
+#   ✓ pending-ticket: a task written before its ticket is listed and does not fail
 #   ✓ Cross-home duplicates and unknown ID families
 #   ✓ --ref, missing docs, homes without a TASKS doc
 #   ✓ With ClickUp: unknown tickets and open tickets no doc names
@@ -343,6 +344,76 @@ if check 'same(noTicket(), ["BOT-02","BOT-03","MKT-02"])' \
   test_pass
 else
   test_fail "missing tickets not reported"
+fi
+
+# ─── 8b. Tasks written before their ticket (META-89) ─────────────────────────────
+print_test "\`pending-ticket\` lists the task without failing, in its row, heading, bullet and decision row"
+reset_docs
+put apps/eco-store/TASKS.md << 'EOF'
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| BOT-01 | Catalogue | `pending-ticket` |
+
+### BOT-01 Catalogue
+
+### BOT-03 Sorting `pending-ticket`
+
+- **MKT-02** Coupons `pending-ticket`
+
+| ID | Question | ClickUp |
+| --- | --- | --- |
+| Q-13 | Who pays shipping? | `pending-ticket` |
+EOF
+run_sync --offline --json
+IS_PENDING_OK=1
+check 'same(r.pending.map(p => p.ids), ["BOT-01","BOT-03","MKT-02","Q-13"])' \
+  && check 'r.pending[0].detail === "apps/eco-store/TASKS.md:3"' \
+  && check 'r.problems.length === 0' \
+  && [ "$EXIT" = 0 ] || IS_PENDING_OK=0
+run_sync --offline
+grep -q '4 task(s) wait for their ClickUp ticket' "$TEST_DIR/out.json" || IS_PENDING_OK=0
+grep -q 'every task the docs name has its ticket' "$TEST_DIR/out.json" && IS_PENDING_OK=0
+if [ "$IS_PENDING_OK" = 1 ]; then
+  test_pass
+else
+  test_fail "a task written before its ticket is refused or not listed"
+fi
+
+print_test "\`pending-ticket\` excuses only its own row, and not from another cell"
+reset_docs
+put apps/eco-store/TASKS.md << 'EOF'
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| BOT-01 | Catalogue | `pending-ticket` |
+| BOT-02 | The `pending-ticket` mark | — |
+| BOT-03 | Sorting | pending |
+EOF
+run_sync --offline --json
+if check 'same(noTicket(), ["BOT-02","BOT-03"])' \
+  && check 'same(r.pending.map(p => p.ids), ["BOT-01"])' \
+  && [ "$EXIT" = 1 ]; then
+  test_pass
+else
+  test_fail "the mark excuses another task"
+fi
+
+print_test "\`pending-ticket\` left on a task that has its ticket fails"
+reset_docs
+put apps/eco-store/TASKS.md << 'EOF'
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| BOT-01 | Catalogue | `86c9bot01` |
+| BOT-02 | Search | `86c9bot02` `pending-ticket` |
+
+### BOT-01 Catalogue `pending-ticket`
+EOF
+run_sync --offline --json
+if check 'same(problems("stale-pending").map(p => p.ids), ["BOT-02","BOT-01"])' \
+  && check 'r.pending.length === 0' \
+  && [ "$EXIT" = 1 ]; then
+  test_pass
+else
+  test_fail "a leftover mark is accepted"
 fi
 
 # ─── 9. Decision rows ────────────────────────────────────────────────────────────

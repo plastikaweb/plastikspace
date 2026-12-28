@@ -2,7 +2,7 @@
 
 Read-only check that every task the repo names has its ClickUp ticket, and the reverse: which open tickets no doc names.
 
-Which tasks exist, their status, priority, order and blocks live only in ClickUp. The docs hold what each task specifies or found, with its ClickUp ID (META-06). The homes live in `tools/scripts/task-homes.json`: each pairs a ClickUp list with the docs that specify its tasks, a TASKS doc (optional) and specs. The file also holds the ID families. Keys today: `eco-store`, `eco-admin`, `eco-shared` and `plastikspace`.
+A task is written first in its TASKS doc, with `` `pending-ticket` `` where the ClickUp ID goes, and its ticket is created from that entry (META-89). Its status, priority, order and blocks live only in ClickUp (META-06). The homes live in `tools/scripts/task-homes.json`: each pairs a ClickUp list with the docs that specify its tasks, a TASKS doc (optional) and specs. The file also holds the ID families. Keys today: `eco-store`, `eco-admin`, `eco-shared` and `plastikspace`.
 
 ## What it does
 
@@ -13,7 +13,8 @@ Which tasks exist, their status, priority, order and blocks live only in ClickUp
    - `cross-home-duplicate`: one task ID defined in the TASKS docs of two homes.
    - `unrecognized-family`: a key cell whose ID family is neither in `idFamilies` nor in `excludedFamilies`.
    - `unknown-ticket` (with ClickUp): a cited ticket in none of the lists.
-4. Lists, without failing, the open tickets no doc names. That is normal: a ticket needs a row only when there is something to specify.
+   - `stale-pending`: `` `pending-ticket` `` left on a task that has its ticket.
+4. Lists, without failing, the tasks marked `` `pending-ticket` `` (each still needs its ticket) and the open tickets no doc names (each still needs its entry).
 
 ## Prerequisites
 
