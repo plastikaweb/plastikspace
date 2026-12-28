@@ -230,6 +230,10 @@ export default [
               ],
             },
             {
+              sourceTag: 'scope:plastik-tracker',
+              onlyDependOnLibsWithTags: ['scope:plastik-tracker', 'scope:core', 'scope:shared'],
+            },
+            {
               sourceTag: 'type:feature',
               onlyDependOnLibsWithTags: [
                 'type:ui',

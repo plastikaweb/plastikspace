@@ -2,23 +2,23 @@
   "$schema": "https://json-schema.org/schema",
   "$id": "EcoLib",
   "title": "A new eco library",
-  "description": "Creates a library under libs/eco-store, libs/eco-admin or libs/eco with the names, tags, alias and configs of the eco-admin scheme (META-19).",
+  "description": "Creates a library under libs/eco-store, libs/eco-admin, libs/eco or libs/plastik-tracker with the names, tags, alias and configs of the eco-admin scheme (META-19).",
   "type": "object",
   "properties": {
     "app": {
       "type": "string",
       "description": "The app the library belongs to; `eco` is the layer both apps share.",
-      "enum": ["eco-store", "eco-admin", "eco"],
+      "enum": ["eco-store", "eco-admin", "eco", "plastik-tracker"],
       "x-prompt": {
         "message": "Which app does the library belong to?",
         "type": "list",
-        "items": ["eco-store", "eco-admin", "eco"]
+        "items": ["eco-store", "eco-admin", "eco", "plastik-tracker"]
       }
     },
     "domain": {
       "type": "string",
-      "description": "The domain folder (auth, orders, core...), kebab-case. Required for eco-store and eco-admin, left out for eco. `core` holds the app's foundation libraries: libs/<app>/core/<name>.",
-      "x-prompt": "Domain folder (auth, orders, core...; leave empty for --app eco)"
+      "description": "The domain folder (auth, orders, core...), kebab-case. Required for eco-store and eco-admin, left out for eco. `core` holds their foundation libraries: libs/<app>/core/<name>; those of plastik-tracker have no domain: libs/plastik-tracker/<name>.",
+      "x-prompt": "Domain folder (auth, orders, core...; leave empty for --app eco and for a foundation library of plastik-tracker)"
     },
     "type": {
       "type": "string",
@@ -32,7 +32,7 @@
     },
     "name": {
       "type": "string",
-      "description": "The library name, kebab-case. Optional outside `core` and `eco`: a domain's only data-access library is libs/<app>/<domain>/data-access.",
+      "description": "The library name, kebab-case. Optional when there is a domain other than `core`: a domain's only data-access library is libs/<app>/<domain>/data-access.",
       "x-prompt": "Library name (kebab-case; may be empty for a domain's only library of that type)"
     }
   },

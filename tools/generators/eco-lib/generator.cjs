@@ -7,6 +7,10 @@
  *   libs/<app>/<domain>/<type>[/<name>]  project <app>-<domain>-<name|type>  alias @plastik/<app>/<domain>/<name|type>
  *   libs/<app>/core/<name>               project <app>-<name>                alias @plastik/<app>/<name>
  *   libs/eco/<name>                      project eco-<name>                  alias @plastik/eco/<name>
+ *   libs/plastik-tracker/<name>          project plastik-tracker-<name>      alias @plastik/plastik-tracker/<name>
+ *
+ * plastik-tracker is not an eco app: it shares the scheme, except that its foundation libraries
+ * have no `core` folder. Its libraries with a domain are named like those of eco-admin.
  *
  * It runs @nx/angular:library (no component of its own), then:
  *   - puts back `.gitignore`, the root `eslint.config.mjs` and `nx.json`, which that generator
@@ -39,6 +43,7 @@ const APPS = {
   'eco-store': { prefix: 'eco' },
   'eco-admin': { prefix: 'eco-admin' },
   eco: { prefix: 'eco' },
+  'plastik-tracker': { prefix: 'plastik-tracker' },
 };
 const TYPES = ['feature', 'ui', 'data-access', 'util', 'entity'];
 const COMPONENT_TYPES = new Set(['feature', 'ui']);
@@ -81,6 +86,15 @@ function normalizeOptions(options) {
     directory = `libs/eco/${name}`;
     projectName = `eco-${name}`;
     importPath = `@plastik/eco/${name}`;
+  } else if (app === 'plastik-tracker' && (!domain || domain === 'core')) {
+    if (domain)
+      throw new Error(
+        'plastik-tracker has no core folder: leave --domain out for libs/plastik-tracker/<name>.'
+      );
+    if (!name) throw new Error('--app plastik-tracker needs --domain, --name or both.');
+    directory = `libs/plastik-tracker/${name}`;
+    projectName = `plastik-tracker-${name}`;
+    importPath = `@plastik/plastik-tracker/${name}`;
   } else if (!domain) {
     throw new Error(`--app ${app} needs --domain (core for the app's foundation libraries).`);
   } else if (domain === 'core') {
