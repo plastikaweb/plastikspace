@@ -9,4 +9,4 @@
 
 - **The technical name is `tracker` and no longer `plastik-tracker`**: the scope tag, the commit scope and what `yarn new-lib` writes (`libs/tracker`, `@plastik/tracker/*`). plastikTracker is still the name people see (BAS-02, [#123kjkdufz7](https://app.clickup.com/t/123kjkdufz7))
 - **`yarn eco-lib` is now `yarn new-lib`** (`tools/generators/new-lib`): it creates tracker libraries too, so its name no longer says eco (BAS-02, [#123kjkdufz7](https://app.clickup.com/t/123kjkdufz7))
-- **The code that shows the focus ring only to who uses the keyboard is shared**: `trackKeyboardFocus()`, in `@plastik/shared/skip-link`, extracted from eco-store and eco-admin so that tracker needs no third copy (BAS-02, [#123kjkdufz7](https://app.clickup.com/t/123kjkdufz7))
+- **eco-store, eco-admin and tracker share the code that shows the focus ring only to who uses the keyboard**: `trackKeyboardFocus()`, in `@plastik/shared/skip-link`, replaces the copy that each eco app had, with no change on screen (BAS-02, [#123kjkdufz7](https://app.clickup.com/t/123kjkdufz7); TECH-36, [#123kjkdujnr](https://app.clickup.com/t/123kjkdujnr))

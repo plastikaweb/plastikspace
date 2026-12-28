@@ -1,13 +1,5 @@
-import { FocusMonitor } from '@angular/cdk/a11y';
 import { DOCUMENT } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  inject,
-  OnInit,
-  Renderer2,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, OnInit } from '@angular/core';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer, Meta } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
@@ -19,7 +11,7 @@ import { SharedActivityUiOverlayComponent } from '@plastik/shared/activity/ui';
 import { notificationStore } from '@plastik/shared/notification/data-access';
 import { SharedNotificationUiHotToastComponent } from '@plastik/shared/notification/ui/hot-toast';
 import { PwaInstallService } from '@plastik/shared/pwa';
-import { SkipLinkComponent } from '@plastik/shared/skip-link';
+import { SkipLinkComponent, trackKeyboardFocus } from '@plastik/shared/skip-link';
 
 @Component({
   imports: [
@@ -44,8 +36,6 @@ export class AppComponent implements OnInit {
   readonly #translate = inject(TranslateService);
   readonly #environment = inject(POCKETBASE_WITH_TRANSLATION_ENVIRONMENT);
   readonly #document = inject(DOCUMENT);
-  readonly #focusMonitor = inject(FocusMonitor);
-  readonly #renderer = inject(Renderer2);
   readonly #meta = inject(Meta);
 
   readonly #matIconRegistry = inject(MatIconRegistry);
@@ -57,6 +47,7 @@ export class AppComponent implements OnInit {
     this.#addPreconnectLink();
     this.#addEcoLogoIcon();
     this.#addIosSafariIcon();
+    trackKeyboardFocus();
 
     effect(() => {
       const description = this.#tenantStore.tenantDescriptionTranslated();
@@ -68,14 +59,6 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.#focusMonitor.monitor(this.#document.body, true).subscribe(origin => {
-      if (origin === 'keyboard') {
-        this.#renderer.addClass(this.#document.body, 'is-keyboard-active');
-      } else {
-        this.#renderer.removeClass(this.#document.body, 'is-keyboard-active');
-      }
-    });
-
     // Delay showing the PWA prompt to avoid interrupting first paint.
     // On iOS Safari, we trigger the prompt manually if it should be shown.
     // On Android, the service auto-triggers on before install prompt event.
