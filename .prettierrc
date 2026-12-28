@@ -22,6 +22,10 @@
         "apps/eco-admin/TASKS.md",
         "apps/eco-admin/REQUIREMENTS.md",
         "apps/eco-store/TASKS.md",
+        "apps/tracker/TASKS.md",
+        "apps/tracker/REQUIREMENTS.md",
+        "apps/tracker/DESIGN-BRIEF.md",
+        "apps/tracker/DESIGN-REVIEWS.md",
         "libs/eco/TASKS.md",
         "./TASKS.md"
       ],

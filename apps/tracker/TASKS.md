@@ -1,0 +1,122 @@
+# plastikTracker: tareas
+
+Este documento es la fuente de verdad de las tareas: cuáles existen, qué hace cada una, de qué depende y cuándo está terminada. Los requisitos citados (RF y RNF) están en [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## Cómo se usa
+
+- **El estado y la prioridad viven solo en [ClickUp](https://app.clickup.com/90152360642/v/l/li/1200240000017083)**, igual que en eco. Aquí no se escriben marcas de hecho o en curso.
+- **Una tarea nueva se escribe primero aquí** y después se crea en ClickUp con el mismo ID en el nombre. Su enlace va en la columna «CU».
+- **Si los dos sitios difieren** en el alcance, manda este documento.
+- **El ID no cambia** aunque la tarea cambie de fase. Una tarea descartada se borra de la tabla y se cierra en ClickUp con el motivo.
+- **Un prefijo no se repite en el repositorio**: `yarn tasks:check` falla si dos listas tienen el mismo ID. Por eso las tareas de publicación y copias son PUB y no OPS, que ya usa eco-store.
+- **La fase 1 se programa según el diseño aprobado** en DES-03. Si hay que cambiarlo, se anota antes en [DESIGN-REVIEWS.md](DESIGN-REVIEWS.md).
+  - **Cómo se ve y se comporta cada pantalla:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) (privado). El README de su copia, en la carpeta externa, explica 51 decisiones y qué hay en cada archivo.
+  - **Colores, letra y medidas:** el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV) (privado), con los tokens en `tokens.json` y los estilos de cada pieza en `components/bundle.css`. `tokens.css` está en el mock, en `app/`.
+  - **Cálculos y CSV:** `core.js` y `csv.js`, en `app/` del mock, sirven de guía para las pruebas, y `data.js` tiene 366 gastos inventados.
+- **Se trabaja en local.** Publicar la app es una tarea aparte, PUB-03, al final del MVP.
+- **La fase 1 es solo de gastos y tiene dos entregas.** La primera es el MVP: desde que está publicado, los gastos nuevos se apuntan en la app. Conviene estrenarlo un día 1.
+- **La fase 2 no empieza hasta cerrar la 1**: los totales cuadran y Carlos lleva un mes apuntando los gastos solo en la app. Ese mes cuenta desde el MVP. Los saldos quedan fuera de la app hasta la fase 2.
+
+| Prefijo | Área                                             |
+| ------- | ------------------------------------------------ |
+| DES     | Diseño                                           |
+| BAS     | Base técnica                                     |
+| GAS     | Gastos                                           |
+| TAG     | Etiquetas y vistas                               |
+| FIL     | Filtros y búsqueda                               |
+| INF     | Informes                                         |
+| SAL     | Saldos y cuadre del mes                          |
+| ING     | Ingresos                                         |
+| TIC     | Tickets                                          |
+| CSV     | Importar y exportar                              |
+| PUB     | Publicación, copias, accesibilidad y rendimiento |
+
+## Diseño (va primero)
+
+| ID | Tarea | Requisitos | Depende de | Terminada cuando | CU |
+| --- | --- | --- | --- | --- | --- |
+| DES-01 | **Claude Design: sistema de diseño.** Encargo A de DESIGN-BRIEF.md | RNF-09, RNF-10 | — | Paleta propia con roles de Material en claro y oscuro, tipografía, espaciado y todos los componentes del encargo con sus estados. Contraste AA comprobado en los dos temas | [`123kjkdufz3`](https://app.clickup.com/t/123kjkdufz3) |
+| DES-02 | **Claude Design: mock funcional de la fase 1.** Encargo B de DESIGN-BRIEF.md, construido con el sistema de DES-01 | RF de la fase 1 | DES-01 | Se recorren los ocho flujos del encargo en móvil y escritorio con datos inventados; filtros, totales y vistas se recalculan de verdad | [`123kjkdufz2`](https://app.clickup.com/t/123kjkdufz2) |
+| DES-03 | **Revisar y congelar el diseño de la fase 1.** Cada ronda se anota en DESIGN-REVIEWS.md | RNF-06, RNF-09 | DES-02 | Carlos aprueba una versión; quedan escritos los tokens definitivos y los cambios que afecten a REQUIREMENTS.md | [`123kjkdufz4`](https://app.clickup.com/t/123kjkdufz4) |
+| DES-05 | **Claude Design: pantallas de la fase 2.** Saldos, ingresos, cuadre del mes y ahorro. La de saldos ya está hecha en el mock, sin enseñar | RF de la fase 2 | DES-03 | Encargo C escrito en DESIGN-BRIEF.md, y sus pantallas añadidas al mock y aprobadas | [`123kjkduhc5`](https://app.clickup.com/t/123kjkduhc5) |
+| DES-04 | **Claude Design: pantallas de la fase 3.** Tickets, recurrentes, presupuestos y comparativas | RF de la fase 3 | DES-03 | Encargo D escrito en DESIGN-BRIEF.md, y sus pantallas añadidas al mock y aprobadas | [`123kjkdufz5`](https://app.clickup.com/t/123kjkdufz5) |
+| DES-06 | **Icono de la app.** Diseñarlo con el sistema Calaix y aplicarlo: favicon, iconos de la PWA (192, 512 y el adaptable de Android), el de iOS y los colores del manifiesto. Sustituye al provisional de BAS-02 | RNF-10 | DES-03, BAS-02 | Carlos aprueba una versión; se distingue a 16 px y en claro y oscuro, Android no lo recorta y no queda ningún archivo provisional | [`123kjkdujnt`](https://app.clickup.com/t/123kjkdujnt) |
+
+## Fase 0: base
+
+| ID | Tarea | Requisitos | Depende de | Terminada cuando | CU |
+| --- | --- | --- | --- | --- | --- |
+| BAS-01 | **Reglas del monorepo.** `scope:tracker` en ESLint, scope de commits, `risk-lanes.json` y decidir si se amplía `yarn eco-lib` o se usa el generador de Nx | RNF-13 | DES-01 | `yarn nx-tags:check` y `yarn lint:ci` en verde; ninguna otra app puede importar el scope | [`123kjkdufz6`](https://app.clickup.com/t/123kjkdufz6) |
+| BAS-02 | **Crear la app** `apps/tracker`: SPA sin SSR ni zone.js, PWA y ngx-translate con catalán | RNF-08, RNF-10, RNF-12 | BAS-01 | Sirve, compila dentro del límite de tamaño y pasa `yarn i18n:validate` | [`123kjkdufz7`](https://app.clickup.com/t/123kjkdufz7) |
+| BAS-09 | **Configurar Claude Code para la app.** `apps/tracker/CLAUDE.md` con sus convenciones (etiquetas, céntimos, fechas, `owner`, datos inventados), mención en el `CLAUDE.md` raíz, y ampliar a su PocketBase local lo que hoy solo conoce el de eco: servidor MCP, `guard.sh` y permisos. Decidir si `eco-page-check` se amplía o se crea una skill propia | RNF-03, RNF-13 | BAS-02 | Una sesión nueva encuentra las convenciones sin explicárselas; editar el esquema de la app o parar su PocketBase está protegido como en eco; `yarn guard:test` en verde | [`123kjkdug43`](https://app.clickup.com/t/123kjkdug43) |
+| BAS-03 | **PocketBase local y esquema** en `apps/tracker-pocketbase/`, como explica «PocketBase» en REQUIREMENTS.md. Instancia separada de la de eco, colecciones de la fase 1, reglas por `owner`, vistas SQL de totales y los gastos inventados del mock como datos de prueba | RNF-01, RNF-02 | BAS-01 | Una prueba con dos usuarios confirma que ninguno ve ni cambia datos del otro; las dos instancias pueden estar en marcha a la vez | [`123kjkdufz8`](https://app.clickup.com/t/123kjkdufz8) |
+| BAS-04 | **Acceso con usuario único.** Login y recuperación de `shared/auth` con un store de sesión propio, sin el perfil de eco | RNF-01, RNF-02 | BAS-02, BAS-03 | Entrar, salir y recuperar la contraseña funcionan; el registro público está cerrado | [`123kjkdufz9`](https://app.clickup.com/t/123kjkdufz9) |
+| BAS-05 | **Tema con los tokens del diseño.** Roles `--mat-sys-*` y variables `--status-*` propios, en claro y oscuro | RNF-09 | BAS-02, DES-03 | Los componentes compartidos se ven con la paleta aprobada; contraste AA en los dos temas | [`123kjkdufza`](https://app.clickup.com/t/123kjkdufza) |
+| BAS-06 | **Estructura de la app y navegación** según el mock, con carga y error. Solo enseña las secciones que ya existen | RNF-09, RNF-10 | BAS-04, BAS-05 | Se navega entre las secciones a 320 y a 1280 px, también con teclado | [`123kjkdufzb`](https://app.clickup.com/t/123kjkdufzb) |
+| BAS-07 | **CI.** Comprobación del esquema, aislamiento entre usuarios y accesibilidad | RNF-02, RNF-13 | BAS-02, BAS-03 | Un pull request que rompa el esquema, el aislamiento o la accesibilidad no pasa | [`123kjkdufzc`](https://app.clickup.com/t/123kjkdufzc) |
+| BAS-08 | **Pasar los documentos al repositorio** en `apps/tracker/`: REQUIREMENTS, TASKS, DESIGN-BRIEF y DESIGN-REVIEWS. «Cambios en el repositorio», en REQUIREMENTS.md, dice dónde hay que registrarlos | — | BAS-02 | `yarn tasks:check` y `yarn tasks:test` en verde, y `yarn task BAS-03` encuentra la tarea. PRIVATE-SPREADSHEET.md no se sube: el repositorio es público. `design-mock/` y `design-system/` siguen en la carpeta externa, así que en el repositorio sus enlaces llevan a la versión navegable, que es privada. Los cuatro documentos de la carpeta externa quedan marcados como archivados | [`123kjkdufzd`](https://app.clickup.com/t/123kjkdufzd) |
+
+## Fase 1: gastos
+
+### Primera entrega: el MVP
+
+Con estas diez tareas, la app ya sirve para apuntar los gastos de cada día y ver en qué se van.
+
+| ID | Tarea | Requisitos | Depende de | Terminada cuando | CU |
+| --- | --- | --- | --- | --- | --- |
+| GAS-01 | **Tipos y utilidades.** Céntimos, fechas `AAAA-MM-DD`, desglose del IVA, medias y tendencia como funciones puras | RF-09, RNF-05 | BAS-01 | Pruebas unitarias con redondeos, devoluciones, varios tipos de IVA y cambios de año; base y cuota suman siempre el importe | [`123kjkdufze`](https://app.clickup.com/t/123kjkdufze) |
+| GAS-02 | **Servicio y store de gastos**, con rangos de fecha e importe | RF-07, RF-08 | BAS-03, GAS-01 | Un gasto con varias etiquetas cuenta una sola vez en el total; uno con fecha futura no suma hasta su día, sin ningún campo que lo marque | [`123kjkdufzf`](https://app.clickup.com/t/123kjkdufzf) |
+| TAG-01 | **Etiquetas.** Crear al vuelo, autocompletar, avisar de casi iguales, renombrar, archivar, color e icono | RF-10, RF-13 | BAS-03 | Escribir una etiqueta casi igual a otra ofrece la existente | [`123kjkdufzj`](https://app.clickup.com/t/123kjkdufzj) |
+| GAS-03 | **Alta rápida, edición y duplicado.** Incluye los campos de importe, etiquetas e IVA de Formly, en una librería que también usarán los ingresos | RF-01, RF-02, RF-03, RF-09 | GAS-02, TAG-01, BAS-06 | Un gasto se añade en menos de 10 segundos desde el móvil (RNF-06), y se guarda sin comercio ni IVA | [`123kjkdufzg`](https://app.clickup.com/t/123kjkdufzg) |
+| GAS-04 | **Lista de gastos y papelera** | RF-04, RF-07 | GAS-02, BAS-06 | Eliminar se puede deshacer; la papelera conserva 30 días; los gastos previstos salen aparte y marcados | [`123kjkdufzh`](https://app.clickup.com/t/123kjkdufzh) |
+| FIL-01 | **Filtros combinables en la URL y total de lo filtrado.** Etiquetas con todas, alguna o ninguna; fechas, importes y accesos rápidos | RF-20, RF-22, RF-23, RF-24 | GAS-04, TAG-01 | Recargar o compartir la dirección conserva el filtro; el recuento y la suma coinciden con la lista | [`123kjkdufzm`](https://app.clickup.com/t/123kjkdufzm) |
+| INF-01 | **Resumen de lo filtrado**, con importe y porcentaje por etiqueta | RF-30, RF-37 | FIL-01 | La app explica cuándo los porcentajes pasan del 100 %; cada cifra lleva a sus gastos | [`123kjkdufzp`](https://app.clickup.com/t/123kjkdufzp) |
+| CSV-01 | **Exportar a CSV** lo filtrado o todo | RF-60 | FIL-01 | El formato está documentado y conserva etiquetas, notas, devoluciones e IVA; un texto que empieza por `=` no se ejecuta como fórmula en una hoja de cálculo | [`123kjkdufzu`](https://app.clickup.com/t/123kjkdufzu) |
+| PUB-03 | **Publicar la app y su PocketBase** en una instancia propia de PocketHost, separada de las de eco | RNF-01, RNF-02, RNF-10 | BAS-07, GAS-03, DES-06 | Un cambio en `develop` llega a la app publicada; se puede iniciar sesión e instalarla en el móvil. Va antes de las copias y del primer gasto real | [`123kjkdug44`](https://app.clickup.com/t/123kjkdug44) |
+| PUB-01 | **Copias de seguridad**: diaria automática y mensual fuera del proveedor | RNF-04 | PUB-03 | Una restauración probada antes de apuntar el primer gasto real | [`123kjkdufzx`](https://app.clickup.com/t/123kjkdufzx) |
+
+### Segunda entrega: dejar la hoja de gastos
+
+| ID | Tarea | Requisitos | Depende de | Terminada cuando | CU |
+| --- | --- | --- | --- | --- | --- |
+| FIL-02 | **Búsqueda** por concepto, comercio y nota | RF-21 | FIL-01 | Buscar sin acentos encuentra el texto con acentos, y se combina con los demás filtros | [`123kjkdufzn`](https://app.clickup.com/t/123kjkdufzn) |
+| TAG-02 | **Vistas guardadas**: filtros, agrupación y forma de mostrar | RF-12 | FIL-01, INF-01 | «Indispensables» existe como vista y da el mismo criterio en todos los años | [`123kjkdufzk`](https://app.clickup.com/t/123kjkdufzk) |
+| INF-02 | **Calendario y tabla de meses por etiquetas** | RF-31, RF-37 | INF-01 | Las cuatro formas de ver usan el mismo filtro y dan el mismo total | [`123kjkdufzq`](https://app.clickup.com/t/123kjkdufzq) |
+| INF-03 | **Tendencias** y la librería `libs/shared/chart/ui` | RF-32, RF-33, RF-37 | INF-01 | La media del año en curso usa los meses transcurridos; cada gráfico tiene su tabla | [`123kjkdufzr`](https://app.clickup.com/t/123kjkdufzr) |
+| CSV-02 | **Importador de CSV** con asignación de columnas y etiquetas, vista previa y deshacer | RF-61, RF-62, RF-63, RF-64 | CSV-01, TAG-01 | Reimportar lo exportado no crea duplicados ni pierde datos | [`123kjkdufzv`](https://app.clickup.com/t/123kjkdufzv) |
+| CSV-03 | **Carga inicial** desde el primer año de la hoja hasta el mes anterior al primero apuntado en la app, una sola vez. Cómo es la hoja está en PRIVATE-SPREADSHEET.md | RNF-03, RNF-05 | CSV-02, PUB-01 | Cada mes y columna de origen cuadra con la suma de sus celdas y ningún gasto queda repetido. Ningún archivo real entra en el repo | [`123kjkdufzw`](https://app.clickup.com/t/123kjkdufzw) |
+| PUB-02 | **Accesibilidad, rendimiento y uso sin conexión** de la fase 1 | RNF-07, RNF-09, RNF-11 | GAS-04, INF-03, CSV-02 | Playwright con axe en verde; lista e informes en menos de 1 segundo con 10.000 gastos generados; lo último cargado se consulta en modo avión | [`123kjkdufzy`](https://app.clickup.com/t/123kjkdufzy) |
+
+## Fase 2: ingresos y saldos
+
+Empieza por los saldos: con ellos y los gastos, la app ya estima los ingresos de cada mes sin apuntar ninguno.
+
+| ID | Tarea | Requisitos | Depende de | Terminada cuando | CU |
+| --- | --- | --- | --- | --- | --- |
+| SAL-01 | **Cuentas y saldos mensuales**, escritos a mano el día 1, con carga única de los antiguos y botón para ocultar importes | RF-40, RF-46 | BAS-03, INF-03, DES-05 | Total, diferencia con el mes anterior y gráfico correctos con datos de prueba; el día 1 la app recuerda que faltan los saldos; los antiguos cuadran con la hoja | [`123kjkdufzt`](https://app.clickup.com/t/123kjkdufzt) |
+| SAL-02 | **Ingreso estimado del mes** | RF-42 | SAL-01, CSV-03 | Se presenta como estimación y muestra de dónde sale; hay un valor por mes desde el primer año de la hoja | [`123kjkdug05`](https://app.clickup.com/t/123kjkdug05) |
+| ING-01 | **Registrar ingresos**: colección propia, alta rápida, edición, lista y papelera | RF-43 | BAS-03, GAS-03, GAS-04, DES-05 | Un ingreso se apunta con fecha, importe y una etiqueta, y ningún total de gastos cambia | [`123kjkduhc6`](https://app.clickup.com/t/123kjkduhc6) |
+| SAL-04 | **Cuadre del mes**: saldo real frente al calculado | RF-44 | SAL-02, ING-01 | La app enseña el cálculo y dice si falta un gasto o un ingreso; pasar dinero entre cuentas no crea diferencia; nada se apunta sin confirmar | [`123kjkduhc7`](https://app.clickup.com/t/123kjkduhc7) |
+| ING-02 | **Ingresos, gastos y ahorro** por mes y por año | RF-45 | SAL-02, ING-01, INF-03 | El ahorro es ingresos menos gastos; un mes con ingreso estimado se distingue de uno apuntado; el gráfico tiene su tabla | [`123kjkduhc8`](https://app.clickup.com/t/123kjkduhc8) |
+| ING-03 | **Ingresos en el CSV**: exportar, reimportar y extractos de banco | RF-66 | CSV-02, ING-01 | Lo que entra en un extracto se puede guardar como ingreso; reimportar lo exportado no crea duplicados | [`123kjkduhc9`](https://app.clickup.com/t/123kjkduhc9) |
+
+## Fase 3: mejoras
+
+El orden se decide con la app en uso. La propuesta es empezar por los tickets.
+
+| ID | Tarea | Requisitos | Depende de | Terminada cuando | CU |
+| --- | --- | --- | --- | --- | --- |
+| TIC-01 | **Capturar y guardar tickets**: foto, imagen o PDF | RF-50, RF-54 | GAS-03, DES-04 | La imagen se reduce, pierde la ubicación y solo la abre su propietario | [`123kjkdug06`](https://app.clickup.com/t/123kjkdug06) |
+| TIC-02 | **Leer el ticket con Claude** desde un hook de PocketBase | RF-51, RNF-14 | TIC-01 | Clave solo en el servidor, límite diario y comparación de Opus y Haiku con 30 tickets | [`123kjkdug07`](https://app.clickup.com/t/123kjkdug07) |
+| TIC-03 | **Revisar el ticket antes de guardar** | RF-52, RF-53, RF-55 | TIC-02 | Nada se guarda sin confirmar; si la lectura falla o no se quiere esperar, queda el formulario con la imagen | [`123kjkdug08`](https://app.clickup.com/t/123kjkdug08) |
+| TIC-04 | **Bandeja de tickets pendientes** | RF-56 | TIC-03 | Varios tickets subidos a la vez se revisan uno a uno | [`123kjkdug0c`](https://app.clickup.com/t/123kjkdug0c) |
+| GAS-05 | **Gastos recurrentes** | RF-06 | GAS-03, DES-04 | La app propone y Carlos confirma; lo propuesto no suma en lo gastado ni se duplica al abrir la app en dos dispositivos; uno a plazos se acaba solo | [`123kjkdufzz`](https://app.clickup.com/t/123kjkdufzz) |
+| GAS-06 | **Editar varios gastos a la vez** | RF-05 | GAS-04 | Añadir o quitar una etiqueta en bloque se puede deshacer | [`123kjkdug00`](https://app.clickup.com/t/123kjkdug00) |
+| GAS-07 | **Crear gastos sin conexión** y sincronizarlos | RNF-11 | GAS-03 | Un gasto creado en modo avión llega una sola vez al recuperar la red | [`123kjkdug09`](https://app.clickup.com/t/123kjkdug09) |
+| TAG-03 | **Fusionar y sugerir etiquetas** | RF-11, RF-14 | TAG-01 | Fusionar conserva todos los gastos; la sugerencia, también al importar, nunca se aplica sola | [`123kjkdug01`](https://app.clickup.com/t/123kjkdug01) |
+| FIL-03 | **Filtros por comercio, método de pago y ticket** | RF-25 | FIL-01, TIC-01 | Se combinan con el resto y van en la URL | [`123kjkdug02`](https://app.clickup.com/t/123kjkdug02) |
+| INF-04 | **Comparar periodos** | RF-34 | INF-03, DES-04 | Mes o año frente al anterior y a la media; un mes a medias se compara con los mismos días | [`123kjkdug03`](https://app.clickup.com/t/123kjkdug03) |
+| INF-05 | **Presupuestos** por etiqueta o vista | RF-35 | TAG-02, DES-04 | Avisa al 80 % y al 100 % | [`123kjkdug04`](https://app.clickup.com/t/123kjkdug04) |
+| INF-06 | **Avisos de importes fuera de lo habitual** | RF-36 | INF-03 | El aviso muestra la media con la que compara y se puede descartar | [`123kjkdug0a`](https://app.clickup.com/t/123kjkdug0a) |
+| SAL-03 | **Previsión de saldo** | RF-41 | SAL-01, GAS-05 | La previsión se distingue del saldo real y se puede escribir a mano | [`123kjkdug0b`](https://app.clickup.com/t/123kjkdug0b) |
+| CSV-04 | **Plantillas de extractos bancarios** y cobros con días de retraso | RF-65, RF-67 | CSV-02 | Una plantilla guardada importa el siguiente extracto sin volver a asignar columnas; un gasto ya apuntado se reconoce aunque el banco lo cobre 4 días después | [`123kjkdug0d`](https://app.clickup.com/t/123kjkdug0d) |

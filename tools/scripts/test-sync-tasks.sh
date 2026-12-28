@@ -556,7 +556,7 @@ put apps/eco-store/TASKS.md << 'EOF'
 - **BOT-01** Catalogue `86c9bot01`
 EOF
 run_sync --offline --json
-if check 'same(r.missing, ["apps/eco-admin/TASKS.md","apps/eco-admin/REQUIREMENTS.md","TASKS.md"])' \
+if check 'same(r.missing, ["apps/eco-admin/TASKS.md","apps/eco-admin/REQUIREMENTS.md","TASKS.md","apps/tracker/TASKS.md"])' \
   && check 'r.problems.length === 0' \
   && [ "$EXIT" = 0 ]; then
   test_pass
