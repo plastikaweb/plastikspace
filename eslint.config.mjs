@@ -141,6 +141,7 @@ export default [
       'apps/llecoop-firebase/',
       // PocketBase runtime data and Goja hooks (checked by check-pb-hooks); moved from apps/eco-store/pocketbase (META-42).
       'apps/eco-pocketbase/pocketbase/',
+      'apps/tracker-pocketbase/pocketbase/',
       'libs/core/styles/util/material/',
       'libs/core/styles/util/tailwind4/',
       'libs/core/styles/util/tailwind-preset/',

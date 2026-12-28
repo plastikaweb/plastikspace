@@ -91,6 +91,13 @@ apps/eco-store/.env
 apps/eco-store/.env.staging
 apps/eco-store/pocketbase_back
 
+# tracker PocketBase files: its data, its binary and the passwords of the local instance
+apps/tracker-pocketbase/pocketbase/*
+!apps/tracker-pocketbase/pocketbase/pb_schema.json
+!apps/tracker-pocketbase/pocketbase/pb_hooks
+!apps/tracker-pocketbase/pocketbase/pocketone.yaml
+apps/tracker-pocketbase/.env
+
 # Local Nx and Vitest parallelism of this machine (META-53); worktree-setup links it
 .env.local
 
