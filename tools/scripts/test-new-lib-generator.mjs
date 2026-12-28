@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * META-19: tests tools/generators/eco-lib.
+ * META-19: tests tools/generators/new-lib.
  *
  * - The names: folder, project and alias for each app, `core`, a library without a name,
  *   and the errors for options the scheme does not allow.
@@ -11,14 +11,14 @@
  * The acceptance run, lint and test on generated libraries, is in the PR of META-19; this
  * checks the generator's output without running the slow tools on it.
  *
- * Run: yarn eco-lib:test (CI: the Lint Affected step of .github/workflows/ci.yml).
+ * Run: yarn new-lib:test (CI: the Lint Affected step of .github/workflows/ci.yml).
  */
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const generator = require(path.join(ROOT, 'tools/generators/eco-lib/generator.cjs'));
+const generator = require(path.join(ROOT, 'tools/generators/new-lib/generator.cjs'));
 const { FsTree } = require('nx/src/generators/tree');
 const ts = require('typescript');
 
@@ -137,15 +137,15 @@ const NAMES = [
     ],
   ],
   [
-    { app: 'plastik-tracker', type: 'util', name: 'util' },
-    ['libs/plastik-tracker/util', 'plastik-tracker-util', '@plastik/plastik-tracker/util'],
+    { app: 'tracker', type: 'util', name: 'util' },
+    ['libs/tracker/util', 'tracker-util', '@plastik/tracker/util'],
   ],
   [
-    { app: 'plastik-tracker', domain: 'expenses', type: 'feature' },
+    { app: 'tracker', domain: 'expenses', type: 'feature' },
     [
-      'libs/plastik-tracker/expenses/feature',
-      'plastik-tracker-expenses-feature',
-      '@plastik/plastik-tracker/expenses/feature',
+      'libs/tracker/expenses/feature',
+      'tracker-expenses-feature',
+      '@plastik/tracker/expenses/feature',
     ],
   ],
 ];
@@ -157,8 +157,8 @@ const REFUSED = [
   [{ app: 'eco-admin', domain: 'core', type: 'util' }, /--domain core needs --name/],
   [{ app: 'eco', domain: 'x', type: 'ui', name: 'y' }, /has no domain folders/],
   [{ app: 'eco', type: 'ui' }, /--app eco needs --name/],
-  [{ app: 'plastik-tracker', type: 'ui' }, /needs --domain, --name or both/],
-  [{ app: 'plastik-tracker', domain: 'core', type: 'util', name: 'y' }, /has no core folder/],
+  [{ app: 'tracker', type: 'ui' }, /needs --domain, --name or both/],
+  [{ app: 'tracker', domain: 'core', type: 'util', name: 'y' }, /has no core folder/],
   [{ app: 'eco-store', domain: 'Orders', type: 'ui', name: 'y' }, /--domain must be kebab-case/],
   [
     { app: 'eco-store', domain: 'orders', type: 'ui', name: 'order_card' },
@@ -315,18 +315,17 @@ else {
   );
 }
 
-const tracker = await generate({ app: 'plastik-tracker', domain: 'probe', type: 'feature' });
-if (tracker.error) failures.push(`plastik-tracker generation: ${tracker.error.message}`);
+const tracker = await generate({ app: 'tracker', domain: 'probe', type: 'feature' });
+if (tracker.error) failures.push(`tracker generation: ${tracker.error.message}`);
 else {
-  const base = 'libs/plastik-tracker/probe/feature';
-  checkStrict('a plastik-tracker library resolves to every strict option', tracker.tree, base);
+  const base = 'libs/tracker/probe/feature';
+  checkStrict('a tracker library resolves to every strict option', tracker.tree, base);
   const { tags } = JSON.parse(tracker.tree.read(`${base}/project.json`, 'utf-8'));
   const eslint = tracker.tree.read(`${base}/eslint.config.mjs`, 'utf-8');
   check(
-    'a plastik-tracker library: its scope and its selector prefixes',
-    JSON.stringify(tags) === JSON.stringify(['scope:plastik-tracker', 'type:feature']) &&
-      eslint.includes("prefix: 'plastik-tracker'") &&
-      eslint.includes("prefix: 'plastikTracker'"),
+    'a tracker library: its scope and the prefix of both selectors',
+    JSON.stringify(tags) === JSON.stringify(['scope:tracker', 'type:feature']) &&
+      eslint.split("prefix: 'tracker'").length === 3,
     JSON.stringify(tags)
   );
 }
@@ -371,9 +370,9 @@ check(
 
 if (failures.length > 0) {
   console.error(
-    `\n✗ eco-lib generator tests: ${failures.length} failed\n- ${failures.join('\n- ')}`
+    `\n✗ new-lib generator tests: ${failures.length} failed\n- ${failures.join('\n- ')}`
   );
   process.exitCode = 1;
 } else {
-  console.log('\n✓ eco-lib generator tests passed');
+  console.log('\n✓ new-lib generator tests passed');
 }

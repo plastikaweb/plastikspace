@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/web-manifest.json",
+  "id": "/",
+  "lang": "ca",
+  "name": "plastikTracker",
+  "short_name": "plastikTracker",
+  "description": "Control de despeses i ingressos",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#f7faf9",
+  "background_color": "#f7faf9",
+  "display": "standalone",
+  "start_url": "/"
+}

@@ -1,24 +1,24 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "EcoLib",
-  "title": "A new eco library",
-  "description": "Creates a library under libs/eco-store, libs/eco-admin, libs/eco or libs/plastik-tracker with the names, tags, alias and configs of the eco-admin scheme (META-19).",
+  "$id": "NewLib",
+  "title": "A new library",
+  "description": "Creates a library under libs/eco-store, libs/eco-admin, libs/eco or libs/tracker with the names, tags, alias and configs of the eco-admin scheme (META-19).",
   "type": "object",
   "properties": {
     "app": {
       "type": "string",
-      "description": "The app the library belongs to; `eco` is the layer both apps share.",
-      "enum": ["eco-store", "eco-admin", "eco", "plastik-tracker"],
+      "description": "The app the library belongs to; `eco` is the layer eco-store and eco-admin share.",
+      "enum": ["eco-store", "eco-admin", "eco", "tracker"],
       "x-prompt": {
         "message": "Which app does the library belong to?",
         "type": "list",
-        "items": ["eco-store", "eco-admin", "eco", "plastik-tracker"]
+        "items": ["eco-store", "eco-admin", "eco", "tracker"]
       }
     },
     "domain": {
       "type": "string",
-      "description": "The domain folder (auth, orders, core...), kebab-case. Required for eco-store and eco-admin, left out for eco. `core` holds their foundation libraries: libs/<app>/core/<name>; those of plastik-tracker have no domain: libs/plastik-tracker/<name>.",
-      "x-prompt": "Domain folder (auth, orders, core...; leave empty for --app eco and for a foundation library of plastik-tracker)"
+      "description": "The domain folder (auth, orders, core...), kebab-case. Required for eco-store and eco-admin, left out for eco. `core` holds their foundation libraries: libs/<app>/core/<name>; those of tracker have no domain: libs/tracker/<name>.",
+      "x-prompt": "Domain folder (auth, orders, core...; leave empty for --app eco and for a foundation library of tracker)"
     },
     "type": {
       "type": "string",

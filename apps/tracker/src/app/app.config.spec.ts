@@ -1,0 +1,65 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ApplicationInitStatus } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TitleStrategy } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+
+import { appConfig } from './app.config';
+import { TrackerTitleStrategy } from './tracker-title.strategy';
+
+describe('appConfig', () => {
+  // A new object each time: the ICU compiler replaces the texts with functions in place.
+  const texts = () => ({ probe: 'Prova' });
+
+  let requests: HttpTestingController;
+  let initStatus: ApplicationInitStatus;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+
+    requests = TestBed.inject(HttpTestingController);
+    initStatus = TestBed.inject(ApplicationInitStatus);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    requests.verify();
+  });
+
+  it('holds the first screen until its texts have arrived', async () => {
+    const request = requests.expectOne('/i18n/ca.json');
+
+    // A full turn of the event loop: an initializer that waits for nothing would be done by now.
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(initStatus.done).toBe(false);
+
+    request.flush(texts());
+    await initStatus.donePromise;
+
+    expect(initStatus.done).toBe(true);
+    expect(TestBed.inject(TranslateService).instant('probe')).toBe('Prova');
+  });
+
+  it('starts anyway when the texts cannot be loaded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    requests.expectOne('/i18n/ca.json').error(new ProgressEvent('error'));
+
+    await initStatus.donePromise;
+
+    expect(initStatus.done).toBe(true);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('failed to load "ca"'),
+      expect.anything()
+    );
+  });
+
+  it('titles the document with the strategy that translates the route titles', () => {
+    requests.expectOne('/i18n/ca.json').flush(texts());
+
+    expect(TestBed.inject(TitleStrategy)).toBe(TestBed.inject(TrackerTitleStrategy));
+  });
+});

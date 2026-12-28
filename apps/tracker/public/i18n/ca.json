@@ -1,0 +1,12 @@
+{
+  "common": {
+    "a11y": {
+      "skipToContent": "Saltar al contingut principal",
+      "skipToContentAnnounce": "Has navegat al contingut principal"
+    }
+  },
+  "provisional": {
+    "title": "En construcció",
+    "body": "Aquesta aplicació encara no té cap secció. Les anirem afegint a mesura que estiguin llestes."
+  }
+}

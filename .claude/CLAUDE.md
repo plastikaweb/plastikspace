@@ -19,7 +19,7 @@ The rules here and in the root `CLAUDE.md` describe this repo. A skill that is n
 - **Forms.** Built with `@ngx-formly` and Angular Material, not Signal Forms: fields render inside `mat-form-field` with `matInput`, declared with their validators, expressions and hooks in a `*.config.ts` next to the component (`cart-shipping-form.config.ts`). A bare `<input>`, `<select>` or `<textarea>` in eco code fails `yarn eco-conventions:check`.
 - **Private fields.** `readonly #x = inject(...)`, not `private x = inject(...)`.
 - **RxJS.** Version 7.8, with `takeUntilDestroyed()` instead of a `destroy$` subject.
-- **Generating code.** `ng` is an alias of `nx` here, so `ng new` and `ng generate` go to Nx. Eco libraries come from `yarn eco-lib`.
+- **Generating code.** `ng` is an alias of `nx` here, so `ng new` and `ng generate` go to Nx. Eco and tracker libraries come from `yarn new-lib`.
 - **Test setup.** There is no `angular.json`: Nx infers `vitest run` per project.
 - **Colors.** Only Material roles through CSS custom properties (`bg-sys-tertiary-container`): no palette classes (`bg-indigo-600`), no hex, no `tailwind.config.js`. The color of a state comes from the status binding instead ("Styling" in the root `CLAUDE.md`).
 - **Injection tokens.** A new token or provider needs a stated reason; reuse what exists first.

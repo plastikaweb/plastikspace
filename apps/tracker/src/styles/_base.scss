@@ -1,0 +1,20 @@
+/* Global base of the app: font, page colors and focus ring. */
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+
+  body {
+    margin: 0;
+    background: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+:root {
+  /* `core_a11y` draws a single focus ring from this color. */
+  --focus-ring-color: var(--mat-sys-primary);
+}

@@ -1,0 +1,118 @@
+{
+  "name": "tracker",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "tracker",
+  "sourceRoot": "apps/tracker/src",
+  "tags": ["scope:tracker", "type:app"],
+  "implicitDependencies": ["core-styles-util-material", "core-styles-util-tailwind4"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/tracker",
+        "index": "apps/tracker/src/index.html",
+        "browser": "apps/tracker/src/main.ts",
+        "polyfills": [],
+        "tsConfig": "apps/tracker/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "aot": true,
+        "namedChunks": true,
+        "crossOrigin": "anonymous",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/tracker/public"
+          }
+        ],
+        "styles": [
+          {
+            "input": "apps/tracker/src/styles/styles.scss",
+            "inject": true,
+            "bundleName": "styles"
+          }
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": [
+            "node_modules",
+            "libs/core/styles/util/material/src",
+            "libs/core/styles/util/tailwind4/src"
+          ]
+        },
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "700kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb",
+              "maximumError": "10kb"
+            }
+          ],
+          "outputHashing": "all",
+          "optimization": true,
+          "extractLicenses": true,
+          "sourceMap": false,
+          "serviceWorker": "apps/tracker/ngsw-config.json"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4205,
+        "host": "0.0.0.0",
+        "allowedHosts": true,
+        "liveReload": true,
+        "hmr": false,
+        "buildTarget": "tracker:build"
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "tracker:build:production"
+        },
+        "development": {
+          "buildTarget": "tracker:build:development"
+        }
+      },
+      "readyWhen": {
+        "signal": true
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular/build:extract-i18n",
+      "options": {
+        "buildTarget": "tracker:build"
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "tracker:build",
+        "port": 4205,
+        "staticFilePath": "dist/apps/tracker/browser",
+        "spa": true
+      }
+    }
+  }
+}

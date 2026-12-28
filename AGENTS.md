@@ -16,7 +16,7 @@ Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e
 
 ## Scaffolding & Generators
 
-- Eco and plastik-tracker libraries come from `yarn eco-lib`; other libraries from `yarn nx g @nx/angular:lib` (root `CLAUDE.md`, "Naming and Generating Libraries")
+- Eco and tracker libraries come from `yarn new-lib`; other libraries from `yarn nx g @nx/angular:lib` (root `CLAUDE.md`, "Naming and Generating Libraries")
 
 ## When to use nx_docs
 
@@ -51,6 +51,7 @@ Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e
 | **eco-admin**   | PocketBase (shared)              | `yarn eco-admin:serve`                                          |
 | **nasa-images** | NASA public API                  | `yarn nasa-images:serve`                                        |
 | **plastikaweb** | GraphQL (Apollo)                 | `yarn plastikaweb:serve`                                        |
+| **tracker**     | None yet                         | `yarn tracker:serve`                                            |
 
 ## Common Commands
 
@@ -97,7 +98,7 @@ yarn plastikaweb:codegen                             # GraphQL types
 
 ## After Generating a Library
 
-An eco or plastik-tracker library comes from `yarn eco-lib` (root `CLAUDE.md`, «Naming and Generating Libraries»), which already writes what this section asks for.
+An eco or tracker library comes from `yarn new-lib` (root `CLAUDE.md`, «Naming and Generating Libraries»), which already writes what this section asks for.
 `lint` and `test` are inferred by `@nx/eslint/plugin` and `@nx/vitest` (Nx 24), so the generated `project.json` has `"targets": {}`.
 Do not add them by hand. Coverage goes to the `reportsDirectory` in the project's `vite.config.mts`.
 Check the resolved targets with `nx show project <name>`.
