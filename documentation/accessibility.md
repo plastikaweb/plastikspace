@@ -150,22 +150,16 @@ A todo list of accessibility actions and related information can be found in the
 
 #### How `is-keyboard-active` is set on `body`
 
-- In your app, `AppComponent` must use Angular CDK `FocusMonitor` to detect the focus origin and toggles the class on `document.body`.
+- The root component of your app calls `trackKeyboardFocus()` (`@plastik/shared/skip-link`) in its constructor. It watches the focus origin with the `FocusMonitor` of Angular CDK and toggles the class on `document.body`.
 - When the focus origin is `keyboard`, `body` gets `is-keyboard-active`. For any other origin (mouse/touch/program), the class is removed.
 
 ```ts
-ngOnInit(): void {
-  this.#focusMonitor.monitor(this.#document.body, true).subscribe(origin => {
-    if (origin === 'keyboard') {
-      this.#renderer.addClass(this.#document.body, 'is-keyboard-active');
-      return;
-    }
-    this.#renderer.removeClass(this.#document.body, 'is-keyboard-active');
-  });
+constructor() {
+  trackKeyboardFocus();
 }
 ```
 
-> **Note**: The `FocusMonitor` is provided by Angular CDK and should be injected in your `AppComponent`.
+> **Note**: Without this call the app shows no focus ring at all, because `core_a11y` hides the native outlines.
 
 #### Focus ring customization
 
