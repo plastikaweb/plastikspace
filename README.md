@@ -126,6 +126,7 @@ Some apps require a backend to be running. These commands start both:
 | `yarn llecoop:local`     | Starts **Firebase Emulators** + **llecoop** frontend |
 | `yarn nasa-images:serve` | Starts the NASA image gallery                        |
 | `yarn plastikaweb:serve` | Starts the personal website                          |
+| `yarn tracker:serve`     | Starts the expense tracker (no backend yet)          |
 
 ### Common Nx Tasks
 
@@ -159,6 +160,7 @@ Some apps require a backend to be running. These commands start both:
 | [**llecoop**](apps/llecoop/README.md)         | Firebase, NgRx       | Collaborative shopping application. |
 | [**nasa-images**](apps/nasa-images/README.md) | Public API, Material | NASA imagery explorer.              |
 | [**plastikaweb**](apps/plastikaweb/README.md) | GraphQL, Apollo      | Personal portfolio & blog.          |
+| [**tracker**](apps/tracker/README.md)         | Signals, PWA         | Expense tracker, just started.      |
 
 ---
 
