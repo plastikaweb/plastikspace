@@ -169,7 +169,7 @@ Format: `<prefix>/<description>`
 
 ## Scaffolding & Generators
 
-- Eco libraries come from `yarn eco-lib`; other libraries from `yarn nx g @nx/angular:lib` (root `CLAUDE.md`, "Naming and Generating Libraries")
+- Eco and plastik-tracker libraries come from `yarn eco-lib`; other libraries from `yarn nx g @nx/angular:lib` (root `CLAUDE.md`, "Naming and Generating Libraries")
 
 ## When to use nx_docs
 

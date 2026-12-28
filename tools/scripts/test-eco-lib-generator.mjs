@@ -136,6 +136,18 @@ const NAMES = [
       '@plastik/eco-store/cart/data-access',
     ],
   ],
+  [
+    { app: 'plastik-tracker', type: 'util', name: 'util' },
+    ['libs/plastik-tracker/util', 'plastik-tracker-util', '@plastik/plastik-tracker/util'],
+  ],
+  [
+    { app: 'plastik-tracker', domain: 'expenses', type: 'feature' },
+    [
+      'libs/plastik-tracker/expenses/feature',
+      'plastik-tracker-expenses-feature',
+      '@plastik/plastik-tracker/expenses/feature',
+    ],
+  ],
 ];
 
 const REFUSED = [
@@ -145,6 +157,8 @@ const REFUSED = [
   [{ app: 'eco-admin', domain: 'core', type: 'util' }, /--domain core needs --name/],
   [{ app: 'eco', domain: 'x', type: 'ui', name: 'y' }, /has no domain folders/],
   [{ app: 'eco', type: 'ui' }, /--app eco needs --name/],
+  [{ app: 'plastik-tracker', type: 'ui' }, /needs --domain, --name or both/],
+  [{ app: 'plastik-tracker', domain: 'core', type: 'util', name: 'y' }, /has no core folder/],
   [{ app: 'eco-store', domain: 'Orders', type: 'ui', name: 'y' }, /--domain must be kebab-case/],
   [
     { app: 'eco-store', domain: 'orders', type: 'ui', name: 'order_card' },
@@ -298,6 +312,22 @@ else {
     JSON.stringify(created) === JSON.stringify(['src/index.ts', 'src/test-setup.ts']) &&
       empty.tree.read(`${base}/src/index.ts`, 'utf-8').includes('EcoStoreProbeStatePlaceholder'),
     created.join(', ')
+  );
+}
+
+const tracker = await generate({ app: 'plastik-tracker', domain: 'probe', type: 'feature' });
+if (tracker.error) failures.push(`plastik-tracker generation: ${tracker.error.message}`);
+else {
+  const base = 'libs/plastik-tracker/probe/feature';
+  checkStrict('a plastik-tracker library resolves to every strict option', tracker.tree, base);
+  const { tags } = JSON.parse(tracker.tree.read(`${base}/project.json`, 'utf-8'));
+  const eslint = tracker.tree.read(`${base}/eslint.config.mjs`, 'utf-8');
+  check(
+    'a plastik-tracker library: its scope and its selector prefixes',
+    JSON.stringify(tags) === JSON.stringify(['scope:plastik-tracker', 'type:feature']) &&
+      eslint.includes("prefix: 'plastik-tracker'") &&
+      eslint.includes("prefix: 'plastikTracker'"),
+    JSON.stringify(tags)
   );
 }
 

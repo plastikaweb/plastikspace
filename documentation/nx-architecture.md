@@ -222,7 +222,7 @@ What `@nx/enforce-module-boundaries` in the root `eslint.config.mjs` allows toda
   ui → ui, util, entity; data-access → data-access, util, entity; util → util, entity; entity → entity, util.
 - **By scope**: `scope:core` → core, shared and any `type:util` or `type:entity`; `scope:shared` → shared and any `type:util` or `type:entity`;
   `scope:eco` → eco, core, shared; an app scope → itself, core, shared. `scope:eco-store` and `scope:eco-admin` may also use `scope:eco`;
-  no other app scope may, and the two never import each other.
+  no other app scope may, and the two never import each other. `scope:plastik-tracker` is an app scope like the rest.
 
 `scope:eco` (`libs/eco/*`) is the only product family: domain code shared by the apps of one product (eco-store and eco-admin) and by no other app.
 
