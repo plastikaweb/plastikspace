@@ -22,6 +22,7 @@ yarn tracker:pb:seed    # and the invented expenses
 | Command                          | What it does                                                                                                            |
 | :------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
 | `yarn tracker:pb:setup`          | Installs the pinned PocketOne and creates what is missing. Safe to repeat                                               |
+| `yarn tracker:pb:setup:test`     | Tests the installer, with no network. `yarn check` and CI run it too                                                    |
 | `yarn tracker:pb:run`            | Starts it                                                                                                               |
 | `yarn tracker:pb:sync`           | Loads `pb_schema.json` into it. It deletes nothing but the default `users.avatar`, and names what only the instance has |
 | `yarn tracker:pb:export`         | Writes `pb_schema.json` from it                                                                                         |
