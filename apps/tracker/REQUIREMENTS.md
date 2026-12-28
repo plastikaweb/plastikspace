@@ -164,7 +164,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 | `balance_snapshots` | `account`, `date`, `amountCents`, `forecast` | Fase 2. Un saldo por cuenta y mes, escrito a mano; `forecast` llega en la fase 3 |
 | `recurring_expenses` | `name`, `tags`, `amountCents`, `rule`, `nextDate`, `endDate`, `paused` | Fase 3 |
 | `budgets` | `tag` o `view`, `amountCents`, `from`, `to` | Fase 3 |
-| `import_batches` | `fileName`, `rows`, `createdAt` | Permite deshacer una importación |
+| `import_batches` | `fileName`, `rows` | Permite deshacer una importación; su fecha es `created`, que lleva toda colección |
 | `monthly_totals` y `monthly_tag_totals` | `month`, `totalCents`, `count`; la segunda añade `tag` | Vistas SQL de solo lectura, sin contar lo previsto. El total del mes sale de la primera, que cuenta cada gasto una vez; sumar etiquetas lo contaría de más |
 
 ### Reglas de los datos
@@ -174,6 +174,12 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 - **Lo previsto no se marca.** Es previsto lo que tiene una fecha posterior a hoy, y deja de serlo cuando llega su día. No hay ningún campo que cambiar.
 - **Moneda única, el euro**, en la primera versión.
 - **Totales nunca guardados.** Siempre se calculan desde los gastos: los mensuales con las vistas SQL, y los de un filtro cualquiera sobre los gastos filtrados.
+- **«Hoy», en las vistas, es la fecha UTC.** Entre medianoche y la 1:00 (las 2:00 en verano), un gasto de hoy aún no suma en el total del mes.
+- **Listas cerradas guardadas como claves**, no como textos en catalán: `paymentMethod` es `card`, `cash`, `bizum`, `transfer` o `direct_debit`, y `display` es `list`, `calendar`, `table` o `chart`. `color`, en las etiquetas, es la clave de un color del diseño (`cel`, `menta`…).
+- **El `rate` del IVA va en centésimas de punto:** 2100 es el 21 %.
+- **`groupBy` y `filters` no tienen todavía valores cerrados.** Los decide TAG-02.
+- **El nombre de una etiqueta es único para su propietario**, sin distinguir mayúsculas. La base de datos solo lo sabe hacer con letras sin acento: «Llum» y «llum» chocan, pero «Òptica» y «òptica» no. Ese caso lo tiene que comprobar el formulario (TAG-01).
+- **No se puede borrar una etiqueta ni una importación que tenga algún gasto**, tampoco si el gasto está en la papelera. Para deshacer una importación (CSV-02) hay que borrar antes sus gastos del todo, sin pasar por la papelera.
 
 ### Carga inicial desde la hoja
 
@@ -227,8 +233,12 @@ Todas llevan `scope:tracker` y su `type:*`, salvo la de gráficos, que es `scope
 ### PocketBase
 
 - **Dónde va:** en `apps/tracker-pocketbase/`, con la forma de `apps/eco-pocketbase/`: el esquema y los hooks en `pocketbase/`, y las herramientas en `scripts/`. No lleva `project.json`.
-- **Qué se ejecuta:** PocketOne, la variante de PocketBase que usa PocketHost, en la misma versión que eco. Está fijada en `apps/eco-pocketbase/scripts/pocketone-release.json`, y `installRelease`, en `install-pocketone.js`, puede instalarla en otra carpeta.
-- **Puerto:** uno propio, porque el 8090 es el de eco. Ten en cuenta que `yarn eco-store:local` y `yarn eco-store:pocketbase:stop` paran cualquier PocketBase que esté en marcha, también este.
+- **Qué se ejecuta:** PocketOne, la variante de PocketBase que usa PocketHost. Su versión está fijada en `apps/tracker-pocketbase/scripts/pocketone-release.json`.
+- **Nada compartido con eco:** el instalador, la versión, la exportación del esquema y la prueba de aislamiento son propios, aunque se parezcan a los de eco. Así ningún cambio en una app afecta a la otra; a cambio, una versión nueva de PocketOne se fija en cada una por separado.
+- **Puerto:** el 8091, porque el 8090 es el de eco. Está fijo en el código, así que ningún comando `tracker:pb:*` puede escribir en otra instancia. Las dos pueden estar en marcha a la vez si arrancas primero la de eco: `yarn eco-store:local` y `yarn eco-store:pocketbase:stop` paran cualquier PocketBase, también este.
+- **Una instancia por copia de trabajo:** cada worktree crea la suya, con sus datos inventados, y solo puede haber una en marcha.
+- **Aislamiento:** lo garantizan las reglas de la API, sin hooks. `yarn tracker:pb:isolation` lo comprueba con dos usuarios en una instancia desechable, y falla si aparece una colección que no conoce.
+- **Usuarios:** los da de alta el administrador. Desde la app nadie puede registrarse ni borrar su cuenta, porque se borrarían con ella todos sus gastos. La ficha no tiene foto: el campo `avatar` que PocketBase trae de serie se quita, porque nada lo usa y sus archivos los abre cualquiera que tenga la dirección.
 - **Colecciones de la fase 1:** `expenses`, `tags`, `saved_views`, `import_batches` y las dos vistas de totales, además de la de usuarios. Las otras llegan con su fase.
 
 ### Qué se reutiliza
