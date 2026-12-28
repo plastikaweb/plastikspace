@@ -4,13 +4,13 @@
 >
 > - Home `plastikspace` in `tools/scripts/task-homes.json`; ClickUp list `1200240000011497`.
 > - Read one task with `yarn task <ID>`; check the docs with `yarn tasks:check`.
-> - ClickUp alone says which tasks exist, their status, priority, order and blocks. This file holds what each task specifies or found, with its ClickUp ID.
+> - A task is written here first, and its ClickUp ticket is created from its entry (META-89). Its status, priority, order and blocks live only in ClickUp.
 
 ---
 
 ## How to use this document
 
-- One row per task, with its ClickUp ID. No state: no status mark, no list of what is next, no version history (`yarn tasks:check` fails on them).
+- One row per task, with its ClickUp ID, or `` `pending-ticket` `` until the ticket exists (`yarn tasks:check` lists those rows). No state: no status mark, no list of what is next, no version history (`yarn tasks:check` fails on them).
 - Escape `|` inside cells as `\|`, even inside backticks, and never leave a blank line between table rows.
 
 ## Tasks
@@ -95,6 +95,7 @@
 | **META-82** | ESLint: warn on comments longer than five lines of prose | `123kjkdug6u` |
 | **META-83** | CI: show which tests failed in the pull request | `123kjkdug6v` |
 | **META-85** | Claude Code: one task per session, with its ID and title in the window | `123kjkduh27` |
+| **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `pending-ticket` |
 
 ### Tech debt
 
@@ -106,7 +107,7 @@
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
-ClickUp `123kjkdpqjq`. The first plan (one ClickUp list and one `TASKS.md` per task home, in step by hand) was replaced by the owner on 2026-12-02: keeping the state twice is what drifted. Measured that day: 34 tasks only in the docs, 12 open only in ClickUp, 15 rows blocked in ClickUp and unmarked in the docs. Since then ClickUp alone holds which tasks exist, their status, priority, order and blocks; the repo holds requirements, contracts, design decisions and measured causes, each with its ClickUp ID. `apps/eco-store/BACKLOG.md` went (its rows are tickets), the `TASKS.md` files lost their state, and `yarn tasks:check` fails on a state mark and on a task named in the repo without a ticket. The four homes stay as ClickUp lists (`tools/scripts/task-homes.json`); there is no `libs/eco/TASKS.md`: an Eco Shared task is specified where its requirement lives.
+ClickUp `123kjkdpqjq`. The first plan (one ClickUp list and one `TASKS.md` per task home, in step by hand) was replaced by the owner on 2026-12-02: keeping the state twice is what drifted. Measured that day: 34 tasks only in the docs, 12 open only in ClickUp, 15 rows blocked in ClickUp and unmarked in the docs. Since then ClickUp alone holds which tasks exist (until META-89), their status, priority, order and blocks; the repo holds requirements, contracts, design decisions and measured causes, each with its ClickUp ID. `apps/eco-store/BACKLOG.md` went (its rows are tickets), the `TASKS.md` files lost their state, and `yarn tasks:check` fails on a state mark and on a task named in the repo without a ticket. The four homes stay as ClickUp lists (`tools/scripts/task-homes.json`); there is no `libs/eco/TASKS.md`: an Eco Shared task is specified where its requirement lives.
 
 ### META-08 — Standing ticket for task-doc maintenance PRs
 
@@ -456,6 +457,14 @@ ClickUp `123kjkdug6v`. The name of a failed test is only in the log. Vitest's bu
 ClickUp `123kjkduh27`. Asked for by the owner: each task starts with `/clear`, and the window shows the ID and title of its task. A `UserPromptSubmit` hook, with its script and tests in `tools/scripts/`, finds the task that a prompt starts in the task docs and sets the session title. When the session already had another task, it stops the prompt and asks for `/clear`, giving the prompt back to paste it afterwards: nothing documented lets Claude or a hook run `/clear`. Naming a task in passing does not start it, and there is a way to go on without clearing.
 
 To check first: the docs do not say whether the VS Code extension shows a title set by a hook. If it does not, Claude sets it with the extension's `renameSession` tool. The hook does not call ClickUp, which has a daily limit of calls, so a task with no entry here shows its ID alone. `permissions.deny` refuses edits to `.claude/settings.json`: the owner applies the hook entry, which the pull request gives as one command.
+
+### META-89 — Tasks in the repo first, tickets from them
+
+Rule of the owner (2026-12-28), for every project of the workspace: a task is written first in the `TASKS.md` of its home, with its full specification, and its ClickUp ticket is created from that entry, so work goes on while ClickUp cannot be reached. It replaces one part of META-06, that ClickUp alone says which tasks exist; status, priority, order and blocks stay only there.
+
+Until then `yarn tasks:check` failed on a row with no ticket, so such a task could not be committed. Now `` `pending-ticket` `` stands where the ClickUp ID goes: the check lists the task and passes. It fails on a row with neither, and on a mark left on a task that has its ticket. The branch and the commits of a task with no ticket carry its task ID alone.
+
+Also part of it: an entry here for each open task that is only in ClickUp, such as TECH-21, TECH-28, TECH-29 and TECH-30. `/sync-eco-store-tasks` with a token lists them.
 
 ### TECH-33 — `@Service` instead of `@Injectable`
 
