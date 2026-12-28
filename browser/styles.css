@@ -1730,6 +1730,9 @@ html {
   .max-w-none {
     max-width: none;
   }
+  .max-w-prose {
+    max-width: 65ch;
+  }
   .min-w-0 {
     min-width: var(--spacing-0);
   }
