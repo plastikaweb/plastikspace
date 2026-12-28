@@ -1,0 +1,182 @@
+# plastikTracker: revisiones de diseño
+
+Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
+
+## 2026-12-28 · DES-03 · diseño de la fase 1 congelado
+
+- **Diseño aprobado:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798393696-e4d6, y [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), versión 1798212834-c580. Los dos enlaces son privados. Las copias de la carpeta externa corresponden a esas versiones
+- **Veredicto:** aprobado por Carlos, que da paso a programar en local
+
+**Tokens definitivos:** `tokens.json`, en el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), y `tokens.css`, en `app/` del [mock](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), con los estilos de cada pieza en `components/bundle.css` del primero. El mock usa copias idénticas. De ahí sale el tema de la app (BAS-05).
+
+**Decisiones de diseño:** quedan como están las de `3-decisiones.md`, en el sistema de diseño, y las que lista el README del mock. Las de saldos (34 a 36) se revisan en la fase 2, con DES-05.
+
+**Requisitos:** lo que salió del mock ya está escrito. Lo previsto (RF-07) es de la fase 1; el formato del CSV y su signo están en RF-60, RF-61 y RF-64; los saldos pasan a la fase 2. RF-24, los filtros en la URL, no se ve en el mock y se programa con FIL-01.
+
+**Desde ahora:** un cambio de diseño se anota aquí en una ronda nueva y se hace primero en el sistema de diseño.
+
+**Sin comprobar:** lector de pantalla, móvil real y un extracto auténtico. Se comprobarán con la app.
+
+## 2026-12-27 · DES-02 · cambio de fases
+
+- **Diseño revisado:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798393696-e4d6
+- **Veredicto:** aprobado en la revisión. Falta el visto bueno de Carlos al mock
+
+La fase 1 es solo de gastos, así que el mock deja de enseñar «Saldos». Lo demás no cambia. La pantalla se conserva para el diseño de la fase 2 (DES-05).
+
+**Comprobado:** los recorridos de la segunda entrega a 320, 390, 834 y 1280 px, los de la primera a 390 y 1280 px y los del importador a 390 px, sin fallos. axe (WCAG 2.2 AA) tampoco encuentra nada en los dos menús, en claro y oscuro.
+
+**Sin comprobar:** lector de pantalla, móvil real y un extracto auténtico.
+
+**Para DES-05:** la pantalla de saldos se diseñó suelta. En la fase 2 tiene que enseñar también el ingreso estimado y el cuadre del mes, como explica «Cómo se conectan gastos, ingresos y saldos» en [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## 2026-12-25 · DES-01 · ronda 4 (lo que aportó el mock)
+
+- **Diseño revisado:** [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), versión 1798212061-9122, con el retoque en la 1798212834-c580, y [mock](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798212315-13c9
+- **Veredicto:** aprobado en la revisión. El retoque ya está hecho. Falta el visto bueno de Carlos al mock
+
+El sistema gana tres fichas, VatFields, LookPickers e ImportSteps, y el mock usa ya sus estilos.
+
+| Nº | Dónde | Qué pasa | Gravedad | Cambio pedido |
+| --- | --- | --- | --- | --- |
+| 1 | Ficha SpendCalendar | El nombre que oye un lector de pantalla en un día no empieza por el texto que se ve (axe, `label-content-name-mismatch`). En el mock ya está corregido | Baja | Copiar a la ficha la solución del mock |
+
+**Comprobado:** las 24 fichas, a 1280, 390 y 320 px y en los dos temas, con axe (WCAG 2.2 AA): solo sale ese aviso. Solo la portada se desplaza en horizontal, y no es una pantalla de la app. Los importes de IVA de los ejemplos cuadran. En el mock, repetidos alta, filtros, las cuatro vistas, IVA, eliminar y deshacer, ir a un día y volver, e importar un extracto y una fila cambiada: todo da lo mismo que antes.
+
+**Sin comprobar:** lector de pantalla, móvil real y un extracto auténtico.
+
+## 2026-12-25 · DES-02 · ronda 2 (mock completo)
+
+- **Diseño revisado:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798205939-ae30, y sus dos cambios en la 1798208197-2ae9
+- **Veredicto:** aprobado en la revisión. Los dos cambios del importador ya están hechos y comprobados: con un extracto de prueba, las compras en negativo entran como gastos y la nómina queda fuera; una fila exportada y cambiada actualiza su gasto, y deshacer lo devuelve. Falta el visto bueno de Carlos
+
+Los cuatro cambios de la ronda 1 están hechos. Escribir «llum» elige «llum», y «fira» crea «fira».
+
+| Nº | Dónde | Qué pasa | Gravedad | Cambio pedido |
+| --- | --- | --- | --- | --- |
+| 1 | Importador, paso de columnas | Un extracto de banco trae las compras en negativo, y entran como devoluciones: restan del total. Un ingreso, como una nómina, entra como gasto. Nada lo avisa | Alta | Un campo «Signe» junto a «Decimals»: los gastos van en positivo o en negativo, propuesto según lo que predomine en la columna. Si van en negativo, los positivos quedan fuera, en un grupo «Ingressos o devolucions» que se puede incluir |
+| 2 | Importador, revisión | Una fila exportada, cambiada en la hoja y vuelta a importar entra como gasto nuevo, junto al antiguo | Media | Con el mismo `id` y otros datos, un grupo «Canviades» que enseña el antes y el después. Aceptarla actualiza el gasto |
+
+**Comprobado:** guardar el filtro del flujo 5 como vista y abrirla, con sus mismos filtros, total y forma de ver; el importador entero con el archivo de ejemplo (21 dentro, 2 con errores, 1 duplicada), deshacerlo y que se vayan también las etiquetas creadas; tendencia de una etiqueta, ir a un mes y volver; cambiar el nombre de una etiqueta, también en los filtros, y no poder repetir uno que existe; saldo con total y diferencia al escribir; recuperar de la papelera y la confirmación de vaciarla; cerrar sesión. Los 366 gastos exportados se leen idénticos, y al volver a importarlos salen los 366 como ya apuntados. También se leen bien un CSV en inglés con punto decimal, una nota de varias líneas y un importe sin decimales. axe (WCAG 2.2 AA) sin fallos en las siete secciones nuevas a 320, 390, 834 y 1280 px (a 320 en oscuro y el resto en claro), ni en las hojas y pasos del importador a 390 px. Ninguna se desplaza en horizontal. En las vistas de gastos sigue solo la casilla de la tabla a 320 px.
+
+**Sin comprobar:** lector de pantalla, móvil real, teclado de principio a fin en las secciones nuevas y un extracto auténtico de un banco.
+
+**A saber:** «12 mesos» no es lo mismo en los dos sitios. Tendències cuenta los 12 últimos meses completos y Despeses, del 16 de diciembre al 15, tiene 11 completos. Cada pantalla lo dice, y la media puede variar un poco.
+
+**Decisiones para DES-03:** el formato del CSV y el signo pasan a RF-60, RF-61 y RF-64 de los requisitos. RF-24 sigue como requisito que el mock no enseña.
+
+**Pendiente de Carlos:** probar el mock y dar el visto bueno, para congelar el diseño (DES-03).
+
+## 2026-12-25 · DES-02 · ronda 1 (primera entrega)
+
+- **Diseño revisado:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), primera entrega
+- **Veredicto:** aprobada con cambios. El nº 1 es un fallo que guarda datos equivocados y va antes que el resto. Los cuatro se pueden hacer junto con la segunda entrega
+
+| Nº | Dónde | Qué pasa | Gravedad | Cambio pedido |
+| --- | --- | --- | --- | --- |
+| 1 | Campo de etiquetas, en el alta y en los filtros | Lo parecido va antes que lo exacto, e Intro elige lo primero. Escribir «llum», que ya existe, pone «llar». Las nuevas «fira», «llet» y «rosa» acaban en «feina», «llar» y «roba». Contradice la decisión 3 del mock | Alta | La coincidencia exacta, siempre primera. Sin ella, Intro crea la palabra escrita, y lo parecido solo avisa, salvo singular y plural. En palabras de cuatro o cinco letras, avisar solo con una de diferencia |
+| 2 | Calendario, al pulsar un día | Lleva a la lista del periodo entero y no aparece «Torna». La tabla sí lo hace bien. Contradice la decisión 15 y el paso 5 de «Qué probar» | Media | Mismo comportamiento que la tabla: los gastos de ese día y «Torna al calendari». Igual en las barras por día |
+| 3 | IVA con varios tipos | Al añadir un segundo tipo, el primero se queda con todo el importe y el otro queda en «–», sin explicación | Baja | Una línea de ayuda: «Escriu la base d’un dels tipus i l’altre es calcularà» |
+| 4 | Móvil a 390 px con filtros activos | Filtros, tarjeta del total y selector ocupan casi toda la pantalla: del calendario y del gráfico solo se ve la cabecera | Media | Con filtros activos, una tarjeta del total más baja y «Treu-los tots» en la misma línea que las etiquetas, si cabe |
+
+**Comprobado:** apuntar con importe y etiqueta, sin comercio; varias etiquetas suman una sola vez; el filtro «menjar» sin «restaurants» en 12 meses da el mismo total en las cuatro vistas y coincide con el cálculo aparte; ir de una casilla de la tabla a sus gastos y volver; eliminar y deshacer; duplicar con la fecha de hoy; «Desa i afegeix-ne una altra» conserva la fecha; una fecha futura queda como prevista y no suma; una fecha imposible y los campos vacíos avisan y llevan el foco. IVA con un tipo, con dos, incompleto y pasado de importe: nunca impide guardar. Primer uso, carga, sin resultados, error al guardar y sin conexión: lo escrito no se pierde. Sin desplazamiento horizontal de página a 320, 390, 834 y 1280 px en los dos temas. axe (WCAG 2.2 AA) solo señala la casilla de la tabla que asoma a 320 px, ya conocida; sus avisos sobre nombres de botones en el calendario y en «Filtres» no se han revisado a fondo.
+
+**Sin comprobar:** lector de pantalla, móvil real y el tiempo de alta con una persona. El alta mínima pide tres toques y teclear el importe.
+
+**Ya apuntado por el hilo de diseño, para después de la segunda entrega:** importes largos en el calendario, 13 columnas de la tabla a 1280 px y el campo de etiquetas en el sistema de diseño.
+
+**Falta para cerrar DES-02:** flujos 5 (guardar una vista) y 8 (importador), y las pantallas de la segunda entrega.
+
+**Decisiones para DES-03:** RF-24, los filtros en la URL, no se puede enseñar aquí y sigue como requisito.
+
+**Decidido por Carlos:** RF-07 pasa a la fase 1. Un gasto con fecha futura sale como previsto y no suma hasta su día. Los recurrentes, RF-06, siguen en la fase 2.
+
+## 2026-12-25 · DES-01 · ronda 3
+
+- **Diseño revisado:** [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), versión 1798197063-e360, y retoques en la 1798198151-16d7
+- **Veredicto:** aprobado en la revisión. Los dos retoques ya están hechos y comprobados: el foco en la pantalla en vivo a 390 px y las etiquetas a 320 px. Falta el visto bueno de Carlos
+
+Carlos pidió más aire, una app atractiva y movimiento que no distraiga. La fila de un gasto queda en tres cosas, los márgenes crecen y cada movimiento tiene su regla. Los tres retoques de la ronda 2 están aplicados.
+
+| Nº | Dónde | Qué pasa | Gravedad | Cambio pedido |
+| --- | --- | --- | --- | --- |
+| 1 | Directions, eliminar y «Desfés» | Con teclado, el foco salta a «Afegeix» en los dos casos y se pierde el sitio en la lista | Media | Al eliminar, foco en la fila siguiente, o en la anterior si era la última. Al deshacer, en la fila recuperada |
+| 2 | ExpenseRow a 320 px | La segunda línea se corta y la tercera etiqueta queda en «ne…» | Baja | Mostrar solo las etiquetas que caben enteras y contar el resto en «+N» |
+
+**Comprobado:** los 21 archivos de ejemplo, a 1280, 390 y 320 px y en los dos temas, sin fallos de WCAG A y AA en axe. Solo la portada se desplaza en horizontal, y no es una pantalla de la app. Las 152 parejas de contraste, recalculadas en los dos temas, coinciden y cumplen. En la pantalla en vivo, a 390 px: añadir un gasto con dos etiquetas suma una sola vez y el total es el mismo en las cuatro vistas; guardar sin etiqueta avisa y lleva el foco a la primera; eliminar, deshacer y pasar cinco meses seguidos dan el total correcto. Al abrir la hoja de alta, el movimiento más largo dura 400 ms, y con movimiento reducido no hay ninguno.
+
+**Sin comprobar:** lector de pantalla y uso en un móvil real, también la fluidez del movimiento.
+
+**Coste del aire:** a 390 × 844 px se ven dos gastos enteros, y antes cuatro. Es la primera duda de `3-decisiones.md`, en el sistema de diseño.
+
+**Pasa al mock (DES-02):** tableta y escritorio, por decisión de Carlos. También lo que la pantalla en vivo aún no tiene: cambiar la fecha, crear una etiqueta, «Més detalls» y «Desa i afegeix-ne una altra».
+
+**Decidido por Carlos:** en el móvil el comercio queda fuera de la lista y se ve en el detalle (duda 2). El IVA opcional, RF-09, entra en «Més detalls» del mock.
+
+**Pendiente de Carlos:** las otras nueve dudas de gusto de 3-decisiones.md.
+
+## 2026-12-25 · DES-01 · ronda 2
+
+- **Diseño revisado:** [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), versión 1798194361-b26f
+- **Veredicto:** aprobado en la revisión, con tres retoques menores. Falta el visto bueno de Carlos
+
+Los cinco cambios de la ronda 1 están aplicados. También las dos cosas a vigilar de la dirección B: cada gasto enseña los iconos de sus etiquetas sin destacar ninguna, y «Afegeix» va dentro de la barra inferior.
+
+| Nº | Dónde | Qué pasa | Gravedad | Cambio pedido |
+| --- | --- | --- | --- | --- |
+| 1 | ExpenseRow | Con cuatro etiquetas o más, la misma fila dice dos números: con seis, «+4» en los iconos y «+3» en el texto | Baja | Un solo número. Por ejemplo, el grupo de iconos sin contador y «+N» solo en el texto |
+| 2 | MonthTagTable | Usa la escala de color, pero no enseña su leyenda, y el calendario sí | Baja | Añadir la misma leyenda con los límites |
+| 3 | MonthTagTable | A 1280 px la columna «Total» queda pegada al borde y 13 px fuera de la vista | Baja | Ajustar el ancho para que los doce meses y el total quepan con su margen |
+
+**Comprobado:** los 21 archivos de ejemplo, a 1280, 390 y 320 px y en los dos temas, sin fallos de WCAG A y AA en axe. Solo la portada se desplaza en horizontal, y no es una pantalla de la app. Las 152 parejas de contraste, recalculadas en los dos temas, coinciden y cumplen. Cuadran con los datos de muestra el total de 2026, el filtro «menjar» sin «restaurants», las medias mensuales y las 20 etiquetas de la tabla, que se despliega con el teclado.
+
+**Sin comprobar:** teclado de principio a fin, lector de pantalla y uso en un móvil real. Se verá con el mock.
+
+**Decisión para DES-03:** el diseño trata un gasto con fecha futura como previsto y no lo suma. En los requisitos eso es RF-07, de la fase 2, pero en la fase 1 ya se pueden poner fechas futuras. Se propone adelantar a la fase 1 esa parte, y dejar los recurrentes en la 2.
+
+## 2026-12-25 · DES-01 · ronda 1
+
+- **Diseño revisado:** [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), versión 1798192104-56b3
+- **Veredicto:** rehacer con la dirección B. La revisión daba la A por aprobada con cinco cambios, pero Carlos eligió después la B. Los cinco cambios se aplican en la ronda 2; los colores y tokens de esta ronda no se usan
+
+| Nº | Dónde | Qué pasa | Gravedad | Cambio pedido |
+| --- | --- | --- | --- | --- |
+| 1 | MonthTagTable | Muestra 8 etiquetas y no avisa de que hay más; falta «lloguer», la mayor del año. El total no se entiende con lo que se ve | Media | Añadir «Mostra-les totes (N)» y la nota de TagBreakdown sobre gastos con varias etiquetas |
+| 2 | SpendCalendar | Los días futuros no se pulsan. En la fase 1 ya se puede apuntar un gasto con fecha futura, y ese día quedaría sin acceso | Media | Un día futuro con gastos muestra su importe y se pulsa. Solo quedan inactivos los vacíos |
+| 3 | TotalSummary y Charts | No está escrito qué meses entran en la media. El gráfico de 2026 usa 11 meses cerrados y da 1.212,74 €; dividir el total entre 12 da 1.181,72 € | Media | Una sola regla en los dos: en la media mensual entran solo meses cerrados, y el texto lo dice si se excluye el mes en curso |
+| 4 | Charts, barras con media | El borde claro de la línea parte las barras en dos y parecen apiladas | Baja | Línea sin ese borde, o con uno más fino, que siga llegando a 3:1 sobre la barra |
+| 5 | ExpenseRow | Un gasto sin concepto pierde el color de sus etiquetas. Será frecuente, porque el alta rápida no lo pide | Baja | Poner el punto de color delante de cada etiqueta también en el título |
+
+**Comprobado:** los 21 archivos de ejemplo, a 1280, 390 y 320 px y en los dos temas. Las reglas automáticas de WCAG A y AA (axe) no encuentran fallos, y solo la portada se desplaza en horizontal, que no es una pantalla de la app. Las 150 parejas de contraste, recalculadas en los dos temas, coinciden y cumplen. Los totales de diciembre, noviembre y los últimos 12 meses cuadran con los datos de muestra.
+
+**Sin comprobar:** teclado de principio a fin, lector de pantalla y uso en un móvil real. Se verá con el mock.
+
+**Decisiones tomadas:** Carlos elige la dirección B, «Calaix», con tarjetas verdes y albaricoque. Sustituye a su primera elección, la A.
+
+**A vigilar en la ronda 2:** en el dibujo de B, el icono de cada gasto representa una sola etiqueta, lo que crea una etiqueta principal que los requisitos descartan, y «Afegeix» flota sobre un importe.
+
+**Pendiente de Carlos:** las dudas de diseño, que se revisan otra vez con la dirección B.
+
+## Formato de una ronda
+
+```markdown
+## AAAA-MM-DD · DES-0X · ronda N
+
+- **Diseño revisado:** enlace y versión
+- **Veredicto:** aprobado, aprobado con cambios o rehacer
+
+| Nº  | Dónde | Qué pasa | Gravedad | Cambio pedido |
+| --- | ----- | -------- | -------- | ------------- |
+
+**Decisiones tomadas:** las que cambian un token, un componente o un requisito **Mensaje para Claude Design:** los cambios juntos, listos para pegar
+```
+
+## Qué se comprueba siempre
+
+1. Los flujos del encargo se completan sin explicación.
+2. Un gasto se apunta en menos de 10 segundos en el móvil.
+3. El contraste cumple AA en claro y en oscuro, también en etiquetas y gráficos.
+4. A 320 px no hay desplazamiento horizontal de la página.
+5. El total es el mismo en las cuatro formas de ver.
+6. Todo se puede construir con Angular Material, Tailwind y Chart.js.
+7. Los textos están en catalán y los datos son inventados.
