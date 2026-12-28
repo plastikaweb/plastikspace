@@ -25,6 +25,12 @@
       "name": "Plastikspace",
       "listId": "1200240000011497",
       "tasks": "TASKS.md"
+    },
+    {
+      "key": "tracker",
+      "name": "plastikTracker",
+      "listId": "1200240000017083",
+      "tasks": "apps/tracker/TASKS.md"
     }
   ],
   "idFamilies": [
@@ -64,7 +70,18 @@
     "AREF",
     "B",
     "AQ",
-    "ADES"
+    "ADES",
+    "DES",
+    "BAS",
+    "GAS",
+    "TAG",
+    "FIL",
+    "INF",
+    "SAL",
+    "ING",
+    "TIC",
+    "CSV",
+    "PUB"
   ],
   "excludedFamilies": ["G", "Q", "AP", "D"]
 }

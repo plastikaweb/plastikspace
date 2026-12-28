@@ -2,7 +2,7 @@
 
 Read-only check that every task the repo names has its ClickUp ticket, and the reverse: which open tickets no doc names.
 
-A task is written first in its TASKS doc, with `` `pending-ticket` `` where the ClickUp ID goes, and its ticket is created from that entry (META-89). Its status, priority, order and blocks live only in ClickUp (META-06). The homes live in `tools/scripts/task-homes.json`: each pairs a ClickUp list with the docs that specify its tasks, a TASKS doc (optional) and specs. The file also holds the ID families. Keys today: `eco-store`, `eco-admin`, `eco-shared` and `plastikspace`.
+A task is written first in its TASKS doc, with `` `pending-ticket` `` where the ClickUp ID goes, and its ticket is created from that entry (META-89). Its status, priority, order and blocks live only in ClickUp (META-06). The homes live in `tools/scripts/task-homes.json`: each pairs a ClickUp list with the docs that specify its tasks, a TASKS doc (optional) and specs. The file also holds the ID families. Keys today: `eco-store`, `eco-admin`, `eco-shared`, `plastikspace` and `tracker`.
 
 ## What it does
 
