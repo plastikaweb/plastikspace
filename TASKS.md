@@ -96,6 +96,14 @@
 | **META-83** | CI: show which tests failed in the pull request | `123kjkdug6v` |
 | **META-85** | Claude Code: one task per session, with its ID and title in the window | `123kjkduh27` |
 
+### Tech debt
+
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| **TECH-33** | Move the services from `@Injectable` to `@Service`, and keep it with an ESLint rule | `123kjkdujnj` |
+| **TECH-34** | Remove `zone.js` and `ng-packagr`, and the zoneless leftovers in the tests | `123kjkdujnk` |
+| **TECH-35** | Stricter template checks: unknown elements, `ng-template` bindings and event names | `123kjkdujnn` |
+
 ### META-06 — Task state in ClickUp, specifications in the repo
 
 ClickUp `123kjkdpqjq`. The first plan (one ClickUp list and one `TASKS.md` per task home, in step by hand) was replaced by the owner on 2026-12-02: keeping the state twice is what drifted. Measured that day: 34 tasks only in the docs, 12 open only in ClickUp, 15 rows blocked in ClickUp and unmarked in the docs. Since then ClickUp alone holds which tasks exist, their status, priority, order and blocks; the repo holds requirements, contracts, design decisions and measured causes, each with its ClickUp ID. `apps/eco-store/BACKLOG.md` went (its rows are tickets), the `TASKS.md` files lost their state, and `yarn tasks:check` fails on a state mark and on a task named in the repo without a ticket. The four homes stay as ClickUp lists (`tools/scripts/task-homes.json`); there is no `libs/eco/TASKS.md`: an Eco Shared task is specified where its requirement lives.
@@ -448,3 +456,15 @@ ClickUp `123kjkdug6v`. The name of a failed test is only in the log. Vitest's bu
 ClickUp `123kjkduh27`. Asked for by the owner: each task starts with `/clear`, and the window shows the ID and title of its task. A `UserPromptSubmit` hook, with its script and tests in `tools/scripts/`, finds the task that a prompt starts in the task docs and sets the session title. When the session already had another task, it stops the prompt and asks for `/clear`, giving the prompt back to paste it afterwards: nothing documented lets Claude or a hook run `/clear`. Naming a task in passing does not start it, and there is a way to go on without clearing.
 
 To check first: the docs do not say whether the VS Code extension shows a title set by a hook. If it does not, Claude sets it with the extension's `renameSession` tool. The hook does not call ClickUp, which has a daily limit of calls, so a task with no entry here shows its ID alone. `permissions.deny` refuses edits to `.claude/settings.json`: the owner applies the hook entry, which the pull request gives as one command.
+
+### TECH-33 — `@Service` instead of `@Injectable`
+
+ClickUp `123kjkdujnj`. From the review of Angular 22 (2026-12-28), like TECH-31, TECH-32, TECH-34 and TECH-35; every count was taken on `f07bec0`. Angular 22.1 has the migration: `yarn nx g @angular/core:service-migration --path=./`. In a trial it changed 102 files, 36 of them in llecoop, and eco-store, eco-admin and nasa-images built; the unit tests did not finish. It skips four files, to change by hand or leave with a reason: `llecoop-route-reuse.strategy.ts`, `eco-store-product-categories-api.service.ts`, `user-order-fire.service.ts` and the generated `graphql.ts` of plastikaweb. Then `@angular-eslint/prefer-service-decorator` becomes an error. Merge it when few branches are open.
+
+### TECH-34 — `zone.js` and `ng-packagr` out
+
+ClickUp `123kjkdujnk`. TECH-22 kept `zone.js` as a peer of `cypress-harness`, and TECH-24 removed Cypress. With `zone.js` out of `node_modules`, eco-store and eco-admin build, and the 26 projects whose `test-setup.ts` calls `setupTestBed({ zoneless: false })` pass their tests with `setupTestBed()`. Not tried: removing `provideZonelessChangeDetection()`, the default since Angular 21, from 84 specs, and removing `ng-packagr`, which no project uses and whose builder Angular 22.3 deprecates. Check what the library generator writes.
+
+### TECH-35 — Stricter template checks
+
+ClickUp `123kjkdujnn`. `strictUnknownElements` (planned as the default of Angular 23), `strictNgTemplateTypes` and `strictUnclaimedEventNames` find misspelled names that pass today. Set in the `tsconfig.json` of the apps, eco-store, eco-admin and nasa-images build with the three and no error; plastikaweb and llecoop with the first two, the third not tried. The first two were seen to fail with an error put in on purpose; the third is still to be seen. They go in every app and library, and in the library generator with its test.
