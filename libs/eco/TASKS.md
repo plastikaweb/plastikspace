@@ -4,7 +4,7 @@
 >
 > - Home `eco-shared` in `tools/scripts/task-homes.json`; ClickUp list «Eco Shared» `1200240000011187`.
 > - Read one task with `yarn task <ID>`; check the docs with `yarn tasks:check`.
-> - ClickUp alone says which tasks exist, their status, priority, order and blocks. This file holds what each task specifies or found, with its ClickUp ID.
+> - A task is written here first, and its ClickUp ticket is created from its entry (META-89). Its status, priority, order and blocks live only in ClickUp.
 
 ---
 
@@ -12,7 +12,7 @@
 
 - A task goes here when its change serves both eco apps. One app only: that app's `TASKS.md`. Workspace tooling: the root `TASKS.md`.
 - Backend gaps that the eco-admin requirements define (the `B-NN` rows with no row here) stay in `apps/eco-admin/REQUIREMENTS.md` §5.3, which is their specification. `yarn task <ID>` finds a task wherever it is.
-- One row per task, with its ClickUp ID and no state. The ID takes the next free number of its family across every home.
+- One row per task, with its ClickUp ID, or `` `pending-ticket` `` until the ticket exists, and no state. The ID takes the next free number of its family across every home.
 - Escape `|` inside cells as `\|`, even inside backticks, and never leave a blank line between table rows.
 
 ## Tasks

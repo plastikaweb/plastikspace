@@ -116,7 +116,7 @@ Checks the **staged** content only; nothing unstaged enters the commit. Runs in 
 1. Task-docs guard: a TASKS doc staged with files other than Markdown stops the commit. A merge commit is not checked (META-67); a squash merge is.
 2. Secret scan (META-45): `gitleaks git --pre-commit --staged` stops a commit that adds a secret, Markdown included, and prints the finding redacted.
    A false positive takes a `gitleaks:allow` comment on its line. Without gitleaks the hook stops: `brew install gitleaks` once per machine.
-3. `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task).
+3. `tasks:check` when a TASKS or REQUIREMENTS doc is staged (no workflow state in them; a ClickUp ticket for each task, or `` `pending-ticket` `` until it exists).
 4. PocketBase schema export when eco code is staged (`apps/eco-pocketbase/POCKETBASE.md`, "What the pre-commit exports"): reuses a PocketBase already on :8090, otherwise starts and stops its own.
 5. branch-lint and i18n:validate.
 6. `check-eco-conventions` (META-15) when a template, component or stylesheet of the eco scope or of `libs/shared` or `libs/core` is staged:

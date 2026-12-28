@@ -2,7 +2,7 @@
 
 > **Specifications of the eco-admin tasks.** The requirements live in [`REQUIREMENTS.md`](./REQUIREMENTS.md); rows here reference its IDs instead of duplicating them. Design deliverables tracked against [`DESIGN-BRIEF.md`](./DESIGN-BRIEF.md).
 
-> **ClickUp.** Which tasks exist, their status, priority, order and blocks live only in the [«Eco Admin» list](https://app.clickup.com/90152360642/v/li/901521507572), and in «Eco Shared» (`1200240000011187`) for what both eco apps need. Tags: `ap-0`…`ap-5` / `ap-deferred` per phase, `mod-*` per ID family, a type tag (`feat`, `refactor`, `schema`, `ci`), `design` for D rows, `decision` for AQ rows, `gate` for work another list waits on. A row here carries its ClickUp ID and no state (`yarn tasks:check`).
+> **ClickUp.** A task is written here first, and its ticket is created from its entry (META-89). Its status, priority, order and blocks live only in the [«Eco Admin» list](https://app.clickup.com/90152360642/v/li/901521507572), and in «Eco Shared» (`1200240000011187`) for what both eco apps need. Tags: `ap-0`…`ap-5` / `ap-deferred` per phase, `mod-*` per ID family, a type tag (`feat`, `refactor`, `schema`, `ci`), `design` for D rows, `decision` for AQ rows, `gate` for work another list waits on. A row here carries its ClickUp ID, or `` `pending-ticket` `` until the ticket exists, and no state (`yarn tasks:check`).
 
 ## How to use this document
 

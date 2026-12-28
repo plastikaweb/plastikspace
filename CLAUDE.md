@@ -17,7 +17,7 @@ Read alongside this file:
 - **plastikaweb** (GraphQL with Apollo): personal portfolio, a static site.
 - **llecoop** (Firebase), with **llecoop-firebase** and **llecoop-triggers**: discontinued, kept only as Firebase reference code. Keep it compiling and green, with no visual checks.
 
-The status, priority, order and blocks of a task live only in ClickUp; the TASKS docs and eco-admin REQUIREMENTS hold what each task specifies, with its ClickUp ID, and `yarn tasks:check` fails on state in a TASKS doc. Read one task with `yarn task <ID>` instead of the whole file: eco-admin TASKS is 150 KB.
+Write a new task first in the TASKS doc of its home (`tools/scripts/task-homes.json`), with its full specification and `` `pending-ticket` `` where the ClickUp ID goes; then create the ticket from that entry and put its ID in place of the mark. Work can start before the ticket exists, so ClickUp being down stops nothing. The status, priority, order and blocks of a task live only in ClickUp, and `yarn tasks:check` fails on state in a TASKS doc. Read one task with `yarn task <ID>` instead of the whole file: eco-admin TASKS is 150 KB.
 
 ## Where things live
 

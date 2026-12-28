@@ -1,6 +1,6 @@
 # Eco Store — TASKS
 
-> **Specifications of the eco-store tasks.** Which tasks exist, their status, priority, order and blocks live only in ClickUp: the «Eco Store» list (`901521018763`), and «Eco Shared» (`1200240000011187`) for work both eco apps need, whose tasks are specified in [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+> **Specifications of the eco-store tasks.** A task is written here first, and its ClickUp ticket is created from its entry (META-89). Its status, priority, order and blocks live only in ClickUp: the «Eco Store» list (`901521018763`), and «Eco Shared» (`1200240000011187`) for work both eco apps need, whose tasks are specified in [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
 >
 > Companion to:
 >
@@ -13,7 +13,7 @@
 ## How to use this document
 
 - **One task per PRD ID** (`INI-01`, `BOT-05`, etc.). When a PRD ID is atomized (e.g. `PRV-02a/b/c`, `PRV-04a/b/c/d`), each sub-ID is its own task.
-- **No state here**: no status mark, no list of what is next, no version history. `yarn tasks:check` fails on them, and on a task row without its ClickUp ID. Git keeps the history of this file.
+- **No state here**: no status mark, no list of what is next, no version history. `yarn tasks:check` fails on them, and on a task row with neither its ClickUp ID nor `` `pending-ticket` ``, the mark of a task whose ticket does not exist yet. Git keeps the history of this file.
 - New non-PRD task families: `BUG-NNN` (bugs), `META-NN` (housekeeping), `OPS-NN` (release ops), `TECH-NN` (tech debt), `SEC-NN` (security), `SEO-NN`, `MKT-research-NN`.
 
 ### MoSCoW
