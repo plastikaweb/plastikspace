@@ -54,7 +54,7 @@ Each backend has its data-access layer in `libs/core/util/api-*`, on the interfa
 
 ### Naming and Generating Libraries
 
-- **Eco and plastik-tracker libraries** (`libs/eco-store`, `libs/eco-admin`, `libs/eco`, `libs/plastik-tracker`): `yarn eco-lib` asks for app, domain, type and name, and writes the names, tags, alias and configs. The alias edits `tsconfig.base.json`, which makes every project affected: one new library per small PR.
+- **Eco and tracker libraries** (`libs/eco-store`, `libs/eco-admin`, `libs/eco`, `libs/tracker`): `yarn new-lib` asks for app, domain, type and name, and writes the names, tags, alias and configs. The alias edits `tsconfig.base.json`, which makes every project affected: one new library per small PR.
 - **Other libraries**: `yarn nx g @nx/angular:lib libs/<scope>/<type>/<name> --tags=scope:<scope>,type:<type>`, the main file named after the full path (`booking-feature-destination.component.ts`); then match `eslint.config.mjs` and `vite.config.mts` to a sibling library.
 - `lint` and `test` are inferred from `eslint.config.mjs` and `vite.config.mts`, so a `project.json` declares neither; a new `vite.config.mts` keeps `angular({ tsconfig: 'tsconfig.spec.json' })`.
 

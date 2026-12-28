@@ -64,7 +64,7 @@ It is a planning doc, not a release artifact:
 
 ## Libraries and routes
 
-Libraries live in `libs/eco-store/<domain>/<type>` behind `@plastik/eco-store/*` aliases (`yarn nx show projects` lists them); a new one comes from `yarn eco-lib`. Cross-app code goes in `libs/shared/*` or `libs/core/*` and code shared with eco-admin in `libs/eco/*` (scope rules in `documentation/nx-architecture.md`, "Module boundaries"); nothing eco-store-specific goes there.
+Libraries live in `libs/eco-store/<domain>/<type>` behind `@plastik/eco-store/*` aliases (`yarn nx show projects` lists them); a new one comes from `yarn new-lib`. Cross-app code goes in `libs/shared/*` or `libs/core/*` and code shared with eco-admin in `libs/eco/*` (scope rules in `documentation/nx-architecture.md`, "Module boundaries"); nothing eco-store-specific goes there.
 
 ### App entry points
 
@@ -212,7 +212,7 @@ Personal and payment data stay out of localStorage, which any script on the page
 
 ## Naming conventions specific to eco-store
 
-- **Libraries:** names, paths and project names come from `yarn eco-lib` (`tools/generators/eco-lib/generator.cjs`); existing ones read `libs/eco-store/<domain>/<type>` and `eco-store-<domain>-<type>`
+- **Libraries:** names, paths and project names come from `yarn new-lib` (`tools/generators/new-lib/generator.cjs`); existing ones read `libs/eco-store/<domain>/<type>` and `eco-store-<domain>-<type>`
 - **Component selectors:** `eco-<name>` for app-internal, `plastik-<name>` for shared libs
 - **Path alias prefix:** `@plastik/eco-store/<domain>` (always; don't import via relative paths across libs)
 - **Entity names:** `EcoStore<Thing>` (e.g. `EcoStoreCart`, `EcoStoreProduct`, `EcoStoreTenant`)

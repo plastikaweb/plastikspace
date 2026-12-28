@@ -1,15 +1,15 @@
 /**
- * META-19 — `eco-lib`: a new eco library with the repo's conventions, in one command.
+ * META-19 — `new-lib`: a new eco or tracker library with the repo's conventions, in one command.
  *
- *   yarn eco-lib --app eco-admin --domain auth --type feature --name login
+ *   yarn new-lib --app eco-admin --domain auth --type feature --name login
  *
  * Names (the eco-admin scheme, owner's choice 2026-11-24; existing libraries keep theirs):
  *   libs/<app>/<domain>/<type>[/<name>]  project <app>-<domain>-<name|type>  alias @plastik/<app>/<domain>/<name|type>
  *   libs/<app>/core/<name>               project <app>-<name>                alias @plastik/<app>/<name>
  *   libs/eco/<name>                      project eco-<name>                  alias @plastik/eco/<name>
- *   libs/plastik-tracker/<name>          project plastik-tracker-<name>      alias @plastik/plastik-tracker/<name>
+ *   libs/tracker/<name>                  project tracker-<name>              alias @plastik/tracker/<name>
  *
- * plastik-tracker is not an eco app: it shares the scheme, except that its foundation libraries
+ * tracker is not an eco app: it shares the scheme, except that its foundation libraries
  * have no `core` folder. Its libraries with a domain are named like those of eco-admin.
  *
  * It runs @nx/angular:library (no component of its own), then:
@@ -43,7 +43,7 @@ const APPS = {
   'eco-store': { prefix: 'eco' },
   'eco-admin': { prefix: 'eco-admin' },
   eco: { prefix: 'eco' },
-  'plastik-tracker': { prefix: 'plastik-tracker' },
+  tracker: { prefix: 'tracker' },
 };
 const TYPES = ['feature', 'ui', 'data-access', 'util', 'entity'];
 const COMPONENT_TYPES = new Set(['feature', 'ui']);
@@ -86,15 +86,13 @@ function normalizeOptions(options) {
     directory = `libs/eco/${name}`;
     projectName = `eco-${name}`;
     importPath = `@plastik/eco/${name}`;
-  } else if (app === 'plastik-tracker' && (!domain || domain === 'core')) {
+  } else if (app === 'tracker' && (!domain || domain === 'core')) {
     if (domain)
-      throw new Error(
-        'plastik-tracker has no core folder: leave --domain out for libs/plastik-tracker/<name>.'
-      );
-    if (!name) throw new Error('--app plastik-tracker needs --domain, --name or both.');
-    directory = `libs/plastik-tracker/${name}`;
-    projectName = `plastik-tracker-${name}`;
-    importPath = `@plastik/plastik-tracker/${name}`;
+      throw new Error('tracker has no core folder: leave --domain out for libs/tracker/<name>.');
+    if (!name) throw new Error('--app tracker needs --domain, --name or both.');
+    directory = `libs/tracker/${name}`;
+    projectName = `tracker-${name}`;
+    importPath = `@plastik/tracker/${name}`;
   } else if (!domain) {
     throw new Error(`--app ${app} needs --domain (core for the app's foundation libraries).`);
   } else if (domain === 'core') {
@@ -289,7 +287,7 @@ export const ${lib.propertyName}Routes: Routes = [{ path: '', component: ${compo
  * @param {{ app: string, domain?: string, type: string, name?: string }} options The generator options.
  * @returns {Promise<void>} Resolves once the files are written to the tree.
  */
-async function ecoLibGenerator(tree, options) {
+async function newLibGenerator(tree, options) {
   const lib = normalizeOptions(options);
   assertNew(tree, lib);
   const rootFiles = new Map(ROOT_FILES.map(file => [file, tree.read(file, 'utf-8')]));
@@ -325,6 +323,6 @@ async function ecoLibGenerator(tree, options) {
   await formatFiles(tree);
 }
 
-module.exports = ecoLibGenerator;
-module.exports.default = ecoLibGenerator;
+module.exports = newLibGenerator;
+module.exports.default = newLibGenerator;
 module.exports.normalizeOptions = normalizeOptions;
