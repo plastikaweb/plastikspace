@@ -1,0 +1,50 @@
+# tracker-pocketbase
+
+The PocketBase of plastikTracker: its schema, its API rules and the scripts to run it locally.
+
+It shares nothing with the one of eco (`apps/eco-pocketbase`): its data, port, installer and pinned PocketOne version are its own.
+
+What each collection holds, and why, is in [`apps/tracker/REQUIREMENTS.md`](../tracker/REQUIREMENTS.md), "Modelo de datos".
+
+## First run
+
+```bash
+yarn tracker:pb:setup   # installs PocketOne, writes .env and creates the administrator
+yarn tracker:pb:run     # leaves it running on http://127.0.0.1:8091
+yarn tracker:pb:sync    # in another terminal: loads the schema
+yarn tracker:pb:seed    # and the invented expenses
+```
+
+`.env` holds the accounts of the administrator (for `http://127.0.0.1:8091/_/`) and of the demo user, with random passwords. It is ignored by Git, like the binary and `pb_data`.
+
+## Commands
+
+| Command                          | What it does                                                                                                            |
+| :------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `yarn tracker:pb:setup`          | Installs the pinned PocketOne and creates what is missing. Safe to repeat                                               |
+| `yarn tracker:pb:run`            | Starts it                                                                                                               |
+| `yarn tracker:pb:sync`           | Loads `pb_schema.json` into it. It deletes nothing but the default `users.avatar`, and names what only the instance has |
+| `yarn tracker:pb:export`         | Writes `pb_schema.json` from it                                                                                         |
+| `yarn tracker:pb:seed`           | Deletes the demo user with its records, and creates them again around the current month                                 |
+| `yarn tracker:pb:isolation`      | Checks, with two users on a throwaway instance, that nobody reads or changes what is not theirs                         |
+| `yarn tracker:pb:isolation:test` | Breaks the rules on copies of the schema, and checks that the previous command reports it                               |
+
+The address is fixed in the code, so no command can write to another instance.
+
+## Changing the schema
+
+1. Change it in the admin panel, at `http://127.0.0.1:8091/_/`.
+2. `yarn tracker:pb:export`, and read the diff. `pb_schema.json` is not edited by hand.
+3. `yarn tracker:pb:isolation`. A new collection fails there until `tools/scripts/tracker-pb-isolation.mjs` describes it.
+
+No hook nor CI job does this yet (BAS-07).
+
+## What to know
+
+- **To have both backends up, start eco's first**: `yarn eco-store:local` and `yarn eco-store:pocketbase:stop` stop every PocketBase, this one too.
+- **Each worktree has its own instance**, and only one can run at a time.
+- **An expense points only at tags and imports of its owner.** The rules check it on create and on update, so a new relation between records needs the same clause.
+- **A tag or an import in use cannot be deleted**, by an expense in the trash included. PocketBase would take it off the expense with no warning.
+- **`users` has no avatar.** Every new PocketBase brings one whose files anyone with the address can open. An instance that gets the schema in another way than `yarn tracker:pb:sync` keeps it: delete it there.
+- **A new PocketOne version** goes in `scripts/pocketone-release.json`, with the SHA-256 of its files. Setup does not install it over existing data: move `pb_data` away first, then run setup, sync and seed.
+- **No real data**: the repository is public. `scripts/seed-data.json` comes from the design mock, with invented shops and amounts.

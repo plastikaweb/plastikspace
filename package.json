@@ -175,6 +175,14 @@
     "tracker:build": "nx run tracker:build",
     "tracker:build:prod": "nx run tracker:build:production",
     "tracker:test": "nx run tracker:test",
+    "tracker:pb:setup": "node apps/tracker-pocketbase/scripts/setup.js",
+    "tracker:pb:setup:test": "node tools/scripts/test-tracker-pocketone-install.mjs",
+    "tracker:pb:run": "cd apps/tracker-pocketbase/pocketbase && ./pocketbase serve --http=127.0.0.1:8091 --automigrate=false",
+    "tracker:pb:sync": "node apps/tracker-pocketbase/scripts/sync-schema.js",
+    "tracker:pb:export": "node apps/tracker-pocketbase/scripts/export-schema.js",
+    "tracker:pb:seed": "node apps/tracker-pocketbase/scripts/seed.js",
+    "tracker:pb:isolation": "node tools/scripts/tracker-pb-isolation.mjs",
+    "tracker:pb:isolation:test": "node tools/scripts/test-tracker-pb-isolation.mjs",
     "eco-a11y:e2e": "nx run eco-a11y-e2e:e2e"
   },
   "dependencies": {

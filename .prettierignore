@@ -12,4 +12,8 @@
 # Local PocketBase data and the exported schema; the hooks are formatted like any other code
 apps/eco-pocketbase/pocketbase/*
 !apps/eco-pocketbase/pocketbase/pb_hooks
+apps/tracker-pocketbase/pocketbase/*
+!apps/tracker-pocketbase/pocketbase/pb_hooks
+# One record per line
+apps/tracker-pocketbase/scripts/seed-data.json
 .nx/self-healing

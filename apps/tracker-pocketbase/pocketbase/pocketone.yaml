@@ -1,0 +1,15 @@
+# Settings of the tracker's local PocketOne (BAS-03). It reads this file because it is next to the
+# binary, from any working directory. Off: what opens public routes, or writes to pb_data, that the
+# tracker does not use. Every key and its default: ./pocketbase config.
+mcp:
+  enabled: false
+llms-txt:
+  enabled: false
+oauth-server:
+  enabled: false
+litestream:
+  enabled: false
+robots-txt:
+  enabled: false
+sitemap-xml:
+  enabled: false

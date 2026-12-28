@@ -39,6 +39,7 @@ ignores:
   - .dist/**
   - tmp/**
   - apps/eco-pocketbase/pocketbase/**
+  - apps/tracker-pocketbase/pocketbase/**
   - apps/eco-store/TASKS.md
   - apps/eco-admin/*.md
   - apps/tracker/TASKS.md

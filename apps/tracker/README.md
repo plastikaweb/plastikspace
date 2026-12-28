@@ -4,7 +4,7 @@ A personal expense and income tracker, built mobile first and installable as a P
 
 Its technical name in the workspace is `tracker`: the app, its libraries (`libs/tracker/*`, `@plastik/tracker/*`), the tag `scope:tracker` and the commit scope.
 
-Today it holds one provisional screen: no sign-in, no backend and no records yet.
+Today it holds one provisional screen: no sign-in and no records yet. Its backend is ready to run locally, in [`apps/tracker-pocketbase`](../tracker-pocketbase/README.md), and the app does not call it yet (BAS-04).
 
 ## Commands
 
