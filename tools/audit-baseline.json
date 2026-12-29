@@ -237,38 +237,6 @@
       "severity": "high",
       "issue": "nanoid: Integer Overflow or Wraparound"
     },
-    "node-forge GHSA-2g46-22mc-6gwp": {
-      "severity": "high",
-      "issue": "node-forge: RSA PKCS#1 v1.5 signature forgery via extra elements in nested DigestAlgorithm"
-    },
-    "node-forge GHSA-5x38-2vff-x55p": {
-      "severity": "high",
-      "issue": "Forge: X.509 basicConstraints bypass in verifyCertificateChain() via deprecated extension OIDs 2.5.29.10 and 2.5.29.13"
-    },
-    "node-forge GHSA-6qrw-m8cv-hcxf": {
-      "severity": "high",
-      "issue": "Forge: RSA PKCS#1 v1.5 signature forgery via non-canonical DigestInfo encoding"
-    },
-    "node-forge GHSA-7wch-p9px-956x": {
-      "severity": "high",
-      "issue": "Forge: Regular expression denial of service in PEM decoding (pem.decode)"
-    },
-    "node-forge GHSA-8hrf-8g6f-7xwp": {
-      "severity": "high",
-      "issue": "Forge: Denial of service in TLS record processing via a record interleaved with a fragmented handshake message"
-    },
-    "node-forge GHSA-hqq3-7jhf-c5jx": {
-      "severity": "high",
-      "issue": "Forge: Denial of service in TLS record processing via call stack exhaustion"
-    },
-    "node-forge GHSA-jc66-7q78-782g": {
-      "severity": "high",
-      "issue": "Forge: PKCS#12 MAC forgery and constant-key PBE via zero iteration count"
-    },
-    "node-forge GHSA-rhr8-3pm8-cq29": {
-      "severity": "high",
-      "issue": "Forge: ASN.1 resource exhaustion via BIT STRING decoding in asn1.fromDer"
-    },
     "parse5 GHSA-wp8c-jm64-5g84": {
       "severity": "high",
       "issue": "parse5: denial of service through incorrect low-surrogate pairing"
