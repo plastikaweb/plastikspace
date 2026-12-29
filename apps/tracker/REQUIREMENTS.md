@@ -221,6 +221,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo la de gráficos, que es `scope
 | `apps/tracker` | app | Rutas, configuración, tema, traducciones |
 | `libs/tracker/entities` | entity | Tipos de gastos, etiquetas y vistas; los de ingresos, saldos y tickets llegan con su fase |
 | `libs/tracker/util` | util | Céntimos, fechas, medias, tendencia y CSV, como funciones puras |
+| `libs/tracker/auth/{data-access,feature}` | data-access, feature | Sesión, guards y pantallas de acceso y recuperación |
 | `libs/tracker/expenses/{data-access,feature}` | data-access, feature | Store, lista, filtros y formulario |
 | `libs/tracker/tags/{data-access,feature}` | data-access, feature | Etiquetas y vistas guardadas |
 | `libs/tracker/reports/{data-access,feature}` | data-access, feature | Resumen, calendario, tabla y tendencias de lo filtrado |
@@ -249,7 +250,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo la de gráficos, que es `scope
 | Lista | `@plastik/shared/table/ui` y `@plastik/pagination/ui` | Selección múltiple de filas, que hoy no tiene |
 | Filtros | `@plastik/shared/filter-bar/ui` | Campos de rango de fechas y de importes, y elegir varias etiquetas: el filtro de opciones actual solo admite una |
 | Formularios | Formly con Material; el selector de fecha ya está configurado en la bandeja de solicitudes de eco-admin | Un campo de importe en euros y otro de etiquetas con autocompletado y alta sobre la marcha |
-| Acceso | `@plastik/auth/feature` (pantalla), `@plastik/auth/config/util` (formularios) y `@plastik/auth/pocketbase/data-access` (sesión, guards y recuperación). El ejemplo a seguir es `libs/eco-admin/auth` | El store de perfil compartido carga direcciones y perfil fiscal de eco: conviene separarlo o hacer un store de sesión propio |
+| Acceso | `@plastik/auth/feature` (pantalla), `@plastik/auth/config/util` (formularios) y `@plastik/auth/pocketbase/data-access` (sesión, guards y recuperación). Todo se usa desde `libs/tracker/auth` | El store de perfil compartido carga direcciones y perfil fiscal de eco, así que la sesión tiene un store propio |
 | Imagen del ticket | `@plastik/shared/img-cropper` y `@plastik/shared/form/img-loader` | Compresión previa y PDF |
 | Formatos | `@plastik/shared/formatters` (moneda, fecha, porcentaje) | Nada |
 | Avisos, confirmación, tema, PWA | `@plastik/shared/notification/*`, `@plastik/shared/confirm`, `@plastik/shared/mat-theme-toggle` y `@plastik/shared/pwa` | Nada |
