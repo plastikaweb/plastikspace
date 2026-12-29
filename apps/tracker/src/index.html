@@ -22,6 +22,41 @@
       type="font/woff2"
       crossorigin="anonymous" />
 
+    <!-- Material Symbols with only the icons of `apps/tracker/material-symbols.txt`: add a new one
+         there and run `yarn icon-fonts tracker`, or it shows as its name. In no cascade layer, so the rule
+         wins over the `base` layer of the stylesheet. -->
+    <link
+      rel="preload"
+      href="/fonts/material-symbols/material-symbols-outlined.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous" />
+    <style>
+      @font-face {
+        font-family: 'Material Symbols Outlined';
+        src: url('/fonts/material-symbols/material-symbols-outlined.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 100 700;
+        font-display: block;
+      }
+
+      .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+      }
+    </style>
+
     <!-- Provisional icons, until DES-06 brings the final ones. -->
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
     <link rel="icon" type="image/x-icon" sizes="32x32" href="/icons/favicon.ico" />

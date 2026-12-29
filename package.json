@@ -180,6 +180,7 @@
     "tracker:pb:run": "cd apps/tracker-pocketbase/pocketbase && ./pocketbase serve --http=127.0.0.1:8091 --automigrate=false",
     "tracker:pb:sync": "node apps/tracker-pocketbase/scripts/sync-schema.js",
     "tracker:pb:export": "node apps/tracker-pocketbase/scripts/export-schema.js",
+    "tracker:pb:mail": "node apps/tracker-pocketbase/scripts/mail.js",
     "tracker:pb:seed": "node apps/tracker-pocketbase/scripts/seed.js",
     "tracker:pb:isolation": "node tools/scripts/tracker-pb-isolation.mjs",
     "tracker:pb:isolation:test": "node tools/scripts/test-tracker-pb-isolation.mjs",

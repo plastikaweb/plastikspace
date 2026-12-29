@@ -9,4 +9,11 @@
   <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
     {{ 'provisional.body' | translate }}
   </p>
+  @if (session.user(); as user) {
+    <p class="text-body-medium leading-body-medium mt-6 wrap-anywhere">{{ user.email }}</p>
+  }
+  <button type="button" matButton="outlined" (click)="session.signOut()">
+    <mat-icon aria-hidden="true">logout</mat-icon>
+    {{ 'auth.signOut' | translate }}
+  </button>
 </main>

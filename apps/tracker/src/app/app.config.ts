@@ -10,7 +10,9 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
+  signal,
 } from '@angular/core';
+import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import {
   TitleStrategy,
   provideRouter,
@@ -27,9 +29,14 @@ import {
   provideTranslateService,
 } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { AUTH_SCREEN_DEFAULTS, AuthScreenDefaults } from '@plastik/auth/entities';
+import { POCKETBASE_INSTANCE, pocketBaseFactory } from '@plastik/core/api-pocketbase';
+import { providePocketBaseEnv } from '@plastik/core/environments';
 import { TranslateFormatJsCompiler } from 'ngx-translate-formatjs-compiler';
 import { firstValueFrom } from 'rxjs';
 
+import { environment } from '../environments/environment';
+import { TRACKER_APP_NAME } from './app-name';
 import { appRoutes } from './app.routes';
 import { TrackerTitleStrategy } from './tracker-title.strategy';
 
@@ -53,6 +60,8 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'top' })
     ),
     provideHttpClient(),
+    providePocketBaseEnv(environment),
+    { provide: POCKETBASE_INSTANCE, useFactory: pocketBaseFactory },
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', failOnError: true }),
       compiler: provideTranslateCompiler(TranslateFormatJsCompiler),
@@ -73,6 +82,11 @@ export const appConfig: ApplicationConfig = {
     // The focus ring of `core_a11y` is drawn on the page, and a popover opens above the page: with it, a
     // dialog or a menu shows no focus.
     { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
+    { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-outlined' } },
+    {
+      provide: AUTH_SCREEN_DEFAULTS,
+      useFactory: (): AuthScreenDefaults => ({ title: signal(TRACKER_APP_NAME).asReadonly() }),
+    },
     { provide: TitleStrategy, useExisting: TrackerTitleStrategy },
     // The development server does not build `ngsw-worker.js`.
     provideServiceWorker('ngsw-worker.js', {

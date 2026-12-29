@@ -1,0 +1,53 @@
+/* The access screens come from `plastik-auth-feature`, which other apps draw too: what the design of
+   this app asks of them is said here and not there. The `!important` ones answer to an `!important`
+   utility of the template, and win because this layer comes before the utilities. */
+@layer components {
+  plastik-auth-feature {
+    .mat-mdc-card {
+      max-width: 420px !important;
+      background: var(--mat-sys-surface-container-low) !important;
+      border-radius: var(--mat-sys-corner-large) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+
+    .mat-mdc-card-header {
+      padding: 28px 20px 8px !important;
+    }
+
+    /* The brand is its name alone: no mark, no shapes behind it and no line under it. */
+    .mat-mdc-card-header > div:not(:last-child),
+    .mat-mdc-card-header p {
+      display: none !important;
+    }
+
+    .mat-mdc-card-header h1 {
+      font: var(--mat-sys-title-large) !important;
+      letter-spacing: var(--mat-sys-title-large-tracking) !important;
+    }
+
+    .mat-mdc-card-content {
+      padding: 8px 20px 20px !important;
+
+      @media (width >= 600px) {
+        padding: 8px 28px 24px !important;
+      }
+    }
+
+    /* The fields keep no empty line for a notice, so the space between them is said here: 16px, with the
+       gaps that the shared form leaves. */
+    formly-field + formly-field {
+      margin-top: 8px;
+    }
+
+    form > button[type='submit'] {
+      margin-top: 12px;
+    }
+
+    /* The control stores its choice, but the rest of the app does not read it yet. It comes back with
+       the theme setting of the app. */
+    main > div:has(plastik-mat-theme-toggle) {
+      display: none !important;
+    }
+  }
+}

@@ -2,6 +2,22 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2026-12-29 · BAS-04 · el acceso en la app
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
+- **Veredicto:** las cuatro pantallas siguen el diseño. Usan la pantalla de acceso compartida, ajustada solo con estilos y textos, y de ahí salen casi todas las diferencias
+
+| Dónde | Diseño | App | Por qué |
+| --- | --- | --- | --- |
+| Correo enviado | El enlace vale una hora | 30 minutos | Es lo que dura en PocketBase |
+| Campos vacíos | Un aviso para cada campo | «Cal omplir aquest camp.» | Es el aviso común de los formularios |
+| Cerrar la sesión | En «Ajustos» | En la página provisional | «Ajustos» aún no existe |
+| Cambio de tema | No está en el acceso | Oculto | La pantalla compartida lo trae |
+
+**Comprobado:** en el navegador, con el PocketBase local: entrar y volver a la página pedida, contraseña equivocada, recargar sin perder la sesión, salir, pedir el enlace con un correo que existe y con uno que no, cambiar la contraseña, que la antigua deje de valer, un enlace ya usado y el servidor sin responder. El foco va al aviso o al título en cada paso, y el acceso se recorre entero con el tabulador. A 320 px no hay desplazamiento horizontal ni avisos que tapen el campo siguiente, y se ve bien en claro y en oscuro.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2026-12-29 · BAS-05 · el tema en la app
 
 - **Diseño de partida:** el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV) aprobado en DES-03, versión 1798212834-c580

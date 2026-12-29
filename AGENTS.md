@@ -51,7 +51,7 @@ Personal Nx monorepo (Angular 22, Tailwind 4, NgRx Signal Store) with 4 apps + e
 | **eco-admin**   | PocketBase (shared)              | `yarn eco-admin:serve`                                          |
 | **nasa-images** | NASA public API                  | `yarn nasa-images:serve`                                        |
 | **plastikaweb** | GraphQL (Apollo)                 | `yarn plastikaweb:serve`                                        |
-| **tracker**     | None yet                         | `yarn tracker:serve`                                            |
+| **tracker**     | PocketBase (its own)             | `yarn tracker:pb:run`, then `yarn tracker:serve`                |
 
 ## Common Commands
 

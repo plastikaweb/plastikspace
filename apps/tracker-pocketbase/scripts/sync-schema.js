@@ -1,9 +1,16 @@
 /**
  * BAS-03: loads pb_schema.json into the tracker's local PocketBase (yarn tracker:pb:sync). It
  * deletes nothing but `users.avatar`: any other collection or field that only the instance has
- * stays, with its records, and is named at the end.
+ * stays, with its records, and is named at the end. It also sets what the emails need (BAS-04).
  */
-import { fetchSchema, readSchema, runScript, signInAsAdmin } from './instance.js';
+import {
+  APP_ADDRESS,
+  fetchSchema,
+  MAIL_PORT,
+  readSchema,
+  runScript,
+  signInAsAdmin,
+} from './instance.js';
 
 /**
  * Removes the avatar that every new PocketBase gives `users`, unless the file has one: nothing uses
@@ -18,6 +25,24 @@ async function dropDefaultAvatar(pb, schema) {
   if (!fields.some(isAvatar)) return;
   await pb.collections.update(id, { fields: fields.filter(field => !isAvatar(field)) });
   console.info('✅ The default users.avatar removed');
+}
+
+/**
+ * Sets the name and the address of the app that the emails carry, and sends them to
+ * `yarn tracker:pb:mail`. The schema does not hold these settings, and each instance has its own.
+ * @param {import('pocketbase').default} pb The client, signed in as the superuser.
+ */
+async function saveMailSettings(pb) {
+  await pb.settings.update({
+    meta: {
+      appName: 'plastikTracker',
+      appURL: APP_ADDRESS,
+      senderName: 'plastikTracker',
+      senderAddress: 'no-reply@tracker.test',
+    },
+    smtp: { enabled: true, host: '127.0.0.1', port: MAIL_PORT, tls: false },
+  });
+  console.info('✅ Emails go to yarn tracker:pb:mail');
 }
 
 /**
@@ -47,6 +72,7 @@ await runScript('yarn tracker:pb:sync', async () => {
   await pb.collections.import(schema, false);
   console.info(`✅ ${schema.length} collections loaded`);
   await dropDefaultAvatar(pb, schema);
+  await saveMailSettings(pb);
 
   const extras = extrasOf(schema, await fetchSchema(pb));
   if (extras.length)
