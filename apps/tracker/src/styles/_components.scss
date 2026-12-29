@@ -1,0 +1,52 @@
+@use '@angular/material' as mat;
+
+/* What the design asks of an Angular Material component beyond the system variables of
+   `_tokens.scss`. */
+@layer components {
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--mat-sys-corner-medium),
+    )
+  );
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: var(--mat-sys-corner-full),
+    )
+  );
+  @include mat.card-overrides(
+    (
+      filled-container-color: var(--mat-sys-surface-container-low),
+      filled-container-shape: var(--mat-sys-corner-large),
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-shape: var(--mat-sys-corner-medium),
+      container-color: var(--mat-sys-surface-container-high),
+    )
+  );
+  @include mat.autocomplete-overrides(
+    (
+      container-shape: var(--mat-sys-corner-medium),
+      background-color: var(--mat-sys-surface-container-high),
+    )
+  );
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--mat-sys-corner-medium),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--mat-sys-surface-container-low),
+    )
+  );
+  @include mat.fab-overrides(
+    (
+      container-shape: var(--mat-sys-corner-medium),
+      extended-container-shape: var(--mat-sys-corner-medium),
+      container-color: var(--mat-sys-tertiary-fixed),
+      foreground-color: var(--mat-sys-on-tertiary-fixed),
+    )
+  );
+}

@@ -23,7 +23,9 @@ Today it holds one provisional screen: no sign-in and no records yet. Its backen
 
 - **Client-rendered**, with no SSR and no zone.js. The initial bundle warns at 700 kB and fails at 1 MB.
 - **One language**, Catalan: every text is in `public/i18n/ca.json`, with the ICU message syntax.
-- **Theme**: light or dark as the system asks. `src/styles/_theme.scss` is provisional (BAS-05), and so are the icons of `public/icons` (DES-06).
+- **Theme**: light or dark as the system asks, or as `html.light` and `html.dark` say. The font is Figtree, served by the app. The icons of `public/icons` are provisional (DES-06).
+  - `src/styles/_tokens.scss` holds the approved design, on the `--mat-sys-*` variables of Angular Material, and `theme.spec.ts` checks its contrast.
+  - `src/styles/_components.scss` holds what a Material component needs beyond them.
 - **Service worker**: only in the production build. `ngsw-config.json` stores the app, its texts and its icons, so it opens with no connection.
 - **No stored answers**: `ngsw-config.json` has no `dataGroups` on purpose. What the backend returns will be personal records, and what may stay on the device is a decision of its own.
 - **No real data**: the repository is public, so tests, examples and screenshots use invented amounts and shops.

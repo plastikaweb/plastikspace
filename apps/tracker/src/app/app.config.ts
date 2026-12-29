@@ -1,3 +1,4 @@
+import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import localeCa from '@angular/common/locales/ca';
@@ -69,6 +70,9 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     { provide: LOCALE_ID, useValue: LANGUAGE },
+    // The focus ring of `core_a11y` is drawn on the page, and a popover opens above the page: with it, a
+    // dialog or a menu shows no focus.
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
     { provide: TitleStrategy, useExisting: TrackerTitleStrategy },
     // The development server does not build `ngsw-worker.js`.
     provideServiceWorker('ngsw-worker.js', {

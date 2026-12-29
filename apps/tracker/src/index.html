@@ -8,11 +8,19 @@
     <meta name="robots" content="noindex, nofollow" />
 
     <!-- The browser paints the page in the system's scheme before the stylesheet arrives. The two
-         colors are `surface` in light and dark: change them with the theme (src/styles/_theme.scss)
-         and with `public/manifest.webmanifest`, which holds the light one. -->
+         colors are `surface` in light and dark: change them with the theme (src/styles/_tokens.scss).
+         `public/manifest.webmanifest` keeps the provisional ones until DES-06. -->
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7faf9" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101414" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9efef" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1819" />
+
+    <!-- The font of the app (src/styles/_base.scss), asked for before the stylesheet names it. -->
+    <link
+      rel="preload"
+      href="/fonts/figtree/figtree.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous" />
 
     <!-- Provisional icons, until DES-06 brings the final ones. -->
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
