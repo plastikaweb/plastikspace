@@ -64,6 +64,12 @@
           "serviceWorker": "apps/tracker/ngsw-config.json"
         },
         "development": {
+          "fileReplacements": [
+            {
+              "replace": "apps/tracker/src/environments/environment.ts",
+              "with": "apps/tracker/src/environments/environment.development.ts"
+            }
+          ],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true

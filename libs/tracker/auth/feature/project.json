@@ -1,0 +1,10 @@
+{
+  "name": "tracker-auth-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tracker/auth/feature/src",
+  "prefix": "tracker",
+  "projectType": "library",
+  "tags": ["scope:tracker", "type:feature"],
+  "// targets": "to see all targets run: nx show project tracker-auth-feature --web",
+  "targets": {}
+}

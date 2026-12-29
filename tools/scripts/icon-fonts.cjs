@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * META-69 — downloads the icon font each eco app serves.
+ * META-69 — downloads the icon font each app serves.
  *
- * eco-store and eco-admin serve Material Symbols themselves, cut down to the icons they draw:
+ * eco-store, eco-admin and tracker serve Material Symbols themselves, cut down to the icons they draw:
  * the whole variable font weighs several MB. Each app lists its icons in `material-symbols.txt`,
  * one name per line in alphabetical order. This script asks Google Fonts for that subset and
  * writes it to `public/fonts/material-symbols/material-symbols-outlined.woff2`; commit both files.
@@ -11,7 +11,7 @@
  * Nothing runs it on its own: run it after changing a list. It needs the network.
  *
  * Usage:
- *   node tools/scripts/icon-fonts.cjs [eco-store|eco-admin]   (both when none is given)
+ *   node tools/scripts/icon-fonts.cjs [eco-store|eco-admin|tracker]   (all when none is given)
  *
  * Exit codes: 0 written; 1 a list is wrong or a download failed; 2 usage error.
  */
@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const APPS = ['eco-store', 'eco-admin'];
+const APPS = ['eco-store', 'eco-admin', 'tracker'];
 const AXES = 'opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200';
 /** Google Fonts answers woff2 only to a browser it knows; to any other client it sends TTF. */
 const USER_AGENT =

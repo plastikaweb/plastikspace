@@ -13,6 +13,7 @@ yarn tracker:pb:setup   # installs PocketOne, writes .env and creates the admini
 yarn tracker:pb:run     # leaves it running on http://127.0.0.1:8091
 yarn tracker:pb:sync    # in another terminal: loads the schema
 yarn tracker:pb:seed    # and the invented expenses
+yarn tracker:pb:mail    # optional: prints the emails it sends, password recovery included
 ```
 
 `.env` holds the accounts of the administrator (for `http://127.0.0.1:8091/_/`) and of the demo user, with random passwords. It is ignored by Git, like the binary and `pb_data`.
@@ -27,6 +28,7 @@ yarn tracker:pb:seed    # and the invented expenses
 | `yarn tracker:pb:sync`           | Loads `pb_schema.json` into it. It deletes nothing but the default `users.avatar`, and names what only the instance has |
 | `yarn tracker:pb:export`         | Writes `pb_schema.json` from it                                                                                         |
 | `yarn tracker:pb:seed`           | Deletes the demo user with its records, and creates them again around the current month                                 |
+| `yarn tracker:pb:mail`           | Receives the emails of the local instance and prints their links. No email leaves the computer                          |
 | `yarn tracker:pb:isolation`      | Checks, with two users on a throwaway instance, that nobody reads or changes what is not theirs                         |
 | `yarn tracker:pb:isolation:test` | Breaks the rules on copies of the schema, and checks that the previous command reports it                               |
 
@@ -43,6 +45,10 @@ No hook nor CI job does this yet (BAS-07).
 ## What to know
 
 - **To have both backends up, start eco's first**: `yarn eco-store:local` and `yarn eco-store:pocketbase:stop` stop every PocketBase, this one too.
+- **`sync` also sets the emails**: the name and address of the app, the sender and the local inbox on port 8092.
+  - These are settings of the instance, so the published one needs its own (PUB-03).
+  - The text of the recovery email is in `pb_schema.json`.
+- **A recovery email is sent once every two minutes** to the same address, and its link is valid for 30 minutes.
 - **Each worktree has its own instance**, and only one can run at a time.
 - **An expense points only at tags and imports of its owner.** The rules check it on create and on update, so a new relation between records needs the same clause.
 - **A tag or an import in use cannot be deleted**, by an expense in the trash included. PocketBase would take it off the expense with no warning.

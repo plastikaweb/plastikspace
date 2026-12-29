@@ -1,0 +1,18 @@
+<plastik-auth-feature [isLoading]="facade.isLoading()" [error]="facade.error()">
+  <span title>{{ 'auth.login.title' | translate }}</span>
+  <div content>
+    <p class="sr-only" role="status">
+      @if (facade.isLoading()) {
+        {{ 'auth.common.loading' | translate }}
+      }
+    </p>
+    <plastik-shared-form-feature
+      [fields]="facade.formConfig.getConfig()"
+      [submitConfig]="facade.formConfig.getSubmitFormConfig?.() ?? null"
+      (pendingChangesEvent)="$event && facade.clearError()"
+      (changeEvent)="facade.onSubmit($event)" />
+    <div class="mt-2 flex justify-center">
+      <a matButton [routerLink]="forgotPasswordUrl">{{ 'auth.login.recoverAccess' | translate }}</a>
+    </div>
+  </div>
+</plastik-auth-feature>

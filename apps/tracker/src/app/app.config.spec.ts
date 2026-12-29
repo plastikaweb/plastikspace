@@ -4,8 +4,13 @@ import { ApplicationInitStatus, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TitleStrategy } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { AUTH_SCREEN_DEFAULTS } from '@plastik/auth/entities';
+import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
+import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
 
+import { environment } from '../environments/environment';
 import { appConfig } from './app.config';
+import { TRACKER_APP_NAME } from './app-name';
 import { TrackerTitleStrategy } from './tracker-title.strategy';
 
 describe('appConfig', () => {
@@ -62,6 +67,19 @@ describe('appConfig', () => {
     requests.expectOne('/i18n/ca.json').flush(texts());
 
     expect(TestBed.inject(TitleStrategy)).toBe(TestBed.inject(TrackerTitleStrategy));
+  });
+
+  it('gives the session its client, on the server of the environment', () => {
+    requests.expectOne('/i18n/ca.json').flush(texts());
+
+    expect(TestBed.inject(trackerSessionStore).isSignedIn()).toBe(false);
+    expect(TestBed.inject(POCKETBASE_INSTANCE).baseURL).toBe(environment.baseApiUrl);
+  });
+
+  it('names the app in the access screens', () => {
+    requests.expectOne('/i18n/ca.json').flush(texts());
+
+    expect(TestBed.inject(AUTH_SCREEN_DEFAULTS).title?.()).toBe(TRACKER_APP_NAME);
   });
 
   it('opens a dialog or a menu on the page, where the focus ring reaches it, and not in a popover', () => {

@@ -3,10 +3,121 @@
     "a11y": {
       "skipToContent": "Saltar al contingut principal",
       "skipToContentAnnounce": "Has navegat al contingut principal"
+    },
+    "close": "Tanca",
+    "form": {
+      "password": "Contrasenya",
+      "showPassword": "Mostra la contrasenya",
+      "hidePassword": "Amaga la contrasenya",
+      "error": {
+        "required": "Cal omplir aquest camp.",
+        "email": "No sembla un correu. Escriu-lo com nom@exemple.cat.",
+        "minLength": "Ha de tenir {value} caràcters com a mínim.",
+        "maxLength": "No pot tenir més de {value} caràcters.",
+        "min": "El valor mínim és {value}.",
+        "max": "El valor màxim és {value}.",
+        "url": "No sembla una adreça web.",
+        "phone": "No sembla un telèfon.",
+        "zip": "No sembla un codi postal.",
+        "nif": "No sembla un NIF.",
+        "invalid-username": "Aquest nom d''usuari no és vàlid."
+      }
+    },
+    "theme": {
+      "light": "Clar",
+      "dark": "Fosc",
+      "system": "Com el sistema",
+      "toggleAriaLabel": "Canvia el tema",
+      "toggleTooltip": "Canvia el tema",
+      "changedTo": "Tema: {theme}"
     }
   },
   "provisional": {
     "title": "En construcció",
     "body": "Aquesta aplicació encara no té cap secció. Les anirem afegint a mesura que estiguin llestes."
+  },
+  "auth": {
+    "signOut": "Tanca la sessió",
+    "common": {
+      "backToLogin": "Torna a l''entrada",
+      "loading": "Un moment…",
+      "back": "Torna enrere"
+    },
+    "login": {
+      "title": "Entra",
+      "email": "Correu",
+      "password": "Contrasenya",
+      "submit": "Entra",
+      "recoverAccess": "He oblidat la contrasenya",
+      "error": {
+        "wrong": {
+          "title": "No s''ha pogut entrar",
+          "body": "El correu o la contrasenya no són correctes."
+        },
+        "failed": {
+          "title": "No s''ha pogut entrar",
+          "body": "Comprova la connexió i torna-ho a provar."
+        },
+        "secondStep": {
+          "title": "No s''ha pogut entrar",
+          "body": "Aquest compte demana un segon pas que l''aplicació no té."
+        }
+      },
+      "code": {
+        "label": "Codi",
+        "submit": "Entra",
+        "error": {
+          "length": "El codi no té la llargada correcta."
+        }
+      }
+    },
+    "forgotPassword": {
+      "title": "Recupera la contrasenya",
+      "description": "T''enviarem un enllaç per posar-ne una de nova.",
+      "email": "Correu",
+      "submit": "Envia''m l''enllaç",
+      "failed": {
+        "title": "No s''ha pogut enviar",
+        "body": "Comprova la connexió i torna-ho a provar."
+      }
+    },
+    "forgotPasswordSent": {
+      "title": "Mira el correu",
+      "description": "Si {email} té un compte, hi trobaràs l''enllaç d''aquí a uns minuts. Val durant 30 minuts.",
+      "descriptionNoEmail": "Si el teu correu té un compte, hi trobaràs l''enllaç d''aquí a uns minuts. Val durant 30 minuts.",
+      "notReceived": "No m''ha arribat"
+    },
+    "resetPassword": {
+      "title": "Posa una contrasenya nova",
+      "passwordLabel": "Contrasenya nova",
+      "passwordConfirmLabel": "Repeteix la contrasenya",
+      "passwordHint": "8 caràcters com a mínim",
+      "submitButton": "Desa la contrasenya",
+      "passwordError": "Ha de tenir 8 caràcters com a mínim.",
+      "passwordMatchError": "Les dues contrasenyes no són iguals.",
+      "done": {
+        "title": "Contrasenya canviada",
+        "description": "Ja pots entrar amb la contrasenya nova.",
+        "action": "Entra"
+      },
+      "expired": {
+        "title": "Aquest enllaç ja no serveix",
+        "description": "Ha caducat o ja s''ha fet servir. Demana''n un altre.",
+        "action": "Demana un altre enllaç"
+      },
+      "rejected": {
+        "title": "No s''ha pogut canviar",
+        "body": "El servidor no accepta aquesta contrasenya. Prova''n una altra."
+      },
+      "failed": {
+        "title": "No s''ha pogut canviar",
+        "body": "Comprova la connexió i torna-ho a provar."
+      },
+      "passwordPlaceholder": "8 caràcters com a mínim",
+      "passwordConfirmPlaceholder": "La mateixa contrasenya"
+    },
+    "error": {
+      "login": "No s''ha pogut entrar"
+    }
   }
 }

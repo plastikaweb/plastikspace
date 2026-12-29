@@ -9,6 +9,10 @@ import PocketBase from 'pocketbase';
 
 export const PORT = 8091;
 export const ADDRESS = `http://127.0.0.1:${PORT}`;
+/** Where `yarn tracker:pb:mail` takes the emails of this instance. */
+export const MAIL_PORT = 8092;
+/** The app in development (`yarn tracker:serve`), for the links of the emails. */
+export const APP_ADDRESS = 'http://localhost:4205';
 export const BACKEND = path.join(import.meta.dirname, '../pocketbase');
 export const ENV_FILE = path.join(import.meta.dirname, '../.env');
 const SCHEMA_FILE = path.join(BACKEND, 'pb_schema.json');
