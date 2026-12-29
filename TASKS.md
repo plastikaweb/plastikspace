@@ -104,6 +104,7 @@
 | **TECH-33** | Move the services from `@Injectable` to `@Service`, and keep it with an ESLint rule | `123kjkdujnj` |
 | **TECH-34** | Remove `zone.js` and `ng-packagr`, and the zoneless leftovers in the tests | `123kjkdujnk` |
 | **TECH-35** | Stricter template checks: unknown elements, `ng-template` bindings and event names | `123kjkdujnn` |
+| **TECH-37** | Move `node-forge` to 1.5.0, whose new advisories fail every PR | `pending-ticket` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -477,3 +478,7 @@ ClickUp `123kjkdujnk`. TECH-22 kept `zone.js` as a peer of `cypress-harness`, an
 ### TECH-35 — Stricter template checks
 
 ClickUp `123kjkdujnn`. `strictUnknownElements` (planned as the default of Angular 23), `strictNgTemplateTypes` and `strictUnclaimedEventNames` find misspelled names that pass today. Set in the `tsconfig.json` of the apps, eco-store, eco-admin and nasa-images build with the three and no error; plastikaweb and llecoop with the first two, the third not tried. The first two were seen to fail with an error put in on purpose; the third is still to be seen. They go in every app and library, and in the library generator with its test.
+
+### TECH-37 — `node-forge` 1.5.0
+
+ClickUp `pending-ticket`. Since 2026-12-28 `yarn audit:delta` fails every PR on GHSA-q5xr-2c22-5qfr, a high advisory of `node-forge` up to 1.4.5. Only `firebase-admin` uses the package, for the Firebase of llecoop, and its range (`^1.3.1`) takes the fix, so only `yarn.lock` changes. The target is 1.5.0: 1.4.6 fixes that advisory but has another high one, GHSA-9qhm-wq3j-j774. Drop from `tools/audit-baseline.json` the eight `node-forge` advisories that it also fixes. Done when `yarn audit:delta` passes and `firebase-admin` still reads a service account key.
