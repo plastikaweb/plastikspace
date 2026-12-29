@@ -2,6 +2,24 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2026-12-29 · BAS-05 · el tema en la app
+
+- **Diseño de partida:** el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV) aprobado en DES-03, versión 1798212834-c580
+- **Veredicto:** los valores de la app son los aprobados, sin ningún color nuevo. Lo que el diseño no define se resuelve con otro nombre para un color que sí define
+
+| Qué faltaba | Quién lo pide | Cómo queda |
+| --- | --- | --- |
+| Pasos de las escalas de color (`--primary-600`, `--warning-200`…) | Los componentes compartidos | Otro nombre para un rol aprobado, solo en los pasos que se usan. Están al final de `_tokens.scss` |
+| Variantes `primary`, `tertiary` e `inverse` | El chip compartido | Las parejas de roles aprobadas con esos nombres |
+| `neutral10` y `neutral-variant20` | Angular Material | `on-surface` y `scrim` |
+| Color del foco dentro de un aviso breve | El fondo del aviso, que va al revés que el tema | `inverse-primary` |
+
+**Comprobado:** cada valor, contra el `tokens.css` del diseño. El contraste AA de las parejas del diseño y de las añadidas, en los dos temas (`theme.spec.ts`). Los botones, campos, chips, alertas, tarjetas, menú, diálogo y avisos, con axe (WCAG 2.2 AA) a 320 y 1280 px, en claro, en oscuro y con el tema forzado en contra del sistema: sin fallos. La letra carga sin conexión y «Cancel·la» se lee bien.
+
+**Para las pantallas que lo usen:** el diálogo de confirmación compartido tiene su propio aspecto, con una franja de color a la izquierda y el fondo de la página en lugar del de los diálogos. No es el del diseño.
+
+**Sin comprobar:** lector de pantalla y móvil real. Los iconos, porque su fuente llega con la primera pantalla que los use.
+
 ## 2026-12-28 · DES-03 · diseño de la fase 1 congelado
 
 - **Diseño aprobado:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798393696-e4d6, y [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), versión 1798212834-c580. Los dos enlaces son privados. Las copias de la carpeta externa corresponden a esas versiones

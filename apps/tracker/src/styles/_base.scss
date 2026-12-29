@@ -1,20 +1,79 @@
-/* Global base of the app: font, page colors and focus ring. */
+/* Global base of the app: font, page colors, focus ring, scrollbars and reduced motion. */
+
+/* Variable, latin only, served by the app. Its license is next to it, in `public/fonts/figtree`. */
+@font-face {
+  font-family: Figtree;
+  src: url('/fonts/figtree/figtree.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* The system font with the measures of Figtree, so the text does not move when Figtree arrives. */
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 99.5%;
+  ascent-override: 95.5%;
+  descent-override: 25.1%;
+  line-gap-override: 0%;
+}
 
 @layer base {
   html {
     font-family: var(--font-sans);
     font-weight: var(--font-weight-regular);
     font-variant-numeric: tabular-nums;
+
+    /* In a page in Catalan, Figtree sticks the middle dot to the letters and «l·l» reads wrong. A
+       `font:` shorthand resets this line and the one above: repeat both after one. */
+    font-feature-settings: 'locl' 0;
+    scrollbar-color: var(--mat-sys-outline) transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
   }
 
   body {
     margin: 0;
     background: var(--mat-sys-surface);
     color: var(--mat-sys-on-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* `core_a11y` puts the ring as far from the element as it is thick. */
+  body.is-keyboard-active::after {
+    outline-offset: 2px;
+  }
+
+  /* Every change at once for who asks for less motion. The durations are not zero, so the events that
+     Angular waits for still fire. The animation delays stay: the shared toast keeps the time it is
+     shown in the delay of its exit. An `!important` in a layer wins over one outside, as those of
+     `core_button_material`. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 :root {
-  /* `core_a11y` draws a single focus ring from this color. */
+  /* `core_a11y` draws a single focus ring with these. */
   --focus-ring-color: var(--mat-sys-primary);
+  --focus-ring-width: 3px;
+}
+
+/* A snack bar is dark in the light theme and light in the dark one, and `primary` does not show on it. */
+body:has(.mat-mdc-snack-bar-container :focus-visible) {
+  --focus-ring-color: var(--mat-sys-inverse-primary);
 }

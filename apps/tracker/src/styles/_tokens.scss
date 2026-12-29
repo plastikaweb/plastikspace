@@ -1,0 +1,509 @@
+/* The approved design of the app (DESIGN-REVIEWS.md, DES-03), in the system variables of Angular
+   Material: `--mat-sys-*` is the base, and everything after it is either built on those names or a
+   color that Material has no role for. The only file that holds a color. A color is
+   `light-dark(light, dark)`, or a single value where both themes share it. `theme.spec.ts` checks the
+   contrast of every pair. */
+
+/* As the system asks, unless the theme control puts one of the two classes. */
+html {
+  color-scheme: light dark;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
+}
+
+html {
+  /* COLOR SYSTEM VARIABLES */
+
+  /* Primary palette variables */
+  --mat-sys-primary: light-dark(#105b60, #8dd2d7);
+  --mat-sys-on-primary: light-dark(#ffffff, #013236);
+  --mat-sys-primary-container: light-dark(#d1e8ea, #224a4d);
+  --mat-sys-on-primary-container: light-dark(#03464b, #d2eef0);
+  --mat-sys-inverse-primary: light-dark(#8dd2d7, #105b60);
+  --mat-sys-primary-fixed: #d1e8ea;
+  --mat-sys-primary-fixed-dim: #8dd2d7;
+  --mat-sys-on-primary-fixed: #002d30;
+  --mat-sys-on-primary-fixed-variant: #0c4c50;
+
+  /* Secondary palette variables */
+  --mat-sys-secondary: light-dark(#436164, #a8c4c7);
+  --mat-sys-on-secondary: light-dark(#ffffff, #11282b);
+  --mat-sys-secondary-container: light-dark(#cae4e7, #284f53);
+  --mat-sys-on-secondary-container: light-dark(#0a3438, #d9ecee);
+  --mat-sys-secondary-fixed: #cae4e7;
+  --mat-sys-secondary-fixed-dim: #afcacd;
+  --mat-sys-on-secondary-fixed: #09262a;
+  --mat-sys-on-secondary-fixed-variant: #22494e;
+
+  /* Tertiary palette variables */
+  --mat-sys-tertiary: light-dark(#824c11, #fbc99e);
+  --mat-sys-on-tertiary: light-dark(#ffffff, #432200);
+  --mat-sys-tertiary-container: light-dark(#ffe2ca, #5d3916);
+  --mat-sys-on-tertiary-container: light-dark(#502b00, #ffe6d2);
+  --mat-sys-tertiary-fixed: #ffcca1;
+  --mat-sys-tertiary-fixed-dim: #ebb484;
+  --mat-sys-on-tertiary-fixed: #432200;
+  --mat-sys-on-tertiary-fixed-variant: #60370b;
+
+  /* Neutral palette variables */
+  --mat-sys-background: light-dark(#e9efef, #0e1819);
+  --mat-sys-on-background: light-dark(#10282a, #e4edee);
+  --mat-sys-surface: light-dark(#e9efef, #0e1819);
+  --mat-sys-surface-dim: light-dark(#d7e0e1, #0e1819);
+  --mat-sys-surface-bright: light-dark(#ffffff, #3a4b4d);
+  --mat-sys-surface-container-lowest: light-dark(#ffffff, #0b1314);
+  --mat-sys-surface-container-low: light-dark(#ffffff, #1a2728);
+  --mat-sys-surface-container: light-dark(#fafcfd, #1f2d2e);
+  --mat-sys-surface-container-high: light-dark(#f7fbfb, #243335);
+  --mat-sys-surface-container-highest: light-dark(#dee7e8, #2e3e3f);
+  --mat-sys-on-surface: light-dark(#10282a, #e4edee);
+  --mat-sys-shadow: #000000;
+  --mat-sys-scrim: #000000;
+  --mat-sys-surface-tint: light-dark(#105b60, #8dd2d7);
+  --mat-sys-inverse-surface: light-dark(#1b3234, #e1eaeb);
+  --mat-sys-inverse-on-surface: light-dark(#f0f4f5, #182728);
+  --mat-sys-outline: light-dark(#627a7b, #819799);
+  --mat-sys-outline-variant: light-dark(#cfdadb, #3a4b4d);
+
+  /* The text of a native `<option>`. */
+  --mat-sys-neutral10: var(--mat-sys-on-surface);
+
+  /* Error palette variables */
+  --mat-sys-error: light-dark(#b31319, #f8a59b);
+  --mat-sys-on-error: light-dark(#ffffff, #4c0707);
+  --mat-sys-error-container: light-dark(#fddeda, #6b1e1b);
+  --mat-sys-on-error-container: light-dark(#80070d, #fce1dd);
+
+  /* Neutral variant palette variables */
+  --mat-sys-surface-variant: light-dark(#d7e2e3, #354647);
+  --mat-sys-on-surface-variant: light-dark(#435e60, #a6bcbe);
+
+  /* The veil behind a side sheet. */
+  --mat-sys-neutral-variant20: var(--mat-sys-scrim);
+
+  /* TYPOGRAPHY SYSTEM VARIABLES */
+
+  /* Figtree, and the system font with the measures of Figtree until it arrives (`_base.scss`). */
+  --mat-sys-brand-font-family: Figtree, 'Figtree Fallback', system-ui, sans-serif;
+  --mat-sys-plain-font-family: Figtree, 'Figtree Fallback', system-ui, sans-serif;
+  --mat-sys-bold-font-weight: 700;
+  --mat-sys-medium-font-weight: 500;
+  --mat-sys-regular-font-weight: 400;
+
+  /* Display large */
+  --mat-sys-display-large: var(--mat-sys-display-large-weight) var(--mat-sys-display-large-size) /
+    var(--mat-sys-display-large-line-height) var(--mat-sys-display-large-font);
+  --mat-sys-display-large-font: var(--mat-sys-brand-font-family);
+  --mat-sys-display-large-line-height: 3.5rem;
+  --mat-sys-display-large-size: 3rem;
+  --mat-sys-display-large-tracking: -0.02em;
+  --mat-sys-display-large-weight: var(--mat-sys-bold-font-weight);
+
+  /* Display medium */
+  --mat-sys-display-medium: var(--mat-sys-display-medium-weight)
+    var(--mat-sys-display-medium-size) / var(--mat-sys-display-medium-line-height)
+    var(--mat-sys-display-medium-font);
+  --mat-sys-display-medium-font: var(--mat-sys-brand-font-family);
+  --mat-sys-display-medium-line-height: 3rem;
+  --mat-sys-display-medium-size: 2.5rem;
+  --mat-sys-display-medium-tracking: -0.02em;
+  --mat-sys-display-medium-weight: var(--mat-sys-bold-font-weight);
+
+  /* Display small */
+  --mat-sys-display-small: var(--mat-sys-display-small-weight) var(--mat-sys-display-small-size) /
+    var(--mat-sys-display-small-line-height) var(--mat-sys-display-small-font);
+  --mat-sys-display-small-font: var(--mat-sys-brand-font-family);
+  --mat-sys-display-small-line-height: 2.625rem;
+  --mat-sys-display-small-size: 2.125rem;
+  --mat-sys-display-small-tracking: -0.015em;
+  --mat-sys-display-small-weight: var(--mat-sys-bold-font-weight);
+
+  /* Headline large */
+  --mat-sys-headline-large: var(--mat-sys-headline-large-weight)
+    var(--mat-sys-headline-large-size) / var(--mat-sys-headline-large-line-height)
+    var(--mat-sys-headline-large-font);
+  --mat-sys-headline-large-font: var(--mat-sys-brand-font-family);
+  --mat-sys-headline-large-line-height: 2.375rem;
+  --mat-sys-headline-large-size: 1.875rem;
+  --mat-sys-headline-large-tracking: -0.01em;
+  --mat-sys-headline-large-weight: var(--mat-sys-bold-font-weight);
+
+  /* Headline medium */
+  --mat-sys-headline-medium: var(--mat-sys-headline-medium-weight)
+    var(--mat-sys-headline-medium-size) / var(--mat-sys-headline-medium-line-height)
+    var(--mat-sys-headline-medium-font);
+  --mat-sys-headline-medium-font: var(--mat-sys-brand-font-family);
+  --mat-sys-headline-medium-line-height: 2.125rem;
+  --mat-sys-headline-medium-size: 1.625rem;
+  --mat-sys-headline-medium-tracking: -0.01em;
+  --mat-sys-headline-medium-weight: var(--mat-sys-bold-font-weight);
+
+  /* Headline small */
+  --mat-sys-headline-small: var(--mat-sys-headline-small-weight)
+    var(--mat-sys-headline-small-size) / var(--mat-sys-headline-small-line-height)
+    var(--mat-sys-headline-small-font);
+  --mat-sys-headline-small-font: var(--mat-sys-brand-font-family);
+  --mat-sys-headline-small-line-height: 1.875rem;
+  --mat-sys-headline-small-size: 1.375rem;
+  --mat-sys-headline-small-tracking: -0.005em;
+  --mat-sys-headline-small-weight: var(--mat-sys-bold-font-weight);
+
+  /* Title large */
+  --mat-sys-title-large: var(--mat-sys-title-large-weight) var(--mat-sys-title-large-size) /
+    var(--mat-sys-title-large-line-height) var(--mat-sys-title-large-font);
+  --mat-sys-title-large-font: var(--mat-sys-brand-font-family);
+  --mat-sys-title-large-line-height: 1.75rem;
+  --mat-sys-title-large-size: 1.25rem;
+  --mat-sys-title-large-tracking: 0;
+  --mat-sys-title-large-weight: var(--mat-sys-bold-font-weight);
+
+  /* Title medium */
+  --mat-sys-title-medium: var(--mat-sys-title-medium-weight) var(--mat-sys-title-medium-size) /
+    var(--mat-sys-title-medium-line-height) var(--mat-sys-title-medium-font);
+  --mat-sys-title-medium-font: var(--mat-sys-plain-font-family);
+  --mat-sys-title-medium-line-height: 1.5rem;
+  --mat-sys-title-medium-size: 1rem;
+  --mat-sys-title-medium-tracking: 0;
+  --mat-sys-title-medium-weight: 600;
+
+  /* Title small */
+  --mat-sys-title-small: var(--mat-sys-title-small-weight) var(--mat-sys-title-small-size) /
+    var(--mat-sys-title-small-line-height) var(--mat-sys-title-small-font);
+  --mat-sys-title-small-font: var(--mat-sys-plain-font-family);
+  --mat-sys-title-small-line-height: 1.25rem;
+  --mat-sys-title-small-size: 0.875rem;
+  --mat-sys-title-small-tracking: 0;
+  --mat-sys-title-small-weight: 600;
+
+  /* Body large */
+  --mat-sys-body-large: var(--mat-sys-body-large-weight) var(--mat-sys-body-large-size) /
+    var(--mat-sys-body-large-line-height) var(--mat-sys-body-large-font);
+  --mat-sys-body-large-font: var(--mat-sys-plain-font-family);
+  --mat-sys-body-large-line-height: 1.5rem;
+  --mat-sys-body-large-size: 1rem;
+  --mat-sys-body-large-tracking: 0;
+  --mat-sys-body-large-weight: var(--mat-sys-regular-font-weight);
+
+  /* Body medium */
+  --mat-sys-body-medium: var(--mat-sys-body-medium-weight) var(--mat-sys-body-medium-size) /
+    var(--mat-sys-body-medium-line-height) var(--mat-sys-body-medium-font);
+  --mat-sys-body-medium-font: var(--mat-sys-plain-font-family);
+  --mat-sys-body-medium-line-height: 1.25rem;
+  --mat-sys-body-medium-size: 0.875rem;
+  --mat-sys-body-medium-tracking: 0;
+  --mat-sys-body-medium-weight: var(--mat-sys-regular-font-weight);
+
+  /* Body small */
+  --mat-sys-body-small: var(--mat-sys-body-small-weight) var(--mat-sys-body-small-size) /
+    var(--mat-sys-body-small-line-height) var(--mat-sys-body-small-font);
+  --mat-sys-body-small-font: var(--mat-sys-plain-font-family);
+  --mat-sys-body-small-line-height: 1.125rem;
+  --mat-sys-body-small-size: 0.8125rem;
+  --mat-sys-body-small-tracking: 0;
+  --mat-sys-body-small-weight: var(--mat-sys-regular-font-weight);
+
+  /* Label large */
+  --mat-sys-label-large: var(--mat-sys-label-large-weight) var(--mat-sys-label-large-size) /
+    var(--mat-sys-label-large-line-height) var(--mat-sys-label-large-font);
+  --mat-sys-label-large-font: var(--mat-sys-plain-font-family);
+  --mat-sys-label-large-line-height: 1.25rem;
+  --mat-sys-label-large-size: 0.9375rem;
+  --mat-sys-label-large-tracking: 0;
+  --mat-sys-label-large-weight: 600;
+  --mat-sys-label-large-weight-prominent: var(--mat-sys-bold-font-weight);
+
+  /* Label medium */
+  --mat-sys-label-medium: var(--mat-sys-label-medium-weight) var(--mat-sys-label-medium-size) /
+    var(--mat-sys-label-medium-line-height) var(--mat-sys-label-medium-font);
+  --mat-sys-label-medium-font: var(--mat-sys-plain-font-family);
+  --mat-sys-label-medium-line-height: 1.125rem;
+  --mat-sys-label-medium-size: 0.8125rem;
+  --mat-sys-label-medium-tracking: 0;
+  --mat-sys-label-medium-weight: 600;
+  --mat-sys-label-medium-weight-prominent: var(--mat-sys-bold-font-weight);
+
+  /* Label small */
+  --mat-sys-label-small: var(--mat-sys-label-small-weight) var(--mat-sys-label-small-size) /
+    var(--mat-sys-label-small-line-height) var(--mat-sys-label-small-font);
+  --mat-sys-label-small-font: var(--mat-sys-plain-font-family);
+  --mat-sys-label-small-line-height: 1rem;
+  --mat-sys-label-small-size: 0.75rem;
+  --mat-sys-label-small-tracking: 0;
+  --mat-sys-label-small-weight: var(--mat-sys-medium-font-weight);
+
+  /* ELEVATION SYSTEM VARIABLES */
+
+  /* `light-dark()` takes colors only, and a shadow has other measures in each theme: both are in the
+     list, each one transparent in the theme that is not its own. */
+  --mat-sys-level0: none;
+  --mat-sys-level1:
+    0 1px 3px light-dark(rgba(16, 40, 42, 0.2), transparent),
+    0 1px 2px light-dark(transparent, rgba(0, 0, 0, 0.5));
+  --mat-sys-level2:
+    0 2px 10px light-dark(rgba(16, 40, 42, 0.16), transparent),
+    0 2px 8px light-dark(transparent, rgba(0, 0, 0, 0.55));
+  --mat-sys-level3:
+    0 8px 28px light-dark(rgba(16, 40, 42, 0.2), transparent),
+    0 6px 20px light-dark(transparent, rgba(0, 0, 0, 0.6));
+  --mat-sys-level4: 0 8px 26px light-dark(rgba(16, 40, 42, 0.22), rgba(0, 0, 0, 0.6));
+  --mat-sys-level5: 0 12px 34px light-dark(rgba(16, 40, 42, 0.24), rgba(0, 0, 0, 0.65));
+
+  /* SHAPE SYSTEM VARIABLES */
+  --mat-sys-corner-none: 0;
+  --mat-sys-corner-extra-small: 8px;
+  --mat-sys-corner-extra-small-top: 8px 8px 0 0;
+  --mat-sys-corner-small: 14px;
+  --mat-sys-corner-medium: 20px;
+  --mat-sys-corner-large: 26px;
+  --mat-sys-corner-large-top: 26px 26px 0 0;
+  --mat-sys-corner-large-start: 26px 0 0 26px;
+  --mat-sys-corner-large-end: 0 26px 26px 0;
+  --mat-sys-corner-extra-large: 32px;
+  --mat-sys-corner-extra-large-top: 32px 32px 0 0;
+  --mat-sys-corner-full: 9999px;
+
+  /* STATE SYSTEM VARIABLES */
+  --mat-sys-dragged-state-layer-opacity: 0.16;
+  --mat-sys-hover-state-layer-opacity: 0.08;
+  --mat-sys-focus-state-layer-opacity: 0;
+  --mat-sys-pressed-state-layer-opacity: 0.14;
+}
+
+/* The states. Components read them through the `[data-status]` rules below, never by these names. */
+:root {
+  --status-neutral-bg: light-dark(#dae5e6, #374546);
+  --status-neutral-fg: light-dark(#344344, #e1eaeb);
+  --status-neutral-edge: light-dark(#677c7e, #879d9f);
+  --status-neutral-ink: light-dark(#425a5c, #b6c8ca);
+  --status-info-bg: light-dark(#d8eaff, #243c56);
+  --status-info-fg: light-dark(#0d4172, #d8eaff);
+  --status-info-edge: light-dark(#367ac1, #649cda);
+  --status-info-ink: light-dark(#08569a, #99c8ff);
+  --status-success-bg: light-dark(#cff3d5, #24432b);
+  --status-success-fg: light-dark(#114c24, #d1f2d7);
+  --status-success-edge: light-dark(#318c4c, #63ab74);
+  --status-success-ink: light-dark(#00672d, #95d7a2);
+  --status-warning-bg: light-dark(#fde6af, #463915);
+  --status-warning-fg: light-dark(#503d00, #f6e7c3);
+  --status-warning-edge: light-dark(#947202, #b5943f);
+  --status-warning-ink: light-dark(#6a5100, #dfc176);
+  --status-error-bg: light-dark(#ffe0db, #542f2b);
+  --status-error-fg: light-dark(#7c0109, #fee0dc);
+  --status-error-edge: light-dark(#b8554c, #d47d73);
+  --status-error-ink: light-dark(#90302b, #feaba1);
+}
+
+/* An element that carries `data-status="<variant>"` gets the four colors of that variant, and paints
+   with them (`bg-status-bg text-status-fg border-status-edge`, or `text-status-ink` where the variant
+   is text with no fill under it). An icon inside takes the color of the text around it. */
+[data-status] {
+  --mat-icon-color: currentColor;
+}
+
+[data-status='neutral'] {
+  --status-bg: var(--status-neutral-bg);
+  --status-fg: var(--status-neutral-fg);
+  --status-edge: var(--status-neutral-edge);
+  --status-ink: var(--status-neutral-ink);
+}
+
+[data-status='info'] {
+  --status-bg: var(--status-info-bg);
+  --status-fg: var(--status-info-fg);
+  --status-edge: var(--status-info-edge);
+  --status-ink: var(--status-info-ink);
+}
+
+[data-status='success'] {
+  --status-bg: var(--status-success-bg);
+  --status-fg: var(--status-success-fg);
+  --status-edge: var(--status-success-edge);
+  --status-ink: var(--status-success-ink);
+}
+
+[data-status='warning'] {
+  --status-bg: var(--status-warning-bg);
+  --status-fg: var(--status-warning-fg);
+  --status-edge: var(--status-warning-edge);
+  --status-ink: var(--status-warning-ink);
+}
+
+[data-status='error'] {
+  --status-bg: var(--status-error-bg);
+  --status-fg: var(--status-error-fg);
+  --status-edge: var(--status-error-edge);
+  --status-ink: var(--status-error-ink);
+}
+
+/* Three more that the shared chip draws. The design has no state for them, so they are pairs of
+   roles it does approve. */
+[data-status='primary'] {
+  --status-bg: var(--mat-sys-primary-container);
+  --status-fg: var(--mat-sys-on-primary-container);
+  --status-edge: var(--mat-sys-primary);
+  --status-ink: var(--mat-sys-primary);
+}
+
+[data-status='tertiary'] {
+  --status-bg: var(--mat-sys-tertiary-container);
+  --status-fg: var(--mat-sys-on-tertiary-container);
+  --status-edge: var(--mat-sys-tertiary);
+  --status-ink: var(--mat-sys-tertiary);
+}
+
+[data-status='inverse'] {
+  --status-bg: var(--mat-sys-inverse-surface);
+  --status-fg: var(--mat-sys-inverse-on-surface);
+  --status-edge: var(--mat-sys-outline);
+  --status-ink: var(--mat-sys-on-surface);
+}
+
+/* The colors a tag can have: `mark` for its dot and its series in a chart, `bg` and `fg` for its chip. */
+:root {
+  --tag-blau-mark: light-dark(#2a52c1, #4993ff);
+  --tag-blau-bg: light-dark(#dbe9fe, #2b405f);
+  --tag-blau-fg: light-dark(#15396d, #dbe9fe);
+  --tag-oliva-mark: light-dark(#759000, #bbdf45);
+  --tag-oliva-bg: light-dark(#e6ecc7, #3f431c);
+  --tag-oliva-fg: light-dark(#3a3f00, #e6ecc7);
+  --tag-porpra-mark: light-dark(#640f62, #a955a5);
+  --tag-porpra-bg: light-dark(#f8ddfc, #4f3553);
+  --tag-porpra-fg: light-dark(#522559, #f8ddfc);
+  --tag-violeta-mark: light-dark(#9464de, #cab1fe);
+  --tag-violeta-bg: light-dark(#e8e4ff, #403a5d);
+  --tag-violeta-fg: light-dark(#3d2e69, #e8e4ff);
+  --tag-verd-mark: light-dark(#006505, #51895e);
+  --tag-verd-bg: light-dark(#d1f2d7, #27492e);
+  --tag-verd-fg: light-dark(#01481d, #d1f2d7);
+  --tag-rosa-mark: light-dark(#a82b7d, #f473c1);
+  --tag-rosa-bg: light-dark(#fedeeb, #583243);
+  --tag-rosa-fg: light-dark(#5f2040, #fedeeb);
+  --tag-mostassa-mark: light-dark(#876a29, #b59f06);
+  --tag-mostassa-bg: light-dark(#f4e8c3, #4b3f16);
+  --tag-mostassa-fg: light-dark(#483900, #f4e8c3);
+  --tag-mari-mark: light-dark(#00338e, #6673c1);
+  --tag-mari-bg: light-dark(#dfe8fe, #323e60);
+  --tag-mari-fg: light-dark(#24366e, #dfe8fe);
+  --tag-menta-mark: light-dark(#108354, #06bb79);
+  --tag-menta-bg: light-dark(#caf3e0, #1a4a38);
+  --tag-menta-fg: light-dark(#014632, #caf3e0);
+  --tag-canyella-mark: light-dark(#5b3100, #b95e00);
+  --tag-canyella-bg: light-dark(#fee2cb, #56381c);
+  --tag-canyella-fg: light-dark(#572f01, #fee2cb);
+  --tag-cel-mark: light-dark(#0178a8, #5ea9cb);
+  --tag-cel-bg: light-dark(#d1edfe, #1c445b);
+  --tag-cel-fg: light-dark(#00405c, #d1edfe);
+  --tag-teula-mark: light-dark(#a0340b, #e68e66);
+  --tag-teula-bg: light-dark(#ffe0d7, #5b3428);
+  --tag-teula-fg: light-dark(#64230d, #ffe0d7);
+  --tag-none-mark: light-dark(#687475, #8e9b9c);
+  --tag-none-bg: light-dark(#dfe8e9, #354344);
+  --tag-none-fg: light-dark(#2a4244, #e1eaeb);
+}
+
+/* How much was spent, from less to more, with the text that goes on each step. */
+:root {
+  --heat-1: light-dark(#d5ebed, #203e40);
+  --on-heat-1: light-dark(#002225, #f2f9f9);
+  --heat-2: light-dark(#a8d6d9, #265659);
+  --on-heat-2: light-dark(#002225, #f2f9f9);
+  --heat-3: light-dark(#6db8bd, #2d6e73);
+  --on-heat-3: light-dark(#002225, #f2f9f9);
+  --heat-4: light-dark(#167a81, #5db5bb);
+  --on-heat-4: light-dark(#ffffff, #002022);
+  --heat-5: light-dark(#02494e, #a9e4e8);
+  --on-heat-5: light-dark(#ffffff, #002022);
+}
+
+/* Amounts of money. No `font` shorthand: it would reset the tabular figures and `locl`. */
+:root {
+  --amount-hero-weight: var(--mat-sys-bold-font-weight);
+  --amount-hero-size: 3.25rem;
+  --amount-hero-line-height: 3.75rem;
+  --amount-hero-tracking: -0.03em;
+  --amount-input-weight: var(--mat-sys-bold-font-weight);
+  --amount-input-size: 2.75rem;
+  --amount-input-line-height: 3.25rem;
+  --amount-input-tracking: -0.02em;
+  --amount-large-weight: var(--mat-sys-bold-font-weight);
+  --amount-large-size: 1.75rem;
+  --amount-large-line-height: 2.25rem;
+  --amount-large-tracking: -0.015em;
+  --amount-medium-weight: var(--mat-sys-bold-font-weight);
+  --amount-medium-size: 1.0625rem;
+  --amount-medium-line-height: 1.5rem;
+  --amount-medium-tracking: 0;
+  --amount-small-weight: 600;
+  --amount-small-size: 0.875rem;
+  --amount-small-line-height: 1.25rem;
+  --amount-small-tracking: 0;
+  --amount-cell-weight: var(--mat-sys-bold-font-weight);
+  --amount-cell-size: 0.75rem;
+  --amount-cell-line-height: 1rem;
+  --amount-cell-tracking: 0;
+}
+
+:root {
+  --touch-target: 44px;
+  --duration-short: 120ms;
+  --duration-medium: 240ms;
+  --duration-long: 400ms;
+  --duration-stagger: 30ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --easing-spring: linear(0, 0.34 9%, 0.74 20%, 0.98 32%, 1.028 41%, 1.024 52%, 1.004 74%, 1);
+}
+
+/* Names that shared code reads and the design does not have. A step of a 50-950 scale is another name
+   for an approved color, and only the steps in use are here: add the one a new shared component needs,
+   and its painted pair to `theme.spec.ts`. */
+:root {
+  --primary-50: var(--mat-sys-primary-fixed);
+  --primary-200: var(--mat-sys-primary-fixed-dim);
+  --primary-500: var(--mat-sys-primary);
+  --primary-600: var(--mat-sys-primary);
+  --primary-800: var(--mat-sys-on-primary-fixed-variant);
+  --primary-900: var(--mat-sys-on-primary-fixed-variant);
+  --secondary-100: var(--mat-sys-secondary-container);
+  --secondary-500: var(--mat-sys-secondary);
+  --tertiary-500: var(--mat-sys-tertiary);
+  --neutral-500: var(--mat-sys-on-surface-variant);
+  --neutral-800: var(--mat-sys-outline-variant);
+  --warning-200: var(--status-warning-bg);
+  --warning-800: var(--status-warning-bg);
+  --white: #ffffff;
+  --black: #000000;
+  --transparent: transparent;
+
+  --space-tiny: 0.0625rem;
+  --space-sub: 0.125rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-xxl: 4rem;
+
+  --app-main-border-radius: var(--mat-sys-corner-large);
+}
+
+/* `dark:` follows the same rule as `color-scheme` above, not the system alone. */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not(.light), html:not(.light) *) {
+      @slot;
+    }
+  }
+}

@@ -12,6 +12,7 @@
           "/*.css",
           "/*.js",
           "/i18n/*.json",
+          "/fonts/**/*.woff2",
           "/icons/**"
         ]
       }

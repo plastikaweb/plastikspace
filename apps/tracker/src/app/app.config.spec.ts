@@ -1,5 +1,6 @@
+import { createOverlayRef } from '@angular/cdk/overlay';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationInitStatus } from '@angular/core';
+import { ApplicationInitStatus, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TitleStrategy } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -61,5 +62,11 @@ describe('appConfig', () => {
     requests.expectOne('/i18n/ca.json').flush(texts());
 
     expect(TestBed.inject(TitleStrategy)).toBe(TestBed.inject(TrackerTitleStrategy));
+  });
+
+  it('opens a dialog or a menu on the page, where the focus ring reaches it, and not in a popover', () => {
+    requests.expectOne('/i18n/ca.json').flush(texts());
+
+    expect(createOverlayRef(TestBed.inject(Injector)).getConfig().usePopover).toBe(false);
   });
 });

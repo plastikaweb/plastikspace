@@ -1,7 +1,8 @@
 @use 'core_tailwind_theme';
 @use 'tailwindcss';
-@use 'theme';
+@use 'tokens';
 @use 'core_button_material';
 @use 'core_a11y';
 
 @use 'base';
+@use 'components';
