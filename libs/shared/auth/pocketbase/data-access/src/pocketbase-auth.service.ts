@@ -38,6 +38,16 @@ export class PocketBaseAuthService implements AuthFacade {
   }
 
   /**
+   * Closes a session whose token has expired by the clock. The SDK keeps that token in the browser until
+   * the next request. A valid session, or none, stays as it is.
+   */
+  closeExpiredSession(): void {
+    if (this.token && !this.#pb.authStore.isValid) {
+      this.logout();
+    }
+  }
+
+  /**
    * Tells when the session changes. That is a sign-in or a logout, here or in another tab, a fresh token for
    * the same user, or a token the client dropped because it had expired or the server refused it.
    * @param {() => void} listener Called each time the auth store changes.

@@ -9,6 +9,7 @@ export { pocketBaseIsLoggedGuard } from './pocketbase-is-logged.guard';
 export { pocketBaseIsNotLoggedGuard } from './pocketbase-is-not-logged.guard';
 export { pocketBaseRoleGuard } from './pocketbase-role.guard';
 export type { PocketBaseRoleGuardOptions } from './pocketbase-role.guard';
+export { closeSessionOnExpiry } from './close-session-on-expiry';
 export type {
   PocketBaseLoginChallenge,
   PocketBaseLoginCodeOutcome,
