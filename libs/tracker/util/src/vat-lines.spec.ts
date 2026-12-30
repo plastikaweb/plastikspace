@@ -43,6 +43,19 @@ describe('breakDownVat', () => {
     expect(lines).toEqual([null, { rate: 2100, baseCents: 2066, vatCents: 434 }]);
   });
 
+  it('leaves a rate with no base empty when nothing is left for it', () => {
+    const breakdown = breakDownVat(1210, [
+      { rate: 2100, baseCents: 1000 },
+      { rate: 1000, baseCents: null },
+    ]);
+
+    expect(breakdown).toEqual({
+      lines: [{ rate: 2100, baseCents: 1000, vatCents: 210 }, null],
+      remainingCents: 0,
+      excessCents: 0,
+    });
+  });
+
   it('tells what is not broken down from 0 %', () => {
     expect(breakDownVat(2500, [])).toEqual({ lines: [], remainingCents: 2500, excessCents: 0 });
     expect(breakDownVat(2500, [{ rate: 0, baseCents: null }])).toEqual({
@@ -93,6 +106,19 @@ describe('breakDownVat', () => {
     expect(breakDownVat(1757, entries).excessCents).toBe(3);
   });
 
+  it('does not take a cent too many as rounding while a rate has no base', () => {
+    const breakdown = breakDownVat(1209, [
+      { rate: 0, baseCents: null },
+      { rate: 2100, baseCents: 1000 },
+    ]);
+
+    expect(breakdown).toEqual({
+      lines: [null, { rate: 2100, baseCents: 1000, vatCents: 210 }],
+      remainingCents: 0,
+      excessCents: 1,
+    });
+  });
+
   it('does not round a VAT below zero', () => {
     expect(breakDownVat(39, [{ rate: 100, baseCents: 40 }])).toEqual({
       lines: [{ rate: 100, baseCents: 40, vatCents: 0 }],
@@ -116,6 +142,7 @@ describe('breakDownVat', () => {
       excessCents: 0,
     });
     expect(breakDownVat(-3000, [{ rate: 2100, baseCents: -1000 }]).remainingCents).toBe(-1790);
+    expect(breakDownVat(-1000, [{ rate: 2100, baseCents: 1000 }]).excessCents).toBe(-210);
   });
 
   it('works nothing out with no amount', () => {

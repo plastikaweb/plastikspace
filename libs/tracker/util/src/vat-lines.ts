@@ -15,7 +15,10 @@ export interface TrackerVatBreakdown {
   readonly lines: readonly (TrackerVatLine | null)[];
   /** The part no line covers. It is not broken down, which is not the same as 0 %. */
   readonly remainingCents: number;
-  /** How far the lines go past the amount: over zero, they cannot be saved as they are. */
+  /**
+   * How far the lines go past the amount, with its sign: negative for a refund. Other than zero, they
+   * cannot be saved as they are.
+   */
   readonly excessCents: number;
 }
 

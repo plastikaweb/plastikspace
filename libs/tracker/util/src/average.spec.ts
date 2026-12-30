@@ -80,6 +80,16 @@ describe('averageExpense', () => {
     });
   });
 
+  it('goes by day from the second day of the period', () => {
+    const expenses = [{ date: TODAY, amountCents: 1_000 }];
+
+    expect(averageExpense(expenses, { from: '2027-01-14', to: '2027-01-31' }, TODAY)).toEqual({
+      per: 'day',
+      cents: 500,
+      count: 2,
+    });
+  });
+
   it('gives none before the second day of the period', () => {
     const expenses = [{ date: TODAY, amountCents: 1_000 }];
 
