@@ -21,7 +21,7 @@
 
 This library provides **eco-store-specific router data access** functionality, including reactive, signal-based page title resolution services that integrate with the tenant, product categories, and products stores.
 
-It extends the core `PrefixTitleService` from `@plastik/core/router-state` with eco-store-specific logic for dynamically resolved route titles based on signal state.
+It extends the core `PrefixTitleService` from `@plastik/core/page-title` with eco-store-specific logic for dynamically resolved route titles based on signal state.
 
 ## Features
 
@@ -37,7 +37,7 @@ It extends the core `PrefixTitleService` from `@plastik/core/router-state` with 
 
 #### EcoStorePrefixTitleService
 
-Extends `PrefixTitleService` from the core router library. It overrides the `getTranslatedTitle()` and `getPrefixedTitle()` methods:
+Extends `PrefixTitleService` from [`@plastik/core/page-title`](../../../core/util/page-title/README.md). It overrides the `getTranslatedTitle()` and `getPrefixedTitle()` methods:
 
 - Detects `CATEGORY_TITLE:<slug>` keys → looks up the localized name from `ecoStoreProductCategoriesStore`.
 - Detects `PRODUCT_TITLE:<slug>` keys → looks up the product name from `ecoStoreProductsStore`.

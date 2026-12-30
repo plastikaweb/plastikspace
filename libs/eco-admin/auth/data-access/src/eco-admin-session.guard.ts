@@ -6,19 +6,17 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
+import { pocketBaseUserProfileStore, redirectToLogin } from '@plastik/auth/pocketbase/data-access';
 
 import { ECO_ADMIN_LOGIN_URL, isEcoAdminRole } from './eco-admin-roles';
-import { resolveReturnUrl } from './resolve-return-url';
 
 /**
  * Lets only a signed-in administrator into the application.
  *
- * A visitor without a session goes to the login screen, which keeps the address they asked for as
- * `returnUrl`. A session whose role is not an administrator's is closed before the redirect: the login
- * screen sends a signed-in user away, so leaving that session open would bounce the browser between the
- * two routes for ever. Such a session cannot come from the login screen, which already refuses the role;
- * it takes a token stored by hand or by a test.
+ * A visitor without a session goes to the login screen, with the address they asked for as `returnUrl`.
+ * A session with another role is closed first: the login screen sends a signed-in user away, so the
+ * browser would bounce between the two routes for ever. The login screen refuses such a role, so that
+ * session comes from a token stored by hand or by a test.
  * @param {ActivatedRouteSnapshot} _route The route being activated. Not read.
  * @param {RouterStateSnapshot} state The router state the navigation is heading to.
  * @returns {boolean | UrlTree} True for an administrator, else the login screen.
@@ -34,11 +32,7 @@ export const ecoAdminSessionGuard: CanActivateFn = (
   profileStore.checkAuth();
 
   if (!profileStore.isAuthenticated()) {
-    const returnUrl = resolveReturnUrl(state.url, '/');
-
-    return router.createUrlTree([ECO_ADMIN_LOGIN_URL], {
-      queryParams: returnUrl === '/' ? {} : { returnUrl },
-    });
+    return redirectToLogin(router, state.url, ECO_ADMIN_LOGIN_URL);
   }
 
   if (!isEcoAdminRole(profileStore.user()?.role)) {

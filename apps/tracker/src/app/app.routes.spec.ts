@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { Router, TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+import { provideEnvironmentMock } from '@plastik/core/environments/testing';
 import {
   TRACKER_FORGOT_PASSWORD_SENT_URL,
   TRACKER_FORGOT_PASSWORD_URL,
@@ -27,6 +28,7 @@ describe('appRoutes', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
+        provideEnvironmentMock(),
         provideTranslateService(),
         { provide: TitleStrategy, useExisting: TrackerTitleStrategy },
         {

@@ -38,7 +38,7 @@ describe('PrefixTitleService', () => {
   it('should return a route title based on environment name and route snapshot title', async () => {
     vi.spyOn(service, 'buildTitle').mockImplementation(() => 'section');
     service.updateTitle(routerStateSnapshot);
-    TestBed.flushEffects();
+    TestBed.tick();
     expect(titleService.getTitle()).toBe(`my-app - section`);
   });
 });

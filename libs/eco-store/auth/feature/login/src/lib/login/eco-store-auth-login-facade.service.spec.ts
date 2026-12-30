@@ -132,17 +132,21 @@ describe('EcoStoreAuthLoginFacadeService', () => {
       expect(navigateByUrl).toHaveBeenCalledWith('/comandes/nova');
     });
 
-    it.each(['https://evil.example/steal', '//evil.example/steal', 'comandes'])(
-      'does not follow a return address that leaves the store: %s',
-      async returnUrl => {
-        await create(returnUrl);
-        storeAnswers('authenticated', tenantId);
+    it.each([
+      ['an absolute address', 'https://evil.example/steal'],
+      ['a protocol-relative address', '//evil.example/steal'],
+      ['a backslash a browser reads as a slash', '/\\evil.example/steal'],
+      ['a tab a browser would strip', '/\t/evil.example/steal'],
+      ['a relative path', 'comandes'],
+      ['the sign-in screen itself', '/accedir?returnUrl=/comandes'],
+    ])('goes to the shop instead of following %s', async (_label, returnUrl) => {
+      await create(returnUrl);
+      storeAnswers('authenticated', tenantId);
 
-        await facade.onSubmit(credentials);
+      await facade.onSubmit(credentials);
 
-        expect(navigateByUrl).toHaveBeenCalledWith('/');
-      }
-    );
+      expect(navigateByUrl).toHaveBeenCalledWith('/');
+    });
   });
 
   describe('an attempt that fails', () => {

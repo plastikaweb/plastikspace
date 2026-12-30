@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+import { provideEnvironmentMock } from '@plastik/core/environments/testing';
 import { firstValueFrom } from 'rxjs';
 
 import { EcoAdminTitleStrategy } from './eco-admin-title.strategy';
@@ -23,6 +24,7 @@ describe('EcoAdminTitleStrategy', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService(),
+        provideEnvironmentMock(),
         provideRouter([
           { path: 'titled', title: 'probe.title', component: TitleProbeComponent },
           { path: 'untitled', component: TitleProbeComponent },
@@ -55,6 +57,7 @@ describe('EcoAdminTitleStrategy', () => {
     await RouterTestingHarness.create('/titled');
 
     await firstValueFrom(translate.use('es'));
+    TestBed.tick();
 
     expect(title.getTitle()).toBe('Acceso · Eco Admin');
   });

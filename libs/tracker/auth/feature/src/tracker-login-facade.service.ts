@@ -6,8 +6,9 @@ import {
   AuthFormMessage,
   LoginData,
 } from '@plastik/auth/entities';
+import { resolveReturnUrl } from '@plastik/auth/pocketbase/data-access';
 import { FORM_TOKEN, FormConfig } from '@plastik/core/entities';
-import { resolveReturnUrl, trackerSessionStore } from '@plastik/tracker/auth/data-access';
+import { TRACKER_LOGIN_URL, trackerSessionStore } from '@plastik/tracker/auth/data-access';
 
 /**
  * Why a sign-in ended without a session, as the screen says it. The keys are written out in full
@@ -47,7 +48,11 @@ export class TrackerLoginFacadeService implements AuthFormFacade<LoginData> {
 
     if (outcome === 'signed-in') {
       await this.#router.navigateByUrl(
-        resolveReturnUrl(this.#route.snapshot.queryParamMap.get('returnUrl'), '/')
+        resolveReturnUrl(
+          this.#route.snapshot.queryParamMap.get('returnUrl'),
+          '/',
+          TRACKER_LOGIN_URL
+        )
       );
     } else {
       this.#error.set(LOGIN_ERRORS[outcome]);

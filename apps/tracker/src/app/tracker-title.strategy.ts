@@ -1,30 +1,21 @@
-import { Injectable, inject } from '@angular/core';
-import { Title } from '@angular/platform-browser';
-import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { Injectable } from '@angular/core';
+import { PrefixTitleService } from '@plastik/core/page-title';
 
 import { TRACKER_APP_NAME } from './app-name';
 
 /**
  * Sets the document title to "{translated route title} · plastikTracker".
  *
- * A route's `title` is a translation key. The app has one language, loaded before the first
- * navigation, so the title is written once per navigation.
+ * A route's `title` is a translation key, which the shared service resolves.
  */
 @Injectable({ providedIn: 'root' })
-export class TrackerTitleStrategy extends TitleStrategy {
-  readonly #title = inject(Title);
-  readonly #translate = inject(TranslateService);
-
+export class TrackerTitleStrategy extends PrefixTitleService {
   /**
-   * Writes the document title of the activated route.
-   * @param {RouterStateSnapshot} snapshot The router state the navigation ended in.
+   * Writes the product name after the title, and alone for a route without one.
+   * @param {string | undefined} title The translated title of the route.
+   * @returns {string} The document title.
    */
-  override updateTitle(snapshot: RouterStateSnapshot): void {
-    const titleKey = this.buildTitle(snapshot);
-
-    this.#title.setTitle(
-      titleKey ? `${this.#translate.instant(titleKey)} · ${TRACKER_APP_NAME}` : TRACKER_APP_NAME
-    );
+  protected override getPrefixedTitle(title: string | undefined): string {
+    return title ? `${title} · ${TRACKER_APP_NAME}` : TRACKER_APP_NAME;
   }
 }

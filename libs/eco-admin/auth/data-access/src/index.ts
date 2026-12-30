@@ -7,4 +7,3 @@ export {
 } from './eco-admin-roles';
 export type { EcoAdminRole } from './eco-admin-roles';
 export { ecoAdminSessionGuard } from './eco-admin-session.guard';
-export { resolveReturnUrl } from './resolve-return-url';
