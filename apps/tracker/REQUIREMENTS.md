@@ -214,13 +214,13 @@ El navegador nunca habla con Claude: lo hace el servidor.
 
 ### Librerías nuevas
 
-Todas llevan `scope:tracker` y su `type:*`, salvo la de gráficos, que es `scope:shared`. Las de `libs/tracker` se crean con `yarn new-lib --app tracker`: `entities` y `util`, sin dominio, y las demás, con el suyo (`--domain expenses`).
+Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son `scope:shared` porque servirían igual a otra app. Las de `libs/tracker` se crean con `yarn new-lib --app tracker`: `entities` y `util`, sin dominio, y las demás, con el suyo (`--domain expenses`).
 
 | Ruta | Tipo | Contenido |
 | --- | --- | --- |
 | `apps/tracker` | app | Rutas, configuración, tema, traducciones, estructura con la navegación, «Més», «Ajustos» y pantalla de error de carga |
 | `libs/tracker/entities` | entity | Tipos de gastos, etiquetas y vistas; los de ingresos, saldos y tickets llegan con su fase |
-| `libs/tracker/util` | util | Céntimos, fechas, medias, tendencia y CSV, como funciones puras |
+| `libs/tracker/util` | util | Reglas de los gastos como funciones puras: gasto previsto, reparto del IVA entre varios tipos, medias, resumen por año y CSV |
 | `libs/tracker/auth/{data-access,feature}` | data-access, feature | Sesión, guards y pantallas de acceso y recuperación |
 | `libs/tracker/expenses/{data-access,feature}` | data-access, feature | Store, lista, filtros y formulario |
 | `libs/tracker/tags/{data-access,feature}` | data-access, feature | Etiquetas y vistas guardadas |
@@ -229,6 +229,9 @@ Todas llevan `scope:tracker` y su `type:*`, salvo la de gráficos, que es `scope
 | `libs/tracker/balances/{data-access,feature}` | data-access, feature | Cuentas, saldos y cuadre del mes (fase 2) |
 | `libs/tracker/import-export/feature` | feature | Asistente de importación y exportación |
 | `libs/tracker/receipts/{data-access,feature}` | data-access, feature | Captura, lectura y revisión (fase 3) |
+| `libs/shared/util/calendar-day` | util | Fechas `AAAA-MM-DD`: validez, sumas, meses y diferencias |
+| `libs/shared/util/cents` | util | Importes en céntimos: leerlos, mostrarlos, redondearlos y separar el IVA |
+| `libs/shared/util/trend-line` | util | Recta de tendencia de una serie |
 | `libs/shared/chart/ui` | ui | Envoltorio de Chart.js con tabla alternativa |
 
 ### PocketBase
