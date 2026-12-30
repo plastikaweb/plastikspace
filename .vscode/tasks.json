@@ -2,6 +2,31 @@
   // For more information, visit: https://go.microsoft.com/fwlink/?LinkId=733558
   "version": "2.0.0",
   "tasks": [
+    // Starts the backend and the app of the checkout this window has open, whatever folder its terminals are in.
+    {
+      "label": "Tracker: arrancar",
+      "dependsOn": ["Tracker: backend", "Tracker: app"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Tracker: backend",
+      "type": "shell",
+      "command": "git branch --show-current && yarn tracker:pb:run",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "tracker", "panel": "dedicated" }
+    },
+    {
+      "label": "Tracker: app",
+      "type": "shell",
+      "command": "git branch --show-current && yarn tracker:serve",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "tracker", "panel": "dedicated" }
+    },
     {
       "type": "npm",
       "script": "start",
