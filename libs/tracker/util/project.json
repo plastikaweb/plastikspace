@@ -1,0 +1,10 @@
+{
+  "name": "tracker-util",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tracker/util/src",
+  "prefix": "tracker",
+  "projectType": "library",
+  "tags": ["scope:tracker", "type:util"],
+  "// targets": "to see all targets run: nx show project tracker-util --web",
+  "targets": {}
+}

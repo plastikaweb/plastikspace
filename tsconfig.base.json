@@ -347,7 +347,8 @@
       "@plastik/shared/calendar-day": ["./libs/shared/util/calendar-day/src/index.ts"],
       "@plastik/shared/cents": ["./libs/shared/util/cents/src/index.ts"],
       "@plastik/shared/trend-line": ["./libs/shared/util/trend-line/src/index.ts"],
-      "@plastik/tracker/entities": ["./libs/tracker/entities/src/index.ts"]
+      "@plastik/tracker/entities": ["./libs/tracker/entities/src/index.ts"],
+      "@plastik/tracker/util": ["./libs/tracker/util/src/index.ts"]
     },
     "strict": true,
     "noUncheckedSideEffectImports": false
