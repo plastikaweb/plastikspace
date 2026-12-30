@@ -1,10 +1,14 @@
 arrow_back
 check_circle
+chevron_right
 error
 info
 lock
 login
 logout
+more_horiz
+receipt_long
+settings
 visibility
 visibility_off
 warning

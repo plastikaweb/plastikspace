@@ -42,6 +42,13 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* The bottom bar of the shell covers the end of the page: what takes the focus stops above it. */
+  html:has(tracker-shell) {
+    @variant max-desk {
+      scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    }
+  }
+
   /* `core_a11y` puts the ring as far from the element as it is thick. */
   body.is-keyboard-active::after {
     outline-offset: 2px;
