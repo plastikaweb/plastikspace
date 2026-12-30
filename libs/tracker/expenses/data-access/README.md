@@ -17,7 +17,7 @@ store.totalCents(); // what the first ones add up to
 - **The range of amounts ignores the sign**: from 30 to 50 € finds a refund of 39.90 € too.
 - **The bin is never read.** Neither are the expenses of someone else: the API rules see to it, and the store empties when the session changes user.
 - **A load never rejects**: `status()` says how it ended. One that fails keeps the expenses on screen only when it asked for the same query.
-- **A second read cancels the first.** `TrackerExpensesService.getExpenses()` shares its request with the store: whoever reads apart from it, such as an export, needs a request key of its own.
+- **`getExpenses()` is only for the store for now**: a second call cancels the first, whoever makes it. An export would first add a parameter for a request key of its own.
 
 Project `tracker-expenses-data-access`, tags `scope:tracker` + `type:data-access`.
 

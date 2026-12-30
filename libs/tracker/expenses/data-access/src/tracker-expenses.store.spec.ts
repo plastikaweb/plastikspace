@@ -39,6 +39,22 @@ describe('trackerExpensesStore', () => {
     return response => settle(response);
   }
 
+  /** Makes the next request wait until the SDK aborts it, and reject then, as a real `fetch` does. */
+  function holdUntilAborted(): void {
+    request.mockImplementationOnce(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          const abort = (): void => reject(new DOMException('Aborted', 'AbortError'));
+
+          if (init?.signal?.aborted) {
+            abort();
+          } else {
+            init?.signal?.addEventListener('abort', abort);
+          }
+        })
+    );
+  }
+
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 30, 23, 58));
@@ -139,6 +155,25 @@ describe('trackerExpensesStore', () => {
     });
   });
 
+  it('says that it is loading, and keeps the expenses of the same query meanwhile', async () => {
+    request.mockResolvedValueOnce(pageOf([SPENT]));
+    const store = TestBed.inject(trackerExpensesStore);
+
+    await store.load(DECEMBER);
+
+    const answer = hold();
+    const load = store.reload();
+
+    expect(store.status()).toBe('loading');
+    expect(store.totalCents()).toBe(4200);
+
+    answer(pageOf([SPENT, REFUND]));
+    await load;
+
+    expect(store.status()).toBe('loaded');
+    expect(store.totalCents()).toBe(3000);
+  });
+
   describe('a load that does not end well', () => {
     it('keeps the expenses of the same query', async () => {
       request.mockResolvedValueOnce(pageOf([SPENT]));
@@ -152,16 +187,21 @@ describe('trackerExpensesStore', () => {
       expect(store.totalCents()).toBe(4200);
     });
 
-    it('does not show those of another query', async () => {
+    it.each<Partial<TrackerExpensesQuery>>([
+      { from: '2026-12-02' },
+      { to: '2026-12-30' },
+      { minCents: 1 },
+      { maxCents: 9000 },
+    ])('does not show those of a query that differs only in %o', async change => {
       request.mockResolvedValueOnce(pageOf([SPENT]));
       const store = TestBed.inject(trackerExpensesStore);
 
       await store.load(DECEMBER);
       request.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-      await store.load(NOVEMBER);
+      await store.load({ ...DECEMBER, ...change });
 
       expect(store.status()).toBe('error');
-      expect(store.query()).toEqual(NOVEMBER);
+      expect(store.query()).toEqual({ ...DECEMBER, ...change });
       expect(store.expenses()).toEqual([]);
     });
 
@@ -178,6 +218,45 @@ describe('trackerExpensesStore', () => {
       expect(store.status()).toBe('loaded');
       expect(store.expenses().map(({ id }) => id)).toEqual(['refund']);
     });
+
+    it('does not take the older request that the newer one aborts for a failure', async () => {
+      holdUntilAborted();
+      const store = TestBed.inject(trackerExpensesStore);
+      const older = store.load(DECEMBER);
+      const answerNewer = hold();
+      const newer = store.load(NOVEMBER);
+
+      await older;
+
+      expect(store.status()).toBe('loading');
+
+      answerNewer(pageOf([REFUND]));
+      await newer;
+
+      expect(store.status()).toBe('loaded');
+      expect(store.expenses().map(({ id }) => id)).toEqual(['refund']);
+    });
+  });
+
+  it('empties when asked to, and drops the load in flight', async () => {
+    request.mockResolvedValueOnce(pageOf([SPENT]));
+    const store = TestBed.inject(trackerExpensesStore);
+
+    await store.load(DECEMBER);
+
+    const answer = hold();
+    const load = store.reload();
+
+    store.clear();
+
+    expect(store.expenses()).toEqual([]);
+    expect(store.query()).toBeNull();
+
+    answer(pageOf([SPENT]));
+    await load;
+
+    expect(store.status()).toBe('idle');
+    expect(store.expenses()).toEqual([]);
   });
 
   describe('who is signed in', () => {
