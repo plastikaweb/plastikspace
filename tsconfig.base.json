@@ -343,7 +343,10 @@
       "@plastik/eco-admin/members/feature": ["./libs/eco-admin/members/feature/src/index.ts"],
       "@plastik/shared/filter-bar/ui": ["./libs/shared/filter-bar/ui/src/index.ts"],
       "@plastik/tracker/auth/data-access": ["./libs/tracker/auth/data-access/src/index.ts"],
-      "@plastik/tracker/auth/feature": ["./libs/tracker/auth/feature/src/index.ts"]
+      "@plastik/tracker/auth/feature": ["./libs/tracker/auth/feature/src/index.ts"],
+      "@plastik/shared/calendar-day": ["./libs/shared/util/calendar-day/src/index.ts"],
+      "@plastik/shared/cents": ["./libs/shared/util/cents/src/index.ts"],
+      "@plastik/shared/trend-line": ["./libs/shared/util/trend-line/src/index.ts"]
     },
     "strict": true,
     "noUncheckedSideEffectImports": false
