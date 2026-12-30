@@ -111,7 +111,7 @@ Workflow: edit in Admin UI → `yarn eco-store:pb:export` → `yarn eco-store:pb
 
 ## 🐛 Bugs & regressions
 
-BUG-010, BUG-011 and BUG-012 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+BUG-010, BUG-011, BUG-012, BUG-017, BUG-040, BUG-043 and BUG-050 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
 
 | ID | Title | MoSCoW | ClickUp | Notes |
 | --- | --- | --- | --- | --- |
@@ -128,7 +128,30 @@ BUG-010, BUG-011 and BUG-012 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TA
 | **BUG-014** | llecoop translates only the shared table's control keys — every other shared `\| translate` renders raw keys | SHOULD | `123kjkdp4wy` | `apps/llecoop/src/app/app.config.ts:87-93` wires `TranslateHttpLoader` (`/i18n/`, lang/fallback `ca`), and `apps/llecoop/public/i18n/ca.json` holds only the four `common.*` keys of the shared table (A11Y-012) and the two of the skip link (A11Y-013) → every other `\| translate` inside llecoop returns the key. Visible on the cms-layout theme toggle (likely — not checked in a browser). **Blocks** the hardcoded-string → i18n-key moves in shared libs (A11Y-015/018) unless their keys go into that file: today those strings show in Catalan, after the move they would show as raw keys. Options: (a) add the remaining shared `common.*` keys to that `ca.json`; (b) drop ngx-translate from llecoop and pass labels via inputs. Step 1: confirm on staging. No Jules draft covers it |
 | **BUG-015** | `phoneValidator` rejects `+34` / spaced numbers and non-Spanish mobiles | SHOULD | `123kjkdpxvy` | The shared `phoneValidator` (`libs/shared/form/util`) is `/^[6-9]\d{8}$/`; the schema has no pattern. Blocks `user_addresses.phone` (schema 9–14) and the basic-profile `users.phone` (schema unbounded, form required). Form `maxLength: 15` ≠ schema max 14 → strip spaces before persisting or move the schema max. Shared with llecoop (`validation: ['phone']`): cross-app pass. See the 2026-07-21 audit note below |
 | **BUG-016** | Password fields truncate silently past 25; make 25 the one visible limit, server included | SHOULD | `123kjkdpxvz` | **Ruled 2026-11-20 (Carlos): 25 characters is the limit everywhere, forms and server**; raising it is out (NIST's 64 weighed and not taken). `input-password-with-visibility-type.component.html` binds `[maxLength]="props.maxLength \|\| 25"`, so the browser cuts a longer paste with no message. Fix: drop the `maxlength` attribute and keep the Formly `maxLength: 25` validator, so a longer value shows `common.form.error.maxLength`; set `users.password` max 25 through the instance and export (schema has min 8, no max). A password longer than 25 set outside the forms cannot log in and goes through `/recuperar-contrasenya`, which eco-admin also has since AP-0 0.7b; the admin login reads the same config. Lands before PRV-05b's `/registre`. llecoop: discontinued, out of scope |
+| **BUG-019** | `/cistella` never finishes its server render when PocketBase does not answer | — | `123kjkdt84t` | See spec below |
+| **BUG-020** | `/cistella/enviament` and `/cistella/confirmacio` never finish their server render | — | `123kjkdufay` | See spec below |
+| **BUG-021** | Home delivery is stored as free: the order hook reads a delivery setting that no longer exists | — | `123kjkdufm2` | See spec below |
+| **BUG-023** | Orders list in Spanish: error notifications and no dates | — | `123kjkdufm4` | See spec below |
+| **BUG-024** | Shop address: a category opened directly lists every product, and an unknown query parameter empties the list | — | `123kjkdufm3` | See spec below |
+| **BUG-025** | Order detail: the product links lead to `/botiga//` | — | `123kjkdufm5` | See spec below |
+| **BUG-026** | Orders: wrong texts in the list, the paginator and the tab title | — | `123kjkdufm6` | See spec below |
+| **BUG-027** | New address: the «default» checkbox starts half-selected | — | `123kjkdufm7` | See spec below |
+| **BUG-028** | One order per cycle: the server check has been off since March | — | `123kjkdufnd` | See spec below |
+| **BUG-029** | Delivery step: the method card shows a fixed cost as the limit for free delivery | — | `123kjkdufne` | See spec below |
+| **BUG-030** | Checkout accepts a delivery method the cooperative does not offer | — | `123kjkdufnf` | See spec below |
+| **BUG-031** | Confirm order: pressing Enter twice may place the order twice | — | `123kjkdufng` | See spec below |
+| **BUG-032** | Cart: a change made while the previous save is on its way never reaches the account | — | `123kjkdufuj` | See spec below |
+| **BUG-033** | Cart, first step: the summary always says store pickup, 0.00 € | — | `123kjkdufuh` | See spec below |
+| **BUG-034** | Delivery step: with no saved address, home delivery leaves the member stuck without a message | — | `123kjkdufuk` | See spec below |
+| **BUG-036** | Cart merge at sign-in: quantities with a long tail, and a price change that keeps the old VAT | — | `123kjkdufun` | See spec below |
+| **BUG-037** | Orders store: tie its contents and its requests to the signed-in user | — | `123kjkdufy9` | The detail is only in the ticket until the fix is deployed: this repository is public |
+| **BUG-038** | Cart store: the reset at sign-out and the merge at sign-in, each tied to the signed-in member | — | `123kjkdufya` | The detail is only in the ticket until the fix is deployed: this repository is public |
+| **BUG-042** | A session that expires with a private page open leaves the page empty with an error | — | `123kjkdug4j` | See spec below |
+| **BUG-046** | «Les meves comandes» shows an administrator the orders of every member | — | `123kjkdug5w` | See spec below |
+| **BUG-047** | List filters: build them with `pb.filter()`, so that a search with an apostrophe works | — | `123kjkdug5v` | The detail is only in the ticket until the fix is deployed: this repository is public |
+| **BUG-049** | The tab title keeps the order number of the previous member | — | `123kjkdug5x` | See spec below |
 | **BUG-051** | Three translation keys that no language file has, and 16 that nobody seems to use | — | `123kjkdug6y` | Read from the code, not seen in the browser: `cart.shipping.unavailable.headTitle` (tab title of the cart's `pendent` page), `common.notification.close` (button of the notification when the categories fail to load) and `auth.confirmEmailChange.loading` (a loading text, if it ever shows). The ticket lists the 16 candidates; search each one as a dynamic key too before removing it. META-73 makes the validator catch them |
+| **BUG-053** | The error of the product categories is shown in PocketBase's English | — | `123kjkdugmg` | See spec below |
 
 ### BUG-001 — Cart merge on login (BOT-05)
 
@@ -139,6 +162,191 @@ Manual test checklist (run on local, `el-llevat.test` tenant, throwaway user):
 - [x] Stale price → login → "Avís de canvi de preu" dialog + cart banner + "Pujada de preu" badge with previous price; totals recomputed
 - [x] Add → logout → login → clean state, no doubling
 - [x] Storage key uses `${tenant.normalizedName}-cart-v1` format (`el-llevat-cart-v1`); cleared after merge and on logout
+
+### BUG-019 — `/cistella` never finishes its server render when PocketBase does not answer
+
+ClickUp `123kjkdt84t`. Found in META-52 (2026-12-09) with the local worker (`yarn nx run eco-store:build-cf:local`, then `wrangler dev -c apps/eco-store/wrangler.jsonc`) and PocketBase stopped. `GET /cistella` (render mode `Server` in `app.routes.server.ts`) gives no answer in 40 s; the worker logs «Application did not stabilize within 9 seconds» and a task-tracking error from `markForCheck` inside an RxJS subscriber, so something keeps adding pending tasks. `/botiga/fruita`, also `Server`, answers 200 in under a second in the same state. Same on Angular 21.2.9 and 21.2.27. In production, a PocketBase that is down or slow holds a worker on every request to the cart until Cloudflare cuts it.
+
+- **Find out first:** whether it also hangs with PocketBase up and no session (the guest cart), and which subscription keeps calling `markForCheck` (a retry or a polling timer in the cart or auth state).
+- **Fix:** a bounded server render for this route (no retry on the server, or a timeout that hands over to the client), and the same check on `/comandes` and `/perfil`.
+
+### BUG-020 — `/cistella/enviament` and `/cistella/confirmacio` never finish their server render
+
+ClickUp `123kjkdufay`. Found in TECH-20 (2026-12-24) with the local PocketBase up: a direct load of either page never answers, while `/cistella/resum`, `/comandes` and `/perfil/adreces` answer in about 25 ms. Reached from the cart, both work. Same on Angular 21.2.27.
+
+- **Cause** (from the code): `ecoStoreNotLoggedShippingGuard` (`libs/eco-store/cart/feature/src/lib/guards/not-logged-shipping.guard.ts`) has no platform check. The server knows no session, so it opens `SharedConfirmDialogService.confirm()`, whose observable never emits there. `/cistella/confirmacio` has the same guard, plus `shippingInfoGuard`. `trial-expired.guard.ts` has the same pattern and would hang as soon as the server knew the user.
+- **Fix:** return `true` early in both guards outside the browser (`isPlatformBrowser`), as `emptyCartGuard` does (BUG-002): the client runs them again after hydration. Specs on the server platform for both, like `empty-cart.guard.spec.ts`.
+- **Check with the fix:** whether `shippingInfoGuard`, which waits for `tenantStore.addressesLoaded` and the cart sync, also holds the render of `/cistella/confirmacio`.
+
+BUG-019 is a different cause on a neighbouring route.
+
+### BUG-021 — Home delivery is stored as free: the order hook reads a delivery setting that no longer exists
+
+ClickUp `123kjkdufm2`. The cart shows 10.00 € of delivery and a total of 20.23 €; PocketBase stores 0 and 10.23 € (local order, 2026-12-24). Two causes, and correcting only the first still stores 0:
+
+- `on_create_order.pb.js` (`apps/eco-pocketbase/pocketbase/pb_hooks/`) reads `logisticsConfig.shipping`, a key that is gone since `94e700b7b` (2026-03-12): the settings are in `options[]`.
+- `tenant.get("logisticsConfig")` returns the raw bytes of the field, never an object (since `9610baea2`, 2026-03-03). `cycle_cron.pb.js` reads it right, with `getString` and `JSON.parse`. The same read keeps the check of one order per cycle off: that is BUG-028, and this task leaves it as it is, with a comment that names it.
+
+It waits for the deploy of BUG-022, not only its merge: the hooks reach PocketHost with the push to `develop`, the store only after a green CI.
+
+**Fix.**
+
+- The hook computes the amounts as the page does since BUG-022 (`cartAmounts` in `libs/eco-store/cart/data-access`): each line with VAT is rounded to cents, the rounded lines are added, and that amount decides the delivery cost with the rule of `libs/eco-store/core/tenant`. It stores them in cents, the `lineTotal` of each line included. A badly written setting never refuses an order: it counts as 0 and leaves a warning in the log.
+- Scenarios in `tools/scripts/pb-hook-scenarios.cjs` (none creates an order today) read the JSON table of BUG-022 and compare the stored amounts with the ones of the page, products sold by weight included. `.husky/pre-push` and `.github/workflows/pb-schema-guard.yml` run them when that table or the rule changes.
+- `apps/eco-pocketbase/POCKETBASE.md` stops saying that the one-order check works.
+
+**Done when**
+
+- BUG-022 is deployed before the merge, and any store deployed by hand against that PocketBase is up to date.
+- An order with delivery stores the subtotal, tax, delivery cost and total the member saw, below and above each tier; an order with pickup stores 0, or the cost of its option.
+- Scenarios cover both, and that a second order in the same cycle is still accepted.
+- After the deploy, the owner places a test order with home delivery; if it fails, the PR is reverted.
+- The owner has looked at the orders already saved (filter `deliveryMethod = "delivery" && shipping = 0`, which also lists the free deliveries) and decided what to do.
+
+### BUG-023 — Orders list in Spanish: error notifications and no dates
+
+ClickUp `123kjkdufm4`. With the shop in Spanish, `/comandes` shows two error notifications (NG02100, missing locale data for `es`) and no order date. With several orders the list stops at the first card (read in the code, not tried). There since `e9e4721dd` (2026-04-08), confirmed in the browser on 2026-12-24.
+
+- **Where:** `order-card.component.html` (`libs/eco-store/orders/feature/list`) passes `currentLanguage` to the date pipe; `apps/eco-store/src/app/app.config.ts` registers only `localeCa`, and `LOCALE_ID` is `ca`.
+- **Fix:** register `localeEs` and `localeEn` (measure the bundle first: TECH-21), or drop the locale argument of the pipe, which leaves the dates in Catalan.
+- **Done when** every order shows its date in ca, es and en with no error notification, and a spec renders the card in Spanish.
+
+### BUG-024 — Shop address: a category opened directly lists every product, and an unknown query parameter empties the list
+
+ClickUp `123kjkdufm3`. Confirmed on Angular 21 and 22 (2026-12-24). `/botiga/envasats` opened from a link, or reloaded, lists the 19 products of five categories. `/botiga?utm_source=…` lists none, so a newsletter link with a campaign tag opens an empty shop.
+
+- **Where:** `eco-store-products-feature.resolver.ts` (`libs/eco-store/products/feature/list`). `findCategoryBySlug` runs before the categories are loaded, finds nothing and leaves the list unfiltered; and `setParams({...queryParams, …})` passes every query parameter to the filter.
+- **Fix:** wait for the categories before resolving the slug, and pass on only the parameters that the shop knows.
+- **Done when** a category address lists only its products on first load, on reload and in the server render; an unknown slug has a decided answer, not the full list; `utm_*` and any other unknown parameter are ignored; and specs of the resolver cover the three.
+
+### BUG-025 — Order detail: the product links lead to `/botiga//`
+
+ClickUp `123kjkdufm5`. In the code since `2b9f3c3d8` (2026-04-22), found on 2026-12-24.
+
+- **Where:** `eco-store-orders-detail.component.ts` sets `categorySlug` and `normalizedName` to an empty string, because the snapshot of the order does not hold them; `cart-product-card.component.html` builds the link with both.
+- **Fix:** save both values in the snapshot (`libs/eco-store/cart/data-access/src/order-item-snapshot.ts`) and check that the order hook keeps them. Show no link when they are missing.
+- **Done when** each product of a new order links to its page, and an older order shows its products without a link.
+
+### BUG-026 — Orders: wrong texts in the list, the paginator and the tab title
+
+ClickUp `123kjkdufm6`. Five text defects found on 2026-12-24. The message keys and parameters that differ between languages are META-68. Done when:
+
+- The Catalan date has one «de»: it reads «24 de de desembre, 2026», because `order-card.component.html` adds `'de'` before a month that already carries it.
+- The accessible names have one «#», not «##»: the template adds it, and so do the messages (`viewDetailOf` in the three languages).
+- The Catalan paginator says «Pàgina anterior», not «Página anterior» (`apps/eco-store/public/i18n/ca.json`).
+- The Spanish tab title of an order has its number: `orders.detail.title` in `es.json` lacks `{orderNumber}`.
+- The tab title follows a change of language (`libs/eco-store/core/layout/src/layout.routes.ts`).
+
+### BUG-027 — New address: the «default» checkbox starts half-selected
+
+ClickUp `123kjkdufm7`. In the form for a new address the checkbox starts in the mixed state, and a screen reader says «mixed». Read in the code on 2026-12-24, not tried in the browser.
+
+- **Where:** `eco-store-profile-addresses-feature-form.config.ts`, key `default`, sets no `defaultValue`; the Formly checkbox has `indeterminate: true` by default and shows it while the value is null.
+- **Fix:** `defaultValue: false`, as `eco-admin-requests-form.config.ts` does.
+- **Done when** a new address starts with the box unchecked and an existing one with its saved value, with a spec of the initial state.
+
+### BUG-028 — One order per cycle: the server check has been off since March
+
+ClickUp `123kjkdufnd`. The order hook should refuse a second order of the same member in the same cycle. It has not since `9610baea2` (2026-03-03): it reads the settings with `tenant.get("logisticsConfig")`, which returns raw bytes, so `orderWindow.enabled` is never true. The documents describe the check as working (`apps/eco-pocketbase/POCKETBASE.md`, the hooks table of this file and `apps/eco-admin/DESIGN-REVIEWS.md`).
+
+It starts with a decision, not with the read. Repaired as it is, a second order, also after a cancelled one, gets a 400 with an English sentence in a 5-second notification.
+
+- **Decide first:** whether the rule is wanted and for which cooperatives; whether a cancelled order counts; which cycle an order belongs to after the change of Sunday night (`cycle_cron.pb.js` opens the next one at 23:59); how a member corrects a confirmed order.
+- **Mind the seeds:** `seed.ts`, `seed-local.js` and `push-to-staging.ts` (`apps/eco-pocketbase/scripts/`) create orders through this hook, and the header they send to skip it does nothing (BUG-012). With the check repaired they may fail, unless BUG-012 goes first. Not tried.
+- **Done when** the owner has decided the four points; the hook does it, with a scenario in `tools/scripts/pb-hook-scenarios.cjs`; the page tells the member before they confirm, in their language; and the documents say what the hook does.
+
+### BUG-029 — Delivery step: the method card shows a fixed cost as the limit for free delivery
+
+ClickUp `123kjkdufne`. An option with a fixed cost of 4 € and no free tier shows «GRÀTIS des de 4 €». One with tiers, none of them free, and no cost says that delivery is always free. The card receives one number, the limit of the free tier or else the cost, and prints either with the same text. The strip with the tiers counts up to the tier with the highest limit, free or not. No cooperative of the local database has such settings; the records of `apps/eco-a11y-e2e` do.
+
+- **Where:** the card, in `cart-shipping-form.config.ts` (the number) and `shipping-method-selector-type.component.html` (the text; keys `cart.shipping.freeFrom` and `cart.shipping.freeAlways`); the strip, in `cart-order-price-slots.component.ts` and `.html`. Both print whole euros, so 4.95 € shows as 5 €. The label of the progress bar is a fixed text in English with an unrounded percentage. At 1280 px the label «Enviament» of the strip overlaps the first cost.
+- **Fix:** the card receives the cost and the limit for free delivery apart, and says the cost, the limit or both (wanted text: PRD v1.7, BOT-06b `86c9uq8bn`). The strip counts up to the lowest tier with cost 0, and does not show when there is none.
+- **Badly written settings:** card and strip read them as `deliveryCost` does since BUG-022 (`libs/eco-store/core/tenant`). Today a `tiers` that is not a list, or an empty tier, throws while the step is built, and an empty limit or cost breaks the currency format. An `options` that is not a list, or holds an empty option, throws in the other readers of `eco-store-tenant.store.ts` and in `cart-shipping-form.config.ts`; only `getTenantDeliveryOption` tolerates both.
+- **Comments and docs:** in `libs/eco/entities/src/tenant.ts`, `enabled` is whether the cooperative offers the method, and `cost` is the fixed cost in euros, charged when no tier is reached. The README of `shipping-method-selector` documents `subtitle`, which is never printed, and not `cost`.
+- **Done when** a fixed cost shows as a cost; card and strip say free only when it is free; amounts have decimals when they need them, in the three languages; the label of the progress bar is translated; a badly written setting does not stop the step from showing; and specs cover each case.
+
+### BUG-030 — Checkout accepts a delivery method the cooperative does not offer
+
+ClickUp `123kjkdufnf`. A cart saved with home delivery can still be confirmed after the cooperative switches that option off: the page lets it through with 0 € of delivery and the server stores the order. Read in the code, not tried.
+
+- **Where:** `isShippingOk` in `eco-store-cart.store.ts`: for an option that is off, `getTenantDeliveryOptionSlotsDays` returns an empty list, which it takes for «no slots to choose». `shipping-info.guard.ts` asks only for `isShippingOk`. In `on_create_order.pb.js` nothing compares `deliveryMethod` with the options; after BUG-021 it counts 0 and leaves a warning.
+- **Fix:** the page sends the member back to the delivery step and says why, and the hook refuses the order.
+- **Done when** both happen, with a scenario in `tools/scripts/pb-hook-scenarios.cjs`, and an order with a method on offer is still accepted.
+
+### BUG-031 — Confirm order: pressing Enter twice may place the order twice
+
+ClickUp `123kjkdufng`. Read in the code, not tried. While an order is being created, the loading overlay (`app.component.html`) stops the mouse and touch but not the keyboard, and nothing stops a second call. The server accepts two equal orders (BUG-028).
+
+- **Where:** the button in `cart-confirmation.component.html` and `.ts`; `createOrder` in `eco-store-orders.store.ts` does not check for an order in flight.
+- **Fix:** try it first, on a slow connection. Then `createOrder` ignores a second call while one is pending, and the button says that it is busy.
+- **Done when** it was tried in a browser with a slow network, noting how many orders two presses create, and two presses create one order, with a spec in the store.
+
+### BUG-032 — Cart: a change made while the previous save is on its way never reaches the account
+
+ClickUp `123kjkdufuj`. The page shows the change, but nothing sends it later, and a reload brings the old cart back. Seen in the browser on 2026-12-24: with saves slowed to 300 ms, two presses on «+» 150 ms apart left 5 units on the page and 4 in the account. An order placed before the reload is right, because it is built from the page.
+
+- **Where:** `saveCartToRemote` in `eco-store-cart.store.ts` returns at once while `isSyncing()` is true, and nothing calls it again when the save ends. A signed-in member has no copy in the browser storage. The cart pages block the pointer while a save is out; the shop does not.
+- **Fix:** note that a save was asked for while another one was out, and send the cart once more when that one ends. One pending save is enough: each one sends the whole cart.
+- **Done when** several changes in a row with a slow backend leave the same cart on the page and in the account; a change made while the cart is merged at sign-in is kept too; a save that fails does not stop the next one; and specs cover the three.
+
+### BUG-033 — Cart, first step: the summary always says store pickup, 0.00 €
+
+ClickUp `123kjkdufuh`. A member who has chosen home delivery and goes back to the first step reads «Recollida a la botiga 0,00 €» and a total without the delivery. The other two steps are right. Found on 2026-12-24 in the review of BUG-022.
+
+- **Where:** `cart-summary.component.html` passes neither the delivery cost nor the method to `eco-store-price-summary`, whose defaults are 0 and pickup (`eco-store-price-summary.component.ts`), so the row is always printed. `cart-shipping` and `cart-confirmation` pass both.
+- **Fix:** with a method chosen, the first step shows its cost and the total with it; without one, no delivery row. The price summary no longer assumes pickup.
+- **Done when** the three steps show the same delivery cost and total, the first step shows no delivery row with no method chosen, the page of an order shows the same as today, and specs cover the first two.
+
+### BUG-034 — Delivery step: with no saved address, home delivery leaves the member stuck without a message
+
+ClickUp `123kjkdufuk`. The member sees the title «Tria on vols rebre la teva comanda» with nothing under it, and a «Continuar» button that stays disabled. Found in the browser on 2026-12-24.
+
+- **Where:** `address-selector-type.component.html` (`libs/shared/form/ui/address-selector`) draws the list only when there are addresses and has no other branch; the field is in `cart-shipping-form-fields.ts`. With pickup it lists the addresses of the cooperative, so one with none has the same gap.
+- **Fix:** with no addresses, the field says so and links to `/perfil/adreces/nova`. The text and the link come from eco-store: the field is shared. With pickup, it says that the cooperative has no pickup point yet, without the link.
+- **Done when** the member reads what is missing and has the link; a screen reader announces the message when the method is chosen; back in the step, the new address is the one chosen (it is today); and specs cover both methods with no addresses.
+
+### BUG-036 — Cart merge at sign-in: quantities with a long tail, and a price change that keeps the old VAT
+
+ClickUp `123kjkdufun`. The total is right in both, and the server recalculates the order. Found on 2026-12-24 in the review of BUG-022.
+
+- **Quantities:** `eco-store-cart.store.ts` adds the two quantities without rounding: 0.2 + 0.1 gives 0.30000000000000004, which is shown, saved and sent (64 of the 400 pairs from 0.1 to 2.0 kg). Fix: `Math.round((existing.quantity + local.quantity) * 100) / 100`.
+- **VAT:** it takes the new prices only when `priceWithIva` differs. A product corrected from 10 € + 10 % to 10.58 € + 4 % costs 11 € in both, so the cart keeps a subtotal of 10 and a VAT of 1, instead of 10.58 and 0.42. Fix: copy `price`, `iva` and `priceWithIva` when any of the three differs. The warnings of a changed price stay for a change of `priceWithIva`.
+- **Done when** 0.2 + 0.1 gives 0.3 in the cart, in the saved cart and in the order; a change of VAT with the same final price updates subtotal and VAT with no price warning; and specs cover both.
+
+### BUG-042 — A session that expires with a private page open leaves the page empty with an error
+
+ClickUp `123kjkdug4j`. The session lasts 7 days and is never renewed. When it ends with a private page on screen, the page stays there with no data and an error that does not say why. BUG-039 makes the next navigation ask for the sign-in; this is the page already on screen. Tried on 2026-12-25 on PocketBase 0.36.7 and PocketOne v0.0.1-alpha.17:
+
+| Page | Action | Result |
+| --- | --- | --- |
+| `/perfil/dades-personals` | Save | Error message, and the form is emptied |
+| `/cistella/confirmacio` | Confirm the order | No order is stored; «Failed to create record.» in English, and the cart shows 0 € until the next sign-in |
+| `/cistella/enviament` | Continue | Works: a dialog asks to sign in, and the member comes back with the cart |
+
+- **In scope:** when a session ends by itself with a private page open, tell the member that it has expired and lead to `/accedir?returnUrl=<current page>`, with no raw message from the server. A sign-out by the member stays as it is. Starting point: `onSessionEnd()` in `pocketbase-auth.service.ts` (`libs/shared/auth/pocketbase/data-access`).
+- **Out of scope:** renewing the session, and keeping what the member had typed.
+- **Done when** acting with an expired session on the first two pages leads to the sign-in with a message in the member's language, and back afterwards; no order is stored by the failed attempt and the cart is intact; a public page stays where it is; and eco-admin is checked, and fixed here or in its own task.
+
+### BUG-046 — «Les meves comandes» shows an administrator the orders of every member
+
+ClickUp `123kjkdug5w`. A `TENANT_ADMIN` gets the orders of their cooperative and a `GLOBAL_ADMIN` those of all, mixed with their own. They may read them, so nothing leaks, but the page says «my orders». A partner is not affected. Found in the audit of BUG-045 by reading the code.
+
+- **Where:** `getList` in `eco-store-orders-api.service.ts` sends no user filter and relies on the API rule. The role clauses of the `listRule` of `orders` are right for eco-admin and stay.
+- **Done when** signed in as either administrator, `/comandes` lists only the orders of that user, with the status and product filters too; it is decided whether an administrator may open the order of another member in eco-store by its URL, and the page does that; and a spec fails without the fix.
+
+### BUG-049 — The tab title keeps the order number of the previous member
+
+ClickUp `123kjkdug5x`. With an order open, when another tab closes or replaces the session, the page empties but the tab still says «Comanda #…» until the next navigation. Seen in Chrome while testing BUG-045.
+
+- **Where:** the title of the order route in `libs/eco-store/core/layout/src/layout.routes.ts` is a string resolved during the navigation, and `PrefixTitleService` (`@plastik/core/page-title`, shared by several apps) writes the title only when a navigation ends.
+- **Done when** the title loses the order number when the session ends, with no navigation; the titles of the other pages do not change; and a spec fails without the fix.
+
+### BUG-053 — The error of the product categories is shown in PocketBase's English
+
+ClickUp `123kjkdugmg`. The store uses `error.message ?? 'products.categories.error'`, and a PocketBase error always has a message, so the translated text is never used.
+
+- **Where:** `showErrorNotification()` and the error handler of `getStats` in `eco-store-product-categories.store.ts`.
+- **Done when** the notification shows `products.categories.error` in ca, es and en, never the text of the server; the error kept in the state follows the same rule; a unit test covers an error that has its own message; and the other eco-store stores are searched for the same pattern, and what turns up is fixed here or listed.
 
 ---
 
@@ -406,7 +614,7 @@ All `COULD`; discovery first. **RCT-01..04**: ClickUp `86c9uq9zt`.
 
 ### Accessibility (WCAG 2.2 AA)
 
-A11Y-013 and A11Y-015 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+A11Y-013, A11Y-015, A11Y-034, A11Y-040, A11Y-041, A11Y-042 and A11Y-045 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
 
 - **A11Y-001** — 200% zoom breakage [MUST · ClickUp `86c9uq8kt`]
 - **A11Y-002** — Tenant button on mobile a11y issue [MUST · ClickUp `86c9uq8kt`]
@@ -437,6 +645,25 @@ A11Y-013 and A11Y-015 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md)
 - **A11Y-029** — The product chips nested two list items: the static `role="listitem"` set the chip's `role` input and also stayed on its host, so the inner span's `listitem` sat under another `listitem`, not under the `list` (WCAG 1.3.1). `eco-store-product-feature.component.html` binds `[role]` instead: only the span is a list item. `PRODUCT_CHIPS` left the suite, which passes 33 of 33. [ClickUp `123kjkdr4vx`]
 - **A11Y-032** — Every product card of the catalogue adds to the cart with a button named «Afegir» (`products.quantity.add`), with no product in its name (WCAG 2.4.6, 4.1.2): `eco-store-product-quantity.component.html:1-9`. The name must start with «Afegir» and add the product. Found by META-66's suite (`CATALOGUE_ADD`). [ClickUp `123kjkduf1w`]
 - **A11Y-033** — Every line of the cart has a remove button named «Eliminar element de la cistella» (`cart.summary.removeItem`), as A11Y-018 had in llecoop (WCAG 2.4.6, 4.1.2): `cart-product-card.component.html:77-78`. Fix: a key with the product name. Found by META-66's suite (`CART_REMOVE`). [ClickUp `123kjkduf1x`]
+- **A11Y-035** — Product detail: the selected thumbnail is not reset when the page moves to a related product (read in the code while porting A11Y-019, not reproduced). The component keeps the index of the image, so the new product opens on the image at that index, or on none if it has fewer, and `aria-current` marks a thumbnail that is not the first. Fix: reset the selected image when the product changes. Done when it was reproduced first (third image, then a related product with one image), the related product opens on its first image with `aria-current` on its first thumbnail, and a spec checks it. [ClickUp `123kjkduf2b`]
+- **A11Y-036** — Profile addresses: every address has the same «default», «edit» and «delete» button names (`profile.addresses.{setDefault,edit,delete}.label` in `eco-store-profile-addresses-feature.component.html`; WCAG 2.4.6, 4.1.2). The suite does not fail because its fixture shows one address. Fix: each name carries the alias or first line of the address, as an ICU parameter. Done when the fixture of `apps/eco-a11y-e2e` shows two addresses, `repeated-name` passes with no known entry, and a spec checks a name with the address in it. Found by META-66. [ClickUp `123kjkduf2c`]
+- **A11Y-037** — Categories: the list cannot be used with the keyboard and its entries are not links (WCAG 2.1.1, 4.1.2, level A). The entries take the focus, but only a click opens `/botiga/<category>`; after it the focus falls to the page body. Measured in Chrome at 320 and 1280 px, 2026-12-24. [ClickUp `123kjkduffa`]
+  - **Cause:** in `eco-store-products-sidenav-feature.component.html` every entry is a `<mat-list-item role="listitem" routerLink>`, and on an element that is no anchor `RouterLink` only adds `tabindex="0"` and a click listener.
+  - **Fix:** real links, `<a mat-list-item [routerLink]>`, inside a valid list, such as the `<ul><li><a>` of `eco-admin-nav-panel.component.html`. The link must not keep `role="listitem"`; the active entry keeps its `aria-current`.
+  - **Done when** Enter opens a category at both widths and the browser can open one in a new tab; each entry is a link with its name in the accessibility tree; the focus does not end on the body; a test in `apps/eco-a11y-e2e` opens a category with the keyboard; and no other template has a `routerLink` on an element that is not `<a>` or `<button>` (not searched yet), ideally with a rule in `yarn eco-conventions:check`.
+- **A11Y-038** — Mobile side menu: the focus is lost on opening and closing, and Escape fails right after opening (WCAG 2.4.3, 4.1.2, level A). At 320 px opening it leaves the focus on the page body, Escape does nothing until the user presses Tab, and closing it leaves the focus on the body again. The open menu has no role and no name. Measured in Chrome, 2026-12-24. [ClickUp `123kjkduffb`]
+  - **Cause** (`libs/eco-store/core/layout/src/layout.component.html`): the sidenav has `[autoFocus]="false"`; and the header is drawn outside the container while the menu is closed and inside `mat-sidenav-content` while it is open, so opening the menu destroys the button that opened it.
+  - **Fix:** let the menu take the focus as it opens, keep the same header element in both states, and make the menu a dialog with a translated name while it covers the page, as `eco-admin-layout.component.html` does. The name needs a new key in the three languages. In the same change, «Página» becomes «Pàgina» in the two paginator names of `ca.json`.
+  - **Done when** at 320 px Enter opens the menu with the focus inside, Escape closes it at once and the focus goes back to the button; the open menu is a dialog with a name; at 1280 px nothing changes; and a test in `apps/eco-a11y-e2e` covers it.
+- **A11Y-039** — «Afegir»: the focus is lost when the button turns into the quantity selector (WCAG 2.4.3, A): it falls to the page body until the next Tab. Measured in Chrome at 320 and 1280 px, 2026-12-24. Same component as A11Y-032, worth doing together. [ClickUp `123kjkduffc`]
+  - **Fix** (`eco-store-product-quantity.component.html`): when the button that disappears had the focus, move it to the control that takes its place, and back to «Afegir» when the quantity returns to 0.
+  - **Done when** Enter on «Afegir» leaves the focus on a control of the same product at both widths; taking the quantity back to 0 leaves it on «Afegir» (not measured yet); the focus does not move when the quantity changes from somewhere else, such as the cart; and a spec covers both directions.
+- **A11Y-043** — Change password: no field names the account, so a password manager may save the new password without its username, or on another account. Browsers advise the field; WCAG does not require it. Fix in `access-security-password-form.config.ts`: a hidden input with `autocomplete="username"` and the email of the account, with the documented exception of `yarn eco-conventions:check`. Done when a password manager offers to update the entry of the account that is signed in. [ClickUp `123kjkdufm8`]
+- **A11Y-044** — Cart: nothing announces that it is loading, and the category titles are not headings. The skeletons of the first two steps are hidden from screen readers with no polite region, and the title of each category is a `span`. Found in the review of BUG-022, 2026-12-24. [ClickUp `123kjkdufum`]
+  - **Where:** `cart-shipping.component.html` and `cart-summary.component.html`. 13 templates of `libs/eco-store` have a skeleton (`animate-pulse`): look for the same gap in the others. Pattern: `eco-admin-allowlist.component.html`.
+  - **Fix:** outside the `@if` blocks, a `sr-only` paragraph with `role="status"` that holds `common.a11y.loading` (already in the three languages) during the first load and nothing afterwards; the title of a category becomes an `h3` with the same classes.
+  - **Done when** a screen reader announces the first load once in each of the two steps; the categories are headings and no level is skipped; and the other skeletons of eco-store announce their load, or a task covers them.
+- Pending findings of the Phase 0 audit (A11Y-001 and A11Y-002: 200% zoom and the mobile tenant button), to fix once that audit is done [ClickUp `86c9uq9r0`]
 - Playwright and axe suite: `yarn eco-a11y:e2e` (`apps/eco-a11y-e2e`, META-40), run by the pre-push and `eco-a11y.yml`
 
 ### i18n
@@ -467,12 +694,48 @@ TECH-01, TECH-26 and TECH-27 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TA
 | **TECH-16** | `EcoStoreProductPriceComponent` builds its `Intl.NumberFormat('ca-ES', …)` once, as a module constant (locale and options are fixed, so there is no risk), and its seven members (`priceParts`, `containerClass`, `contentClass`, `priceClass`, `unityTypeClass`, `priceContainerClass`, `chipClass`) are `readonly computed()` signals, so a change detection pass of a product grid, a cart card or the detail page allocates nothing. Optional guarded extra, not done: a module-level `HumanizeUnitPipe` formatter cache keyed `${lang}_${int\|dec}` (#1495). It must not be an instance-level `Map` (a pure pipe gets one instance per binding and never re-runs on unchanged input, so it can't hit), nor carry the drafts' `\|\| 'en-US'` fallback (a locale regression in a ca-ES app). Drafts #1333, #1355, #1406, #1409, #1449, #1488, #1495, #1520, #1286, #1292 and #1294 were closed: #1409 adds a stray `coverage-summary.json`, #1520 makes the members public and renders `NaN` as "0,00 €", and their specs spy on `Map.prototype.get/set` globally, so none of them is harvested. The spec spies on `Intl.NumberFormat` and checks that a change of price or size builds none | COULD | `123kjkdgyjm` |
 | **TECH-17** | Replace the impure `WithCartQuantityPipe` (llecoop user-order product list) with a facade `computed()`: `pure: false` makes it re-run on every CD pass returning `products.map(p => ({ ...p, quantity }))` — fresh identities feed `input.required` on OnPush `ui-user-order-product-card`, whose `Object.is` check then fails every pass → all N cards re-render + `totalPrice` re-evaluates on every keystroke/pagination/cart update (N ≤ 50/page). Memoized `computed()` in `llecoop-user-order-product-list-feature-facade.service.ts` with stable identities (only quantity-changed products get new refs); remove the pipe. First harvest ref **#1398** (round 11: facade `productsWithQuantity` `computed()`, deletes the pipe). Gaps: identities are not yet stable — use a `linkedSignal` over the previous value or a `WeakMap`, and assert with `toBe`; its spec imports a nonexistent `LlecoopUserOrderCartItem` (type-only). Closed: round 10 #1300/#1324, round 11 #1366/#1479/#1502/#1512 (a `Map` lookup inside the pipe — noise at this N, keeps the per-pass reallocation) and #1443 (memo inside the pipe). Sibling of BUG-008 | COULD | `123kjkdgyjn` |
 | **TECH-18** | Done in PR #1629 (`9815b625`): the build asked the production PocketBase 7 times for a tenant named `localhost`; `injectIsBuildTimeRender()` stops it (0 requests, same prerendered HTML). Was: the production build sometimes times out prerendering an auth route on CI (`/accedir` in `ci.yml` 2026-11-23, `/recuperar-contrasenya` in `eco-a11y.yml` 2026-11-24): `AbortError` … `TimeoutError`. It fails every job that builds eco-store. Find what the render waits on (hypothesis: a remote call at build time, as `botiga/:category` had), then render without it or move those routes off `Prerender`; 10 clean builds in a row. | SHOULD | `123kjkdr4w5` |
+| **TECH-21** | eco-store initial load: 3 kB left of its 900 kB budget. See the spec below | — | `123kjkdufm9` |
+| **TECH-28** | Shipping form: the address and slot labels start from a translation key that does not exist. See the spec below | — | `123kjkdugm9` |
+| **TECH-29** | Shop page titles: fallback keys that no language file has. See the spec below | — | `123kjkdugn1` |
+| **TECH-30** | Remove 13 translation keys that nothing seems to use, and keep three of the BUG-051 list. See the spec below | — | `123kjkdugn2` |
 | **TECH-31** | Hydrate on viewport for the footer and the product page: no `@defer` of the app has a `hydrate` trigger, so the server sends only their placeholders. Add it to the footer (`layout.component.html`) and to the technical information and related products (`eco-store-product-feature.component.html`); the opinions stay out, because they are sample reviews that search engines would index. The shop scrolls inside `mat-sidenav-content`, so try `scrollMargin` too. Measured on 2026-12-28 with mocked answers: with the trigger, those blocks are in the server HTML and the console shows no hydration error | — | `123kjkdujng` |
 | **TECH-32** | The browser repeats the PocketBase requests that the server has just made: 3 on a category and 4 on a product (2026-12-28, mocked answers). `withHttpTransferCacheOptions` covers only `HttpClient`, and the PocketBase SDK uses `fetch`. Pass the public reads with `TransferState`: no record of a member, no key that could mix two cooperatives, and a test for both. Only the first read uses the transferred answer | — | `123kjkdujnh` |
+| **AREF-12** | Remove the re-export shim of AREF-01: point the 43 eco-store imports of `@plastik/eco-store/entities` at `@plastik/eco/entities` and delete it. Only eco-store code changes. Its own low-priority task (owner, 2026-11-11); source: AP-0 row 0.3 of `apps/eco-admin/TASKS.md` | — | `123kjkdrgum` |
+
+### TECH-21 — Initial load of eco-store
+
+ClickUp `123kjkdufm9`. The initial load is 897.03 kB and the build fails at 900 kB (main 677.94 kB, styles 219.09 kB; branch of TECH-20, 2026-12-24). The warning is at 700 kB. On 2026-12-28 it was 878.2 kB (`f07bec0`).
+
+- **Where to look:** `pocketbase-user-profile.store.ts`, 14.4 kB; the parser of ICU messages, about 43 kB; the global styles, 219 kB; the images of the shop (warning NG02961, more than 5 images with priority: `lcpImage` of `libs/shared/img-container/ui`).
+- **eco-admin:** `MAT_FORM_FIELD_DEFAULT_OPTIONS` in `apps/eco-admin/src/app/app.config.ts` brings the form-field module into its initial load. Measured without it on 2026-12-28: 824.4 kB instead of 933.3 kB.
+- **Done when** the initial load is at least 30 kB under the limit, or the budget is changed on purpose with its reason in the PR; and only the images of the first screen have priority, with NG02961 gone.
+
+### TECH-28 — Shipping form: two labels start from a translation key that does not exist
+
+ClickUp `123kjkdugm9`. When a cooperative offers both pickup and delivery, the form builds `cart.shipping.address.all.description` and `cart.shipping.slot.all.description`, and no language file has them; only `cart.shipping.method.all` exists. Read from the code on 2026-12-26: no member should see the key, because `setCustomLabelValue` replaces both texts in their `onInit` hook. The raw key would appear only if that hook stopped running.
+
+- **Where** (`libs/eco-store/cart/feature/src/lib/eco-store-cart-steps/shipping/form/`): `getShippingLabel` and `setCustomLabelValue` in `cart-shipping-form.utils.ts`; the address and slot labels in `cart-shipping-form-fields.ts`. The method label does use `getShippingLabel`, and its key exists.
+- **Fix:** give the two labels their first value from the same rule that updates them, and keep `getShippingLabel` for the method label only. Adding the two missing texts would hide the problem with texts that nobody reads.
+- **Done when** no code path builds a `cart.shipping.<field>.all.*` key that the files lack, with a unit test for a cooperative with both methods; the three labels read the same as before with pickup only, delivery only and both, before and after changing the method; and the description texts that nothing uses after the change are gone from the three files. META-73 does not cover it: the key is built at runtime.
+
+### TECH-29 — Shop page titles: fallback keys that no language file has
+
+ClickUp `123kjkdugn1`. `EcoStoreCategoryRouteTitleService` (`libs/eco-store/core/router/src/lib/eco-store-category-route-title.service.ts`) returns `products.category` with no category in the route, and no language file has that key. No member should see it: the two routes that call it (`botiga/:category` and `botiga/:category/:slug`) always carry one. The ticket also names a second service, `EcoStoreCategoryProductTitleService`, which nothing used: its file was already gone from the library on 2026-12-30.
+
+- **Fix:** give the service a fallback that exists, or none. Adding the text would hide the problem with a text that nobody reads.
+- **Done when** no code in `libs/eco-store/core/router` returns a key that the files lack, the tab titles of a category and of a product read the same as before, and the README names only what the library exports.
+
+### TECH-30 — Translation keys that nothing seems to use
+
+ClickUp `123kjkdugn2`. BUG-051 listed 16 keys of eco-store that seemed unused and closed without removing any (`apps/eco-store/public/i18n/{ca,es,en}.json`).
+
+- **Keep three**, built at runtime from `featureName: 'orders'` in `eco-store-orders.store.ts`: `orders.delete.success`, `orders.getOne.notFound` and `orders.delete.error`.
+- **Candidates to remove (13):** `common.edit`, `common.add`, `common.remove`, `common.submit`, `common.update`, `common.address.default`, `common.error.image`, `store.pageTitle`, `products.total`, `products.storeClosed`, `shared.language.ca`, `shared.language.es`, `shared.language.en`. On 2026-12-26 a text search found none of them written whole nor in a template string; it does not see a key joined with `+` or one that comes from PocketBase, so confirm each by hand.
+- **Done when** each of the 13 was searched for as a dynamic key too, and removed from the three files or kept with its reason in the PR; the three `orders.*` keys are still there; and `yarn i18n:validate` passes. The report of unused keys of META-73 can confirm the list; this task does not wait for it.
 
 ### Security
 
-SEC-09 and SEC-10 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
+SEC-09, SEC-10 and SEC-11 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
 
 | ID | Description | MoSCoW | ClickUp |
 | --- | --- | --- | --- |
@@ -486,6 +749,8 @@ SEC-09 and SEC-10 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
 | **SEC-08** | Escape `LlecoopProductBaseUnitTextPipe` output before `bypassSecurityTrustHtml` in `user-order-detail-table-form.config:84` + `user-order-feature-resume-table.config:36→48` (SEC-05 residual — its spec listed `${unit}` as a sink but the shipped fix left the pipe output raw; pipe interpolates `unit.base` unvalidated, `number` typing is compile-time only). ~~LOW~~ **Re-rated MEDIUM by SEC-06 review (2026-07-04)**: verified end-to-end — the resume sink renders order-cart records **any authenticated user can write** via direct Firestore call (rules validate no field types) and admins can read any order → stored XSS in admin context. Fix at both call sites, NOT inside the pipe (also used as a plain-text binding in `ui-user-order-product-card` — would double-encode). Harvest ref **promoted #1220 → #1259** by round-9 triage: identical config changes at both sinks but adds the two spec files (+58/+55) the acceptance criteria require (ignore its stray `sentinel.md`). Dupes closed: #1220/#1235/#1236/#1248/#1254/#1257/#1264/#1269 (round 7: #1224); #1235/#1248/#1269 patch only one of the two sinks. **Round 11:** #1259 stays; 23 closed — 20 identical copies, #1510/#1511 (out-of-scope `DEFAULT_TABLE_CONFIG` hoist), #1519 (escapes inside the pipe → double-encodes `ui-user-order-product-card.component.html:31`). No other unescaped llecoop sink found | SHOULD | `86cajqprw` |
 
 ### Ops / Release
+
+OPS-05 and OPS-06 are shared: [`libs/eco/TASKS.md`](../../libs/eco/TASKS.md).
 
 | ID | Description | MoSCoW | ClickUp |
 | --- | --- | --- | --- |

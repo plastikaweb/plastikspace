@@ -11,6 +11,7 @@
 ## How to use this document
 
 - One row per task, with its ClickUp ID, or `` `pending-ticket` `` until the ticket exists (`yarn tasks:check` lists those rows). No state: no status mark, no list of what is next, no version history (`yarn tasks:check` fails on them).
+- An open security or privacy defect says here only what changes, and its ticket holds the detail until the fix is deployed: this repository is public.
 - Escape `|` inside cells as `\|`, even inside backticks, and never leave a blank line between table rows.
 
 ## Tasks
@@ -63,6 +64,7 @@
 | **META-47** | pre-push: test and build in one `nx affected` call | `123kjkdrw7f` |
 | **META-48** | Risk lanes: `tools/risk-lanes.json` read by `guard.sh` and `stop-check.mjs` | `123kjkdrw7g` |
 | **META-49** | `task-audit`: one unit per fix, three retries at most, `audit-unit.cjs` | `123kjkdrw7h` |
+| **META-50** | `task-plan` skill: the Nx project graph as splitter, independent units in parallel worktrees | `123kjkdrw7j` |
 | **META-51** | Learning edge: a finding that comes back becomes a check; idle review workflows and unused agent configs go | `123kjkdrw7k` |
 | **META-52** | Angular 21.2.9 → 21.2.27: the SSR, router and HTTP advisories | `123kjkdt7jn` |
 | **META-53** | Local setup for the Mac mini M5 Pro (48 GB): Nx parallelism, test workers, Claude Code | `123kjkdtf85` |
@@ -95,7 +97,7 @@
 | **META-82** | ESLint: warn on comments longer than five lines of prose | `123kjkdug6u` |
 | **META-83** | CI: show which tests failed in the pull request | `123kjkdug6v` |
 | **META-85** | Claude Code: one task per session, with its ID and title in the window | `123kjkduh27` |
-| **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `pending-ticket` |
+| **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `123kjkdunx6` |
 
 ### Tech debt
 
@@ -105,9 +107,9 @@
 | **TECH-34** | Remove `zone.js` and `ng-packagr`, and the zoneless leftovers in the tests | `123kjkdujnk` |
 | **TECH-35** | Stricter template checks: unknown elements, `ng-template` bindings and event names | `123kjkdujnn` |
 | **TECH-37** | Move `node-forge` to 1.5.0, whose new advisories fail every PR | `123kjkdumcc` |
-| **TECH-38** | One copy of the return address, the sign-in redirect and the page title for the three PocketBase apps | `pending-ticket` |
-| **TECH-39** | One session store and one pair of recovery facades for the three PocketBase apps | `pending-ticket` |
-| **TECH-40** | One set of scripts for the two local PocketBases | `pending-ticket` |
+| **TECH-38** | One copy of the return address, the sign-in redirect and the page title for the three PocketBase apps | `123kjkdunx4` |
+| **TECH-39** | One session store and one pair of recovery facades for the three PocketBase apps | `123kjkdunx3` |
+| **TECH-40** | One set of scripts for the two local PocketBases | `123kjkdunx5` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -301,6 +303,15 @@ ClickUp `123kjkdrw7h`. Step 3 of `task-audit` applies the approved fixes togethe
 
 Left out (owner, 2026-12-25): `merge-findings.cjs`, a script for Step 2's merge and deduplication by `file:line`. That merge does not have one right answer: in the audits of 2026-12-25 two lenses agreed three times, and one of the three gave different lines for the same defect. The largest audit on record had ten findings.
 
+### META-50 — `task-plan` skill
+
+ClickUp `123kjkdrw7j`. From the "Loops and Graphs" plan (2026-12-06), like META-48 and META-49. A new, opt-in skill that implements a task as a graph: independent units run side by side, with an arrow only where one unit reads the output of another. No existing skill is rewritten.
+
+- **Split** one task (`yarn task <ID>`) by Nx library and blast radius: entity, data-access, then feature and ui, with i18n and the PocketBase rules as their own units. An arrow only where `nx graph` or the data contract of the task has one; every other pair runs in parallel, each in its own worktree (`tools/scripts/worktree-setup.cjs`, META-34).
+- **Each unit declares its `check_cmd` before it starts** (`yarn nx test <lib> <file> --passWithNoTests=false`, `yarn i18n:validate`…). A unit with no command that exits 0 is not ready.
+- **Merge step** in code, then `task-audit` and the lane gate of META-48.
+- **Done when** it ran on one real AP task with at least three independent units, its wall time and owner interventions were compared with a serial run of a similar task, and the result is written here. If it does not win, the skill is dropped.
+
 ### META-51 — Learning edge
 
 ClickUp `123kjkdrw7k`. Three parts, cut down by the owner on 2026-12-25:
@@ -464,11 +475,11 @@ To check first: the docs do not say whether the VS Code extension shows a title 
 
 ### META-89 — Tasks in the repo first, tickets from them
 
-Rule of the owner (2026-12-28), for every project of the workspace: a task is written first in the `TASKS.md` of its home, with its full specification, and its ClickUp ticket is created from that entry, so work goes on while ClickUp cannot be reached. It replaces one part of META-06, that ClickUp alone says which tasks exist; status, priority, order and blocks stay only there.
+ClickUp `123kjkdunx6`. Rule of the owner (2026-12-28), for every project of the workspace: a task is written first in the `TASKS.md` of its home, with its full specification, and its ClickUp ticket is created from that entry, so work goes on while ClickUp cannot be reached. It replaces one part of META-06, that ClickUp alone says which tasks exist; status, priority, order and blocks stay only there.
 
 Until then `yarn tasks:check` failed on a row with no ticket, so such a task could not be committed. Now `` `pending-ticket` `` stands where the ClickUp ID goes: the check lists the task and passes. It fails on a row with neither, and on a mark left on a task that has its ticket. The branch and the commits of a task with no ticket carry its task ID alone.
 
-Also part of it: an entry here for each open task that is only in ClickUp, such as TECH-21, TECH-28, TECH-29 and TECH-30. `/sync-eco-store-tasks` with a token lists them.
+The open tasks that were only in ClickUp have their entry here since 2026-12-30: 54 of them, copied from their tickets. Six of them (BUG-037, BUG-038, BUG-047, BUG-048, BUG-050 and SEC-11) say only what changes: they are open security or privacy defects and this repository is public, so the detail stays in the ticket until the fix is deployed.
 
 ### TECH-33 — `@Service` instead of `@Injectable`
 
@@ -488,7 +499,7 @@ ClickUp `123kjkdumcc`. Since 2026-12-28 `yarn audit:delta` fails every PR on GHS
 
 ### TECH-38 — Shared pieces of the session guards and the page title
 
-ClickUp `pending-ticket`. Rule of the owner (2026-12-30): what two apps need lives once in `libs/shared` or `libs/core`, and it is refactored when a second app asks for it. BAS-04 and BAS-05 had left copies in the tracker of what eco-admin had. This task removes three:
+ClickUp `123kjkdunx4`. Rule of the owner (2026-12-30): what two apps need lives once in `libs/shared` or `libs/core`, and it is refactored when a second app asks for it. BAS-04 and BAS-05 had left copies in the tracker of what eco-admin had. This task removes three:
 
 - **`resolveReturnUrl()`**, with two copies that differed in one constant and a weaker check in eco-store, goes to `@plastik/auth/pocketbase/data-access` with the address of the sign-in screen as a parameter. eco-store changes with it: it accepted `/\evil.example`, control characters and its own sign-in screen as `returnUrl`, and now goes home.
 - **The redirect to the sign-in screen with `returnUrl`**, written in four guards, is `redirectToLogin()` in the same library. The three session guards stay in their apps: eco-admin's checks roles, eco-store's lets the server through, and each one asks its own store.
@@ -498,7 +509,7 @@ Done when no app has a copy of the three, and the specs of the guards and the ti
 
 ### TECH-39 — One session store
 
-ClickUp `pending-ticket`. The largest copy left between eco and the tracker. `pocketBaseUserProfileStore` (1,002 lines) mixes the session with the addresses and the fiscal profile of an eco member, so the tracker has a store of its own, `trackerSessionStore`, and its own facades to ask for a new password and to set it, next to `PocketBaseRequestPasswordFacadeService` and `PocketBaseResetPasswordFacadeService`.
+ClickUp `123kjkdunx3`. The largest copy left between eco and the tracker. `pocketBaseUserProfileStore` (1,002 lines) mixes the session with the addresses and the fiscal profile of an eco member, so the tracker has a store of its own, `trackerSessionStore`, and its own facades to ask for a new password and to set it, next to `PocketBaseRequestPasswordFacadeService` and `PocketBaseResetPasswordFacadeService`.
 
 - Take the session out of the profile store (sign in, code by email, sign out, `checkAuth`, password recovery) into a store of `@plastik/auth/pocketbase/data-access` that knows nothing of eco, and build the profile of eco on top of it.
 - The tracker uses that store and the shared facades, and its own ones go.
@@ -509,7 +520,7 @@ It touches the sign-in of the three apps, the second factor of eco-admin and the
 
 ### TECH-40 — One set of PocketBase scripts
 
-ClickUp `pending-ticket`. `apps/tracker-pocketbase/scripts` and `apps/eco-pocketbase/scripts` each have an installer of PocketOne, a schema export and a schema sync, and `tools/scripts` has two tenant-isolation suites. BAS-03 kept them apart on purpose, so that no change in one app reached the other; the owner replaced that rule on 2026-12-30.
+ClickUp `123kjkdunx5`. `apps/tracker-pocketbase/scripts` and `apps/eco-pocketbase/scripts` each have an installer of PocketOne, a schema export and a schema sync, and `tools/scripts` has two tenant-isolation suites. BAS-03 kept them apart on purpose, so that no change in one app reached the other; the owner replaced that rule on 2026-12-30.
 
 - Compare each pair first and share the mechanism: download and check of the release, start of a throwaway instance, sign-in of the test users, export with no secrets, and the loop of the isolation suite. The version, the port, the paths, the policy of each collection and the test data stay as the configuration of each app.
 - Both apps keep their commands (`eco-store:pb:*`, `tracker:pb:*`) and their guards: the tracker's never write to a port other than 8091, and the eco sync is still refused with no `POCKETBASE_ENV`.
