@@ -2,6 +2,8 @@ import { daysBetween, lastDayOfMonth, monthOf, monthsBetween } from '@plastik/sh
 import { roundCents } from '@plastik/shared/cents';
 import { TrackerExpense } from '@plastik/tracker/entities';
 
+import { totalExpenseCents } from './total';
+
 /** The days a report covers, both included, as `YYYY-MM-DD`. */
 export interface TrackerPeriod {
   readonly from: string;
@@ -46,7 +48,10 @@ export function averageExpense(
 
   if (months.length > 0) {
     const closed = new Set(months);
-    const cents = sumCents(expenses.filter(({ date }) => closed.has(monthOf(date))));
+    const cents = totalExpenseCents(
+      expenses.filter(({ date }) => closed.has(monthOf(date))),
+      today
+    );
 
     return { per: 'month', cents: roundCents(cents / months.length), count: months.length };
   }
@@ -58,16 +63,10 @@ export function averageExpense(
     return null;
   }
 
-  const cents = sumCents(expenses.filter(({ date }) => date >= from && date <= lastDay));
+  const cents = totalExpenseCents(
+    expenses.filter(({ date }) => date >= from && date <= lastDay),
+    today
+  );
 
   return { per: 'day', cents: roundCents(cents / dayCount), count: dayCount };
-}
-
-/**
- * What some expenses add up to.
- * @param {readonly Pick<TrackerExpense, 'amountCents'>[]} expenses The expenses.
- * @returns {number} The cents.
- */
-function sumCents(expenses: readonly Pick<TrackerExpense, 'amountCents'>[]): number {
-  return expenses.reduce((sum, { amountCents }) => sum + amountCents, 0);
 }

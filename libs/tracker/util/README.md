@@ -7,6 +7,7 @@ What would serve another app is in `@plastik/shared/calendar-day`, `@plastik/sha
 | Function                                    | Gives                                                                                        |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `isPlannedExpense(expense, today)`          | Whether its day is still to come. One dated today is not planned                             |
+| `totalExpenseCents(expenses, today)`        | What they add up to, each one once and without the planned ones                              |
 | `breakDownVat(amountCents, entries)`        | The base and the VAT of each rate, what is not broken down, and how far the lines go past it |
 | `closedMonths(period, today)`               | The months that lie whole inside a period and are over                                       |
 | `averageExpense(expenses, period, today)`   | The average by month or, with no closed month, by day                                        |

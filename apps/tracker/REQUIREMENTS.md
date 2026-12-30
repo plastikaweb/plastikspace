@@ -249,7 +249,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 
 | Necesidad | Librería del repo | Qué falta |
 | --- | --- | --- |
-| CRUD y estado | `@plastik/core/api-pocketbase` y `@plastik/signal-state/pocketbase` (`withPocketBaseCrud`) | El tipo de filtro admite texto, booleanos y nulos: los rangos de fecha e importe se traducen en el servicio de gastos |
+| CRUD y estado | `@plastik/core/api-pocketbase` y `@plastik/signal-state/pocketbase` (`withPocketBaseCrud`) | El tipo de filtro admite texto, booleanos y nulos: los rangos de fecha e importe se traducen en el servicio de gastos. El store de gastos no usa `withPocketBaseCrud`, que trae una página: PocketBase no suma sobre un filtro, y el total necesita todos los gastos |
 | Lista | `@plastik/shared/table/ui` y `@plastik/pagination/ui` | Selección múltiple de filas, que hoy no tiene |
 | Filtros | `@plastik/shared/filter-bar/ui` | Campos de rango de fechas y de importes, y elegir varias etiquetas: el filtro de opciones actual solo admite una |
 | Formularios | Formly con Material; el selector de fecha ya está configurado en la bandeja de solicitudes de eco-admin | Un campo de importe en euros y otro de etiquetas con autocompletado y alta sobre la marcha |
