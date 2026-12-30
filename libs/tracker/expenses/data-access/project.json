@@ -1,0 +1,10 @@
+{
+  "name": "tracker-expenses-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tracker/expenses/data-access/src",
+  "prefix": "tracker",
+  "projectType": "library",
+  "tags": ["scope:tracker", "type:data-access"],
+  "// targets": "to see all targets run: nx show project tracker-expenses-data-access --web",
+  "targets": {}
+}
