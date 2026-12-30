@@ -1,18 +1,18 @@
 import {
   notificationStore,
   provideNotificationConfig
-} from "./chunk-KOYQQTJ2.js";
+} from "./chunk-I2AA5CCS.js";
 import {
   NG_VALUE_ACCESSOR
 } from "./chunk-3N4HGYRG.js";
 import {
   CORE_CMS_LAYOUT_HEADER_CONFIG,
   CustomRouterSerializer,
+  ENVIRONMENT,
   LayoutEffects,
   LayoutFacade,
   LayoutObserverService,
   NavigationActionTiming,
-  PrefixTitleService,
   RouterState,
   RouterStateEffects,
   VIEW_CONFIG,
@@ -21,7 +21,7 @@ import {
   provideWithApiEnv,
   routerReducers,
   selectLayoutFeature
-} from "./chunk-HSU6OZJ2.js";
+} from "./chunk-IBAF5IZ3.js";
 import {
   SelectionModel
 } from "./chunk-LA7NMZJN.js";
@@ -99,6 +99,7 @@ import {
 } from "./chunk-YWG4LIT7.js";
 import "./chunk-R7CSKSFK.js";
 import {
+  Title,
   bootstrapApplication,
   provideHttpClient
 } from "./chunk-CWW5W2PD.js";
@@ -117,6 +118,7 @@ import {
   Directionality
 } from "./chunk-JAC2726G.js";
 import {
+  TranslateService,
   provideTranslateService
 } from "./chunk-HK6K5OSU.js";
 import {
@@ -175,11 +177,13 @@ import {
   concatMap,
   debounceTime,
   delay,
+  effect,
   filter,
   forwardRef,
   inject,
   input,
   isDevMode,
+  isObservable,
   makeEnvironmentProviders,
   map,
   mapTo,
@@ -6651,6 +6655,86 @@ function getVisibleNavigationList(viewsConfig) {
   return signal(collectionToArray(viewsConfig).filter((viewConfig2) => viewConfig2.includedInNavigation));
 }
 
+// libs/core/util/page-title/src/prefix-title.service.ts
+var PrefixTitleService = class _PrefixTitleService extends TitleStrategy {
+  title = inject(Title);
+  environment = inject(ENVIRONMENT);
+  translateService = inject(TranslateService, { optional: true });
+  titleSignal = signal(
+    void 0,
+    ...ngDevMode ? [{ debugName: "titleSignal" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  constructor() {
+    super();
+    effect(() => {
+      const fullTitle = this.computeFullTitle();
+      this.title.setTitle(fullTitle);
+    });
+  }
+  /**
+   * @description Update page title with the environment app name.
+   * @param {RouterStateSnapshot} snapshot The state of the router at a moment in time.
+   */
+  updateTitle(snapshot) {
+    const builtTitle = this.buildTitle(snapshot);
+    if (isObservable(builtTitle)) {
+      builtTitle.pipe(take(1)).subscribe((t) => this.titleSignal.set(t));
+    } else if (builtTitle instanceof Promise) {
+      builtTitle.then((t) => this.titleSignal.set(t));
+    } else {
+      this.titleSignal.set(builtTitle);
+    }
+  }
+  /**
+   * @description Compute the full title based on the current title signal.
+   * @returns {string} The final title string.
+   */
+  computeFullTitle() {
+    const translatedTitle = this.getTranslatedTitle(this.titleSignal());
+    return this.getPrefixedTitle(translatedTitle);
+  }
+  /**
+   * @description Resolve the title using TranslateService when available.
+   * @param {string | undefined} title The raw route title.
+   * @returns {string | undefined} The translated or original title.
+   */
+  getTranslatedTitle(title) {
+    if (!title) {
+      return void 0;
+    }
+    if (!this.translateService) {
+      return title;
+    }
+    return this.translateService.instant(title);
+  }
+  /**
+   * @description Prefix the title with the environment application name.
+   * @param {string | undefined} title The (possibly translated) title.
+   * @returns {string} The final title to set in the browser.
+   */
+  getPrefixedTitle(title) {
+    if (!title) {
+      return `${this.environment.name}`;
+    }
+    return `${this.environment.name} - ${title}`;
+  }
+  static \u0275fac = function PrefixTitleService_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _PrefixTitleService)();
+  };
+  static \u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _PrefixTitleService, factory: _PrefixTitleService.\u0275fac, providedIn: "root" });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PrefixTitleService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], () => [], null);
+})();
+
 // apps/nasa-images/src/environments/environment.ts
 var environment = {
   name: "Nasa Images",
@@ -6663,11 +6747,11 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-RYZT4MIX.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-XVAZVS6E.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
-    loadChildren: () => import("./src-TPZX5UW7.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
+    loadChildren: () => import("./src-4TAMLEAL.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
   },
   { path: "**", redirectTo: "search", pathMatch: "full" }
 ];
@@ -6771,5 +6855,5 @@ var appConfig = {
 
 // apps/nasa-images/src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=ac4bbeaa-467d-59c6-92cc-f02404ba7000
+//# debugId=964f7ac1-b7c2-5fe7-8e46-8a3e0b279dce
 //# sourceMappingURL=main.js.map

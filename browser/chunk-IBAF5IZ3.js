@@ -25,20 +25,15 @@ import {
   NavigationError,
   NavigationStart,
   Router,
-  RoutesRecognized,
-  TitleStrategy
+  RoutesRecognized
 } from "./chunk-74TXD5VX.js";
 import {
   BreakpointObserver,
   Breakpoints
 } from "./chunk-YWG4LIT7.js";
 import {
-  HttpErrorResponse,
-  Title
+  HttpErrorResponse
 } from "./chunk-CWW5W2PD.js";
-import {
-  TranslateService
-} from "./chunk-HK6K5OSU.js";
 import {
   takeUntilDestroyed
 } from "./chunk-7D6G5AHV.js";
@@ -74,7 +69,6 @@ import {
   ignoreElements,
   inject,
   isDevMode,
-  isObservable,
   isSignal,
   makeEnvironmentProviders,
   map,
@@ -2056,86 +2050,6 @@ var CustomRouterSerializer = class {
   }
 };
 
-// libs/core/router/data-access/src/lib/services/prefix-title.service.ts
-var PrefixTitleService = class _PrefixTitleService extends TitleStrategy {
-  title = inject(Title);
-  environment = inject(ENVIRONMENT);
-  translateService = inject(TranslateService, { optional: true });
-  titleSignal = signal(
-    void 0,
-    ...ngDevMode ? [{ debugName: "titleSignal" }] : (
-      /* istanbul ignore next */
-      []
-    )
-  );
-  constructor() {
-    super();
-    effect(() => {
-      const fullTitle = this.computeFullTitle();
-      this.title.setTitle(fullTitle);
-    });
-  }
-  /**
-   * @description Update page title with the environment app name.
-   * @param {RouterStateSnapshot} snapshot The state of the router at a moment in time.
-   */
-  updateTitle(snapshot) {
-    const builtTitle = this.buildTitle(snapshot);
-    if (isObservable(builtTitle)) {
-      builtTitle.pipe(take(1)).subscribe((t) => this.titleSignal.set(t));
-    } else if (builtTitle instanceof Promise) {
-      builtTitle.then((t) => this.titleSignal.set(t));
-    } else {
-      this.titleSignal.set(builtTitle);
-    }
-  }
-  /**
-   * @description Compute the full title based on the current title signal.
-   * @returns {string} The final title string.
-   */
-  computeFullTitle() {
-    const translatedTitle = this.getTranslatedTitle(this.titleSignal());
-    return this.getPrefixedTitle(translatedTitle);
-  }
-  /**
-   * @description Resolve the title using TranslateService when available.
-   * @param {string | undefined} title The raw route title.
-   * @returns {string | undefined} The translated or original title.
-   */
-  getTranslatedTitle(title) {
-    if (!title) {
-      return void 0;
-    }
-    if (!this.translateService) {
-      return title;
-    }
-    return this.translateService.instant(title);
-  }
-  /**
-   * @description Prefix the title with the environment application name.
-   * @param {string | undefined} title The (possibly translated) title.
-   * @returns {string} The final title to set in the browser.
-   */
-  getPrefixedTitle(title) {
-    if (!title) {
-      return `${this.environment.name}`;
-    }
-    return `${this.environment.name} - ${title}`;
-  }
-  static \u0275fac = function PrefixTitleService_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _PrefixTitleService)();
-  };
-  static \u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _PrefixTitleService, factory: _PrefixTitleService.\u0275fac, providedIn: "root" });
-};
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PrefixTitleService, [{
-    type: Injectable,
-    args: [{
-      providedIn: "root"
-    }]
-  }], () => [], null);
-})();
-
 // libs/core/router/data-access/src/lib/+state/selectors/router-state.selectors.ts
 var selectRouteFeatureState = createFeatureSelector(routerKey);
 var selectRouteQueryParams = createSelector(selectRouteFeatureState, (state) => state?.state?.queryParams);
@@ -2200,6 +2114,7 @@ export {
   activityStore,
   BaseDataService,
   createDataGetListServiceToken,
+  ENVIRONMENT,
   ENVIRONMENT_WITH_API,
   provideWithApiEnv,
   VIEW_CONFIG,
@@ -2221,8 +2136,7 @@ export {
   CustomRouterSerializer,
   selectRouteQueryParams,
   RouterFacade,
-  NavigationFilterService,
-  PrefixTitleService
+  NavigationFilterService
 };
-//# debugId=03da9c17-ffd5-5292-91be-41ab4465fae4
-//# sourceMappingURL=chunk-HSU6OZJ2.js.map
+//# debugId=f2be58f2-b469-559b-b7c4-d7b01f1b1f92
+//# sourceMappingURL=chunk-IBAF5IZ3.js.map
