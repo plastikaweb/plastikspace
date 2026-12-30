@@ -1,5 +1,9 @@
 import { defineConfig } from 'vite';
 import angular from '@analogjs/vite-plugin-angular';
+
+// CI runs in UTC, where a day read in the wrong zone still passes: use one with clock changes.
+process.env['TZ'] = 'Europe/Madrid';
+
 export default defineConfig(() => ({
   resolve: {
     tsconfigPaths: true,

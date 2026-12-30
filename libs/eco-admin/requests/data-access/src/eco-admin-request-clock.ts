@@ -18,14 +18,10 @@ export const ECO_ADMIN_RGPD_CRITICAL_DAYS = 21;
 /**
  * The calendar day an instant falls on in the cooperatives' time zone.
  * @param {Date} instant The instant.
- * @param {string} timeZone Another IANA time zone.
  * @returns {string} The day, as `YYYY-MM-DD`.
  */
-export function ecoAdminCalendarDay(
-  instant: Date,
-  timeZone: string = ECO_ADMIN_REQUESTS_TIME_ZONE
-): string {
-  return calendarDayOf(instant, timeZone);
+export function ecoAdminCalendarDay(instant: Date): string {
+  return calendarDayOf(instant, ECO_ADMIN_REQUESTS_TIME_ZONE);
 }
 
 /**
