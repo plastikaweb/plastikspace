@@ -235,7 +235,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo la de gráficos, que es `scope
 
 - **Dónde va:** en `apps/tracker-pocketbase/`, con la forma de `apps/eco-pocketbase/`: el esquema y los hooks en `pocketbase/`, y las herramientas en `scripts/`. No lleva `project.json`.
 - **Qué se ejecuta:** PocketOne, la variante de PocketBase que usa PocketHost. Su versión está fijada en `apps/tracker-pocketbase/scripts/pocketone-release.json`.
-- **Nada compartido con eco:** el instalador, la versión, la exportación del esquema y la prueba de aislamiento son propios, aunque se parezcan a los de eco. Así ningún cambio en una app afecta a la otra; a cambio, una versión nueva de PocketOne se fija en cada una por separado.
+- **Scripts propios, de momento:** el instalador, la exportación del esquema y la prueba de aislamiento se parecen a los de eco, y TECH-40 (`TASKS.md` de la raíz) los une. Lo que cambia de una app a otra sigue siendo de cada una: la versión de PocketOne, el puerto, las rutas, las reglas que se comprueban y los datos de prueba.
 - **Puerto:** el 8091, porque el 8090 es el de eco. Está fijo en el código, así que ningún comando `tracker:pb:*` puede escribir en otra instancia. Las dos pueden estar en marcha a la vez si arrancas primero la de eco: `yarn eco-store:local` y `yarn eco-store:pocketbase:stop` paran cualquier PocketBase, también este.
 - **Una instancia por copia de trabajo:** cada worktree crea la suya, con sus datos inventados, y solo puede haber una en marcha.
 - **Aislamiento:** lo garantizan las reglas de la API, sin hooks. `yarn tracker:pb:isolation` lo comprueba con dos usuarios en una instancia desechable, y falla si aparece una colección que no conoce.

@@ -105,6 +105,9 @@
 | **TECH-34** | Remove `zone.js` and `ng-packagr`, and the zoneless leftovers in the tests | `123kjkdujnk` |
 | **TECH-35** | Stricter template checks: unknown elements, `ng-template` bindings and event names | `123kjkdujnn` |
 | **TECH-37** | Move `node-forge` to 1.5.0, whose new advisories fail every PR | `123kjkdumcc` |
+| **TECH-38** | One copy of the return address, the sign-in redirect and the page title for the three PocketBase apps | `pending-ticket` |
+| **TECH-39** | One session store and one pair of recovery facades for the three PocketBase apps | `pending-ticket` |
+| **TECH-40** | One set of scripts for the two local PocketBases | `pending-ticket` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -482,3 +485,33 @@ ClickUp `123kjkdujnn`. `strictUnknownElements` (planned as the default of Angula
 ### TECH-37 — `node-forge` 1.5.0
 
 ClickUp `123kjkdumcc`. Since 2026-12-28 `yarn audit:delta` fails every PR on GHSA-q5xr-2c22-5qfr, a high advisory of `node-forge` up to 1.4.5. Only `firebase-admin` uses the package, for the Firebase of llecoop, and its range (`^1.3.1`) takes the fix, so only `yarn.lock` changes. The target is 1.5.0: 1.4.6 fixes that advisory but has another high one, GHSA-9qhm-wq3j-j774. Drop from `tools/audit-baseline.json` the eight `node-forge` advisories that it also fixes. Done when `yarn audit:delta` passes and `firebase-admin` still reads a service account key.
+
+### TECH-38 — Shared pieces of the session guards and the page title
+
+ClickUp `pending-ticket`. Rule of the owner (2026-12-30): what two apps need lives once in `libs/shared` or `libs/core`, and it is refactored when a second app asks for it. BAS-04 and BAS-05 had left copies in the tracker of what eco-admin had. This task removes three:
+
+- **`resolveReturnUrl()`**, with two copies that differed in one constant and a weaker check in eco-store, goes to `@plastik/auth/pocketbase/data-access` with the address of the sign-in screen as a parameter. eco-store changes with it: it accepted `/\evil.example`, control characters and its own sign-in screen as `returnUrl`, and now goes home.
+- **The redirect to the sign-in screen with `returnUrl`**, written in four guards, is `redirectToLogin()` in the same library. The three session guards stay in their apps: eco-admin's checks roles, eco-store's lets the server through, and each one asks its own store.
+- **The title strategies** of eco-admin and the tracker extend `PrefixTitleService`, as the one of eco-store did, and only say how the title and the name are joined. The service has a library of its own, `@plastik/core/page-title`, because the barrel of `@plastik/core/router-state` adds NgRx Store to the first load of an app that does not use it (11.5 kB).
+
+Done when no app has a copy of the three, and the specs of the guards and the titles pass with the same expectations.
+
+### TECH-39 — One session store
+
+ClickUp `pending-ticket`. The largest copy left between eco and the tracker. `pocketBaseUserProfileStore` (1,002 lines) mixes the session with the addresses and the fiscal profile of an eco member, so the tracker has a store of its own, `trackerSessionStore`, and its own facades to ask for a new password and to set it, next to `PocketBaseRequestPasswordFacadeService` and `PocketBaseResetPasswordFacadeService`.
+
+- Take the session out of the profile store (sign in, code by email, sign out, `checkAuth`, password recovery) into a store of `@plastik/auth/pocketbase/data-access` that knows nothing of eco, and build the profile of eco on top of it.
+- The tracker uses that store and the shared facades, and its own ones go.
+- Turn on in eco the sign-out when the token expires, which BAS-06 adds as an option of the shared library. eco-admin first needs something that takes the user out of the screen when the session ends without a navigation, as `leaveWhenSignedOut()` does in the tracker; that function moves to the shared library then.
+- Split `eco-admin-auth-login-facade.service.ts`, the sign-in facade of eco-admin, which is over the 450 lines ESLint allows (521 on 2026-12-30): the change to the second factor edits it anyway.
+
+It touches the sign-in of the three apps, the second factor of eco-admin and the check that an account belongs to the cooperative. Done when the tracker has no session store or recovery facade of its own, and the sign-in, the code by email, the recovery and the sign-out work in the three apps against a local PocketBase.
+
+### TECH-40 — One set of PocketBase scripts
+
+ClickUp `pending-ticket`. `apps/tracker-pocketbase/scripts` and `apps/eco-pocketbase/scripts` each have an installer of PocketOne, a schema export and a schema sync, and `tools/scripts` has two tenant-isolation suites. BAS-03 kept them apart on purpose, so that no change in one app reached the other; the owner replaced that rule on 2026-12-30.
+
+- Compare each pair first and share the mechanism: download and check of the release, start of a throwaway instance, sign-in of the test users, export with no secrets, and the loop of the isolation suite. The version, the port, the paths, the policy of each collection and the test data stay as the configuration of each app.
+- Both apps keep their commands (`eco-store:pb:*`, `tracker:pb:*`) and their guards: the tracker's never write to a port other than 8091, and the eco sync is still refused with no `POCKETBASE_ENV`.
+
+Done when each mechanism exists once with its tests, and `yarn eco-store:pb:isolation` and `yarn tracker:pb:isolation` still fail when a rule is opened on purpose.
