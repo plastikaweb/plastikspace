@@ -1,11 +1,12 @@
 import { FocusMonitor, FocusOrigin } from '@angular/cdk/a11y';
-import { Component } from '@angular/core';
+import { Component, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withNavigationErrorHandler } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 
 import { AppComponent } from './app.component';
+import { loadErrorRoute, openLoadError } from './load-error/load-error';
 
 @Component({ template: '<main id="mainContent" tabindex="-1">One</main>' })
 class OneComponent {}
@@ -22,10 +23,16 @@ describe('AppComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
-        provideRouter([
-          { path: 'one', component: OneComponent },
-          { path: 'other', component: OtherComponent },
-        ]),
+        provideRouter(
+          [
+            { path: 'one', component: OneComponent },
+            { path: 'other', component: OtherComponent },
+            { path: 'broken', loadComponent: () => Promise.reject(new Error('No connection')) },
+            loadErrorRoute,
+          ],
+          withNavigationErrorHandler(openLoadError)
+        ),
+        { provide: ErrorHandler, useValue: { handleError: vi.fn() } },
         provideTranslateService(),
         {
           provide: FocusMonitor,
@@ -53,6 +60,23 @@ describe('AppComponent', () => {
     expect(skipLink?.compareDocumentPosition(outlet as Element)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
+  });
+
+  it('has no skip link on the load-error screen, which it would leave', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const router = TestBed.inject(Router);
+    const skipLink = () => fixture.nativeElement.querySelector('plastik-skip-link');
+
+    await router.navigateByUrl('/broken');
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain('error.load.title');
+    expect(skipLink()).toBeNull();
+
+    await router.navigateByUrl('/one');
+    await fixture.whenStable();
+
+    expect(skipLink()).not.toBeNull();
   });
 
   it('takes the focus to the main content when another screen opens', async () => {

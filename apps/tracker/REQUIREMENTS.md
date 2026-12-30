@@ -218,7 +218,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo la de gráficos, que es `scope
 
 | Ruta | Tipo | Contenido |
 | --- | --- | --- |
-| `apps/tracker` | app | Rutas, configuración, tema, traducciones |
+| `apps/tracker` | app | Rutas, configuración, tema, traducciones, estructura con la navegación, «Més», «Ajustos» y pantalla de error de carga |
 | `libs/tracker/entities` | entity | Tipos de gastos, etiquetas y vistas; los de ingresos, saldos y tickets llegan con su fase |
 | `libs/tracker/util` | util | Céntimos, fechas, medias, tendencia y CSV, como funciones puras |
 | `libs/tracker/auth/{data-access,feature}` | data-access, feature | Sesión, guards y pantallas de acceso y recuperación |

@@ -1,20 +1,42 @@
 import { Route } from '@angular/router';
 import { trackerSessionGuard } from '@plastik/tracker/auth/data-access';
 
+import { loadErrorRoute } from './load-error/load-error';
+
 /**
- * The access screens and, behind the session guard, a single provisional screen, where any unknown URL
- * ends too. BAS-06 replaces it with the shell and its sections.
+ * The access screens and, behind the session guard, the shell with a route for each entry of
+ * `tracker-nav.ts`. An unknown address ends in the expenses.
  */
 export const appRoutes: Route[] = [
   {
     path: '',
-    pathMatch: 'full',
-    title: 'provisional.title',
+    // The second one runs when the user goes from one section to another: the shell is open by then and
+    // the first one does not run again.
     canActivate: [trackerSessionGuard],
+    canActivateChild: [trackerSessionGuard],
     loadComponent: () =>
-      import('./provisional-view/tracker-provisional-view.component').then(
-        m => m.TrackerProvisionalViewComponent
-      ),
+      import('./shell/tracker-shell.component').then(m => m.TrackerShellComponent),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'despeses' },
+      {
+        path: 'despeses',
+        title: 'nav.expenses',
+        loadComponent: () =>
+          import('./expenses/tracker-expenses.component').then(m => m.TrackerExpensesComponent),
+      },
+      {
+        path: 'mes',
+        title: 'nav.more',
+        loadComponent: () =>
+          import('./more/tracker-more.component').then(m => m.TrackerMoreComponent),
+      },
+      {
+        path: 'ajustos',
+        title: 'nav.settings',
+        loadComponent: () =>
+          import('./settings/tracker-settings.component').then(m => m.TrackerSettingsComponent),
+      },
+    ],
   },
   // The paths of `tracker-auth-urls.ts`, which the links and the guards use.
   {
@@ -36,5 +58,6 @@ export const appRoutes: Route[] = [
     loadChildren: () =>
       import('@plastik/tracker/auth/feature').then(m => m.trackerResetPasswordRoutes),
   },
+  loadErrorRoute,
   { path: '**', redirectTo: '' },
 ];

@@ -2,6 +2,26 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2026-12-30 · BAS-06 · la estructura y la navegación en la app
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
+- **Veredicto:** la barra inferior, la lateral, «Més» y «Ajustos» siguen el diseño, con los mismos anchos de cambio. Falta lo que depende de secciones que aún no existen
+
+| Dónde | Diseño | App | Por qué |
+| --- | --- | --- | --- |
+| Navegación | Ocho secciones y «Afegeix» | «Despeses» y «Ajustos», más «Més» en móvil y tableta | Cada sección entra con su tarea. «Afegeix», con GAS-03 |
+| «Despeses» | La lista | Un texto provisional | La lista llega con GAS-04 |
+| «Més» | Un número junto a algunas secciones | Sin números | Ninguna sección de hoy lleva uno |
+| Separador de la barra lateral | Una línea | Un espacio | Con dos secciones, la línea separa una de otra |
+| Selector de tema | La píldora se desliza | Cambia de sitio sin deslizarse | Es el selector de Material, que no lo hace |
+| Pantalla que no se puede abrir | No está | Un aviso con «Torna-ho a provar», sin la navegación | Puede fallar cualquier archivo, también el de la navegación |
+
+**Comprobado:** en Chrome, con el PocketBase local. A 320, 768 y 1280 px, en claro y en oscuro, sin desplazamiento horizontal. Todo el recorrido con el teclado, a 320 y a 1280 px, con el foco siempre visible y nunca debajo de la barra. El tema forzado en contra del sistema, al recargar, sin destello y con la barra del navegador del mismo color que el fondo. Los colores forzados del sistema. La sesión que caduca con la app abierta y la que ya estaba caducada al abrirla: se vuelve a la entrada sin ninguna petición y no queda nada de ella en el navegador. Una sección que tarda y otra que no carga, al entrar y desde otra, y volver a intentarlo.
+
+**Orden del tabulador:** en móvil y tableta se pasa por la barra inferior antes que por el contenido, aunque se vea debajo. La navegación es un solo elemento para los dos anchos. Ponerlo después del contenido solo llevaría el salto a la barra lateral.
+
+**Sin comprobar:** lector de pantalla y móvil real. La zona segura de iOS se ha simulado en Chrome, con un margen de 59 px en horizontal.
+
 ## 2026-12-29 · BAS-04 · el acceso en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6

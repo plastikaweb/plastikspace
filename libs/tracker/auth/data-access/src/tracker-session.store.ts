@@ -6,7 +6,7 @@ import {
 } from '@angular-architects/ngrx-toolkit';
 import { computed, DestroyRef, inject, isDevMode } from '@angular/core';
 import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
-import { PocketBaseAuthService } from '@plastik/auth/pocketbase/data-access';
+import { closeSessionOnExpiry, PocketBaseAuthService } from '@plastik/auth/pocketbase/data-access';
 import { ClientResponseError } from 'pocketbase';
 
 /**
@@ -49,7 +49,8 @@ function isRefused(error: unknown): error is ClientResponseError {
  * a single user, whose record holds nothing a screen reads but the address.
  *
  * It follows the auth store of the SDK, so a sign-out in another tab or a token the server refused empties
- * it too. No method rejects: each one answers how it ended, and the screen says it.
+ * it too, and it closes the session when its token expires. No method rejects: each one answers how it
+ * ended, and the screen says it.
  */
 export const trackerSessionStore = signalStore(
   { providedIn: 'root' },
@@ -63,10 +64,12 @@ export const trackerSessionStore = signalStore(
   })),
   withMethods(store => ({
     /**
-     * Reads the session again from the SDK. A token that expires by the clock raises no change, so a
-     * guard calls it before it decides.
+     * Reads the session again from the SDK, and closes it if its token has expired. A guard calls it
+     * before it decides: after the device sleeps, it may ask before the timer of the expiry runs.
      */
     refresh(): void {
+      store._auth.closeExpiredSession();
+
       const record = store._auth.refreshLoggedIn() ? store._auth.authModel : null;
 
       updateState(store, '[session] refresh', {
@@ -122,9 +125,10 @@ export const trackerSessionStore = signalStore(
   })),
   withHooks({
     onInit(store) {
-      store.refresh();
-
       inject(DestroyRef).onDestroy(store._auth.onSessionChange(() => store.refresh()));
+
+      store.refresh();
+      closeSessionOnExpiry();
     },
   })
 );

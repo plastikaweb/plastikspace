@@ -4,15 +4,47 @@
     <meta charset="utf-8" />
     <title>plastikTracker</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
 
-    <!-- The browser paints the page in the system's scheme before the stylesheet arrives. The two
-         colors are `surface` in light and dark: change them with the theme (src/styles/_tokens.scss).
-         `public/manifest.webmanifest` keeps the provisional ones until DES-06. -->
+    <!-- The browser paints the page in the system's scheme before the stylesheet arrives, and the script
+         below in that of the stored theme, so a forced theme never shows a flash of the other one. The
+         two colors are `surface` in light and dark: change them with the theme
+         (src/styles/_tokens.scss). `public/manifest.webmanifest` keeps the provisional ones until
+         DES-06. Once the app runs, the theme service reads the color from the stylesheet. -->
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9efef" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1819" />
+    <style>
+      html.dark {
+        color-scheme: dark;
+      }
+
+      html.light {
+        color-scheme: light;
+      }
+    </style>
+    <script>
+      (function () {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('eco-theme');
+        } catch (e) {
+          theme = null;
+        }
+        let color = '#e9efef';
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          color = '#0e1819';
+        } else if (theme === 'light') {
+          document.documentElement.classList.add('light');
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          color = '#0e1819';
+        }
+        const meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.content = color;
+        document.head.appendChild(meta);
+      })();
+    </script>
 
     <!-- The font of the app (src/styles/_base.scss), asked for before the stylesheet names it. -->
     <link

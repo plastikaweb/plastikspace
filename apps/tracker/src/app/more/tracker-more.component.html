@@ -1,0 +1,19 @@
+<mat-card appearance="filled" class="py-1.5">
+  <ul>
+    @for (section of sections; track section.path) {
+      <li>
+        <a
+          class="rounded-small text-on-surface text-body-large leading-body-large relative flex min-h-13 items-center gap-3 px-4 py-2 no-underline before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
+          [routerLink]="section.path">
+          <mat-icon aria-hidden="true" class="text-on-surface-variant! shrink-0">
+            {{ section.icon }}
+          </mat-icon>
+          <span class="grow">{{ section.labelKey | translate }}</span>
+          <mat-icon aria-hidden="true" class="text-on-surface-variant! shrink-0">
+            chevron_right
+          </mat-icon>
+        </a>
+      </li>
+    }
+  </ul>
+</mat-card>

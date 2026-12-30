@@ -41,6 +41,10 @@ This library provides the **PocketBase implementation** of the authentication lo
   - `loggedIn`: (signal) Whether the SDK holds a valid session. It follows every change of the SDK auth store: login, logout, another tab.
   - `refreshLoggedIn()`: Reads the session again from the SDK, updates `loggedIn` and returns the answer.
     A token that expires by the clock raises no change event, so call it wherever the answer must be current.
+  - `onSessionChange(listener)`: Calls the listener on every change of the SDK auth store and returns the function that stops it.
+  - `closeExpiredSession()`: Logs out when the stored token has expired by the clock. The SDK keeps an expired token in the browser until the next request.
+- **`closeSessionOnExpiry()`**: Closes the session when its token expires, while the app is open or when it opens. An app turns it on from an injection context, and today only the tracker does.
+  Listen to `onSessionChange()` before calling it, because a session that is already expired closes at once. The screen has to react to the end of the session: this function does not navigate.
 
 ## Store
 

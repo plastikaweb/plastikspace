@@ -19,6 +19,7 @@ import {
   withComponentInputBinding,
   withAutoCleanupInjectors,
   withInMemoryScrolling,
+  withNavigationErrorHandler,
   withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
@@ -38,6 +39,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { TRACKER_APP_NAME } from './app-name';
 import { appRoutes } from './app.routes';
+import { openLoadError } from './load-error/load-error';
 import { TrackerTitleStrategy } from './tracker-title.strategy';
 
 registerLocaleData(localeCa);
@@ -57,7 +59,8 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withAutoCleanupInjectors(),
       withRouterConfig({ onSameUrlNavigation: 'reload' }),
-      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'top' })
+      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'top' }),
+      withNavigationErrorHandler(openLoadError)
     ),
     provideHttpClient(),
     providePocketBaseEnv(environment),
