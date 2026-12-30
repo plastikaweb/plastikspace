@@ -95,7 +95,7 @@
 | **META-82** | ESLint: warn on comments longer than five lines of prose | `123kjkdug6u` |
 | **META-83** | CI: show which tests failed in the pull request | `123kjkdug6v` |
 | **META-85** | Claude Code: one task per session, with its ID and title in the window | `123kjkduh27` |
-| **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `pending-ticket` |
+| **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `123kjkdunx6` |
 
 ### Tech debt
 
@@ -105,9 +105,9 @@
 | **TECH-34** | Remove `zone.js` and `ng-packagr`, and the zoneless leftovers in the tests | `123kjkdujnk` |
 | **TECH-35** | Stricter template checks: unknown elements, `ng-template` bindings and event names | `123kjkdujnn` |
 | **TECH-37** | Move `node-forge` to 1.5.0, whose new advisories fail every PR | `123kjkdumcc` |
-| **TECH-38** | One copy of the return address, the sign-in redirect and the page title for the three PocketBase apps | `pending-ticket` |
-| **TECH-39** | One session store and one pair of recovery facades for the three PocketBase apps | `pending-ticket` |
-| **TECH-40** | One set of scripts for the two local PocketBases | `pending-ticket` |
+| **TECH-38** | One copy of the return address, the sign-in redirect and the page title for the three PocketBase apps | `123kjkdunx4` |
+| **TECH-39** | One session store and one pair of recovery facades for the three PocketBase apps | `123kjkdunx3` |
+| **TECH-40** | One set of scripts for the two local PocketBases | `123kjkdunx5` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -488,7 +488,7 @@ ClickUp `123kjkdumcc`. Since 2026-12-28 `yarn audit:delta` fails every PR on GHS
 
 ### TECH-38 — Shared pieces of the session guards and the page title
 
-ClickUp `pending-ticket`. Rule of the owner (2026-12-30): what two apps need lives once in `libs/shared` or `libs/core`, and it is refactored when a second app asks for it. BAS-04 and BAS-05 had left copies in the tracker of what eco-admin had. This task removes three:
+ClickUp `123kjkdunx4`. Rule of the owner (2026-12-30): what two apps need lives once in `libs/shared` or `libs/core`, and it is refactored when a second app asks for it. BAS-04 and BAS-05 had left copies in the tracker of what eco-admin had. This task removes three:
 
 - **`resolveReturnUrl()`**, with two copies that differed in one constant and a weaker check in eco-store, goes to `@plastik/auth/pocketbase/data-access` with the address of the sign-in screen as a parameter. eco-store changes with it: it accepted `/\evil.example`, control characters and its own sign-in screen as `returnUrl`, and now goes home.
 - **The redirect to the sign-in screen with `returnUrl`**, written in four guards, is `redirectToLogin()` in the same library. The three session guards stay in their apps: eco-admin's checks roles, eco-store's lets the server through, and each one asks its own store.
@@ -498,7 +498,7 @@ Done when no app has a copy of the three, and the specs of the guards and the ti
 
 ### TECH-39 — One session store
 
-ClickUp `pending-ticket`. The largest copy left between eco and the tracker. `pocketBaseUserProfileStore` (1,002 lines) mixes the session with the addresses and the fiscal profile of an eco member, so the tracker has a store of its own, `trackerSessionStore`, and its own facades to ask for a new password and to set it, next to `PocketBaseRequestPasswordFacadeService` and `PocketBaseResetPasswordFacadeService`.
+ClickUp `123kjkdunx3`. The largest copy left between eco and the tracker. `pocketBaseUserProfileStore` (1,002 lines) mixes the session with the addresses and the fiscal profile of an eco member, so the tracker has a store of its own, `trackerSessionStore`, and its own facades to ask for a new password and to set it, next to `PocketBaseRequestPasswordFacadeService` and `PocketBaseResetPasswordFacadeService`.
 
 - Take the session out of the profile store (sign in, code by email, sign out, `checkAuth`, password recovery) into a store of `@plastik/auth/pocketbase/data-access` that knows nothing of eco, and build the profile of eco on top of it.
 - The tracker uses that store and the shared facades, and its own ones go.
@@ -509,7 +509,7 @@ It touches the sign-in of the three apps, the second factor of eco-admin and the
 
 ### TECH-40 — One set of PocketBase scripts
 
-ClickUp `pending-ticket`. `apps/tracker-pocketbase/scripts` and `apps/eco-pocketbase/scripts` each have an installer of PocketOne, a schema export and a schema sync, and `tools/scripts` has two tenant-isolation suites. BAS-03 kept them apart on purpose, so that no change in one app reached the other; the owner replaced that rule on 2026-12-30.
+ClickUp `123kjkdunx5`. `apps/tracker-pocketbase/scripts` and `apps/eco-pocketbase/scripts` each have an installer of PocketOne, a schema export and a schema sync, and `tools/scripts` has two tenant-isolation suites. BAS-03 kept them apart on purpose, so that no change in one app reached the other; the owner replaced that rule on 2026-12-30.
 
 - Compare each pair first and share the mechanism: download and check of the release, start of a throwaway instance, sign-in of the test users, export with no secrets, and the loop of the isolation suite. The version, the port, the paths, the policy of each collection and the test data stay as the configuration of each app.
 - Both apps keep their commands (`eco-store:pb:*`, `tracker:pb:*`) and their guards: the tracker's never write to a port other than 8091, and the eco sync is still refused with no `POCKETBASE_ENV`.
