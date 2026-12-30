@@ -85,10 +85,11 @@ describe('trackerSessionStore', () => {
       expect(store.user()).toEqual({ id: 'user-1', email: EMAIL });
     });
 
-    it('is nobody when the stored session has expired', () => {
+    it('is nobody when the stored session has expired, and drops its token', () => {
       pocketBase.authStore.save(tokenFor(-1), USER);
 
       expect(TestBed.inject(trackerSessionStore).isSignedIn()).toBe(false);
+      expect(pocketBase.authStore.token).toBe('');
     });
 
     it('follows a session that ends outside the store', () => {
@@ -101,15 +102,30 @@ describe('trackerSessionStore', () => {
       expect(store.user()).toBeNull();
     });
 
-    it('notices on a refresh that the token expired by the clock', () => {
+    it('ends when the token expires, with nobody asking', () => {
       vi.useFakeTimers();
       pocketBase.authStore.save(tokenFor(60), USER);
       const store = TestBed.inject(trackerSessionStore);
 
       vi.advanceTimersByTime(61_000);
+
+      expect(store.isSignedIn()).toBe(false);
+      expect(pocketBase.authStore.token).toBe('');
+    });
+
+    it('notices on a refresh that the token expired before the timer ran', () => {
+      vi.useFakeTimers();
+      pocketBase.authStore.save(tokenFor(60), USER);
+      const store = TestBed.inject(trackerSessionStore);
+
+      // Moves the clock without running the timer.
+      vi.setSystemTime(Date.now() + 61_000);
+      expect(store.isSignedIn()).toBe(true);
+
       store.refresh();
 
       expect(store.isSignedIn()).toBe(false);
+      expect(pocketBase.authStore.token).toBe('');
     });
   });
 

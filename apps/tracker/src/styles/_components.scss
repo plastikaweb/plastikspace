@@ -49,4 +49,52 @@
       foreground-color: var(--mat-sys-on-tertiary-fixed),
     )
   );
+  @include mat.button-toggle-overrides(
+    (
+      height: var(--touch-target),
+      shape: var(--mat-sys-corner-full),
+      divider-color: transparent,
+      text-color: var(--mat-sys-on-surface-variant),
+      selected-state-background-color: var(--mat-sys-primary),
+      selected-state-text-color: var(--mat-sys-on-primary),
+      state-layer-color: currentColor,
+    )
+  );
+}
+
+/* A choice among a few, all of them in view: equal segments on a track, with the chosen one as a pill.
+   On a `mat-button-toggle-group`. In no layer, because Material puts the styles of its components in
+   none and they would win over any. */
+.tracker-segments.mat-button-toggle-group {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: 100%;
+  padding: 3px;
+  background: var(--mat-sys-surface);
+
+  .mat-button-toggle {
+    border-radius: var(--mat-sys-corner-full);
+  }
+
+  .mat-button-toggle-label-content {
+    padding: 0 6px;
+  }
+
+  /* The system drops the fills there. Material marks the chosen segment with a square block and a line
+     between segments, which the round corners cut. */
+  @media (forced-colors: active) {
+    .mat-button-toggle + .mat-button-toggle {
+      border: 0;
+    }
+
+    .mat-button-toggle-checked {
+      outline: 2px solid;
+      outline-offset: -2px;
+    }
+
+    .mat-button-toggle-checked .mat-button-toggle-focus-overlay {
+      border: 0;
+    }
+  }
 }

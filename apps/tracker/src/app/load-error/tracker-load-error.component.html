@@ -1,0 +1,23 @@
+<main
+  #main
+  id="mainContent"
+  tabindex="-1"
+  class="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+  <span
+    aria-hidden="true"
+    class="material-symbols-outlined bg-sys-primary-container text-sys-on-primary-container rounded-extra-large mb-3 grid! size-22 place-items-center text-[36px]!">
+    error
+  </span>
+  <h1 class="text-title-large leading-title-large font-bold">
+    {{ 'error.load.title' | translate }}
+  </h1>
+  <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
+    {{ 'error.load.body' | translate }}
+  </p>
+  <button
+    type="button"
+    class="bg-sys-primary text-sys-on-primary text-label-large leading-label-large hover:shadow-1 mt-3 min-h-12 cursor-pointer rounded-full px-[26px] font-semibold"
+    (click)="retry()">
+    {{ 'error.load.retry' | translate }}
+  </button>
+</main>

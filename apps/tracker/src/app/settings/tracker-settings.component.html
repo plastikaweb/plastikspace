@@ -1,0 +1,34 @@
+<mat-card appearance="filled" class="items-start gap-4 p-6">
+  <h2 id="themeHeading" class="text-title-medium leading-title-medium font-semibold">
+    {{ 'settings.theme.title' | translate }}
+  </h2>
+  <p id="themeHint" class="text-on-surface-variant text-body-medium leading-body-medium">
+    {{ 'settings.theme.hint' | translate }}
+  </p>
+  <mat-button-toggle-group
+    aria-labelledby="themeHeading"
+    aria-describedby="themeHint"
+    class="tracker-segments mt-1"
+    hideSingleSelectionIndicator
+    [value]="theme.selectedTheme().id"
+    (change)="theme.setTheme($event.value)">
+    @for (option of themes; track option.id) {
+      <mat-button-toggle [value]="option.id">{{ option.name | translate }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</mat-card>
+
+<mat-card appearance="filled" class="items-start gap-4 p-6">
+  <h2 class="text-title-medium leading-title-medium font-semibold">
+    {{ 'settings.account.title' | translate }}
+  </h2>
+  @if (session.user(); as user) {
+    <p class="text-body-large leading-body-large max-w-full wrap-anywhere" translate="no">
+      {{ user.email }}
+    </p>
+  }
+  <button type="button" matButton="outlined" (click)="session.signOut()">
+    <mat-icon aria-hidden="true">logout</mat-icon>
+    {{ 'auth.signOut' | translate }}
+  </button>
+</mat-card>

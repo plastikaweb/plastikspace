@@ -26,15 +26,41 @@
     "theme": {
       "light": "Clar",
       "dark": "Fosc",
-      "system": "Com el sistema",
+      "system": "Sistema",
       "toggleAriaLabel": "Canvia el tema",
       "toggleTooltip": "Canvia el tema",
       "changedTo": "Tema: {theme}"
     }
   },
-  "provisional": {
-    "title": "En construcció",
-    "body": "Aquesta aplicació encara no té cap secció. Les anirem afegint a mesura que estiguin llestes."
+  "error": {
+    "load": {
+      "title": "No s''ha pogut obrir la pantalla",
+      "body": "Comprova la connexió i torna-ho a provar.",
+      "retry": "Torna-ho a provar"
+    }
+  },
+  "nav": {
+    "label": "Principal",
+    "expenses": "Despeses",
+    "more": "Més",
+    "settings": "Ajustos",
+    "backToMore": "Torna a Més",
+    "loading": "S''està obrint la pantalla."
+  },
+  "expenses": {
+    "provisional": {
+      "title": "En construcció",
+      "body": "Aquí podràs apuntar i consultar les teves despeses."
+    }
+  },
+  "settings": {
+    "theme": {
+      "title": "Tema",
+      "hint": "«Sistema» segueix el del teu dispositiu, també quan canvia al vespre."
+    },
+    "account": {
+      "title": "Compte"
+    }
   },
   "auth": {
     "signOut": "Tanca la sessió",

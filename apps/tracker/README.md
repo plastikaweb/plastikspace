@@ -4,7 +4,7 @@ A personal expense and income tracker, built mobile first and installable as a P
 
 Its technical name in the workspace is `tracker`: the app, its libraries (`libs/tracker/*`, `@plastik/tracker/*`), the tag `scope:tracker` and the commit scope.
 
-Today it holds the sign-in, the password recovery and one provisional screen behind them: no records yet. It needs its backend running, in [`apps/tracker-pocketbase`](../tracker-pocketbase/README.md).
+Today it holds the sign-in, the password recovery and the frame of the app: the navigation, «Més», «Ajustos» and a provisional «Despeses», with no records yet. It needs its backend running, in [`apps/tracker-pocketbase`](../tracker-pocketbase/README.md).
 
 ## Commands
 
@@ -27,8 +27,14 @@ Today it holds the sign-in, the password recovery and one provisional screen beh
 - **Sign-in**: the screens are the shared ones (`@plastik/auth/feature`), with texts, session and routes in `libs/tracker/auth`.
   - `src/styles/_auth.scss` gives them the look of the approved design.
   - Nobody can sign up: the administrator creates the accounts.
+- **Navigation**: `src/app/shell` frames the signed-in screens and draws their heading. The bar is at the bottom, and at the side from 1024 px (the `desk` breakpoint of `_tokens.scss`).
+  - A section needs its line in `tracker-nav.ts`, its route in `app.routes.ts` and its label in `ca.json`. «Més» lists the ones with no place on the bottom bar.
+  - The page scrolls, not `<main>`: the router takes only the page back to the top.
+- **A screen that does not load**: `src/app/load-error` takes its place and keeps its address, so a reload tries it again. It comes in the initial bundle, with no Material in it.
+- **Expired session**: it closes by itself, with no request, and the app goes back to the sign-in.
 - **Backend address**: `src/environments`. The one of production does not exist yet (PUB-03).
-- **Theme**: light or dark as the system asks, or as `html.light` and `html.dark` say. The font is Figtree, served by the app. The icons of `public/icons` are provisional (DES-06).
+- **Theme**: light or dark as the system asks, or as chosen in «Ajustos», which puts `html.light` or `html.dark`.
+  A script in `index.html` puts it before the first paint. The font is Figtree, served by the app. The icons of `public/icons` are provisional (DES-06).
   - `src/styles/_tokens.scss` holds the approved design, on the `--mat-sys-*` variables of Angular Material, and `theme.spec.ts` checks its contrast.
   - `src/styles/_components.scss` holds what a Material component needs beyond them.
   - `material-symbols.txt` lists the icons in use. After adding one, run `node tools/scripts/icon-fonts.cjs tracker`, which downloads the font with only those.
