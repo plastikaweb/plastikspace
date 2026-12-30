@@ -6,8 +6,8 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
+import { redirectToLogin } from '@plastik/auth/pocketbase/data-access';
 
-import { resolveReturnUrl } from './resolve-return-url';
 import { TRACKER_LOGIN_URL } from './tracker-auth-urls';
 import { trackerSessionStore } from './tracker-session.store';
 
@@ -31,9 +31,5 @@ export const trackerSessionGuard: CanActivateFn = (
     return true;
   }
 
-  const returnUrl = resolveReturnUrl(state.url, '/');
-
-  return router.createUrlTree([TRACKER_LOGIN_URL], {
-    queryParams: returnUrl === '/' ? {} : { returnUrl },
-  });
+  return redirectToLogin(router, state.url, TRACKER_LOGIN_URL);
 };

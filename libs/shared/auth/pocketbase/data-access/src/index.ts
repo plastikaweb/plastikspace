@@ -16,3 +16,5 @@ export type {
   PocketBaseLoginOptions,
   PocketBaseLoginOutcome,
 } from './pocketbase-login-outcome.type';
+export { redirectToLogin } from './redirect-to-login';
+export { resolveReturnUrl } from './resolve-return-url';

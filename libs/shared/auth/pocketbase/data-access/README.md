@@ -14,6 +14,7 @@
     - [Second factor (email code)](#second-factor-email-code)
   - [Recovery facades](#recovery-facades)
   - [Guards](#guards)
+  - [Return address](#return-address)
   - [Running unit tests](#running-unit-tests)
 
 This library provides the **PocketBase implementation** of the authentication logic. It implements the `AuthFacade` contract defined in [`@plastik/auth/entities`](../../entities/README.md).
@@ -177,6 +178,33 @@ a route provides one under `AUTH_FORM_FACADE`, directly or through a subclass of
 
 - **`pocketBaseIsLoggedGuard`**: Route guard that allows access only to authenticated users. Redirects to login if unauthorized.
 - **`pocketBaseIsNotLoggedGuard`**: Route guard that allows access only to **unauthenticated** users (guests). Redirects to home if already logged in.
+
+## Return address
+
+A guard that turns a visitor away keeps the address they asked for in the `returnUrl` query parameter, and the sign-in screen goes back to it.
+Each app has a session guard of its own, because each one asks its own store and admits other roles; these two functions are what they share.
+
+- **`redirectToLogin(router, requestedUrl, loginUrl = '/accedir')`** returns the `UrlTree` of the sign-in screen with that `returnUrl`.
+  It leaves out `/`, where the sign-in screen goes by itself.
+
+  ```typescript
+  export const sessionGuard: CanActivateFn = (_route, state) => {
+    const session = inject(sessionStore);
+    const router = inject(Router);
+
+    // A token that expires by the clock raises no event, so the guard reads the session again.
+    session.refresh();
+
+    return session.isSignedIn() || redirectToLogin(router, state.url);
+  };
+  ```
+
+- **`resolveReturnUrl(raw, fallback, loginUrl = '/accedir')`** decides whether that value may be followed, since anyone can write it in the address bar.
+  It is followed only when it is a path inside the application, and anything else returns `fallback`:
+  - one leading `/`, never two (`//evil.example` is another host);
+  - no backslash and no control character (a browser turns `/\evil.example` and `/<tab>/evil.example` into another host);
+  - not the sign-in screen itself, with or without a query, a fragment or a child path;
+  - something the Angular router can parse.
 
 ## Running unit tests
 

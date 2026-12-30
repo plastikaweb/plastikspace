@@ -10,7 +10,6 @@
   - [How to use](#how-to-use)
     - [Setup](#setup)
     - [Actions](#actions)
-    - [Route Title](#route-title)
   - [Resources](#resources)
   - [Running Unit Tests](#running-unit-tests)
 
@@ -22,7 +21,6 @@
 
 - **Store Integration**: Router state (URL, params, query params) is part of the central store.
 - **Common Actions**: Actions for navigation (`go`, `back`, `forward`) that can be dispatched.
-- **Dynamic Titles**: `PrefixTitleService` for auto-prefixing page titles.
 - **Scroll Restoration**: Automatic scroll top on navigation.
 
 ## Architecture
@@ -54,11 +52,9 @@ In your `app.config.ts` or root module:
 import { provideRouterStore, NavigationActionTiming } from '@ngrx/router-store';
 import {
   CustomRouterSerializer,
-  PrefixTitleService,
   routerReducers,
   RouterStateEffects,
 } from '@plastik/core/router-state';
-import { TitleStrategy } from '@angular/router';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -72,11 +68,6 @@ bootstrapApplication(AppComponent, {
       serializer: CustomRouterSerializer,
       navigationActionTiming: NavigationActionTiming.PreActivation,
     }),
-    // 3. Title Strategy
-    {
-      provide: TitleStrategy,
-      useClass: PrefixTitleService,
-    },
   ],
 });
 ```
@@ -100,22 +91,10 @@ this.store.dispatch(routerActions.forward());
 
 > **Best Practice**: Use `[routerLink]` in templates for simple links. Use store actions for programmatic navigation side-effects.
 
-### Route Title
-
-Use standard Angular `title` property in routes. `PrefixTitleService` can automatically add the app name prefix.
-
-```typescript
-{
-  path: 'home',
-  component: HomeComponent,
-  title: 'Home', // Becomes "App Name - Home" if configured
-}
-```
-
 ## Resources
 
 - [@ngrx/router-store](https://ngrx.io/guide/router-store)
-- [Angular TitleStrategy](https://angular.io/api/router/TitleStrategy)
+- [`@plastik/core/page-title`](../../util/page-title/README.md): the title of the browser tab, which needs no store.
 
 ## Running Unit Tests
 

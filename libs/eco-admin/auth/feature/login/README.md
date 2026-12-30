@@ -86,7 +86,7 @@ how an attempt ended is said inside the card, never in a toast.
 | _(store throws)_ | `auth.login.error.wrong`.                                                                                             |
 | _(invalid form)_ | No request and no notice: the submit shows the message of each field and moves the focus to the first invalid one.    |
 
-After a login the facade navigates to `resolveReturnUrl(returnUrl, ecoAdminHomeFor(role))`, reading `returnUrl` from the query parameters of the route,
+After a login the facade navigates to `resolveReturnUrl(returnUrl, ecoAdminHomeFor(role), ECO_ADMIN_LOGIN_URL)`, reading `returnUrl` from the query parameters of the route,
 so a value that is not a path of this application is ignored.
 
 The notice goes away as soon as a field is edited (`pendingChangesEvent` of the shared form), and when the screen is left.

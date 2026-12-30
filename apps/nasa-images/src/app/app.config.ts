@@ -18,9 +18,9 @@ import {
 import { CORE_CMS_LAYOUT_HEADER_CONFIG } from '@plastik/core/cms-layout/entities';
 import { getVisibleNavigationList } from '@plastik/core/entities';
 import { provideWithApiEnv } from '@plastik/core/environments';
+import { PrefixTitleService } from '@plastik/core/page-title';
 import {
   CustomRouterSerializer,
-  PrefixTitleService,
   routerReducers,
   RouterStateEffects,
 } from '@plastik/core/router-state';

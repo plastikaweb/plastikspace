@@ -6,7 +6,7 @@ import {
   AuthFormMessage,
   LoginData,
 } from '@plastik/auth/entities';
-import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
+import { pocketBaseUserProfileStore, resolveReturnUrl } from '@plastik/auth/pocketbase/data-access';
 import { FORM_TOKEN, FormConfig } from '@plastik/core/entities';
 import { ecoStoreTenantStore } from '@plastik/eco-store/tenant';
 import { activityStore } from '@plastik/shared/activity/data-access';
@@ -64,7 +64,9 @@ export class EcoStoreAuthLoginFacadeService implements AuthFormFacade<LoginData>
       return;
     }
 
-    await this.#router.navigateByUrl(this.#getSafeReturnUrl());
+    await this.#router.navigateByUrl(
+      resolveReturnUrl(this.#route.snapshot.queryParamMap.get('returnUrl'), '/')
+    );
   }
 
   /**
@@ -111,12 +113,5 @@ export class EcoStoreAuthLoginFacadeService implements AuthFormFacade<LoginData>
     }
 
     return null;
-  }
-
-  // Only accept same-origin paths to prevent open-redirect via returnUrl.
-  #getSafeReturnUrl(): string {
-    const raw = this.#route.snapshot.queryParamMap.get('returnUrl');
-
-    return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/';
   }
 }

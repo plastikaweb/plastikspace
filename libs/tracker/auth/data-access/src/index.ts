@@ -1,5 +1,4 @@
 export { leaveWhenSignedOut } from './leave-when-signed-out';
-export { resolveReturnUrl } from './resolve-return-url';
 export { trackerAnonymousGuard } from './tracker-anonymous.guard';
 export {
   TRACKER_FORGOT_PASSWORD_SENT_URL,

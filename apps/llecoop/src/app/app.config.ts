@@ -29,7 +29,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { VIEW_CONFIG } from '@plastik/core/cms-layout/data-access';
 import { ENVIRONMENT } from '@plastik/core/environments';
-import { PrefixTitleService } from '@plastik/core/router-state';
+import { PrefixTitleService } from '@plastik/core/page-title';
 import { activityStore } from '@plastik/shared/activity/data-access';
 import { provideFormlyConfig } from '@plastik/shared/form';
 import { FORM_DISABLE_TOKEN } from '@plastik/shared/form/util';

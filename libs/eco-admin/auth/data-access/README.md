@@ -9,7 +9,6 @@
   - [Roles and homes](#roles-and-homes)
   - [Guards](#guards)
     - [Why not the shared guards](#why-not-the-shared-guards)
-  - [Return address](#return-address)
   - [Limits](#limits)
   - [Running unit tests](#running-unit-tests)
 
@@ -19,8 +18,9 @@ Project `eco-admin-auth-data-access`, tags `scope:eco-admin` + `type:data-access
 ## What it holds
 
 The session itself lives in `pocketBaseUserProfileStore` (`@plastik/auth/pocketbase/data-access`).
-This library adds only what is particular to eco-admin: the roles it admits, the first screen of each role,
-the two route guards, and the check of the `returnUrl` query parameter. It has no state of its own.
+This library adds only what is particular to eco-admin: the roles it admits, the first screen of each role
+and the two route guards. It has no state of its own. Whether a `returnUrl` may be followed is decided by the shared
+[`resolveReturnUrl`](../../../shared/auth/pocketbase/data-access/README.md#return-address).
 
 ## Roles and homes
 
@@ -66,18 +66,6 @@ export const appRoutes: Route[] = [
 A member session on the admin origin would bounce between `/accedir` and `/` for ever.
 The login screen never opens such a session, but a token stored by hand or by a test can.
 These two guards close it before they redirect, so the pair cannot loop.
-
-## Return address
-
-`resolveReturnUrl(raw, fallback)` decides whether the `returnUrl` query parameter may be followed. Anyone can write that value in the address bar.
-It is followed only when it is a path inside the application:
-
-- one leading `/`, never two (`//evil.example` is another host);
-- no backslash and no control character (a browser turns `/\evil.example` and `/<tab>/evil.example` into another host);
-- not the login screen itself, with or without a query, a fragment or a child path;
-- something the Angular router can parse.
-
-Anything else returns `fallback`.
 
 ## Limits
 

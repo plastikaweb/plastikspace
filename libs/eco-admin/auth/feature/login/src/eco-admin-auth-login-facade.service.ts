@@ -10,14 +10,14 @@ import {
   LoginCodeData,
   LoginData,
 } from '@plastik/auth/entities';
-import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
+import { pocketBaseUserProfileStore, resolveReturnUrl } from '@plastik/auth/pocketbase/data-access';
 import { FORM_TOKEN, FormConfig } from '@plastik/core/entities';
 import {
   ECO_ADMIN_ALLOWED_ROLES,
+  ECO_ADMIN_LOGIN_URL,
   ecoAdminHomeFor,
   EcoAdminRole,
   isEcoAdminRole,
-  resolveReturnUrl,
 } from '@plastik/eco-admin/auth/data-access';
 
 /**
@@ -41,42 +41,41 @@ export const ECO_ADMIN_LOGIN_CODE_INTRO_ID = 'ecoAdminLoginCodeIntro';
  * Why a login attempt ended without a session, as the screen says it. `wrong` is the one every
  * login screen shares (`AUTH_LOGIN_ERRORS`); the rest are the panel's own. Their keys are written
  * out in full because the i18n validator cannot follow a key built at run time.
- *
- * - `member`: the credentials are right but the account is a storefront member's. A warning, not an error.
- * - `codeNotSent`: PocketBase did not take the request for a code, the first one or a later one.
- * - `codeWrong`: the code is wrong, expired or already used. PocketBase does not tell them apart.
- * - `codeUnchecked`: the check of the code got no answer, or one that says nothing about the code.
- * - `tooManyAttempts`: PocketBase stopped checking codes for a while. A warning: the wait ends by
- *   itself, and by then the code has run out, so the text asks for a new one.
- * - `expired`: the pending login itself ran out. A warning: the user starts again from the password.
  */
 export const ECO_ADMIN_LOGIN_ERRORS = {
   wrong: AUTH_LOGIN_ERRORS.wrong,
+  // The credentials are right but the account is a storefront member's.
   member: {
     type: 'warning',
     title: 'auth.login.error.member.title',
     body: 'auth.login.error.member.body',
   },
+  // PocketBase did not take the request for a code, the first one or a later one.
   codeNotSent: {
     type: 'error',
     title: 'auth.login.error.codeNotSent.title',
     body: 'auth.login.error.codeNotSent.body',
   },
+  // The code is wrong, expired or already used. PocketBase does not tell them apart.
   codeWrong: {
     type: 'error',
     title: 'auth.login.error.codeWrong.title',
     body: 'auth.login.error.codeWrong.body',
   },
+  // The check of the code got no answer, or one that says nothing about the code.
   codeUnchecked: {
     type: 'error',
     title: 'auth.login.error.codeUnchecked.title',
     body: 'auth.login.error.codeUnchecked.body',
   },
+  // PocketBase stopped checking codes for a while. A warning: the wait ends by itself, and by then
+  // the code has run out, so the text asks for a new one.
   tooManyAttempts: {
     type: 'warning',
     title: 'auth.login.error.tooManyAttempts.title',
     body: 'auth.login.error.tooManyAttempts.body',
   },
+  // The pending login itself ran out. A warning: the user starts again from the password.
   expired: {
     type: 'warning',
     title: 'auth.login.error.expired.title',
@@ -114,13 +113,12 @@ export const ECO_ADMIN_LOGIN_NOTICES = {
 } as const satisfies Record<string, AuthFormMessage>;
 
 /**
- * @description Facade service for the Eco Admin Auth Login feature, built like the storefront's:
- * the route provides it under `AUTH_FORM_FACADE` and gives it the form under `FORM_TOKEN`.
+ * @description Facade of the login of eco-admin. The route provides it under `AUTH_FORM_FACADE` and
+ * its form under `FORM_TOKEN`, as in the storefront.
  *
- * It opens a session for administrators only, in two steps: the address and the password, then the
- * code PocketBase emails to an administrator. It says on the screen why an attempt failed (never in
- * a toast) and takes the administrator home. The route may keep one instance across visits, which
- * is why the screen calls `reset()` when it goes away.
+ * It opens a session for administrators only (the password, then the code PocketBase emails them) and
+ * takes them home. A failed attempt says why on the screen, never in a toast. The route may keep one
+ * instance across visits, which is why the screen calls `reset()` when it goes away.
  */
 @Injectable()
 export class EcoAdminAuthLoginFacadeService implements AuthFormFacade<LoginData> {
@@ -453,7 +451,11 @@ export class EcoAdminAuthLoginFacadeService implements AuthFormFacade<LoginData>
 
     try {
       await this.#router.navigateByUrl(
-        resolveReturnUrl(this.#route.snapshot.queryParamMap.get('returnUrl'), ecoAdminHomeFor(role))
+        resolveReturnUrl(
+          this.#route.snapshot.queryParamMap.get('returnUrl'),
+          ecoAdminHomeFor(role),
+          ECO_ADMIN_LOGIN_URL
+        )
       );
     } finally {
       // This instance outlives the screen: the next visit must not find a session announced.

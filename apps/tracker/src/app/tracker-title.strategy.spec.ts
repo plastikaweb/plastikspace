@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+import { provideEnvironmentMock } from '@plastik/core/environments/testing';
 import { firstValueFrom } from 'rxjs';
 
 import { TrackerTitleStrategy } from './tracker-title.strategy';
@@ -22,6 +23,7 @@ describe('TrackerTitleStrategy', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService(),
+        provideEnvironmentMock(),
         provideRouter([
           { path: 'titled', title: 'probe.title', component: TitleProbeComponent },
           { path: 'untitled', component: TitleProbeComponent },

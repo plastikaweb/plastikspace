@@ -1,7 +1,7 @@
 import { isPlatformServer } from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';
 import { CanActivateFn, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access';
+import { pocketBaseUserProfileStore, redirectToLogin } from '@plastik/auth/pocketbase/data-access';
 
 // Guards eco-store routes that require an authenticated user. Unauthenticated
 // visitors are redirected to `/accedir` with the attempted URL preserved in a
@@ -24,9 +24,7 @@ export const ecoStoreAuthGuard: CanActivateFn = (
   profileStore.checkAuth();
 
   if (!profileStore.isAuthenticated()) {
-    return router.createUrlTree(['/accedir'], {
-      queryParams: { returnUrl: state.url },
-    });
+    return redirectToLogin(router, state.url);
   }
 
   return true;

@@ -104,7 +104,7 @@ The API rules of PocketBase are the real barrier; the guards only keep the inter
 
 | Library                                                                        | Alias                                  | What it holds                                                       |
 | :----------------------------------------------------------------------------- | :------------------------------------- | :------------------------------------------------------------------ |
-| [**Auth · data access**](../../libs/eco-admin/auth/data-access/README.md)      | `@plastik/eco-admin/auth/data-access`  | Admitted roles, home per role, the two guards, `resolveReturnUrl`.  |
+| [**Auth · data access**](../../libs/eco-admin/auth/data-access/README.md)      | `@plastik/eco-admin/auth/data-access`  | Admitted roles, home per role, the two guards.                      |
 | [**Auth · login**](../../libs/eco-admin/auth/feature/login/README.md)          | `@plastik/eco-admin/auth/login`        | The login screen and its facade.                                    |
 | [**Auth · recovery**](../../libs/eco-admin/auth/feature/recovery/README.md)    | `@plastik/eco-admin/auth/recovery`     | The three password-recovery screens.                                |
 | [**Tenant context**](../../libs/eco-admin/core/tenant-context/README.md)       | `@plastik/eco-admin/tenant-context`    | The cooperative of the signed-in administrator, and its wait guard. |
