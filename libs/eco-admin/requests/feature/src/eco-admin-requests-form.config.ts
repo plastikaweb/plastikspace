@@ -1,5 +1,6 @@
 import type { TranslateService } from '@ngx-translate/core';
 import { FormConfig } from '@plastik/core/entities';
+import { calendarDayOf } from '@plastik/shared/calendar-day';
 
 import type { EcoAdminReplyKind } from './eco-admin-request-reply-templates';
 
@@ -37,10 +38,7 @@ export function ecoAdminDayOfDate(date: Date | null | undefined): string | null 
     return null;
   }
 
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${date.getFullYear()}-${month}-${day}`;
+  return calendarDayOf(date);
 }
 
 /**

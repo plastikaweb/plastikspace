@@ -1,8 +1,7 @@
+import { addMonths, calendarDayOf, daysBetween } from '@plastik/shared/calendar-day';
 import { SharedChipType } from '@plastik/shared/entities';
 import { EcoTenantRequest } from '@plastik/eco/entities';
 import { ecoPbDate } from '@plastik/eco/util';
-
-const DAY_MS = 86_400_000;
 
 /**
  * The time zone the cooperatives count their days in. A request received at 00:30 in Barcelona was
@@ -17,25 +16,12 @@ export const ECO_ADMIN_RGPD_WARNING_DAYS = 14;
 export const ECO_ADMIN_RGPD_CRITICAL_DAYS = 21;
 
 /**
- * The calendar day an instant falls on in a time zone, counted in days since 1970-01-01.
+ * The calendar day an instant falls on in the cooperatives' time zone.
  * @param {Date} instant The instant.
- * @param {string} timeZone The IANA time zone.
- * @returns {number} The day number: two instants of the same local day give the same number.
+ * @returns {string} The day, as `YYYY-MM-DD`.
  */
-export function ecoAdminCalendarDay(
-  instant: Date,
-  timeZone: string = ECO_ADMIN_REQUESTS_TIME_ZONE
-): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  }).formatToParts(instant);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find(entry => entry.type === type)?.value);
-
-  return Date.UTC(part('year'), part('month') - 1, part('day')) / DAY_MS;
+export function ecoAdminCalendarDay(instant: Date): string {
+  return calendarDayOf(instant, ECO_ADMIN_REQUESTS_TIME_ZONE);
 }
 
 /**
@@ -55,23 +41,7 @@ export function ecoAdminPlannedDate(day: string): string {
  * @returns {string | null} The day as `YYYY-MM-DD`, or null when unset.
  */
 export function ecoAdminPlannedDay(value: string): string | null {
-  return value
-    ? new Date(ecoAdminCalendarDay(ecoPbDate(value)) * DAY_MS).toISOString().slice(0, 10)
-    : null;
-}
-
-/**
- * The same day of the next month; a day that month lacks becomes its last (31 January → 28 February).
- * @param {number} day A day number.
- * @returns {number} The day number one calendar month later.
- */
-function plusOneMonth(day: number): number {
-  const date = new Date(day * DAY_MS);
-  const year = date.getUTCFullYear();
-  const month = date.getUTCMonth();
-  const lastDayOfNextMonth = new Date(Date.UTC(year, month + 2, 0)).getUTCDate();
-
-  return Date.UTC(year, month + 1, Math.min(date.getUTCDate(), lastDayOfNextMonth)) / DAY_MS;
+  return value ? ecoAdminCalendarDay(ecoPbDate(value)) : null;
 }
 
 /** How urgent an unanswered RGPD request is: the color of its chip. */
@@ -102,15 +72,15 @@ export function ecoAdminRgpdClock(
 ): EcoAdminRgpdClock {
   const receivedDay = ecoAdminCalendarDay(ecoPbDate(received));
   const today = ecoAdminCalendarDay(now);
-  const deadlineDay = plusOneMonth(receivedDay);
-  const elapsedDays = today - receivedDay;
-  const remainingDays = deadlineDay - today;
+  const deadlineDay = addMonths(receivedDay, 1);
+  const elapsedDays = daysBetween(receivedDay, today);
+  const remainingDays = daysBetween(today, deadlineDay);
   const isCritical = remainingDays < 0 || elapsedDays >= ECO_ADMIN_RGPD_CRITICAL_DAYS;
 
   return {
     elapsedDays,
     remainingDays,
-    deadline: new Date(deadlineDay * DAY_MS),
+    deadline: new Date(`${deadlineDay}T00:00:00Z`),
     level: isCritical
       ? 'critical'
       : elapsedDays >= ECO_ADMIN_RGPD_WARNING_DAYS
@@ -185,7 +155,7 @@ export function ecoAdminRequestAge(
   now: Date = new Date()
 ): EcoAdminRequestAge {
   const instant = ecoPbDate(received);
-  const days = ecoAdminCalendarDay(now) - ecoAdminCalendarDay(instant);
+  const days = daysBetween(ecoAdminCalendarDay(instant), ecoAdminCalendarDay(now));
 
   if (days >= 1) {
     return { unit: 'days', count: days };
@@ -215,6 +185,9 @@ export function ecoAdminRgpdSortKey(
   }
 
   return request.plannedExecutionAt
-    ? ecoAdminCalendarDay(ecoPbDate(request.plannedExecutionAt)) - ecoAdminCalendarDay(now)
+    ? daysBetween(
+        ecoAdminCalendarDay(now),
+        ecoAdminCalendarDay(ecoPbDate(request.plannedExecutionAt))
+      )
     : 0;
 }
