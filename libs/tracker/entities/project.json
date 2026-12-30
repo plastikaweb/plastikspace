@@ -1,0 +1,14 @@
+{
+  "name": "tracker-entities",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tracker/entities/src",
+  "prefix": "tracker",
+  "projectType": "library",
+  "tags": ["scope:tracker", "type:entity"],
+  "// targets": "to see all targets run: nx show project tracker-entities --web",
+  "targets": {
+    "test": {
+      "inputs": ["...", "{workspaceRoot}/apps/tracker-pocketbase/pocketbase/pb_schema.json"]
+    }
+  }
+}
