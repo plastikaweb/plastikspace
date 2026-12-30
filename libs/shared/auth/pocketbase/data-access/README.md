@@ -184,8 +184,15 @@ Each app has a session guard of its own, because each one asks its own store and
   It leaves out `/`, where the sign-in screen goes by itself.
 
   ```typescript
-  export const sessionGuard: CanActivateFn = (_route, state) =>
-    inject(sessionStore).isSignedIn() || redirectToLogin(inject(Router), state.url);
+  export const sessionGuard: CanActivateFn = (_route, state) => {
+    const session = inject(sessionStore);
+    const router = inject(Router);
+
+    // A token that expires by the clock raises no event, so the guard reads the session again.
+    session.refresh();
+
+    return session.isSignedIn() || redirectToLogin(router, state.url);
+  };
   ```
 
 - **`resolveReturnUrl(raw, fallback, loginUrl = '/accedir')`** decides whether that value may be followed, since anyone can write it in the address bar.
