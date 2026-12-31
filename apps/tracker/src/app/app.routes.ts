@@ -31,6 +31,12 @@ export const appRoutes: Route[] = [
           import('./more/tracker-more.component').then(m => m.TrackerMoreComponent),
       },
       {
+        path: 'etiquetes',
+        title: 'nav.tags',
+        loadChildren: () =>
+          import('@plastik/tracker/tags/feature').then(m => m.trackerTagsFeatureRoutes),
+      },
+      {
         path: 'ajustos',
         title: 'nav.settings',
         loadComponent: () =>

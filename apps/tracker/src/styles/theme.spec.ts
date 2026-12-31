@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { TRACKER_TAG_COLORS } from '@plastik/tracker/entities';
+
 /* From the disk: Vitest empties every stylesheet that a test imports, `?raw` included. */
 const tokens = readFileSync(join(import.meta.dirname, '_tokens.scss'), 'utf8');
 
@@ -20,21 +22,7 @@ const SURFACES = [
   'surface-container-high',
   'surface-container-highest',
 ];
-const TAGS = [
-  'blau',
-  'oliva',
-  'porpra',
-  'violeta',
-  'verd',
-  'rosa',
-  'mostassa',
-  'mari',
-  'menta',
-  'canyella',
-  'cel',
-  'teula',
-  'none',
-];
+const TAGS = [...TRACKER_TAG_COLORS, 'none'];
 /** The states of the design, and the three more that the shared chip draws. */
 const VARIANTS = [
   'neutral',
@@ -146,9 +134,15 @@ function readProperties(block: string): Map<string, string> {
 }
 
 const statusRules = /\[data-status=['"]?(\w+)['"]?\]\s*\{([^}]*)\}/g;
-const pageProperties = readProperties(tokens.replace(statusRules, ''));
+/** The rules of `data-tag`. The first one, with no color, is for every tag. */
+const tagRules = /\[data-tag(?:='(\w+)')?\]\s*\{([^}]*)\}/g;
+const pageProperties = readProperties(tokens.replace(statusRules, '').replace(tagRules, ''));
 const statusProperties = new Map(
   [...tokens.matchAll(statusRules)].map(([, variant, block]) => [variant, readProperties(block)])
+);
+
+const tagProperties = new Map(
+  [...tokens.matchAll(tagRules)].map(([, color = 'none', block]) => [color, readProperties(block)])
 );
 
 /**
@@ -226,5 +220,13 @@ describe('theme', () => {
       expect(statusProperties.has(variant)).toBe(true);
       expect(failingPairs(STATUS, scheme, variant)).toEqual([]);
     });
+  });
+
+  it.each(TAGS)('should give an element its three colors: data-tag="%s"', color => {
+    const painted = tagProperties.get(color);
+
+    expect(['mark', 'bg', 'fg'].map(part => painted?.get(`--tag-${part}`))).toEqual(
+      ['mark', 'bg', 'fg'].map(part => `var(--tag-${color}-${part})`)
+    );
   });
 });

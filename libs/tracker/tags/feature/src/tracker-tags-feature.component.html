@@ -1,0 +1,154 @@
+<p class="sr-only" role="status">
+  @if (statusKey(); as key) {
+    {{ key | translate: { count: foundCount() } }}
+  }
+</p>
+
+<!-- Always there: a region born with its text is often not announced. -->
+<div role="alert">
+  @if (view() === 'error') {
+    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <mat-icon
+        aria-hidden="true"
+        class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
+        error
+      </mat-icon>
+      <h2 class="text-title-large leading-title-large font-bold">
+        {{ 'tags.error.title' | translate }}
+      </h2>
+      <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
+        {{ 'error.load.body' | translate }}
+      </p>
+      <button matButton="filled" type="button" (click)="retry()">
+        {{ 'error.load.retry' | translate }}
+      </button>
+    </div>
+  }
+</div>
+
+@switch (view()) {
+  @case ('loading') {
+    <div aria-hidden="true" class="motion-safe:animate-pulse">
+      <span class="bg-surface-variant mb-4 block h-12 max-w-[560px] rounded-full"></span>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-x-4">
+        @for (width of skeletonWidths; track width) {
+          <div class="flex min-h-20 items-center gap-4 px-2">
+            <span class="bg-surface-variant rounded-medium size-13 shrink-0"></span>
+            <div class="flex flex-1 flex-col gap-2">
+              <span class="bg-surface-variant rounded-extra-small h-4" [style.width]="width"></span>
+              <span class="bg-surface-variant rounded-extra-small h-3 w-18"></span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @case ('empty') {
+    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <mat-icon
+        aria-hidden="true"
+        class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
+        sell
+      </mat-icon>
+      <h2 class="text-title-large leading-title-large font-bold">
+        {{ 'tags.empty.title' | translate }}
+      </h2>
+      <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
+        {{ 'tags.empty.body' | translate }}
+      </p>
+    </div>
+  }
+  @case ('list') {
+    <plastik-shared-form-feature
+      class="tracker-search -mt-4 mb-4 block max-w-[560px]"
+      role="search"
+      [fields]="searchFields"
+      [model]="searchSeed()"
+      [submitConfig]="searchSubmitConfig"
+      (changeEvent)="onSearch($event)" />
+
+    <div role="alert">
+      @if (isStale()) {
+        <div
+          class="bg-status-bg text-status-fg rounded-medium mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-4"
+          data-status="warning">
+          <p class="text-body-medium leading-body-medium flex-1 basis-60">
+            {{ 'tags.error.stale' | translate }}
+          </p>
+          <button matButton class="text-status-fg!" type="button" (click)="retry()">
+            {{ 'error.load.retry' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (activeTags().length > 0) {
+      <ng-container
+        [ngTemplateOutlet]="rows"
+        [ngTemplateOutletContext]="{ $implicit: activeTags() }" />
+    }
+
+    @if (archivedTags().length > 0) {
+      <section aria-labelledby="tracker-tags-archived" [class.mt-8]="activeTags().length > 0">
+        <h2 class="text-title-large leading-title-large font-bold" id="tracker-tags-archived">
+          {{ 'tags.archived.title' | translate }}
+        </h2>
+        <p
+          class="text-on-surface-variant text-body-medium leading-body-medium mt-1 mb-2 max-w-prose">
+          {{ 'tags.archived.body' | translate }}
+        </p>
+        <ng-container
+          [ngTemplateOutlet]="rows"
+          [ngTemplateOutletContext]="{ $implicit: archivedTags() }" />
+      </section>
+    }
+
+    @if (foundCount() === 0) {
+      <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+        <mat-icon
+          aria-hidden="true"
+          class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
+          search_off
+        </mat-icon>
+        <h2 class="text-title-large leading-title-large font-bold">
+          {{ 'tags.search.none.title' | translate }}
+        </h2>
+        <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
+          {{ 'tags.search.none.body' | translate }}
+        </p>
+        <button matButton="outlined" type="button" (click)="showAll()">
+          {{ 'tags.search.none.showAll' | translate }}
+        </button>
+      </div>
+    }
+  }
+}
+
+<ng-template #rows let-tags>
+  <!-- Safari takes a list with no marks for no list, unless it says that it is one. -->
+  <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-x-4" role="list">
+    @for (tag of tags; track tag.id) {
+      <li class="min-w-0">
+        <button
+          class="rounded-medium relative flex min-h-20 w-full cursor-pointer items-center gap-4 px-2 text-left before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
+          aria-haspopup="dialog"
+          type="button"
+          [attr.data-tag-id]="tag.id"
+          (click)="edit(tag)">
+          <tracker-tag-avatar [tag]="tag" />
+          <span class="flex min-w-0 flex-col">
+            <span class="text-title-medium leading-title-medium font-semibold wrap-anywhere">
+              {{ tag.name }}
+            </span>
+            <!-- Nothing when the counts could not be read: a zero would be a lie. -->
+            @if (uses(); as counts) {
+              <span class="text-on-surface-variant text-body-medium leading-body-medium">
+                {{ 'tags.uses' | translate: { count: counts[tag.id] ?? 0 } }}
+              </span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+</ng-template>

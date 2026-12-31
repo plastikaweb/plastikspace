@@ -4,7 +4,7 @@ A personal expense and income tracker, built mobile first and installable as a P
 
 Its technical name in the workspace is `tracker`: the app, its libraries (`libs/tracker/*`, `@plastik/tracker/*`), the tag `scope:tracker` and the commit scope.
 
-Today it holds the sign-in, the password recovery and the frame of the app: the navigation, «Més», «Ajustos» and a provisional «Despeses», with no records yet. It needs its backend running, in [`apps/tracker-pocketbase`](../tracker-pocketbase/README.md).
+Today it holds the sign-in, the password recovery and the frame of the app: the navigation, «Més», «Etiquetes», «Ajustos» and a provisional «Despeses», with no records yet. It needs its backend running, in [`apps/tracker-pocketbase`](../tracker-pocketbase/README.md).
 
 ## Commands
 
@@ -35,7 +35,7 @@ Today it holds the sign-in, the password recovery and the frame of the app: the 
 - **Backend address**: `src/environments`. The one of production does not exist yet (PUB-03).
 - **Theme**: light or dark as the system asks, or as chosen in «Ajustos», which puts `html.light` or `html.dark`.
   A script in `index.html` puts it before the first paint. The font is Figtree, served by the app. The icons of `public/icons` are provisional (DES-06).
-  - `src/styles/_tokens.scss` holds the approved design, on the `--mat-sys-*` variables of Angular Material, and `theme.spec.ts` checks its contrast.
+  - `src/styles/_tokens.scss` holds the approved design, on the `--mat-sys-*` variables of Angular Material, and `theme.spec.ts` checks its contrast. The color of a tag comes from `data-tag` there.
   - `src/styles/_components.scss` holds what a Material component needs beyond them.
   - `material-symbols.txt` lists the icons in use. After adding one, run `node tools/scripts/icon-fonts.cjs tracker`, which downloads the font with only those.
 - **Service worker**: only in the production build. `ngsw-config.json` stores the app, its texts and its icons, so it opens with no connection.

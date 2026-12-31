@@ -1,0 +1,82 @@
+<div class="flex items-center gap-2 pt-4 pr-3 pl-6">
+  <h2
+    mat-dialog-title
+    class="text-title-large! leading-title-large! m-0! flex-1 p-0! font-bold! before:hidden!">
+    {{ 'tags.edit.title' | translate }}
+  </h2>
+  <button
+    disabledInteractive
+    matIconButton
+    type="button"
+    [attr.aria-label]="'common.close' | translate"
+    [disabled]="isBusy()"
+    (click)="dismiss()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="text-on-surface! flex! flex-col gap-6 px-6! pt-3! pb-2!">
+  <!-- What is typed and chosen below, as it will look. Each part is already said where it is chosen. -->
+  <div aria-hidden="true" class="flex min-w-0 items-center gap-4">
+    <tracker-tag-avatar [tag]="preview()" />
+    <tracker-tag-chip [tag]="preview()" />
+  </div>
+
+  <plastik-shared-form-feature
+    class="-mt-4"
+    [fields]="nameFields"
+    [model]="nameSeed()"
+    [submitConfig]="nameSubmitConfig"
+    (changeEvent)="onNameChange($event)"
+    (keydown.enter)="onNameEnter($event)" />
+
+  <tracker-tag-look-picker kind="color" [(value)]="color" />
+  <tracker-tag-look-picker kind="icon" [(value)]="icon" />
+
+  @if (secondAction() === 'remove') {
+    <p class="text-on-surface-variant text-body-medium leading-body-medium">
+      {{ 'tags.edit.noExpenses' | translate }}
+    </p>
+  }
+</mat-dialog-content>
+
+<!-- Outside what scrolls, so it is in view. Both always there: a region born with its text is often
+     not announced. -->
+<div class="px-6">
+  <div role="status">
+    @if (busyKey(); as key) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="key | translate" />
+      <span class="sr-only">{{ key | translate }}</span>
+    }
+  </div>
+  <div role="alert">
+    @if (errorKey(); as key) {
+      <p class="text-sys-error text-body-medium leading-body-medium pt-2">
+        {{ key | translate }}
+      </p>
+    }
+  </div>
+</div>
+
+<mat-dialog-actions
+  class="flex-nowrap! gap-2 px-6! pt-4! pb-[max(24px,env(safe-area-inset-bottom))]!">
+  <!-- Out of sight, but in its place, until it is known what it does. -->
+  <button
+    disabledInteractive
+    matButton
+    type="button"
+    [class.invisible]="!secondAction()"
+    [disabled]="isBusy()"
+    (click)="runSecondAction()">
+    {{ 'tags.edit.' + (secondAction() ?? 'archive') | translate }}
+  </button>
+  <button
+    disabledInteractive
+    matButton="filled"
+    class="flex-1"
+    type="button"
+    [disabled]="isBusy()"
+    (click)="save()">
+    {{ 'tags.edit.save' | translate }}
+  </button>
+</mat-dialog-actions>

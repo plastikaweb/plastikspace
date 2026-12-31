@@ -407,6 +407,87 @@ html {
   --tag-none-fg: light-dark(#2a4244, #e1eaeb);
 }
 
+/* An element that carries `data-tag="<color>"` gets the three colors of that tag, and paints with them
+   (`bg-(--tag-bg) text-(--tag-fg)`). A tag with no color, or with one that is not here, is gray. */
+[data-tag] {
+  --mat-icon-color: currentColor;
+  --tag-mark: var(--tag-none-mark);
+  --tag-bg: var(--tag-none-bg);
+  --tag-fg: var(--tag-none-fg);
+}
+
+[data-tag='blau'] {
+  --tag-mark: var(--tag-blau-mark);
+  --tag-bg: var(--tag-blau-bg);
+  --tag-fg: var(--tag-blau-fg);
+}
+
+[data-tag='oliva'] {
+  --tag-mark: var(--tag-oliva-mark);
+  --tag-bg: var(--tag-oliva-bg);
+  --tag-fg: var(--tag-oliva-fg);
+}
+
+[data-tag='porpra'] {
+  --tag-mark: var(--tag-porpra-mark);
+  --tag-bg: var(--tag-porpra-bg);
+  --tag-fg: var(--tag-porpra-fg);
+}
+
+[data-tag='violeta'] {
+  --tag-mark: var(--tag-violeta-mark);
+  --tag-bg: var(--tag-violeta-bg);
+  --tag-fg: var(--tag-violeta-fg);
+}
+
+[data-tag='verd'] {
+  --tag-mark: var(--tag-verd-mark);
+  --tag-bg: var(--tag-verd-bg);
+  --tag-fg: var(--tag-verd-fg);
+}
+
+[data-tag='rosa'] {
+  --tag-mark: var(--tag-rosa-mark);
+  --tag-bg: var(--tag-rosa-bg);
+  --tag-fg: var(--tag-rosa-fg);
+}
+
+[data-tag='mostassa'] {
+  --tag-mark: var(--tag-mostassa-mark);
+  --tag-bg: var(--tag-mostassa-bg);
+  --tag-fg: var(--tag-mostassa-fg);
+}
+
+[data-tag='mari'] {
+  --tag-mark: var(--tag-mari-mark);
+  --tag-bg: var(--tag-mari-bg);
+  --tag-fg: var(--tag-mari-fg);
+}
+
+[data-tag='menta'] {
+  --tag-mark: var(--tag-menta-mark);
+  --tag-bg: var(--tag-menta-bg);
+  --tag-fg: var(--tag-menta-fg);
+}
+
+[data-tag='canyella'] {
+  --tag-mark: var(--tag-canyella-mark);
+  --tag-bg: var(--tag-canyella-bg);
+  --tag-fg: var(--tag-canyella-fg);
+}
+
+[data-tag='cel'] {
+  --tag-mark: var(--tag-cel-mark);
+  --tag-bg: var(--tag-cel-bg);
+  --tag-fg: var(--tag-cel-fg);
+}
+
+[data-tag='teula'] {
+  --tag-mark: var(--tag-teula-mark);
+  --tag-bg: var(--tag-teula-bg);
+  --tag-fg: var(--tag-teula-fg);
+}
+
 /* How much was spent, from less to more, with the text that goes on each step. */
 :root {
   --heat-1: light-dark(#d5ebed, #203e40);
