@@ -5157,7 +5157,7 @@ var SharedActivityUiOverlayComponent = class _SharedActivityUiOverlayComponent {
 var _c04 = ["widgetsContainer"];
 var CoreCmsLayoutFeatureComponent_Defer_8_DepsFn = () => [
   /* @ts-ignore */
-  import("./src-PDTR34K5.js").then((m) => m.NotificationUiMatSnackbarDirective)
+  import("./src-IBFYQSMV.js").then((m) => m.NotificationUiMatSnackbarDirective)
 ];
 var CoreCmsLayoutFeatureComponent_Defer_14_DepsFn = () => [NgTemplateOutlet];
 var CoreCmsLayoutFeatureComponent_Defer_34_DepsFn = () => [
@@ -5541,7 +5541,7 @@ var CoreCmsLayoutFeatureComponent = class _CoreCmsLayoutFeatureComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(CoreCmsLayoutFeatureComponent, () => [
     /* @ts-ignore */
-    import("./src-PDTR34K5.js").then((m) => m.NotificationUiMatSnackbarDirective),
+    import("./src-IBFYQSMV.js").then((m) => m.NotificationUiMatSnackbarDirective),
     /* @ts-ignore */
     import("./src-IYWC4IIB.js").then((m) => m.CoreCmsLayoutUiFooterComponent)
   ], (NotificationUiMatSnackbarDirective, CoreCmsLayoutUiFooterComponent) => {

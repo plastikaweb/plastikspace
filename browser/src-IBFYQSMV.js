@@ -41,6 +41,7 @@ import {
   Output,
   __objRest,
   __spreadValues,
+  computed,
   effect,
   inject,
   input,
@@ -236,8 +237,37 @@ var UndoSnackBarComponent = class _UndoSnackBarComponent {
       []
     )
   );
+  /** The translation key of the button, for a notice that undoes something with a name of its own. */
+  actionKey = signal(
+    "common.undo.action",
+    ...ngDevMode ? [{ debugName: "actionKey" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  /** The translation keys of what a screen reader hears about the shortcut, for a button with another text. */
+  shortcutKeys = signal(
+    {
+      control: "common.undo.shortcut",
+      command: "common.undo.shortcutMac"
+    },
+    ...ngDevMode ? [{ debugName: "shortcutKeys" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  #isMac = /Mac|iPhone|iPad/.test(inject(DOCUMENT).defaultView?.navigator.userAgent ?? "");
   /** The shortcut as this keyboard names it: Command on a Mac, Control anywhere else. */
-  shortcutKey = /Mac|iPhone|iPad/.test(inject(DOCUMENT).defaultView?.navigator.userAgent ?? "") ? "common.undo.shortcutMac" : "common.undo.shortcut";
+  shortcutKey = computed(
+    () => {
+      const { control, command } = this.shortcutKeys();
+      return this.#isMac ? command : control;
+    },
+    ...ngDevMode ? [{ debugName: "shortcutKey" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
   #remaining = UNDO_SNACK_BAR_DURATION;
   #startedAt = 0;
   #timer = null;
@@ -338,9 +368,9 @@ var UndoSnackBarComponent = class _UndoSnackBarComponent {
       \u0275\u0275advance();
       \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(2, 3, ctx.messageKey(), ctx.messageParams()), " ");
       \u0275\u0275advance(3);
-      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(5, 6, ctx.shortcutKey));
+      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(5, 6, ctx.shortcutKey()));
       \u0275\u0275advance(4);
-      \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(9, 8, "common.undo.action"), " ");
+      \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(9, 8, ctx.actionKey()), " ");
     }
   }, dependencies: [MatButton, MatSnackBarAction, MatSnackBarActions, MatSnackBarLabel, TranslatePipe], styles: ["\n[_nghost-%COMP%] {\n  display: flex;\n}\n/*# sourceMappingURL=undo-snack-bar.component.css.map */"] });
 };
@@ -350,7 +380,7 @@ var UndoSnackBarComponent = class _UndoSnackBarComponent {
     args: [{ selector: "plastik-undo-snack-bar", imports: [MatButton, MatSnackBarAction, MatSnackBarActions, MatSnackBarLabel, TranslatePipe], template: `
     <div matSnackBarLabel>
       {{ messageKey() | translate: messageParams() }}
-      <span class="cdk-visually-hidden">{{ shortcutKey | translate }}</span>
+      <span class="cdk-visually-hidden">{{ shortcutKey() | translate }}</span>
     </div>
     <div matSnackBarActions>
       <button
@@ -359,7 +389,7 @@ var UndoSnackBarComponent = class _UndoSnackBarComponent {
         type="button"
         aria-keyshortcuts="Control+Z Meta+Z"
         (click)="undo()">
-        {{ 'common.undo.action' | translate }}
+        {{ actionKey() | translate }}
       </button>
     </div>
   `, host: {
@@ -372,12 +402,12 @@ var UndoSnackBarComponent = class _UndoSnackBarComponent {
   }], () => [], null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(UndoSnackBarComponent, { className: "UndoSnackBarComponent", filePath: "libs/shared/notification/ui/mat-snackbar/src/lib/undo-snack-bar/undo-snack-bar.component.ts", lineNumber: 71 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(UndoSnackBarComponent, { className: "UndoSnackBarComponent", filePath: "libs/shared/notification/ui/mat-snackbar/src/lib/undo-snack-bar/undo-snack-bar.component.ts", lineNumber: 78 });
 })();
 export {
   NotificationUiMatSnackbarDirective,
   UNDO_SNACK_BAR_DURATION,
   UndoSnackBarComponent
 };
-//# debugId=a7d26b34-be38-504e-929d-e3a32e157442
-//# sourceMappingURL=src-PDTR34K5.js.map
+//# debugId=206eccbf-0308-5a2d-bb85-7c254621d4b5
+//# sourceMappingURL=src-IBFYQSMV.js.map
