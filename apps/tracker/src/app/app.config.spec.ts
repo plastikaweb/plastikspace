@@ -1,4 +1,5 @@
 import { createOverlayRef } from '@angular/cdk/overlay';
+import { PlatformLocation } from '@angular/common';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationInitStatus, ErrorHandler, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -8,6 +9,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AUTH_SCREEN_DEFAULTS } from '@plastik/auth/entities';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
+import { TrackerPlatformLocation } from '@plastik/tracker/util/platform-location';
 
 import { environment } from '../environments/environment';
 import { appConfig } from './app.config';
@@ -77,6 +79,12 @@ describe('appConfig', () => {
 
     expect(TestBed.inject(trackerSessionStore).isSignedIn()).toBe(false);
     expect(TestBed.inject(POCKETBASE_INSTANCE).baseURL).toBe(environment.baseApiUrl);
+  });
+
+  it('hears the history of the browser through the one that keeps the moves of an open sheet', () => {
+    requests.expectOne('/i18n/ca.json').flush(texts());
+
+    expect(TestBed.inject(PlatformLocation)).toBe(TestBed.inject(TrackerPlatformLocation));
   });
 
   it('names the app in the access screens', () => {

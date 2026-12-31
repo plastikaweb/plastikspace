@@ -1,5 +1,5 @@
 import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
-import { registerLocaleData } from '@angular/common';
+import { PlatformLocation, registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import localeCa from '@angular/common/locales/ca';
 import {
@@ -33,6 +33,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { AUTH_SCREEN_DEFAULTS, AuthScreenDefaults } from '@plastik/auth/entities';
 import { POCKETBASE_INSTANCE, pocketBaseFactory } from '@plastik/core/api-pocketbase';
 import { providePocketBaseEnv } from '@plastik/core/environments';
+import { TrackerPlatformLocation } from '@plastik/tracker/util/platform-location';
 import { TranslateFormatJsCompiler } from 'ngx-translate-formatjs-compiler';
 import { firstValueFrom } from 'rxjs';
 
@@ -62,6 +63,8 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'top' }),
       withNavigationErrorHandler(openLoadError)
     ),
+    // So that the back button closes an open sheet, and the router does not load the screen again.
+    { provide: PlatformLocation, useExisting: TrackerPlatformLocation },
     provideHttpClient(),
     providePocketBaseEnv(environment),
     { provide: POCKETBASE_INSTANCE, useFactory: pocketBaseFactory },

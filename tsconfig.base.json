@@ -350,10 +350,14 @@
       "@plastik/shared/trend-line": ["./libs/shared/util/trend-line/src/index.ts"],
       "@plastik/tracker/entities": ["./libs/tracker/entities/src/index.ts"],
       "@plastik/tracker/util": ["./libs/tracker/util/src/index.ts"],
+      "@plastik/tracker/util/platform-location": [
+        "./libs/tracker/util/src/tracker-platform-location.ts"
+      ],
       "@plastik/tracker/expenses/data-access": ["./libs/tracker/expenses/data-access/src/index.ts"],
       "@plastik/tracker/tags/data-access": ["./libs/tracker/tags/data-access/src/index.ts"],
       "@plastik/tracker/tags/feature": ["./libs/tracker/tags/feature/src/index.ts"],
-      "@plastik/tracker/form-fields/ui": ["./libs/tracker/form-fields/ui/src/index.ts"]
+      "@plastik/tracker/form-fields/ui": ["./libs/tracker/form-fields/ui/src/index.ts"],
+      "@plastik/tracker/expenses/feature": ["./libs/tracker/expenses/feature/src/index.ts"]
     },
     "strict": true,
     "noUncheckedSideEffectImports": false

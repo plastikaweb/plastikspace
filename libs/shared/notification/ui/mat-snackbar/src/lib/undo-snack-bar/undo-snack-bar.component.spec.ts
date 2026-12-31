@@ -54,6 +54,16 @@ describe('UndoSnackBarComponent', () => {
     expect(dismissWithAction).toHaveBeenCalledTimes(1);
   });
 
+  it('gives its button the text it is told, and the same to who hears the shortcut', () => {
+    fixture.componentInstance.actionKey.set('sheet.goOn');
+    fixture.componentInstance.shortcutKeys.set({ control: 'sheet.keys', command: 'sheet.keysMac' });
+    fixture.detectChanges();
+
+    expect(undoButton()?.textContent).toContain('sheet.goOn');
+    expect(host.textContent).toContain('sheet.keys');
+    expect(host.textContent).not.toContain('common.undo');
+  });
+
   it('puts its values in the message', () => {
     TestBed.inject(TranslateService).setTranslation('ca', {
       reply: { saved: 'Saved for {{name}}' },

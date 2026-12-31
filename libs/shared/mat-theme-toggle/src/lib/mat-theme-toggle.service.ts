@@ -6,6 +6,11 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { THEMES, MatThemeToggleConfig } from './mat-theme';
 
+/**
+ * The `localStorage` key of the theme where the page names no other in its `data-theme-key`.
+ */
+const DEFAULT_STORAGE_KEY = 'eco-theme';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -13,6 +18,8 @@ export class MatThemeToggleService implements OnDestroy {
   readonly #document = inject(DOCUMENT);
   readonly #translateService = inject(TranslateService);
   readonly #meta = inject(Meta);
+  readonly #storageKey =
+    this.#document.documentElement.getAttribute('data-theme-key') ?? DEFAULT_STORAGE_KEY;
   readonly #theme = signal<keyof typeof THEMES>(this.#getThemeFromLocalStorage() || 'system');
   readonly selectedTheme = computed(() => THEMES[this.#theme()]);
   readonly #liveAnnouncer = inject(LiveAnnouncer);
@@ -82,10 +89,10 @@ export class MatThemeToggleService implements OnDestroy {
   }
 
   #setThemeToLocalStorage(theme: keyof typeof THEMES): void {
-    localStorage.setItem('eco-theme', theme);
+    localStorage.setItem(this.#storageKey, theme);
   }
 
   #getThemeFromLocalStorage(): keyof typeof THEMES {
-    return localStorage.getItem('eco-theme') as keyof typeof THEMES;
+    return localStorage.getItem(this.#storageKey) as keyof typeof THEMES;
   }
 }

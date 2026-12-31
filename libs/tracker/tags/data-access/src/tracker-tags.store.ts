@@ -28,6 +28,12 @@ export type TrackerTagUpdate = 'saved' | 'taken' | 'failed';
 /** How a deletion ended. `in-use`: the tag has expenses, maybe in the bin, and can only be archived. */
 export type TrackerTagRemoval = 'removed' | 'in-use' | 'failed';
 
+/** A tag asked for by its name, and what it took to have it. `restored`: it was archived. */
+export interface TrackerObtainedTag {
+  tag: TrackerTag;
+  origin: 'created' | 'restored' | 'existing';
+}
+
 export interface TrackerTagsState {
   /** Every tag, the archived ones too. */
   tags: TrackerTag[];
@@ -219,6 +225,77 @@ export const trackerTagsStore = signalStore(
       return saved;
     };
 
+    /**
+     * Gives the tag with a name, and creates it when there is none. An archived one comes back, and
+     * one that differs only in case or accents is the same tag: both keep the look they had.
+     * @param {string} text The name, as typed.
+     * @param {Partial<TrackerTagLook>} look The color and the icon of a new tag.
+     * @returns {Promise<TrackerObtainedTag | null>} The tag, or null when there is no name or it failed.
+     */
+    const obtain = (
+      text: string,
+      look: Partial<TrackerTagLook> = {}
+    ): Promise<TrackerObtainedTag | null> => {
+      const name = cleanTagName(text);
+
+      if (!name) {
+        return Promise.resolve(null);
+      }
+
+      return enqueue<TrackerObtainedTag | null>(null, async (userId, isCurrent) => {
+        const reuseOrCreate = async (): Promise<TrackerObtainedTag> => {
+          const tag = findByName(name);
+
+          if (tag) {
+            return tag.archived
+              ? { tag: await save(tag.id, { archived: false }, isCurrent), origin: 'restored' }
+              : { tag, origin: 'existing' };
+          }
+
+          const created = await firstValueFrom(
+            store._service.create({
+              color: '',
+              icon: '',
+              ...look,
+              name,
+              owner: userId,
+              archived: false,
+            })
+          );
+
+          if (isCurrent()) {
+            updateState(store, '[tags] create', (state): Partial<TrackerTagsState> => ({
+              tags: [...state.tags, created],
+            }));
+          }
+
+          return { tag: created, origin: 'created' };
+        };
+
+        if (!hasRead) {
+          await read(isCurrent);
+        }
+
+        // Without the tags, nobody knows whether one has that name.
+        if (!isCurrent() || !hasRead) {
+          return null;
+        }
+
+        try {
+          return await reuseOrCreate();
+        } catch (error) {
+          if (!isRefused(error) || !isCurrent()) {
+            return null;
+          }
+
+          // Another device may have created it, or deleted the archived one, since the last load.
+          await read(isCurrent);
+
+          return isCurrent() ? reuseOrCreate() : null;
+        }
+      });
+    };
+
     return {
       /**
        * Reads the tags and their uses. The ones on screen stay meanwhile, and also when it fails.
@@ -229,70 +306,16 @@ export const trackerTagsStore = signalStore(
       },
 
       /**
-       * Gives the tag with a name, and creates it when there is none. An archived one comes back, and
-       * one that differs only in case or accents is the same tag: both keep the look they had.
+       * Gives the tag with a name, as `obtain` does, for who does not need to know where it came from.
        * @param {string} text The name, as typed.
        * @param {Partial<TrackerTagLook>} look The color and the icon of a new tag.
        * @returns {Promise<TrackerTag | null>} The tag, or null when there is no name or it failed.
        */
-      create(text: string, look: Partial<TrackerTagLook> = {}): Promise<TrackerTag | null> {
-        const name = cleanTagName(text);
-
-        if (!name) {
-          return Promise.resolve(null);
-        }
-
-        return enqueue<TrackerTag | null>(null, async (userId, isCurrent) => {
-          const reuseOrCreate = async (): Promise<TrackerTag> => {
-            const tag = findByName(name);
-
-            if (tag) {
-              return tag.archived ? save(tag.id, { archived: false }, isCurrent) : tag;
-            }
-
-            const created = await firstValueFrom(
-              store._service.create({
-                color: '',
-                icon: '',
-                ...look,
-                name,
-                owner: userId,
-                archived: false,
-              })
-            );
-
-            if (isCurrent()) {
-              updateState(store, '[tags] create', (state): Partial<TrackerTagsState> => ({
-                tags: [...state.tags, created],
-              }));
-            }
-
-            return created;
-          };
-
-          if (!hasRead) {
-            await read(isCurrent);
-          }
-
-          // Without the tags, nobody knows whether one has that name.
-          if (!isCurrent() || !hasRead) {
-            return null;
-          }
-
-          try {
-            return await reuseOrCreate();
-          } catch (error) {
-            if (!isRefused(error) || !isCurrent()) {
-              return null;
-            }
-
-            // Another device may have created it, or deleted the archived one, since the last load.
-            await read(isCurrent);
-
-            return isCurrent() ? reuseOrCreate() : null;
-          }
-        });
+      async create(text: string, look: Partial<TrackerTagLook> = {}): Promise<TrackerTag | null> {
+        return (await obtain(text, look))?.tag ?? null;
       },
+
+      obtain,
 
       /**
        * Changes a tag: its name, its look, or whether it is archived. Its expenses follow it.

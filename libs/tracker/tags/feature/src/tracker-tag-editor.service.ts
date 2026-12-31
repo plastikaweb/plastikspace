@@ -8,9 +8,14 @@ import {
 } from '@plastik/shared/notification/ui/mat-snackbar';
 import { TrackerTag } from '@plastik/tracker/entities';
 import { TrackerTagChanges, trackerTagsStore } from '@plastik/tracker/tags/data-access';
+import { TrackerSheetHistoryService } from '@plastik/tracker/util';
 import { firstValueFrom, Subject } from 'rxjs';
 
-import { TrackerTagSheetComponent, TrackerTagSheetResult } from './tracker-tag-sheet.component';
+import {
+  TrackerTagSheetComponent,
+  TrackerTagSheetOutcome,
+  TrackerTagSheetResult,
+} from './tracker-tag-sheet.component';
 
 /**
  * Opens the sheet of a tag, says what it did and undoes it when asked.
@@ -24,6 +29,7 @@ export class TrackerTagEditorService {
   readonly #translate = inject(TranslateService);
   readonly #injector = inject(Injector);
   readonly #store = inject(trackerTagsStore);
+  readonly #history = inject(TrackerSheetHistoryService);
   readonly #undoEnded = new Subject<string>();
   #dialogRef?: MatDialogRef<TrackerTagSheetComponent, TrackerTagSheetResult>;
   #noticeRef?: MatSnackBarRef<UndoSnackBarComponent>;
@@ -57,16 +63,22 @@ export class TrackerTagEditorService {
         restoreFocus: false,
       }
     );
+    const sheet = dialogRef.componentInstance;
+    let writing: Promise<TrackerTagSheetOutcome | null> = Promise.resolve(null);
 
     this.#dialogRef = dialogRef;
     dialogRef.componentRef?.setInput('tag', tag);
 
+    this.#history.enter(() => dialogRef.close());
+    dialogRef.beforeClosed().subscribe(() => {
+      writing = sheet.pendingWrite();
+      this.#history.leave();
+    });
+
     const result = await firstValueFrom(dialogRef.afterClosed());
 
-    // It may have written and be closing when the screen goes.
-    if (result && this.#dialogRef === dialogRef) {
-      this.#sayAndOfferUndo(tag, result);
-    }
+    // Not awaited: the focus goes back to the row now, whatever the server takes to answer.
+    void this.#say(tag, dialogRef, result ? Promise.resolve(result) : writing);
   }
 
   /**
@@ -78,6 +90,39 @@ export class TrackerTagEditorService {
     this.#dialogRef?.close();
     this.#dialogRef = undefined;
     this.#noticeRef?.dismiss();
+  }
+
+  /**
+   * Says what a sheet did, once it is known: the back button closes it with its write still out.
+   * @param {TrackerTag} tag The tag, as it was.
+   * @param {MatDialogRef<TrackerTagSheetComponent>} dialogRef The sheet.
+   * @param {Promise<TrackerTagSheetOutcome | null>} writing What it did, null when it wrote nothing.
+   * @returns {Promise<void>} Resolves when it is said.
+   */
+  async #say(
+    tag: TrackerTag,
+    dialogRef: MatDialogRef<TrackerTagSheetComponent>,
+    writing: Promise<TrackerTagSheetOutcome | null>
+  ): Promise<void> {
+    const outcome = await writing;
+
+    // The screen may have gone meanwhile, or another sheet be open.
+    if (!outcome || this.#dialogRef !== dialogRef) {
+      return;
+    }
+
+    if ('action' in outcome) {
+      this.#sayAndOfferUndo(tag, outcome);
+    } else {
+      this.#sayFailure(outcome.errorKey);
+    }
+  }
+
+  #sayFailure(key: string): void {
+    this.#snackBar.open(this.#translate.instant(key), undefined, {
+      duration: UNDO_SNACK_BAR_DURATION,
+      politeness: 'assertive',
+    });
   }
 
   #sayAndOfferUndo(tag: TrackerTag, { action, changes }: TrackerTagSheetResult): void {
@@ -116,10 +161,7 @@ export class TrackerTagEditorService {
     this.#undoEnded.next(id ?? tag.id);
 
     if (!id) {
-      this.#snackBar.open(this.#translate.instant('tags.notice.undoFailed'), undefined, {
-        duration: UNDO_SNACK_BAR_DURATION,
-        politeness: 'assertive',
-      });
+      this.#sayFailure('tags.notice.undoFailed');
     }
   }
 }

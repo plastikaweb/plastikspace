@@ -26,6 +26,12 @@ describe('MatThemeToggleService', () => {
     service = TestBed.inject(MatThemeToggleService);
   });
 
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-theme-key');
+    document.documentElement.classList.remove('light', 'dark');
+    localStorage.clear();
+  });
+
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
@@ -46,6 +52,27 @@ describe('MatThemeToggleService', () => {
 
     service.setTheme('light');
     expect(service.selectedTheme()).toEqual(expect.objectContaining({ id: 'light' }));
+  });
+
+  it('should keep the theme under the key that the page names, and start with it', () => {
+    const reload = (): MatThemeToggleService => {
+      TestBed.resetTestingModule().configureTestingModule({
+        providers: [provideTranslateService(), provideZonelessChangeDetection()],
+      });
+
+      return TestBed.inject(MatThemeToggleService);
+    };
+
+    localStorage.clear();
+    document.documentElement.setAttribute('data-theme-key', 'other-theme');
+    reload().setTheme('dark');
+
+    expect({ ...localStorage }).toEqual({ 'other-theme': 'dark' });
+
+    // What another application of the same address chose.
+    localStorage.setItem('eco-theme', 'light');
+
+    expect(reload().selectedTheme().id).toBe('dark');
   });
 });
 

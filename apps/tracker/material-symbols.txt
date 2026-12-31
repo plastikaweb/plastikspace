@@ -13,6 +13,7 @@ checkroom
 chevron_right
 child_care
 close
+cloud_off
 directions_bus
 directions_car
 error
@@ -21,6 +22,7 @@ flight
 home
 info
 key
+keyboard_arrow_down
 laptop_mac
 local_cafe
 local_fire_department

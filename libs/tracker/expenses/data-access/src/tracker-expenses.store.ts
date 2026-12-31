@@ -6,14 +6,21 @@ import {
 } from '@angular-architects/ngrx-toolkit';
 import { computed, effect, inject, isDevMode, untracked } from '@angular/core';
 import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
+import { BasePocketBaseEntityNameless } from '@plastik/core/entities';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
 import { TrackerExpense } from '@plastik/tracker/entities';
 import { isPlannedExpense, totalExpenseCents } from '@plastik/tracker/util';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 
 import { currentDay } from './current-day';
 import { TrackerExpensesQuery } from './tracker-expenses-filter';
 import { TrackerExpensesService } from './tracker-expenses.service';
+
+/** What a new expense says. Its owner is whoever is signed in. */
+export type TrackerExpenseInput = Omit<
+  TrackerExpense,
+  keyof BasePocketBaseEntityNameless | 'owner'
+>;
 
 /** Where a load stands. */
 export type TrackerExpensesLoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
@@ -48,10 +55,10 @@ function isSameQuery(one: TrackerExpensesQuery | null, other: TrackerExpensesQue
  * The expenses of a query, and what they add up to.
  *
  * It holds them all, not a page, so the total is always the one of the list. What is planned comes from
- * the date and from `today`, and no field stores it: at midnight an expense of the new day starts to
- * count with no request.
+ * the date and from `today`, so at midnight an expense of the new day starts to count with no request.
  *
- * It loads nothing by itself, and empties when the session changes user.
+ * It loads nothing by itself, and empties when the session changes user. What it writes goes one at a
+ * time, because the SDK cancels a request when another one of the same kind starts. No method rejects.
  */
 export const trackerExpensesStore = signalStore(
   { providedIn: 'root' },
@@ -81,6 +88,8 @@ export const trackerExpensesStore = signalStore(
     let loadRun = 0;
     /** Whose expenses the store holds or is reading. */
     let owner = untracked(store._userId);
+    /** The end of the last change asked for. */
+    let writes: Promise<unknown> = Promise.resolve();
 
     const clear = (): void => {
       loadRun++;
@@ -132,6 +141,55 @@ export const trackerExpensesStore = signalStore(
       }
     };
 
+    const reload = async (): Promise<void> => {
+      const query = untracked(store.query);
+
+      if (query) {
+        await load(query);
+      }
+    };
+
+    /**
+     * Writes when the changes before this one are over, and then reads the last query again. It does not
+     * wait for that load, which cannot change how the write ended.
+     * @template T
+     * @param {T} fallback The answer with nobody signed in, or when it fails or the user changes.
+     * @param {(userId: string) => Observable<T>} write The request.
+     * @returns {Promise<T>} What the server answered. Never rejects.
+     */
+    const enqueue = <T>(fallback: T, write: (userId: string) => Observable<T>): Promise<T> => {
+      const userId = untracked(store._userId);
+
+      if (userId === null) {
+        return Promise.resolve(fallback);
+      }
+
+      const isSameUser = (): boolean => untracked(store._userId) === userId;
+      const run = writes.then(async () => {
+        if (!isSameUser()) {
+          return fallback;
+        }
+
+        try {
+          const answer = await firstValueFrom(write(userId));
+
+          if (!isSameUser()) {
+            return fallback;
+          }
+
+          void reload();
+
+          return answer;
+        } catch {
+          return fallback;
+        }
+      });
+
+      writes = run;
+
+      return run;
+    };
+
     return {
       load,
 
@@ -139,12 +197,36 @@ export const trackerExpensesStore = signalStore(
        * Reads the last query again.
        * @returns {Promise<void>} Resolves when the load is over. Never rejects.
        */
-      async reload(): Promise<void> {
-        const query = untracked(store.query);
+      reload,
 
-        if (query) {
-          await load(query);
-        }
+      /**
+       * Adds an expense.
+       * @param {TrackerExpenseInput} expense What it says.
+       * @returns {Promise<TrackerExpense | null>} The expense, or null when it was not saved.
+       */
+      create(expense: TrackerExpenseInput): Promise<TrackerExpense | null> {
+        return enqueue<TrackerExpense | null>(null, userId =>
+          store._service.create({ ...expense, owner: userId })
+        );
+      },
+
+      /**
+       * Changes an expense. Its owner never changes.
+       * @param {string} id The id of the expense.
+       * @param {Partial<TrackerExpenseInput>} changes What changes.
+       * @returns {Promise<TrackerExpense | null>} The expense, or null when it was not saved.
+       */
+      update(id: string, changes: Partial<TrackerExpenseInput>): Promise<TrackerExpense | null> {
+        return enqueue<TrackerExpense | null>(null, () => store._service.update(id, changes));
+      },
+
+      /**
+       * Deletes an expense for good, with no bin: what undoes the one just added.
+       * @param {string} id The id of the expense.
+       * @returns {Promise<boolean>} Whether it was deleted.
+       */
+      remove(id: string): Promise<boolean> {
+        return enqueue(false, () => store._service.delete(id));
       },
 
       /** Empties the store and drops the load in flight. */
@@ -158,6 +240,7 @@ export const trackerExpensesStore = signalStore(
       _followUser(userId: string | null): void {
         if (userId !== owner) {
           owner = userId;
+          writes = Promise.resolve();
           clear();
         }
       },

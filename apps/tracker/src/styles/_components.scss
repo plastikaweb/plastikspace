@@ -185,6 +185,19 @@
     max-height: none;
   }
 
+  /* A phone on its side, or with its keyboard up: the buttons scroll with the fields, which would
+     have no room left between them and the title. */
+  @media (height < 560px) {
+    .mat-mdc-dialog-surface {
+      overflow-y: auto;
+    }
+
+    .mat-mdc-dialog-content {
+      flex: none;
+      overflow: visible;
+    }
+  }
+
   @media (width < 600px) {
     align-self: flex-end;
 

@@ -2,6 +2,26 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2026-12-31 · GAS-03 · la hoja del gasto en la app
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
+- **Veredicto:** la hoja, sus textos y el botón «Afegeix» siguen el diseño. Editar y duplicar están hechos, pero no tienen botón hasta que GAS-04 traiga la lista
+
+| Dónde | Diseño | App | Por qué |
+| --- | --- | --- | --- |
+| Tipos de IVA | Chips que se marcan | Botones que se marcan | «Altre» no marca nada: abre un campo para escribir el tipo |
+| Fecha | «Avui» y un calendario propio | La fecha escrita y el calendario de Material | Ya resuelve el teclado y el lector de pantalla |
+| Gasto sin IVA | Un aviso | Sin aviso | Guardar sin IVA es lo normal, no un descuido |
+| Etiquetas para empezar | Vuelven a salir cuando ya se han elegido las que hay | Solo salen si ninguna etiqueta se ha usado nunca | Después ocupan su sitio las que más se usan |
+| Duplicar un gasto importado | La copia sigue en el lote de la importación | La copia no tiene lote | Deshacer la importación borraría también la copia |
+| Tocar fuera de la hoja con algo escrito | Se cierra | No se cierra | Un toque sin querer no debe quitar de delante lo escrito. La X y Escape sí cierran, y el aviso trae «Continua» para recuperarlo |
+| Error al guardar | Un aviso breve | Un texto encima de los botones | No desaparece solo y queda junto a «Desa», que es lo que hay que volver a pulsar |
+| Pantallas bajas, como el móvil en horizontal | Los botones, siempre a la vista | Los botones se desplazan con los campos | Con los botones fijos no quedaba sitio para los campos |
+
+**Comprobado:** en Chrome, con un PocketBase aparte y datos inventados. A 320, 360, 390, 768 y 1280 px, en claro o en oscuro, y en dos pantallas bajas, 740 × 360 y 390 × 420: sin fallos de axe (WCAG 2.2 AA) ni desplazamiento horizontal, también con dos tipos de IVA y el campo de «Altre» abiertos. Un gasto con una etiqueta nueva y el 21 % de IVA, solo con el teclado. Guardar sin comercio ni IVA, guardar y añadir otro, una fecha futura, los campos vacíos, un fallo del servidor y su reintento, sin conexión y al volver. Deshacer borra el gasto y la etiqueta que se creó con él. El botón «atrás» cierra la hoja y deja la pantalla donde estaba, y un doble clic fuera de la hoja no pulsa el menú que hay debajo.
+
+**Sin comprobar:** lector de pantalla y móvil real. Falta medir ahí los 10 segundos de la RNF-06 y ver si en iOS el teclado sale solo al abrir la hoja.
+
 ## 2026-12-30 · BAS-06 · la estructura y la navegación en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6

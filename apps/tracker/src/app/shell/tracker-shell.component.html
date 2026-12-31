@@ -6,8 +6,31 @@
     translate="no">
     {{ appName }}
   </p>
+  <!-- Twice, one for each bar: a single one would be read out of its place in one of them. -->
+  <button
+    extended
+    matFab
+    class="max-desk:hidden! mb-6! w-full!"
+    type="button"
+    [attr.aria-busy]="expenseEditor.isOpening()"
+    (click)="expenseEditor.add()">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    {{ 'expenses.add.short' | translate }}
+  </button>
   <ul class="desk:flex-col desk:gap-1 flex">
     @for (entry of entries; track entry.path) {
+      @if (entry.path === entryAfterAdd) {
+        <li class="desk:hidden flex flex-1 items-center justify-center">
+          <button
+            matFab
+            type="button"
+            [attr.aria-busy]="expenseEditor.isOpening()"
+            [attr.aria-label]="'expenses.add.label' | translate"
+            (click)="expenseEditor.add()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+          </button>
+        </li>
+      }
       <li
         class="max-desk:flex-1"
         [class.desk:hidden]="entry.shownOn === 'bottom'"
@@ -34,6 +57,9 @@
   tabindex="-1"
   class="desk:px-10 desk:pb-12 mx-auto w-full max-w-[1240px] min-w-0 flex-1 px-5 pt-2 pb-14 sm:pr-[max(32px,env(safe-area-inset-right))] sm:pl-[max(32px,env(safe-area-inset-left))]">
   <p class="sr-only" role="status">{{ isLoading() ? ('nav.loading' | translate) : '' }}</p>
+  <p class="sr-only" role="status">
+    {{ expenseEditor.isOpening() ? ('expenses.add.opening' | translate) : '' }}
+  </p>
 
   @if (isLoading()) {
     <div aria-hidden="true" class="motion-safe:animate-pulse">

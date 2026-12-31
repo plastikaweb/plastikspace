@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -25,7 +26,13 @@ import { SharedFormFeatureComponent } from '@plastik/shared/form';
 import { TrackerTagChanges, trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { TrackerTag } from '@plastik/tracker/entities';
 import { TrackerTagChipComponent } from '@plastik/tracker/form-fields/ui';
-import { cleanTagName, tagColor, tagIcon, tagNameKey } from '@plastik/tracker/util';
+import {
+  cleanTagName,
+  ignoreSecondClick,
+  tagColor,
+  tagIcon,
+  tagNameKey,
+} from '@plastik/tracker/util';
 import { filter } from 'rxjs';
 
 import { TrackerTagAvatarComponent } from './tracker-tag-avatar.component';
@@ -40,6 +47,16 @@ export interface TrackerTagSheetResult {
   /** What it wrote. Empty for a deletion. */
   changes: TrackerTagChanges;
 }
+
+/** Why the sheet could not write. */
+export interface TrackerTagSheetFailure {
+  /** The key of the text that says it. */
+  errorKey: string;
+}
+
+export type TrackerTagSheetOutcome = TrackerTagSheetResult | TrackerTagSheetFailure;
+
+const SAVE_FAILED = 'tags.edit.error.failed';
 
 /**
  * Edits a tag: its name, its color and its icon. It also archives it, or brings it back, or deletes it
@@ -76,6 +93,7 @@ export class TrackerTagSheetComponent {
   readonly #dialogRef =
     inject<MatDialogRef<TrackerTagSheetComponent, TrackerTagSheetResult>>(MatDialogRef);
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly #destroyRef = inject(DestroyRef);
 
   protected readonly nameForm = trackerTagNameFormConfig(inject(TranslateService), name =>
     this.#findOther(name)
@@ -146,6 +164,9 @@ export class TrackerTagSheetComponent {
   });
   readonly #hasChanges = computed(() => Object.keys(this.#changes()).length > 0);
 
+  /** The last write that was sent, for whoever sees the sheet close before it ends. */
+  #writing: Promise<TrackerTagSheetOutcome | null> = Promise.resolve(null);
+
   constructor() {
     this.#dialogRef
       .keydownEvents()
@@ -165,7 +186,18 @@ export class TrackerTagSheetComponent {
         filter(() => !this.#hasChanges()),
         takeUntilDestroyed()
       )
-      .subscribe(() => this.dismiss());
+      .subscribe(event => {
+        ignoreSecondClick(event);
+        this.dismiss();
+      });
+  }
+
+  /**
+   * How the write that is out ends. The back button closes the sheet at any moment.
+   * @returns {Promise<TrackerTagSheetOutcome | null>} What it did, or null when nothing is being written.
+   */
+  pendingWrite(): Promise<TrackerTagSheetOutcome | null> {
+    return this.isBusy() ? this.#writing : Promise.resolve(null);
   }
 
   /**
@@ -204,7 +236,7 @@ export class TrackerTagSheetComponent {
     }
 
     if (this.#hasChanges()) {
-      await this.#write('edited', this.#changes());
+      await this.#send(this.#write('edited', this.#changes()));
     } else {
       this.#dialogRef.close();
     }
@@ -221,11 +253,11 @@ export class TrackerTagSheetComponent {
 
     switch (this.secondAction()) {
       case 'restore':
-        return this.#write('restored', { archived: false });
+        return this.#send(this.#write('restored', { archived: false }));
       case 'archive':
-        return this.#write('archived', { archived: true });
+        return this.#send(this.#write('archived', { archived: true }));
       case 'remove':
-        return this.#remove();
+        return this.#send(this.#remove());
     }
   }
 
@@ -236,7 +268,25 @@ export class TrackerTagSheetComponent {
     }
   }
 
-  async #write(action: TrackerTagSheetAction, changes: TrackerTagChanges): Promise<void> {
+  /**
+   * Closes with what a write did. When it fails, the write has already said so.
+   * @param {Promise<TrackerTagSheetOutcome>} writing The write, already sent.
+   * @returns {Promise<void>} Resolves when it has closed, or shows why it has not.
+   */
+  async #send(writing: Promise<TrackerTagSheetOutcome>): Promise<void> {
+    this.#writing = writing;
+
+    const outcome = await writing;
+
+    if ('action' in outcome && !this.#destroyRef.destroyed) {
+      this.#dialogRef.close(outcome);
+    }
+  }
+
+  async #write(
+    action: TrackerTagSheetAction,
+    changes: TrackerTagChanges
+  ): Promise<TrackerTagSheetOutcome> {
     this.#start('tags.edit.saving');
 
     const result = await this.#store.update(this.tag().id, changes);
@@ -244,16 +294,20 @@ export class TrackerTagSheetComponent {
     this.busyKey.set('');
 
     if (result === 'saved') {
-      this.#dialogRef.close({ action, changes });
-    } else if (result === 'taken') {
+      return { action, changes };
+    }
+
+    if (result === 'taken' && !this.#destroyRef.destroyed) {
       // Another device had given that name to a tag, which the store has read by now.
       this.#showNameError();
     } else {
-      this.errorKey.set('tags.edit.error.failed');
+      this.errorKey.set(SAVE_FAILED);
     }
+
+    return { errorKey: SAVE_FAILED };
   }
 
-  async #remove(): Promise<void> {
+  async #remove(): Promise<TrackerTagSheetOutcome> {
     this.#start('tags.edit.removing');
 
     const result = await this.#store.remove(this.tag().id);
@@ -261,13 +315,15 @@ export class TrackerTagSheetComponent {
     this.busyKey.set('');
 
     if (result === 'removed') {
-      this.#dialogRef.close({ action: 'removed', changes: {} });
-    } else {
-      this.#isInUse.set(result === 'in-use');
-      this.errorKey.set(
-        result === 'in-use' ? 'tags.edit.error.inUse' : 'tags.edit.error.removeFailed'
-      );
+      return { action: 'removed', changes: {} };
     }
+
+    const errorKey = result === 'in-use' ? 'tags.edit.error.inUse' : 'tags.edit.error.removeFailed';
+
+    this.#isInUse.set(result === 'in-use');
+    this.errorKey.set(errorKey);
+
+    return { errorKey };
   }
 
   #start(busyKey: string): void {

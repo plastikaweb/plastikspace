@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { MatIconButton } from '@angular/material/button';
+import { MatFabButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -9,6 +9,7 @@ import { leaveWhenSignedOut } from '@plastik/tracker/auth/data-access';
 import { map, of, switchMap, timer } from 'rxjs';
 
 import { TRACKER_APP_NAME } from '../app-name';
+import { ExpenseEditorLoaderService } from './expense-editor-loader.service';
 import { TRACKER_MORE_PATH, TRACKER_NAV } from './tracker-nav';
 
 /**
@@ -23,7 +24,7 @@ const SLOW_NAVIGATION_MS = 300;
  */
 @Component({
   selector: 'tracker-shell',
-  imports: [MatIcon, MatIconButton, RouterLink, RouterOutlet, TranslatePipe],
+  imports: [MatFabButton, MatIcon, MatIconButton, RouterLink, RouterOutlet, TranslatePipe],
   templateUrl: './tracker-shell.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -32,6 +33,7 @@ const SLOW_NAVIGATION_MS = 300;
 })
 export class TrackerShellComponent {
   readonly #router = inject(Router);
+  protected readonly expenseEditor = inject(ExpenseEditorLoaderService);
 
   protected readonly appName = TRACKER_APP_NAME;
   protected readonly morePath = TRACKER_MORE_PATH;
@@ -39,6 +41,13 @@ export class TrackerShellComponent {
     ...entry,
     isOpen: isActive(entry.path, this.#router),
   }));
+
+  /**
+   * The entry of the bottom bar that has the button to add an expense before it: that is its middle.
+   */
+  protected readonly entryAfterAdd = TRACKER_NAV.filter(entry => entry.shownOn !== 'side').find(
+    (_entry, index, { length }) => index === Math.floor(length / 2)
+  )?.path;
 
   protected readonly openEntry = computed(() => this.entries.find(entry => entry.isOpen()));
   protected readonly isUnderMore = computed(() => this.openEntry()?.shownOn === 'side');
@@ -60,6 +69,7 @@ export class TrackerShellComponent {
     // Creating it is what puts the stored theme on the page. The script of `index.html` has applied it
     // by then: at the start of the app, the service would add 60 kB to the first files.
     inject(MatThemeToggleService);
+    this.expenseEditor.preload();
   }
 
   /**
