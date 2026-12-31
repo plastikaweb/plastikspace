@@ -1,0 +1,10 @@
+{
+  "name": "tracker-form-fields-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tracker/form-fields/ui/src",
+  "prefix": "tracker",
+  "projectType": "library",
+  "tags": ["scope:tracker", "type:ui"],
+  "// targets": "to see all targets run: nx show project tracker-form-fields-ui --web",
+  "targets": {}
+}

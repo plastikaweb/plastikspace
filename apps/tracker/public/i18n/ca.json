@@ -59,6 +59,45 @@
       "body": "Aquí podràs apuntar i consultar les teves despeses."
     }
   },
+  "fields": {
+    "amount": {
+      "label": "Import",
+      "error": "Escriu un import, per exemple 12,40."
+    },
+    "tags": {
+      "label": "Etiquetes",
+      "placeholder": "Escriu o tria",
+      "found": "Etiquetes trobades",
+      "similar": "Ja tens «{name}». És la mateixa?",
+      "create": "Crea «{name}»",
+      "restore": "Recupera «{name}»",
+      "archived": "Arxivada",
+      "remove": "Treu l''etiqueta {name}",
+      "added": "S''ha afegit «{name}».",
+      "removed": "S''ha tret «{name}».",
+      "mostUsed": "Les que més fas servir",
+      "starters": "Per començar",
+      "error": {
+        "none": "Posa-hi almenys una etiqueta.",
+        "halfTyped": "Has escrit «{text}». Tria una opció de la llista."
+      }
+    },
+    "vat": {
+      "label": "IVA",
+      "help": "Opcional. Tria els tipus del tiquet i l''aplicació calcula la base i la quota.",
+      "base": "Base {rate}",
+      "noAmount": "Escriu l''import i es calcularà sol.",
+      "excess": "El desglossament passa de l''import en {amount}. Corregeix una base. Si deses ara, es desarà sense IVA.",
+      "missingBase": "Escriu la base de cada tipus, com surt al tiquet. L''última es calcula sola.",
+      "remaining": "Queden {amount} sense desglossar.",
+      "other": {
+        "open": "Altre",
+        "label": "Altre tipus",
+        "add": "Afegeix",
+        "error": "Escriu un percentatge, per exemple 5."
+      }
+    }
+  },
   "tags": {
     "loading": "S''estan carregant les etiquetes.",
     "reloaded": "S''han tornat a carregar les etiquetes.",

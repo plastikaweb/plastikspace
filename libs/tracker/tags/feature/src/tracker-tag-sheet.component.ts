@@ -24,11 +24,11 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
 import { TrackerTagChanges, trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { TrackerTag } from '@plastik/tracker/entities';
+import { TrackerTagChipComponent } from '@plastik/tracker/form-fields/ui';
 import { cleanTagName, tagColor, tagIcon, tagNameKey } from '@plastik/tracker/util';
 import { filter } from 'rxjs';
 
 import { TrackerTagAvatarComponent } from './tracker-tag-avatar.component';
-import { TrackerTagChipComponent } from './tracker-tag-chip.component';
 import { TrackerTagLookPickerComponent } from './tracker-tag-look-picker.component';
 import { trackerTagNameFormConfig, TrackerTagNameModel } from './tracker-tags-form.config';
 

@@ -1,0 +1,125 @@
+<mat-form-field class="w-full" floatLabel="always" subscriptSizing="dynamic" hideRequiredMarker>
+  <mat-label>{{ 'fields.tags.label' | translate }}</mat-label>
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-3">
+    @if (chosen().length) {
+      <ul role="list" class="contents">
+        @for (tag of chosen(); track tag.name) {
+          <li class="flex max-w-full min-w-0">
+            <tracker-tag-chip [tag]="tag">
+              <button
+                #removeButton
+                type="button"
+                class="-mr-4 -ml-1.5 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full"
+                [attr.aria-label]="'fields.tags.remove' | translate: { name: tag.name }"
+                (click)="remove($event, $index)">
+                <mat-icon aria-hidden="true" class="size-[18px]! text-[18px]!">close</mat-icon>
+              </button>
+            </tracker-tag-chip>
+          </li>
+        }
+      </ul>
+    }
+    <input
+      #search
+      matInput
+      type="text"
+      class="min-h-9 w-auto! min-w-18 flex-1"
+      autocapitalize="none"
+      enterkeyhint="done"
+      [trackerRequiredInput]="!chosen().length"
+      [id]="id"
+      [attr.maxlength]="maxLength"
+      [placeholder]="chosen().length ? '' : ('fields.tags.placeholder' | translate)"
+      [formControl]="typed"
+      [formlyAttributes]="field"
+      [errorStateMatcher]="errorStateMatcher"
+      [matAutocomplete]="panel"
+      (keydown)="onKeydown($event)" />
+  </div>
+  <mat-autocomplete
+    #panel="matAutocomplete"
+    autoActiveFirstOption
+    [aria-label]="'fields.tags.found' | translate"
+    [displayWith]="displayTyped"
+    (opened)="isPanelOpen.set(true)"
+    (closed)="isPanelOpen.set(false)"
+    (optionSelected)="pick($event.option.value)">
+    @if (similar(); as tag) {
+      <div
+        aria-hidden="true"
+        data-status="info"
+        class="bg-status-bg text-status-fg rounded-medium text-body-medium leading-body-medium mx-2 mb-2 flex items-center gap-3 px-4 py-3">
+        <mat-icon class="shrink-0">info</mat-icon>
+        <span class="min-w-0 wrap-anywhere">
+          {{ 'fields.tags.similar' | translate: { name: tag.name } }}
+        </span>
+      </div>
+    }
+    @for (
+      option of found();
+      track option.kind + (option.kind === 'create' ? option.name : option.tag.id)
+    ) {
+      <mat-option class="min-h-13! *:flex-1" [value]="option">
+        <span class="flex items-center gap-3">
+          @if (option.kind === 'create') {
+            <mat-icon aria-hidden="true" class="text-sys-primary! m-0! shrink-0">add</mat-icon>
+            <span class="text-sys-primary min-w-0 flex-1 font-semibold wrap-anywhere">
+              {{ 'fields.tags.create' | translate: { name: option.name } }}
+            </span>
+          } @else {
+            <span
+              aria-hidden="true"
+              class="mx-2 size-2 shrink-0 rounded-full bg-(--tag-mark) forced-color-adjust-none"
+              [attr.data-tag]="colorOf(option.tag.color)"></span>
+            <span class="min-w-0 flex-1 wrap-anywhere">
+              @if (option.kind === 'restore') {
+                {{ 'fields.tags.restore' | translate: { name: option.tag.name } }}
+              } @else {
+                {{ option.tag.name }}
+              }
+            </span>
+            <span class="text-on-surface-variant text-body-small leading-body-small shrink-0">
+              @if (option.kind === 'restore') {
+                {{ 'fields.tags.archived' | translate }}
+              } @else if (usesOf(option.tag) !== null) {
+                {{ 'tags.uses' | translate: { count: usesOf(option.tag) } }}
+              }
+            </span>
+          }
+        </span>
+      </mat-option>
+    }
+  </mat-autocomplete>
+  <mat-error>{{ (field | validationMessages | async)?.[0]?.message }}</mat-error>
+</mat-form-field>
+
+<p class="sr-only" role="status">
+  @if (announcement(); as said) {
+    {{ said.key | translate: { name: said.name } }}
+  }
+</p>
+
+@if (proposals().length) {
+  <div
+    role="group"
+    class="mt-5"
+    [class.invisible]="isPanelOpen()"
+    [attr.aria-labelledby]="id + '-proposals'">
+    <p
+      class="text-on-surface-variant text-body-small leading-body-small mb-3"
+      [id]="id + '-proposals'">
+      {{ (isStarting() ? 'fields.tags.starters' : 'fields.tags.mostUsed') | translate }}
+    </p>
+    <div class="flex flex-wrap gap-x-2 gap-y-3">
+      @for (tag of proposals(); track tag.name) {
+        <button
+          #proposalButton
+          type="button"
+          class="flex max-w-full cursor-pointer rounded-full"
+          (click)="propose(tag, $index)">
+          <tracker-tag-chip [tag]="tag" />
+        </button>
+      }
+    </div>
+  </div>
+}

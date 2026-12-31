@@ -3,7 +3,10 @@ import { MatIcon } from '@angular/material/icon';
 import { TrackerTag } from '@plastik/tracker/entities';
 import { tagColor, tagIcon } from '@plastik/tracker/util';
 
-/** A tag as the expenses show it: its name, after its icon when it has one, on its color. */
+/**
+ * A tag as the expenses show it: its name, after its icon when it has one, on its color. What it is
+ * given as content goes at its end, such as the button that takes it out.
+ */
 @Component({
   selector: 'tracker-tag-chip',
   imports: [MatIcon],
@@ -14,6 +17,7 @@ import { tagColor, tagIcon } from '@plastik/tracker/util';
       </mat-icon>
     }
     <span class="truncate">{{ tag().name }}</span>
+    <ng-content />
   `,
   host: {
     class:
