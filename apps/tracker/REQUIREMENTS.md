@@ -232,6 +232,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 | `libs/shared/util/calendar-day` | util | Fechas `AAAA-MM-DD`: validez, sumas, meses y diferencias |
 | `libs/shared/util/cents` | util | Importes en céntimos: leerlos, mostrarlos, redondearlos y separar el IVA |
 | `libs/shared/util/trend-line` | util | Recta de tendencia de una serie |
+| `libs/shared/form/ui/datepicker` | ui | Campo de fecha de Formly con su calendario; lo usa también eco-admin |
 | `libs/shared/chart/ui` | ui | Envoltorio de Chart.js con tabla alternativa |
 
 ### PocketBase

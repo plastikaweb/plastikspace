@@ -278,6 +278,7 @@ providers: [
 
 The module includes several custom form types located in `libs/shared/form/ui`:
 
+- [`datepicker`](../ui/datepicker/README.md) - Date input with a calendar, on date-fns.
 - [`input-color-picker`](../ui/input-color-picker/README.md) - Color picker input with palette support.
 - [`input-password-with-visibility`](../ui/input-password-with-visibility/README.md) - Password input with show/hide toggle.
 - [`input-search-util`](../ui/input-search-util/README.md) - Search input with debounce functionality.

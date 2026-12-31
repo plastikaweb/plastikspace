@@ -9,6 +9,8 @@
 
 /.nx/cache
 /.nx/workspace-data
+# Local session notes of the `remember` plugin of Claude Code, which git ignores too
+/.remember
 # Local PocketBase data and the exported schema; the hooks are formatted like any other code
 apps/eco-pocketbase/pocketbase/*
 !apps/eco-pocketbase/pocketbase/pb_hooks

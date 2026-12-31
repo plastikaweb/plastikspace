@@ -1,14 +1,11 @@
 import { EnvironmentProviders, importProvidersFrom, makeEnvironmentProviders } from '@angular/core';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
-import { MatDatepickerIntl } from '@angular/material/datepicker';
-import { provideDateFnsAdapter } from '@angular/material-date-fns-adapter';
 import { FORMLY_CONFIG, provideFormlyCore } from '@ngx-formly/core';
 import { withFormlyFieldCheckbox } from '@ngx-formly/material/checkbox';
-import { withFormlyFieldDatepicker } from '@ngx-formly/material/datepicker';
 import { withFormlyFormField } from '@ngx-formly/material/form-field';
 import { withFormlyFieldInput } from '@ngx-formly/material/input';
 import { withFormlyFieldTextArea } from '@ngx-formly/material/textarea';
 import { TranslateService } from '@ngx-translate/core';
+import { provideDatepickerFormly } from '@plastik/shared/form/datepicker';
 import { provideInputSearchFormly } from '@plastik/shared/form/input-search';
 import { TextAreaWithCounterFormlyModule } from '@plastik/shared/form/textarea-with-counter';
 import {
@@ -16,8 +13,6 @@ import {
   registerValidatorsTranslateExtension,
 } from '@plastik/shared/form/util';
 import { ca } from 'date-fns/locale';
-
-import { EcoAdminDatepickerIntl } from './eco-admin-datepicker-intl.service';
 
 /**
  * The Formly pieces of the requests inbox.
@@ -36,13 +31,10 @@ export function provideEcoAdminRequestsFormly(): EnvironmentProviders {
       withFormlyFieldInput(),
       withFormlyFieldTextArea(),
       withFormlyFieldCheckbox(),
-      withFormlyFieldDatepicker(),
     ]),
     importProvidersFrom(TextAreaWithCounterFormlyModule),
     provideInputSearchFormly(),
-    provideDateFnsAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: ca },
-    { provide: MatDatepickerIntl, useClass: EcoAdminDatepickerIntl },
+    provideDatepickerFormly(ca),
     {
       provide: FORMLY_CONFIG,
       multi: true,
