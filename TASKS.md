@@ -110,6 +110,7 @@
 | **TECH-38** | One copy of the return address, the sign-in redirect and the page title for the three PocketBase apps | `123kjkdunx4` |
 | **TECH-39** | One session store and one pair of recovery facades for the three PocketBase apps | `123kjkdunx3` |
 | **TECH-40** | One set of scripts for the two local PocketBases | `123kjkdunx5` |
+| **TECH-41** | Move `ws` and `js-yaml` to the releases without the new advisories, which fail every PR | `123kjkduq26` |
 
 ### META-06 — Task state in ClickUp, specifications in the repo
 
@@ -526,3 +527,13 @@ ClickUp `123kjkdunx5`. `apps/tracker-pocketbase/scripts` and `apps/eco-pocketbas
 - Both apps keep their commands (`eco-store:pb:*`, `tracker:pb:*`) and their guards: the tracker's never write to a port other than 8091, and the eco sync is still refused with no `POCKETBASE_ENV`.
 
 Done when each mechanism exists once with its tests, and `yarn eco-store:pb:isolation` and `yarn tracker:pb:isolation` still fail when a rule is opened on purpose.
+
+### TECH-41 — `ws` and `js-yaml` without the new advisories
+
+ClickUp `123kjkduq26`. Since 2026-12-31 `yarn audit:delta` fails every PR on five high advisories: GHSA-2xrw-5p2q-h55j of `js-yaml`, and GHSA-25qv-j4h4-x525, GHSA-8862-65x6-997w, GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr of `ws`. Only development tools use the two packages (`firebase-tools`, `wrangler`, the GraphQL code generator, Pa11y, the dev server).
+
+- Each major version moves inside its own range: `js-yaml` to 3.15.3 and 4.3.3, `ws` to 7.5.16 and 8.23.4.
+- `miniflare`, which comes with `wrangler`, pins `ws` 8.23.1 in its newest release too, so `package.json` has the resolution `miniflare/ws`. Remove it when `miniflare` asks for 8.23.4 or later.
+- Drop from `tools/audit-baseline.json` the five older advisories that the same releases fix.
+
+Done when `yarn audit:delta` passes, and `wrangler dev` still serves a worker over HTTP and WebSocket.
