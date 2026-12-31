@@ -8,13 +8,13 @@ import { pocketBaseUserProfileStore } from '@plastik/auth/pocketbase/data-access
 import type { EcoTenantRequest } from '@plastik/eco/entities';
 import { ecoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access';
 import { mockEcoAdminRequestsStore } from '@plastik/eco-admin/requests/data-access/testing';
+import { UndoSnackBarComponent } from '@plastik/shared/notification/ui/mat-snackbar';
 import { firstValueFrom, of, Subject } from 'rxjs';
 
 import { EcoAdminRequestConflictDialogComponent } from './eco-admin-request-conflict-dialog.component';
 import { EcoAdminRequestDiscardDialogComponent } from './eco-admin-request-discard-dialog.component';
 import { EcoAdminRequestDismissService } from './eco-admin-request-dismiss.service';
 import { EcoAdminRequestFailureDialogComponent } from './eco-admin-request-failure-dialog.component';
-import { EcoAdminUndoSnackBarComponent } from './eco-admin-undo-snack-bar.component';
 
 const request = { id: 'r1', type: 'SIGNUP', name: 'Anna' } as EcoTenantRequest;
 const rgpd = { id: 'r2', type: 'ACCOUNT_DELETION', name: 'Pau' } as EcoTenantRequest;
@@ -70,7 +70,7 @@ describe('EcoAdminRequestDismissService', () => {
     service().dismiss(request, { reason: '', shouldSendReply: false });
 
     expect(store.hold).toHaveBeenCalledWith('r1');
-    expect(open).toHaveBeenCalledWith(EcoAdminUndoSnackBarComponent, { politeness: 'polite' });
+    expect(open).toHaveBeenCalledWith(UndoSnackBarComponent, { politeness: 'polite' });
     expect(setMessageKey).toHaveBeenCalledWith('requests.snackbar.dismissed');
     expect(store.dismiss).not.toHaveBeenCalled();
   });

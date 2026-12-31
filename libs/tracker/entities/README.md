@@ -1,6 +1,6 @@
 # @plastik/tracker/entities
 
-`@plastik/tracker/entities` (`scope:tracker`, `type:entity`): the types of what plastikTracker keeps in its PocketBase. Types only, except the list of payment methods.
+`@plastik/tracker/entities` (`scope:tracker`, `type:entity`): the types of what plastikTracker keeps in its PocketBase. Types only, except three lists: the payment methods, and the colors and icons of a tag.
 
 | Type                                        | Is                                                                                |
 | ------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -8,9 +8,11 @@
 | `TrackerVatLine`                            | The part of an expense that carries one VAT rate, in hundredths of a point        |
 | `TrackerPaymentMethod`                      | One of `TRACKER_PAYMENT_METHODS`, the values that the collection accepts          |
 | `TrackerTag`                                | A record of `tags`                                                                |
+| `TrackerTagColor`, `TrackerTagIcon`         | One of `TRACKER_TAG_COLORS` or `TRACKER_TAG_ICONS`: what the application offers   |
 | `TrackerMonthTotal`, `TrackerMonthTagTotal` | A row of the `monthly_totals` and `monthly_tag_totals` views, which are read only |
 
 - An expense with no `vatLines` has an unknown VAT. One at 0 % has a line whose `rate` is 0.
+- The collection takes any text as the color or the icon of a tag. Read them with `tagColor` and `tagIcon` of `@plastik/tracker/util`.
 - No field says that an expense is planned: its date does, when it is still to come.
 
 ## The types follow the schema

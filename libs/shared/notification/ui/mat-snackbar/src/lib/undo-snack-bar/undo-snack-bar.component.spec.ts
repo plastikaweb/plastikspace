@@ -1,15 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBarRef } from '@angular/material/snack-bar';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { axe } from 'vitest-axe';
 
-import {
-  ECO_ADMIN_UNDO_DURATION,
-  EcoAdminUndoSnackBarComponent,
-} from './eco-admin-undo-snack-bar.component';
+import { UNDO_SNACK_BAR_DURATION, UndoSnackBarComponent } from './undo-snack-bar.component';
 
-describe('EcoAdminUndoSnackBarComponent', () => {
-  let fixture: ComponentFixture<EcoAdminUndoSnackBarComponent>;
+describe('UndoSnackBarComponent', () => {
+  let fixture: ComponentFixture<UndoSnackBarComponent>;
   let host: HTMLElement;
   const dismiss = vi.fn();
   const dismissWithAction = vi.fn();
@@ -30,15 +27,15 @@ describe('EcoAdminUndoSnackBarComponent', () => {
     dismissWithAction.mockReset();
 
     TestBed.configureTestingModule({
-      imports: [EcoAdminUndoSnackBarComponent],
+      imports: [UndoSnackBarComponent],
       providers: [
         provideTranslateService(),
         { provide: MatSnackBarRef, useValue: { dismiss, dismissWithAction } },
       ],
     });
 
-    fixture = TestBed.createComponent(EcoAdminUndoSnackBarComponent);
-    fixture.componentInstance.messageKey.set('requests.snackbar.replySaved');
+    fixture = TestBed.createComponent(UndoSnackBarComponent);
+    fixture.componentInstance.messageKey.set('reply.saved');
     host = fixture.nativeElement;
     fixture.detectChanges();
   });
@@ -48,19 +45,28 @@ describe('EcoAdminUndoSnackBarComponent', () => {
     vi.useRealTimers();
   });
 
-  it('says the message and offers «Desfés»', () => {
-    expect(host.querySelector('[matSnackBarLabel]')?.textContent).toContain(
-      'requests.snackbar.replySaved'
-    );
-    expect(undoButton()?.textContent).toContain('requests.snackbar.undo');
+  it('says the message and offers to undo it', () => {
+    expect(host.querySelector('[matSnackBarLabel]')?.textContent).toContain('reply.saved');
+    expect(undoButton()?.textContent).toContain('common.undo.action');
 
     undoButton()?.click();
 
     expect(dismissWithAction).toHaveBeenCalledTimes(1);
   });
 
+  it('puts its values in the message', () => {
+    TestBed.inject(TranslateService).setTranslation('ca', {
+      reply: { saved: 'Saved for {{name}}' },
+    });
+    TestBed.inject(TranslateService).use('ca');
+    fixture.componentInstance.messageParams.set({ name: 'Marta' });
+    fixture.detectChanges();
+
+    expect(host.querySelector('[matSnackBarLabel]')?.textContent).toContain('Saved for Marta');
+  });
+
   it('closes itself, not undone, when the six seconds are up', () => {
-    pass(ECO_ADMIN_UNDO_DURATION - 1);
+    pass(UNDO_SNACK_BAR_DURATION - 1);
 
     expect(dismiss).not.toHaveBeenCalled();
 
@@ -141,14 +147,14 @@ describe('EcoAdminUndoSnackBarComponent', () => {
 
   it('tells a screen reader the shortcut, with the message and on the button', () => {
     expect(host.querySelector('.cdk-visually-hidden')?.textContent).toContain(
-      'requests.snackbar.undoShortcut'
+      'common.undo.shortcut'
     );
     expect(undoButton()?.getAttribute('aria-keyshortcuts')).toBe('Control+Z Meta+Z');
   });
 
   it('counts no more once it is gone', () => {
     fixture.destroy();
-    pass(ECO_ADMIN_UNDO_DURATION * 2);
+    pass(UNDO_SNACK_BAR_DURATION * 2);
     press({ key: 'z', ctrlKey: true });
 
     expect(dismiss).not.toHaveBeenCalled();

@@ -1,0 +1,10 @@
+{
+  "name": "tracker-tags-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tracker/tags/feature/src",
+  "prefix": "tracker",
+  "projectType": "library",
+  "tags": ["scope:tracker", "type:feature"],
+  "// targets": "to see all targets run: nx show project tracker-tags-feature --web",
+  "targets": {}
+}

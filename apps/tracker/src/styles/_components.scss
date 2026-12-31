@@ -98,3 +98,98 @@
     }
   }
 }
+
+/* The color or the icon of a tag: a grid with all of them. On a `mat-button-toggle-group`, and in no
+   layer for the same reason as the segments. */
+.tracker-look.mat-button-toggle-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+
+  .mat-button-toggle {
+    border: 0;
+    border-radius: var(--mat-sys-corner-small);
+  }
+
+  /* The line that Material draws between two, which forced colors would show. */
+  .mat-button-toggle + .mat-button-toggle {
+    border: 0;
+  }
+
+  .mat-button-toggle-checked {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+    box-shadow: inset 0 0 0 2px var(--mat-sys-primary);
+  }
+
+  .mat-button-toggle-button {
+    display: grid;
+    place-items: center;
+    height: var(--touch-target);
+  }
+
+  .mat-button-toggle-label-content {
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+
+  @media (forced-colors: active) {
+    .mat-button-toggle-checked {
+      outline: 2px solid;
+      outline-offset: -2px;
+    }
+
+    .mat-button-toggle-checked .mat-button-toggle-focus-overlay {
+      border: 0;
+    }
+  }
+}
+
+/* The search of a list: the outlined field as a pill. Half its height and not the full corner, because
+   Material also takes the corner as the space before the label. */
+.tracker-search {
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: calc(var(--touch-target) / 2),
+      container-height: var(--touch-target),
+      container-vertical-padding: 12px,
+    )
+  );
+
+  /* That space, back to the 12px of Material, so the label starts where what is typed will. */
+  .mat-mdc-floating-label:not(.mdc-floating-label--float-above) {
+    translate: calc(12px - var(--touch-target) / 2);
+  }
+}
+
+/* A notice goes over the bottom navigation and not on it, which stays in reach. The height is the one
+   of the bar in `tracker-shell`, and 1024px the `desk` breakpoint. On the wrapper, which lets the
+   presses through: the space around the notice does not. */
+@media (width < 1024px) {
+  body:has(tracker-shell) .cdk-global-overlay-wrapper:has(.mat-mdc-snack-bar-container) {
+    padding-bottom: calc(4.25rem + max(16px, env(safe-area-inset-bottom)));
+  }
+}
+
+/* A dialog that edits a record: up from the bottom edge of a phone, and in the middle of a wider
+   screen. On the `panelClass` of the dialog. */
+.tracker-sheet.mat-mdc-dialog-panel {
+  max-height: 92dvh;
+
+  .mat-mdc-dialog-content {
+    max-height: none;
+  }
+
+  @media (width < 600px) {
+    align-self: flex-end;
+
+    .mat-mdc-dialog-surface {
+      border-radius: var(--mat-sys-corner-extra-large) var(--mat-sys-corner-extra-large) 0 0;
+    }
+  }
+}

@@ -15,6 +15,8 @@ What would serve another app is in `@plastik/shared/calendar-day`, `@plastik/sha
 | `cleanTagName(text)`                        | What was typed, as the name a tag is kept with                                                           |
 | `tagNameKey(name)`                          | What makes the name of a tag unique: its letters, whatever their case and accents                        |
 | `tagOptions(typed, tags, chosen)`           | What to offer to somebody typing a tag: the ones there are, the archived one to bring back, or a new one |
+| `tagColor(color)`, `tagIcon(icon)`          | The color and the icon of a tag, or empty when the application does not know them                        |
+| `tagInitial(name)`                          | What stands for a tag with no icon                                                                       |
 
 - **VAT.** The last rate with no base takes what is left. The lines plus what remains, less the excess, always add up to the amount. No line is not the same as a line at 0 %.
 - **Averages.** Only closed months count, and one with no expenses counts as zero. The current month adds to the total of its year, not to its average or its trend. Planned expenses count in nothing.

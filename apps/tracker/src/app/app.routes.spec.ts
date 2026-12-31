@@ -13,6 +13,7 @@ import {
   TRACKER_RESET_PASSWORD_URL,
   trackerSessionStore,
 } from '@plastik/tracker/auth/data-access';
+import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import PocketBase, { LocalAuthStore } from 'pocketbase';
 import { firstValueFrom } from 'rxjs';
 
@@ -42,6 +43,16 @@ describe('appRoutes', () => {
             isSignedIn,
             user: signal({ id: 'user1', email: 'demo@tracker.test' }),
             refresh: vi.fn(),
+          },
+        },
+        {
+          provide: trackerTagsStore,
+          useValue: {
+            tags: signal([]),
+            activeTags: signal([]),
+            archivedTags: signal([]),
+            status: signal('loading'),
+            load: vi.fn(),
           },
         },
       ],

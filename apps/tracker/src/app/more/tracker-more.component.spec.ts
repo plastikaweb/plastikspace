@@ -26,6 +26,7 @@ describe('TrackerMoreComponent', () => {
     const offTheBottomBar = TRACKER_NAV.filter(entry => entry.shownOn === 'side');
 
     expect(links).toEqual(offTheBottomBar.map(entry => entry.path));
+    expect(links).toContain('/etiquetes');
     expect(links).toContain('/ajustos');
   });
 

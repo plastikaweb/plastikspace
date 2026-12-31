@@ -9,8 +9,8 @@ import {
 } from '@angular/material/snack-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 
-/** How long «Desfés» stays on screen (DESIGN-BRIEF: about six seconds). */
-export const ECO_ADMIN_UNDO_DURATION = 6000;
+/** How long «Desfés» stays on screen in milliseconds. */
+export const UNDO_SNACK_BAR_DURATION = 6000;
 
 /**
  * Tells a key pressed in a field the person is typing in.
@@ -26,23 +26,24 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
- * The snackbar that holds a write and offers «Desfés» (AREQ-03, AREQ-07).
+ * A snackbar that says what was done and offers to undo it.
  *
  * It looks like Material's own, and adds what a notice with a deadline needs to be usable without
  * a pointer (WCAG 2.1.1, 2.2.1). The countdown stops while the pointer is over the snackbar or the
- * focus is inside it, so reaching «Desfés» is not a race. Control+Z, or Command+Z, undoes from
+ * focus is inside it, so reaching the button is not a race. Control+Z, or Command+Z, undoes from
  * wherever the focus is, except in a field being typed in: the snackbar sits at the end of the
  * page, too far to reach with Tab in six seconds. A screen reader hears the shortcut with the
  * message.
  *
- * It closes itself when the time is up; whoever opened it learns how from `afterDismissed()`.
+ * It closes itself when the time is up; whoever opened it learns how from `afterDismissed()`. Open it
+ * with no `duration`: it counts its own. The application needs the texts of `common.undo`.
  */
 @Component({
-  selector: 'eco-admin-undo-snack-bar',
+  selector: 'plastik-undo-snack-bar',
   imports: [MatButton, MatSnackBarAction, MatSnackBarActions, MatSnackBarLabel, TranslatePipe],
   template: `
     <div matSnackBarLabel>
-      {{ messageKey() | translate }}
+      {{ messageKey() | translate: messageParams() }}
       <span class="cdk-visually-hidden">{{ shortcutKey | translate }}</span>
     </div>
     <div matSnackBarActions>
@@ -52,7 +53,7 @@ function isTyping(target: EventTarget | null): boolean {
         type="button"
         aria-keyshortcuts="Control+Z Meta+Z"
         (click)="undo()">
-        {{ 'requests.snackbar.undo' | translate }}
+        {{ 'common.undo.action' | translate }}
       </button>
     </div>
   `,
@@ -67,20 +68,22 @@ function isTyping(target: EventTarget | null): boolean {
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EcoAdminUndoSnackBarComponent {
-  readonly #snackBarRef = inject<MatSnackBarRef<EcoAdminUndoSnackBarComponent>>(MatSnackBarRef);
+export class UndoSnackBarComponent {
+  readonly #snackBarRef = inject<MatSnackBarRef<UndoSnackBarComponent>>(MatSnackBarRef);
 
   /** The translation key of what the snackbar says; set by whoever opens it. */
   readonly messageKey = signal('');
+  /** The values the text of `messageKey` takes, when it has any. */
+  readonly messageParams = signal<Record<string, unknown>>({});
 
   /** The shortcut as this keyboard names it: Command on a Mac, Control anywhere else. */
   protected readonly shortcutKey = /Mac|iPhone|iPad/.test(
     inject(DOCUMENT).defaultView?.navigator.userAgent ?? ''
   )
-    ? 'requests.snackbar.undoShortcutMac'
-    : 'requests.snackbar.undoShortcut';
+    ? 'common.undo.shortcutMac'
+    : 'common.undo.shortcut';
 
-  #remaining = ECO_ADMIN_UNDO_DURATION;
+  #remaining = UNDO_SNACK_BAR_DURATION;
   #startedAt = 0;
   #timer: ReturnType<typeof setTimeout> | null = null;
   #isHovered = false;

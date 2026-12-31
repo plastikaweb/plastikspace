@@ -5,6 +5,11 @@
       "skipToContentAnnounce": "Has navegat al contingut principal"
     },
     "close": "Tanca",
+    "undo": {
+      "action": "Desfés",
+      "shortcut": "Per desfer-ho, prem Control+Z.",
+      "shortcutMac": "Per desfer-ho, prem Ordre+Z."
+    },
     "form": {
       "password": "Contrasenya",
       "showPassword": "Mostra la contrasenya",
@@ -43,6 +48,7 @@
     "label": "Principal",
     "expenses": "Despeses",
     "more": "Més",
+    "tags": "Etiquetes",
     "settings": "Ajustos",
     "backToMore": "Torna a Més",
     "loading": "S''està obrint la pantalla."
@@ -51,6 +57,122 @@
     "provisional": {
       "title": "En construcció",
       "body": "Aquí podràs apuntar i consultar les teves despeses."
+    }
+  },
+  "tags": {
+    "loading": "S''estan carregant les etiquetes.",
+    "reloaded": "S''han tornat a carregar les etiquetes.",
+    "uses": "{count, plural, =0 {Sense despeses} one {1 despesa} other {# despeses}}",
+    "search": {
+      "label": "Cerca una etiqueta",
+      "found": "{count, plural, =0 {Cap etiqueta} one {1 etiqueta} other {# etiquetes}}",
+      "none": {
+        "title": "Cap etiqueta amb aquest nom",
+        "body": "Les etiquetes es creen soles quan apuntes una despesa.",
+        "showAll": "Mostra-les totes"
+      }
+    },
+    "archived": {
+      "title": "Arxivades",
+      "body": "No se suggereixen en apuntar una despesa, però les que ja les porten les conserven."
+    },
+    "empty": {
+      "title": "Encara no hi ha cap etiqueta",
+      "body": "Es creen soles quan apuntes una despesa: escrius el nom i ja la tens."
+    },
+    "error": {
+      "title": "No s''han pogut carregar les etiquetes",
+      "stale": "No s''han pogut actualitzar les etiquetes. Potser no són les últimes."
+    },
+    "edit": {
+      "title": "Edita l''etiqueta",
+      "name": "Nom",
+      "noExpenses": "Cap despesa la porta.",
+      "save": "Desa",
+      "saving": "S''estan desant els canvis.",
+      "removing": "S''està eliminant l''etiqueta.",
+      "archive": "Arxiva",
+      "restore": "Recupera",
+      "remove": "Elimina",
+      "error": {
+        "noName": "Posa-hi un nom.",
+        "taken": "Ja tens «{name}»{archived, select, true {, arxivada} other {}}. Tria un altre nom.",
+        "failed": "No s''ha pogut desar. Comprova la connexió i torna-ho a provar.",
+        "removeFailed": "No s''ha pogut eliminar. Comprova la connexió i torna-ho a provar.",
+        "inUse": "Té despeses que no es compten aquí, com les previstes o les de la paperera. La pots arxivar."
+      }
+    },
+    "notice": {
+      "edited": "S''ha canviat l''etiqueta «{name}».",
+      "renamed": "«{name}» ara es diu «{newName}»{count, plural, =0 {} one {, també a la seva despesa} other {, també a les seves # despeses}}.",
+      "archived": "S''ha arxivat «{name}».{count, plural, =0 {} one { La seva despesa la conserva.} other { Les seves despeses la conserven.}}",
+      "restored": "S''ha recuperat «{name}».",
+      "removed": "S''ha eliminat «{name}».",
+      "undoFailed": "No s''ha pogut desfer el canvi."
+    },
+    "look": {
+      "color": "Color",
+      "icon": "Icona"
+    },
+    "color": {
+      "none": "Cap",
+      "blau": "Blau",
+      "oliva": "Oliva",
+      "porpra": "Porpra",
+      "violeta": "Violeta",
+      "verd": "Verd",
+      "rosa": "Rosa",
+      "mostassa": "Mostassa",
+      "mari": "Marí",
+      "menta": "Menta",
+      "canyella": "Canyella",
+      "cel": "Cel",
+      "teula": "Teula"
+    },
+    "icon": {
+      "none": "La inicial",
+      "restaurant": "Coberts",
+      "shopping_basket": "Cistella",
+      "shopping_cart": "Carro",
+      "local_cafe": "Cafè",
+      "wine_bar": "Copa",
+      "bakery_dining": "Croissant",
+      "home": "Casa",
+      "key": "Clau",
+      "chair": "Butaca",
+      "mop": "Pal de fregar",
+      "bolt": "Llamp",
+      "water_drop": "Gota",
+      "local_fire_department": "Flama",
+      "wifi": "Wifi",
+      "call": "Telèfon",
+      "autorenew": "Fletxes en cercle",
+      "directions_bus": "Autobús",
+      "directions_car": "Cotxe",
+      "train": "Tren",
+      "pedal_bike": "Bici",
+      "flight": "Avió",
+      "luggage": "Maleta",
+      "local_gas_station": "Benzinera",
+      "medical_services": "Farmaciola",
+      "fitness_center": "Pesa",
+      "checkroom": "Penjador",
+      "menu_book": "Llibre",
+      "music_note": "Nota musical",
+      "theater_comedy": "Màscares de teatre",
+      "movie": "Pel·lícula",
+      "sports_esports": "Comandament",
+      "school": "Birret",
+      "work": "Maletí",
+      "laptop_mac": "Portàtil",
+      "redeem": "Regal",
+      "pets": "Petjada",
+      "child_care": "Nadó",
+      "build": "Eina",
+      "park": "Arbre",
+      "savings": "Guardiola",
+      "account_balance": "Banc",
+      "payments": "Bitllets"
     }
   },
   "settings": {

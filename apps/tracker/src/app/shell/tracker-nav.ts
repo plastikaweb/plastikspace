@@ -23,6 +23,7 @@ export const TRACKER_MORE_PATH = '/mes';
 export const TRACKER_NAV: readonly TrackerNavEntry[] = [
   { path: '/despeses', icon: 'receipt_long', labelKey: 'nav.expenses', shownOn: 'both' },
   { path: TRACKER_MORE_PATH, icon: 'more_horiz', labelKey: 'nav.more', shownOn: 'bottom' },
+  { path: '/etiquetes', icon: 'sell', labelKey: 'nav.tags', shownOn: 'side' },
   {
     path: '/ajustos',
     icon: 'settings',

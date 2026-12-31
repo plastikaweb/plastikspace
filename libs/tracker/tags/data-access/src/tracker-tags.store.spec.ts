@@ -68,9 +68,16 @@ describe('trackerTagsStore', () => {
     it('reads the tags also when their uses fail, by name then', async () => {
       server.answers.set('GET monthly_tag_totals', noConnection);
       await store().load();
-
       expect(store().status()).toBe('loaded');
+      expect(store().uses()).toBeNull();
       expect(names(store().tagsByUse())).toEqual(['gimnàs', 'llum', 'òptica']);
+    });
+
+    it('keeps the uses it had when they fail', async () => {
+      await store().load();
+      server.answers.set('GET monthly_tag_totals', noConnection);
+      await store().load();
+      expect(store().uses()).toEqual({ optica: 6, llum: 3 });
     });
 
     it('keeps the tags it had when it fails', async () => {
@@ -372,7 +379,7 @@ describe('trackerTagsStore', () => {
       TestBed.tick();
 
       expect(tags.tags()).toEqual([]);
-      expect(tags.uses()).toEqual({});
+      expect(tags.uses()).toBeNull();
       expect(tags.status()).toBe('idle');
     });
 

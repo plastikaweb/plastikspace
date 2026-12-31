@@ -31,12 +31,15 @@ export type TrackerTagRemoval = 'removed' | 'in-use' | 'failed';
 export interface TrackerTagsState {
   /** Every tag, the archived ones too. */
   tags: TrackerTag[];
-  /** How many expenses each tag has, by its id, without the planned ones nor the bin. */
-  uses: Record<string, number>;
+  /**
+   * How many expenses each tag has, by its id, without the planned ones nor the bin. A tag that is not
+   * in it has none. Null when they are not known: they have not been read, or that failed.
+   */
+  uses: Record<string, number> | null;
   status: TrackerTagsLoadStatus;
 }
 
-const initialState: TrackerTagsState = { tags: [], uses: {}, status: 'idle' };
+const initialState: TrackerTagsState = { tags: [], uses: null, status: 'idle' };
 
 /**
  * Sorts two tags by name, in Catalan.
@@ -78,7 +81,7 @@ export const trackerTagsStore = signalStore(
   withComputed(store => ({
     /** Every tag, the most used first and then by name: the order that `tagOptions` expects. */
     tagsByUse: computed(() => {
-      const uses = store.uses();
+      const uses = store.uses() ?? {};
 
       return [...store.tags()].sort(
         (one, other) => (uses[other.id] ?? 0) - (uses[one.id] ?? 0) || byName(one, other)
@@ -177,7 +180,7 @@ export const trackerTagsStore = signalStore(
         const { tags, uses } = await firstValueFrom(
           forkJoin({
             tags: store._service.getFullList(),
-            // Without them the tags only lose their order.
+            // Without them the tags only lose their order and their counts.
             uses: store._service.getUses().pipe(catchError(() => of(null))),
           })
         );

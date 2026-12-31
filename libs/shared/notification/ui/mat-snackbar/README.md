@@ -11,6 +11,7 @@
   - [How to use](#how-to-use)
     - [1. Add it to your feature component](#1-add-it-to-your-feature-component)
     - [2. Snackbar configuration (optional)](#2-snackbar-configuration-optional)
+  - [Undoing something](#undoing-something)
   - [Running unit tests](#running-unit-tests)
   - [Resources](#resources)
 
@@ -97,6 +98,22 @@ bootstrapApplication(AppComponent, {
   ],
 });
 ```
+
+## Undoing something
+
+`UndoSnackBarComponent` says what was done and offers to undo it. It counts its own six seconds, stops while it has the pointer or the focus, and undoes on Control+Z or Command+Z.
+
+```typescript
+const snackBarRef = inject(MatSnackBar).openFromComponent(UndoSnackBarComponent, {
+  politeness: 'polite',
+});
+
+snackBarRef.instance.messageKey.set('tags.notice.removed');
+snackBarRef.instance.messageParams.set({ name: 'llibres' });
+snackBarRef.onAction().subscribe(() => restore());
+```
+
+The application needs `common.undo.action`, `common.undo.shortcut` and `common.undo.shortcutMac` in its language files.
 
 ## Running unit tests
 
