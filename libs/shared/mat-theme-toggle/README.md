@@ -10,6 +10,7 @@
     - [1. Import the `MatThemeToggleComponent` in your component](#1-import-the-matthemetogglecomponent-in-your-component)
     - [2. Use the component in your template](#2-use-the-component-in-your-template)
   - [The browser bar](#the-browser-bar)
+  - [Where the choice is kept](#where-the-choice-is-kept)
   - [API](#api)
     - [MatThemeToggleService](#matthemetoggleservice)
       - [Methods](#methods)
@@ -63,6 +64,11 @@ it reads the computed `background-color` of `<body>` and writes it to the tag.
 - **Before Angular starts**, an application that wants the bar right from the first paint sets it from a script in its `index.html`.
   That script runs before any stylesheet exists, so it is the one place where the two colors are written by hand. Keep them equal to the page background.
 - The value is written as the browser computes it (`rgb(…)` today).
+
+## Where the choice is kept
+
+In `localStorage`, under `eco-theme`. An application that is not one of the eco ones names its own key in its
+`index.html`, with `<html data-theme-key="…">`, and the script of that page reads it from there too.
 
 ## API
 
