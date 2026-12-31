@@ -1,0 +1,118 @@
+<fieldset class="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
+  <legend class="text-title-small leading-title-small mb-1 p-0 font-semibold">
+    {{ 'fields.vat.label' | translate }}
+  </legend>
+  <p class="text-on-surface-variant text-body-small leading-body-small">
+    {{ 'fields.vat.help' | translate }}
+  </p>
+
+  <div class="flex flex-wrap gap-2">
+    @for (rate of rates(); track rate) {
+      <button
+        #rateButton
+        type="button"
+        class="text-label-large leading-label-large bg-surface-container aria-pressed:bg-sys-secondary-container aria-pressed:text-sys-on-secondary-container inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-4 font-semibold"
+        [attr.aria-pressed]="chosenRates().has(rate)"
+        (click)="toggleRate(rate)">
+        @if (chosenRates().has(rate)) {
+          <mat-icon aria-hidden="true" class="-ml-1 size-[18px]! shrink-0 text-[18px]!">
+            check
+          </mat-icon>
+        }
+        {{ formatRate(rate) }}
+      </button>
+    }
+    <button
+      #otherButton
+      type="button"
+      class="text-label-large leading-label-large bg-surface-container inline-flex min-h-10 cursor-pointer items-center rounded-full border border-transparent px-4 font-semibold"
+      [attr.aria-expanded]="isOtherOpen()"
+      [attr.aria-controls]="isOtherOpen() ? id + '-other' : null"
+      (click)="toggleOther()">
+      {{ 'fields.vat.other.open' | translate }}
+    </button>
+  </div>
+
+  @if (isOtherOpen()) {
+    <div class="flex items-start gap-3 pt-2" [id]="id + '-other'">
+      <mat-form-field
+        class="min-w-0 flex-1"
+        floatLabel="always"
+        subscriptSizing="dynamic"
+        hideRequiredMarker>
+        <mat-label>{{ 'fields.vat.other.label' | translate }}</mat-label>
+        <input
+          #otherInput
+          matInput
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          enterkeyhint="done"
+          placeholder="5"
+          [formControl]="otherRate"
+          [errorStateMatcher]="otherErrorMatcher"
+          (keydown.enter)="addOther($event)"
+          (keydown.escape)="cancelOther($event)" />
+        <span matTextSuffix aria-hidden="true">%</span>
+        <mat-error>{{ 'fields.vat.other.error' | translate }}</mat-error>
+      </mat-form-field>
+      <button matButton="tonal" class="mt-2" type="button" (click)="addOther($event)">
+        {{ 'fields.vat.other.add' | translate }}
+      </button>
+    </div>
+  }
+
+  @for (row of rows(); track row.rate) {
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(92px,auto)] items-center gap-4 pt-2">
+      <mat-form-field class="w-full" floatLabel="always" subscriptSizing="dynamic">
+        <mat-label>
+          {{ 'fields.vat.base' | translate: { rate: formatRate(row.rate) } }}
+        </mat-label>
+        <input
+          matInput
+          trackerCentsInput
+          isUnsigned
+          class="text-right"
+          placeholder="0,00"
+          enterkeyhint="done"
+          [fallbackCents]="row.shownBase"
+          [ngModel]="row.typedBase"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setBase(row.rate, $event)" />
+        <span matTextSuffix aria-hidden="true" class="text-on-surface-variant pl-1">€</span>
+      </mat-form-field>
+      <p class="flex flex-col items-end">
+        <span class="text-on-surface-variant text-label-small leading-label-small">
+          {{ 'fields.vat.label' | translate }}
+        </span>
+        <span class="vat">{{ row.shownVat ?? '–' }}</span>
+      </p>
+    </div>
+  }
+
+  <div role="status">
+    @if (note(); as said) {
+      @let text = said.key | translate: { amount: said.amount };
+      @switch (said.kind) {
+        @case ('warning') {
+          <p
+            data-status="warning"
+            class="bg-status-bg text-status-fg rounded-medium text-body-medium leading-body-medium flex items-start gap-3 px-4 py-3">
+            <mat-icon aria-hidden="true" class="shrink-0">warning</mat-icon>
+            <span class="min-w-0">{{ text }}</span>
+          </p>
+        }
+        @case ('remaining') {
+          <p class="text-on-surface-variant text-body-medium leading-body-medium">{{ text }}</p>
+        }
+        @default {
+          <p
+            class="text-on-surface-variant text-body-small leading-body-small flex items-start gap-2">
+            <mat-icon aria-hidden="true" class="size-[18px]! shrink-0 text-[18px]!">info</mat-icon>
+            <span class="min-w-0">{{ text }}</span>
+          </p>
+        }
+      }
+    }
+  </div>
+</fieldset>
