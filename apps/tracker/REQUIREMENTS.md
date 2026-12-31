@@ -224,6 +224,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 | `libs/tracker/auth/{data-access,feature}` | data-access, feature | Sesión, guards y pantallas de acceso y recuperación |
 | `libs/tracker/expenses/{data-access,feature}` | data-access, feature | Store, lista, filtros y formulario |
 | `libs/tracker/tags/{data-access,feature}` | data-access, feature | Etiquetas y vistas guardadas |
+| `libs/tracker/form-fields/ui` | ui | Campos de importe, etiquetas e IVA para los formularios de gastos e ingresos |
 | `libs/tracker/reports/{data-access,feature}` | data-access, feature | Resumen, calendario, tabla y tendencias de lo filtrado |
 | `libs/tracker/incomes/{data-access,feature}` | data-access, feature | Ingresos (fase 2) |
 | `libs/tracker/balances/{data-access,feature}` | data-access, feature | Cuentas, saldos y cuadre del mes (fase 2) |
@@ -253,7 +254,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 | CRUD y estado | `@plastik/core/api-pocketbase` y `@plastik/signal-state/pocketbase` (`withPocketBaseCrud`) | El tipo de filtro admite texto, booleanos y nulos: los rangos de fecha e importe se traducen en el servicio de gastos. El store de gastos no usa `withPocketBaseCrud`, que trae una página: PocketBase no suma sobre un filtro, y el total necesita todos los gastos |
 | Lista | `@plastik/shared/table/ui` y `@plastik/pagination/ui` | Selección múltiple de filas, que hoy no tiene |
 | Filtros | `@plastik/shared/filter-bar/ui` | Campos de rango de fechas y de importes, y elegir varias etiquetas: el filtro de opciones actual solo admite una |
-| Formularios | Formly con Material; el selector de fecha ya está configurado en la bandeja de solicitudes de eco-admin | Un campo de importe en euros y otro de etiquetas con autocompletado y alta sobre la marcha |
+| Formularios | Formly con Material, y el campo de fecha de `@plastik/shared/form/datepicker` | Los campos de importe, etiquetas e IVA, que están en `libs/tracker/form-fields/ui` |
 | Acceso | `@plastik/auth/feature` (pantalla), `@plastik/auth/config/util` (formularios) y `@plastik/auth/pocketbase/data-access` (sesión, guards y recuperación). Todo se usa desde `libs/tracker/auth` | El store de perfil compartido carga direcciones y perfil fiscal de eco, así que la sesión tiene un store propio |
 | Imagen del ticket | `@plastik/shared/img-cropper` y `@plastik/shared/form/img-loader` | Compresión previa y PDF |
 | Formatos | `@plastik/shared/formatters` (moneda, fecha, porcentaje) | Nada |
