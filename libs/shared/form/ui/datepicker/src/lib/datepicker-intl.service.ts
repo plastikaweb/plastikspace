@@ -4,11 +4,11 @@ import { MatDatepickerIntl } from '@angular/material/datepicker';
 import { TranslateService } from '@ngx-translate/core';
 
 /**
- * The names the datepicker gives its buttons, in the panel's language (`common.datepicker`).
+ * The names the datepicker gives its buttons, in the language of the interface (`common.datepicker`).
  * Material ships them in English only, and a screen reader says them as they are.
  */
 @Injectable()
-export class EcoAdminDatepickerIntl extends MatDatepickerIntl {
+export class TranslatedDatepickerIntl extends MatDatepickerIntl {
   readonly #translate = inject(TranslateService);
   readonly #destroyRef = inject(DestroyRef);
 

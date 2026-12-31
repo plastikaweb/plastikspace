@@ -19,8 +19,9 @@ tenant-administrator guard.
   (`eco-admin-request-reply-templates.ts`), which is why the templates are constants and not keys of
   the panel's i18n files.
 - The forms are formly fields (`eco-admin-requests-form.config.ts`); their types and the date
-  adapter are provided on the route (`provideEcoAdminRequestsFormly()`), so a dialog opened from a
-  root service needs the route's injector.
+  field (`@plastik/shared/form/datepicker`) are provided on the route
+  (`provideEcoAdminRequestsFormly()`), so a dialog opened from a root service needs the route's
+  injector.
 
 Project `eco-admin-requests-feature`, tags `scope:eco-admin` + `type:feature`.
 

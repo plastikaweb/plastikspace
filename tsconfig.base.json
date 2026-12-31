@@ -147,6 +147,7 @@
       "@plastik/shared/form/color-picker": [
         "./libs/shared/form/ui/input-color-picker/src/index.ts"
       ],
+      "@plastik/shared/form/datepicker": ["./libs/shared/form/ui/datepicker/src/index.ts"],
       "@plastik/shared/form/img-loader": ["./libs/shared/form/ui/img-loader/src/index.ts"],
       "@plastik/shared/form/password": [
         "./libs/shared/form/ui/input-password-with-visibility/src/index.ts"
