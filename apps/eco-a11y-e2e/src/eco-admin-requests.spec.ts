@@ -125,7 +125,7 @@ async function openReply(sheet: Locator, button: string, title: string): Promise
 async function discardMessage(page: Page, name: string): Promise<Locator> {
   await page.getByRole('button', { name: `Descarta el missatge de ${name}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Descarta', exact: true }).click();
-  const snackBar = page.locator('eco-admin-undo-snack-bar');
+  const snackBar = page.locator('plastik-undo-snack-bar');
 
   await expect(snackBar).toContainText('Missatge descartat');
 
@@ -275,7 +275,7 @@ test.describe('eco-admin requests', () => {
 
     await dialog.getByRole('textbox', { name: 'Resposta' }).fill('Dilluns a la tarda.');
     await dialog.getByRole('button', { name: 'Envia la resposta' }).click();
-    await expect(page.locator('eco-admin-undo-snack-bar')).toBeVisible();
+    await expect(page.locator('plastik-undo-snack-bar')).toBeVisible();
     // The reply goes out when the snackbar closes.
     await page.clock.fastForward(10_000);
     await expect(

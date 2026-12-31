@@ -1,6 +1,11 @@
 {
   "common": {
     "close": "Cierra",
+    "undo": {
+      "action": "Deshacer",
+      "shortcut": "Para deshacerlo, pulsa Control+Z.",
+      "shortcutMac": "Para deshacerlo, pulsa Comando+Z."
+    },
     "theme": {
       "light": "Claro",
       "dark": "Oscuro",
@@ -371,10 +376,7 @@
       "dismissedWithReply": "Solicitud descartada — la respuesta se envía al cerrar el aviso",
       "dismissedRgpd": "Solicitud descartada — el motivo se envía como respuesta al cerrar el aviso",
       "replySaved": "Respuesta guardada — se envía al cerrar este aviso",
-      "messageDismissed": "Mensaje descartado",
-      "undo": "Deshacer",
-      "undoShortcut": "Para deshacerlo, pulsa Control+Z.",
-      "undoShortcutMac": "Para deshacerlo, pulsa Comando+Z."
+      "messageDismissed": "Mensaje descartado"
     },
     "conflict": {
       "title": "Alguien se te ha adelantado",

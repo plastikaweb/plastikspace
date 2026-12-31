@@ -8,7 +8,7 @@ tenant-administrator guard.
 - A dismissal or a reply is not written at once: `EcoAdminDeferredWrites` holds it while a snackbar
   offers «Desfés», writes it when the snackbar closes, and sends it at once when the page closes
   meanwhile.
-- The snackbar is `EcoAdminUndoSnackBarComponent`, not Material's simple one: it counts its own six
+- The snackbar is `UndoSnackBarComponent` (`@plastik/shared/notification/ui/mat-snackbar`), not Material's simple one: it counts its own six
   seconds, stops while it has the pointer or the focus, and undoes on Control+Z or Command+Z.
 - `EcoAdminRequestReplyService` and `EcoAdminRequestDismissService` keep what the administrator
   wrote (`EcoAdminRequestDrafts`: in memory, by request and by who wrote it) until the write

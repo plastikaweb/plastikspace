@@ -1,6 +1,11 @@
 {
   "common": {
     "close": "Tanca",
+    "undo": {
+      "action": "Desfés",
+      "shortcut": "Per desfer-ho, prem Control+Z.",
+      "shortcutMac": "Per desfer-ho, prem Ordre+Z."
+    },
     "theme": {
       "light": "Clar",
       "dark": "Fosc",
@@ -371,10 +376,7 @@
       "dismissedWithReply": "Sol·licitud descartada — la resposta s'envia en tancar l'avís",
       "dismissedRgpd": "Sol·licitud descartada — el motiu s'envia com a resposta en tancar l'avís",
       "replySaved": "Resposta desada — s'envia en tancar aquest avís",
-      "messageDismissed": "Missatge descartat",
-      "undo": "Desfés",
-      "undoShortcut": "Per desfer-ho, prem Control+Z.",
-      "undoShortcutMac": "Per desfer-ho, prem Ordre+Z."
+      "messageDismissed": "Missatge descartat"
     },
     "conflict": {
       "title": "Algú s'hi ha avançat",

@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { UndoSnackBarComponent } from '@plastik/shared/notification/ui/mat-snackbar';
 import { Subject } from 'rxjs';
 
 import { EcoAdminDeferredWrites } from './eco-admin-deferred-writes.service';
-import { EcoAdminUndoSnackBarComponent } from './eco-admin-undo-snack-bar.component';
 
 describe('EcoAdminDeferredWrites', () => {
   let closed: Subject<{ dismissedByAction: boolean }>;
@@ -43,7 +43,7 @@ describe('EcoAdminDeferredWrites', () => {
     defer();
 
     // No `duration`: the snackbar counts its own time, which stops under the pointer or the focus.
-    expect(openFromComponent).toHaveBeenCalledWith(EcoAdminUndoSnackBarComponent, {
+    expect(openFromComponent).toHaveBeenCalledWith(UndoSnackBarComponent, {
       politeness: 'polite',
     });
     expect(messageKey()).toBe('requests.snackbar.replySaved');

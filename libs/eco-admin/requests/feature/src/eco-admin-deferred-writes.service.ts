@@ -1,8 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-
-import { EcoAdminUndoSnackBarComponent } from './eco-admin-undo-snack-bar.component';
+import { UndoSnackBarComponent } from '@plastik/shared/notification/ui/mat-snackbar';
 
 /** A write that waits for its snackbar to close. */
 export interface EcoAdminDeferredWrite {
@@ -62,7 +61,7 @@ export class EcoAdminDeferredWrites {
       }
     };
     // The snackbar counts its own time: it stops while it has the pointer or the focus.
-    const snackBarRef = this.#snackBar.openFromComponent(EcoAdminUndoSnackBarComponent, {
+    const snackBarRef = this.#snackBar.openFromComponent(UndoSnackBarComponent, {
       politeness: 'polite',
     });
     const sendNow = (): void => {
