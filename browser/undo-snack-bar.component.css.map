@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["libs/shared/notification/ui/mat-snackbar/src/lib/undo-snack-bar/undo-snack-bar.component.ts", "undo-snack-bar.component.ts"],
+  "sourcesContent": [":host { display: flex; }", ":host {\n  display: flex;\n}\n/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyJmaWxlOi8vL2hvbWUvcnVubmVyL3dvcmsvcGxhc3Rpa3NwYWNlL3BsYXN0aWtzcGFjZS9saWJzL3NoYXJlZC9ub3RpZmljYXRpb24vdWkvbWF0LXNuYWNrYmFyL3NyYy9saWIvdW5kby1zbmFjay1iYXIvdW5kby1zbmFjay1iYXIuY29tcG9uZW50LnRzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQVEiLCJzb3VyY2VzQ29udGVudCI6WyI6aG9zdCB7IGRpc3BsYXk6IGZsZXg7IH0iXX0= */"],
+  "mappings": ";AAAA;AAAQ,WAAA;ACER;",
+  "names": []
+}
