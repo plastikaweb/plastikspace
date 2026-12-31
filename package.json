@@ -338,6 +338,7 @@
     "wrangler": "^4.176.2"
   },
   "resolutions": {
+    "miniflare/ws": "^8.23.4",
     "nx-cloud/axios": "^1.21.0"
   },
   "config": {

@@ -209,18 +209,6 @@
       "severity": "high",
       "issue": "ip-address: Address4 decodes leading-zero octets as decimal while resolvers decode them as octal, allowing SSRF and trust-boundary bypass"
     },
-    "js-yaml GHSA-2883-xcg3-v3hh": {
-      "severity": "high",
-      "issue": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources"
-    },
-    "js-yaml GHSA-52cp-r559-cp3m": {
-      "severity": "high",
-      "issue": "js-yaml: YAML merge-key chains can force quadratic CPU consumption"
-    },
-    "js-yaml GHSA-5p4m-2wfm-xmqj": {
-      "severity": "high",
-      "issue": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported"
-    },
     "lodash GHSA-r5fr-rjxr-66jc": {
       "severity": "high",
       "issue": "lodash vulnerable to Code Injection via `_.template` imports key names"
@@ -472,14 +460,6 @@
     "websocket-driver GHSA-xv26-6w52-cph6": {
       "severity": "critical",
       "issue": "websocket-driver: Message corruption via abuse of protocol length headers"
-    },
-    "ws GHSA-37g9-w4hg-h9qr": {
-      "severity": "high",
-      "issue": "ws: Memory exhaustion DoS via unbounded automatic pong responses"
-    },
-    "ws GHSA-96hv-2xvq-fx4p": {
-      "severity": "high",
-      "issue": "ws: Memory exhaustion DoS from tiny fragments and data chunks"
     },
     "zod GHSA-mrhx-c7xc-m3w5": {
       "severity": "high",
