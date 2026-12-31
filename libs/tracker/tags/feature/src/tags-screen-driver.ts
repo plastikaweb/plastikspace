@@ -1,7 +1,8 @@
+import { APP_BASE_HREF, PlatformLocation } from '@angular/common';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { TrackerTag } from '@plastik/tracker/entities';
@@ -13,6 +14,7 @@ import {
   TrackerTagsLoadStatus,
   TrackerTagUpdate,
 } from '@plastik/tracker/tags/data-access';
+import { TrackerPlatformLocation } from '@plastik/tracker/util/platform-location';
 
 import { trackerTagsFeatureRoutes } from './tracker-tags-feature.routes';
 
@@ -112,10 +114,16 @@ export async function openTagsScreen(
 ): Promise<TagsScreenDriver> {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([
-        { path: 'other', children: [] },
-        { path: '', children: trackerTagsFeatureRoutes },
-      ]),
+      provideRouter(
+        [
+          { path: 'other', children: [] },
+          { path: '', children: trackerTagsFeatureRoutes },
+        ],
+        withRouterConfig({ onSameUrlNavigation: 'reload' })
+      ),
+      // As in the application. The one of the tests does not hear the buttons of the browser.
+      { provide: APP_BASE_HREF, useValue: '/' },
+      { provide: PlatformLocation, useExisting: TrackerPlatformLocation },
       provideTranslateService(),
       { provide: trackerTagsStore, useValue: store },
       { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },

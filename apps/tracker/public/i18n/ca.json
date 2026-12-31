@@ -35,6 +35,19 @@
       "toggleAriaLabel": "Canvia el tema",
       "toggleTooltip": "Canvia el tema",
       "changedTo": "Tema: {theme}"
+    },
+    "datepicker": {
+      "calendar": "Calendari",
+      "open": "Obre el calendari",
+      "close": "Tanca el calendari",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes següent",
+      "previousYear": "Any anterior",
+      "nextYear": "Any següent",
+      "previousYears": "24 anys anteriors",
+      "nextYears": "24 anys següents",
+      "chooseDate": "Tria el dia",
+      "chooseMonthAndYear": "Tria el mes i l''any"
     }
   },
   "error": {
@@ -57,6 +70,68 @@
     "provisional": {
       "title": "En construcció",
       "body": "Aquí podràs apuntar i consultar les teves despeses."
+    },
+    "add": {
+      "short": "Afegeix",
+      "label": "Afegeix una despesa",
+      "opening": "S''està obrint el formulari.",
+      "failed": "No s''ha pogut obrir el formulari. Comprova la connexió i torna-ho a provar."
+    },
+    "sheet": {
+      "addTitle": "Nova despesa",
+      "editTitle": "Edita la despesa",
+      "details": "Més detalls",
+      "save": "Desa",
+      "saveAgain": "Desa i afegeix-ne una altra",
+      "cancel": "Cancel·la",
+      "saving": "S''està desant la despesa.",
+      "tagsLoading": "S''estan carregant les etiquetes.",
+      "tagsFailed": "No s''han pogut carregar les etiquetes.",
+      "tagsRetry": "Torna-ho a provar",
+      "offline": "Sense connexió. Pots escriure la despesa, però no es podrà desar fins que torni la connexió.",
+      "copyOf": "Còpia de «{title}», amb la data d''avui.",
+      "lastSaved": "S''ha desat: {amount}, {title}.",
+      "lastPlanned": "S''ha desat com a prevista: {amount}, {title}. Encara no suma.",
+      "error": {
+        "failed": "No s''ha pogut desar.",
+        "offline": "No s''ha pogut desar, perquè no hi havia connexió.",
+        "tagsNotReady": "Encara no es pot desar: falten les etiquetes."
+      }
+    },
+    "form": {
+      "date": "Data",
+      "name": "Concepte",
+      "merchant": "Comerç",
+      "note": "Nota",
+      "payment": {
+        "label": "Forma de pagament",
+        "none": "Sense indicar",
+        "card": "Targeta",
+        "cash": "Efectiu",
+        "bizum": "Bizum",
+        "transfer": "Transferència",
+        "direct_debit": "Rebut domiciliat"
+      },
+      "kind": {
+        "label": "Tipus",
+        "expense": "Despesa",
+        "refund": "Devolució"
+      },
+      "error": {
+        "dateMissing": "Escriu una data, per exemple 25/12/2026.",
+        "dateInvalid": "Aquesta data no existeix. Escriu-la com 25/12/2026."
+      }
+    },
+    "notice": {
+      "added": "S''ha desat la despesa.",
+      "planned": "S''ha desat com a prevista. Encara no suma.",
+      "edited": "S''han desat els canvis.",
+      "addDiscarded": "No s''ha desat la despesa.",
+      "editDiscarded": "No s''han desat els canvis.",
+      "goOn": "Continua",
+      "goOnShortcut": "Per continuar, prem Control+Z.",
+      "goOnShortcutMac": "Per continuar, prem Ordre+Z.",
+      "undoFailed": "No s''ha pogut desfer. Comprova la connexió i torna-ho a provar."
     }
   },
   "fields": {

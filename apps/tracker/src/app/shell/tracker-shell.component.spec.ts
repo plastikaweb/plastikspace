@@ -6,6 +6,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { TRACKER_LOGIN_URL, trackerSessionStore } from '@plastik/tracker/auth/data-access';
 import { axe } from 'vitest-axe';
 
+import { ExpenseEditorLoaderService } from './expense-editor-loader.service';
 import { TRACKER_NAV } from './tracker-nav';
 import { TrackerShellComponent } from './tracker-shell.component';
 
@@ -20,6 +21,8 @@ class SignInComponent {}
 
 describe('TrackerShellComponent', () => {
   const isSignedIn = signal(true);
+  const isOpening = signal(false);
+  const expenseEditor = { isOpening, preload: vi.fn(), add: vi.fn() };
 
   let harness: RouterTestingHarness;
   let slowSection: PromiseWithResolvers<typeof SlowSectionComponent>;
@@ -37,6 +40,8 @@ describe('TrackerShellComponent', () => {
 
   beforeEach(async () => {
     isSignedIn.set(true);
+    isOpening.set(false);
+    vi.clearAllMocks();
     slowSection = Promise.withResolvers();
     localStorage.setItem('eco-theme', 'dark');
 
@@ -59,6 +64,7 @@ describe('TrackerShellComponent', () => {
         ]),
         provideTranslateService(),
         { provide: trackerSessionStore, useValue: { isSignedIn } },
+        { provide: ExpenseEditorLoaderService, useValue: expenseEditor },
       ],
     });
 
@@ -87,6 +93,36 @@ describe('TrackerShellComponent', () => {
     expect(
       [...navigations[0].querySelectorAll('a')].map(link => link.getAttribute('href'))
     ).toEqual(TRACKER_NAV.map(entry => entry.path));
+  });
+
+  it('adds an expense from either bar, between the sections of the bottom one', () => {
+    const buttons = [...host().querySelectorAll<HTMLButtonElement>('nav button')];
+    const middle = buttons[1].closest('li');
+
+    expect(expenseEditor.preload).toHaveBeenCalledOnce();
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].textContent).toContain('expenses.add.short');
+    expect(buttons[1].getAttribute('aria-label')).toBe('expenses.add.label');
+    expect(middle?.previousElementSibling?.querySelector('a')?.getAttribute('href')).toBe(
+      '/despeses'
+    );
+    expect(middle?.nextElementSibling?.querySelector('a')?.getAttribute('href')).toBe('/mes');
+
+    buttons.forEach(button => button.click());
+
+    expect(expenseEditor.add).toHaveBeenCalledTimes(2);
+  });
+
+  it('says that the sheet is opening while its file is on its way', async () => {
+    const said = () => host().querySelector('main')?.textContent;
+
+    expect(said()).not.toContain('expenses.add.opening');
+
+    isOpening.set(true);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(said()).toContain('expenses.add.opening');
   });
 
   it('gives the skip link a main landmark it can focus, with the heading of the section', () => {

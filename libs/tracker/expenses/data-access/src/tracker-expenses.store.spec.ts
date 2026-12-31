@@ -6,7 +6,7 @@ import { trackerSessionStore, TrackerSessionUser } from '@plastik/tracker/auth/d
 import PocketBase, { BaseAuthStore } from 'pocketbase';
 
 import { TrackerExpensesQuery } from './tracker-expenses-filter';
-import { trackerExpensesStore } from './tracker-expenses.store';
+import { TrackerExpenseInput, trackerExpensesStore } from './tracker-expenses.store';
 
 const DECEMBER: TrackerExpensesQuery = {
   from: '2026-12-01',
@@ -320,6 +320,122 @@ describe('trackerExpensesStore', () => {
       await load;
 
       expect(store.expenses().map(({ id }) => id)).toEqual(['refund']);
+    });
+  });
+
+  describe('what it writes', () => {
+    const NEW: TrackerExpenseInput = {
+      date: '2026-12-30',
+      amountCents: 1240,
+      tags: ['food'],
+      vatLines: null,
+      name: '',
+      merchant: '',
+      paymentMethod: '',
+      note: '',
+      importBatch: '',
+      deletedAt: '',
+    };
+    const saved = (id: string): Response =>
+      new Response(JSON.stringify({ ...NEW, id }), { status: 200 });
+    const sent = (call: number): object =>
+      JSON.parse(String(request.mock.calls[call]?.[1]?.body)) as object;
+    const methods = (): (string | undefined)[] =>
+      request.mock.calls.map(([, options]) => options?.method);
+
+    it('adds an expense for whoever is signed in, and reads the query again', async () => {
+      const store = TestBed.inject(trackerExpensesStore);
+
+      request.mockResolvedValueOnce(pageOf([]));
+      await store.load(DECEMBER);
+      request.mockResolvedValueOnce(saved('new')).mockResolvedValueOnce(pageOf([SPENT]));
+
+      expect(await store.create(NEW)).toMatchObject({ id: 'new' });
+      expect(sent(1)).toEqual({ ...NEW, owner: 'ana' });
+
+      await vi.waitFor(() => expect(store.expenses()).toMatchObject([SPENT]));
+    });
+
+    it('reads nothing after a change when no query was asked for', async () => {
+      request.mockResolvedValueOnce(saved('new'));
+
+      await TestBed.inject(trackerExpensesStore).create(NEW);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(request).toHaveBeenCalledOnce();
+    });
+
+    it('sends only what changes when it edits, and never the owner', async () => {
+      request.mockResolvedValueOnce(saved('spent'));
+
+      await TestBed.inject(trackerExpensesStore).update('spent', { note: 'Regal' });
+
+      expect(methods()).toEqual(['PATCH']);
+      expect(sent(0)).toEqual({ note: 'Regal' });
+    });
+
+    it('waits for one change before it sends the next', async () => {
+      const store = TestBed.inject(trackerExpensesStore);
+      const answer = hold();
+      const first = store.create(NEW);
+      const second = store.create(NEW);
+
+      await vi.advanceTimersByTimeAsync(0);
+      expect(request).toHaveBeenCalledOnce();
+
+      request.mockResolvedValueOnce(saved('second'));
+      answer(saved('first'));
+
+      expect(await first).toMatchObject({ id: 'first' });
+      expect(await second).toMatchObject({ id: 'second' });
+    });
+
+    it('says that it saved although a load starts, or the store empties, meanwhile', async () => {
+      const store = TestBed.inject(trackerExpensesStore);
+      const answer = hold();
+      const saving = store.create(NEW);
+
+      await vi.advanceTimersByTimeAsync(0);
+      request.mockResolvedValueOnce(pageOf([]));
+      await store.load(DECEMBER);
+      store.clear();
+      answer(saved('new'));
+
+      expect(await saving).toMatchObject({ id: 'new' });
+    });
+
+    it('says that it did not save when the server refuses, and goes on with the next', async () => {
+      const store = TestBed.inject(trackerExpensesStore);
+
+      request
+        .mockResolvedValueOnce(new Response('{}', { status: 400 }))
+        .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+      expect(await store.create(NEW)).toBeNull();
+      expect(await store.remove('spent')).toBe(true);
+      expect(methods()).toEqual(['POST', 'DELETE']);
+    });
+
+    it('sends nothing with nobody signed in', async () => {
+      user.set(null);
+
+      expect(await TestBed.inject(trackerExpensesStore).create(NEW)).toBeNull();
+      expect(request).not.toHaveBeenCalled();
+    });
+
+    it('does not send for the new user what the one before had waiting', async () => {
+      const store = TestBed.inject(trackerExpensesStore);
+      const answer = hold();
+      const first = store.create(NEW);
+      const second = store.create(NEW);
+
+      await vi.advanceTimersByTimeAsync(0);
+      user.set({ id: 'berta', email: 'berta@tracker.test' });
+      answer(saved('first'));
+
+      expect(await first).toBeNull();
+      expect(await second).toBeNull();
+      expect(request).toHaveBeenCalledOnce();
     });
   });
 });

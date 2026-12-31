@@ -1,6 +1,6 @@
 # @plastik/tracker/util
 
-`@plastik/tracker/util` (`scope:tracker`, `type:util`): the rules of the expenses and the tags of plastikTracker, as pure functions.
+`@plastik/tracker/util` (`scope:tracker`, `type:util`): the rules of the expenses and the tags of plastikTracker, as pure functions, and what its sheets share.
 
 What would serve another app is in `@plastik/shared/calendar-day`, `@plastik/shared/cents` and `@plastik/shared/trend-line`.
 
@@ -23,6 +23,22 @@ What would serve another app is in `@plastik/shared/calendar-day`, `@plastik/sha
 - **The bin.** No function looks at `deletedAt`: the caller passes the expenses that are not in it.
 - **Tags almost the same.** An option with `isSimilar` is the singular or the plural of what was typed, or a letter or two away. Enter picks the first option: «rosa» creates «rosa», and «roba» goes behind it.
 - **Refunds.** They subtract, and round as their purchase does. No function gives −0.
+
+## The sheets
+
+- `TrackerSheetHistoryService` gives an open sheet an entry of its own in the history of the browser.
+  The back button takes that entry and closes the sheet, and the screen under it stays. The sheets of an expense and of a tag use it.
+- `ignoreSecondClick(event)` drops the second click of a double click outside the sheet, which would press what is under it.
+
+## The history of the browser
+
+`TrackerPlatformLocation` stands between the history of the browser and Angular. `keepMoves()` sets who looks at each move first, and the router and the dialogs do not hear those it keeps.
+
+`TrackerSheetHistoryService` uses it, so that closing a sheet does not load the screen again.
+
+It works only where the app provides it as `PlatformLocation`, which `app.config.ts` of the tracker does.
+
+It has an entry of its own, `@plastik/tracker/util/platform-location`: through the index, the first load would take the other functions too, with 13 kB that only later screens need.
 
 ## Which day is today
 

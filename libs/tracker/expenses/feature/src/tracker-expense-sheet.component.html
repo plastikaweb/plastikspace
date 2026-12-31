@@ -1,0 +1,180 @@
+<div class="flex items-center gap-2 pt-4 pr-3 pl-6">
+  <h2
+    mat-dialog-title
+    class="text-title-large! leading-title-large! m-0! flex-1 p-0! font-bold! before:hidden!">
+    {{ (kind() === 'edit' ? 'expenses.sheet.editTitle' : 'expenses.sheet.addTitle') | translate }}
+  </h2>
+  <button
+    disabledInteractive
+    matIconButton
+    type="button"
+    [attr.aria-label]="'common.close' | translate"
+    [disabled]="isBusy()"
+    (click)="dismiss()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
+
+<form
+  novalidate
+  class="flex min-h-0 flex-1 flex-col"
+  [formGroup]="form"
+  (ngSubmit)="submit($event)">
+  <mat-dialog-content class="text-on-surface! flex! flex-1 flex-col gap-6 px-6! pt-3! pb-2!">
+    <!-- Always there: a region born with its text is often not announced. -->
+    <div role="status" class="empty:hidden">
+      @if (note(); as note) {
+        <p
+          class="bg-status-bg text-status-fg border-status-edge rounded-medium text-body-medium leading-body-medium flex items-start gap-3 border px-4 py-3"
+          [attr.data-status]="note.status">
+          <mat-icon aria-hidden="true" class="size-5! shrink-0 text-[20px]!">
+            {{ note.icon }}
+          </mat-icon>
+          <span class="min-w-0 wrap-anywhere">{{ note.key | translate: note.params }}</span>
+        </p>
+      }
+    </div>
+
+    <!-- What is written while it saves would be lost. The note stays out, to be heard. -->
+    <div class="flex flex-col gap-6" [attr.inert]="isBusy() ? '' : null">
+      <formly-form [fields]="mainFields" [form]="parts.main" [model]="model()" />
+
+      <div #tagsPart class="flex flex-col">
+        <p role="status" class="sr-only">
+          @if (tagsState() === 'loading') {
+            {{ 'expenses.sheet.tagsLoading' | translate }}
+          }
+        </p>
+        @switch (tagsState()) {
+          @case ('ready') {
+            <formly-form [fields]="tagsFields" [form]="parts.tags" [model]="model()" />
+          }
+          @case ('loading') {
+            <div aria-hidden="true" class="flex flex-col gap-3 motion-safe:animate-pulse">
+              <span class="bg-surface-variant rounded-medium h-14"></span>
+              <div class="flex flex-wrap gap-2">
+                @for (width of ['6rem', '7rem', '5rem']; track width) {
+                  <span class="bg-surface-variant h-8 rounded-full" [style.width]="width"></span>
+                }
+              </div>
+            </div>
+          }
+          @case ('error') {
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <p role="alert" class="text-sys-error text-body-medium leading-body-medium">
+                {{ 'expenses.sheet.tagsFailed' | translate }}
+              </p>
+              <button matButton type="button" (click)="retryTags()">
+                {{ 'expenses.sheet.tagsRetry' | translate }}
+              </button>
+            </div>
+          }
+        }
+      </div>
+
+      <div>
+        <button
+          matButton
+          aria-controls="expenseDetails"
+          class="-ml-4"
+          iconPositionEnd
+          type="button"
+          [attr.aria-expanded]="areDetailsOpen()"
+          (click)="areDetailsOpen.set(!areDetailsOpen())">
+          {{ 'expenses.sheet.details' | translate }}
+          <mat-icon
+            aria-hidden="true"
+            iconPositionEnd
+            class="motion-safe:transition-transform"
+            [class.rotate-180]="areDetailsOpen()">
+            keyboard_arrow_down
+          </mat-icon>
+        </button>
+        <div
+          id="expenseDetails"
+          class="grid motion-safe:transition-[grid-template-rows]"
+          [class.grid-rows-[0fr]]="!areDetailsOpen()"
+          [class.grid-rows-[1fr]]="areDetailsOpen()">
+          <div
+            class="min-h-0 min-w-0"
+            [class.overflow-hidden]="!areDetailsOpen()"
+            [attr.inert]="areDetailsOpen() ? null : ''">
+            <div class="flex flex-col gap-6 pt-4">
+              <formly-form [fields]="detailFields" [form]="parts.details" [model]="model()" />
+              <div>
+                <p id="expenseKind" class="text-body-medium leading-body-medium pb-2">
+                  {{ 'expenses.form.kind.label' | translate }}
+                </p>
+                <mat-button-toggle-group
+                  aria-labelledby="expenseKind"
+                  class="tracker-segments"
+                  hideSingleSelectionIndicator
+                  [value]="isRefund()"
+                  (change)="isRefund.set($event.value)">
+                  <mat-button-toggle [value]="false">
+                    {{ 'expenses.form.kind.expense' | translate }}
+                  </mat-button-toggle>
+                  <mat-button-toggle [value]="true">
+                    {{ 'expenses.form.kind.refund' | translate }}
+                  </mat-button-toggle>
+                </mat-button-toggle-group>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <!-- Outside what scrolls, so it is in view. -->
+  <div class="px-6">
+    <div role="status">
+      @if (isBusy()) {
+        <mat-progress-bar
+          mode="indeterminate"
+          [attr.aria-label]="'expenses.sheet.saving' | translate" />
+        <span class="sr-only">{{ 'expenses.sheet.saving' | translate }}</span>
+      }
+    </div>
+    <div role="alert">
+      @if (errorKey(); as key) {
+        <p class="text-sys-error text-body-medium leading-body-medium pt-2">
+          {{ key | translate }}
+        </p>
+      }
+    </div>
+  </div>
+
+  <!-- «Desa» goes first: it is the one that Enter presses. -->
+  <mat-dialog-actions class="gap-2 px-6! pt-4! pb-[max(24px,env(safe-area-inset-bottom))]!">
+    <button
+      disabledInteractive
+      matButton="filled"
+      class="m-0! flex-1"
+      type="submit"
+      [disabled]="isBusy()">
+      {{ 'expenses.sheet.save' | translate }}
+    </button>
+    @if (kind() === 'edit') {
+      <button
+        disabledInteractive
+        matButton
+        class="m-0!"
+        type="button"
+        [disabled]="isBusy()"
+        (click)="dismiss()">
+        {{ 'expenses.sheet.cancel' | translate }}
+      </button>
+    } @else {
+      <button
+        disabledInteractive
+        matButton="tonal"
+        class="m-0! max-[376px]:basis-full"
+        type="submit"
+        value="again"
+        [disabled]="isBusy()">
+        {{ 'expenses.sheet.saveAgain' | translate }}
+      </button>
+    }
+  </mat-dialog-actions>
+</form>

@@ -113,6 +113,8 @@ snackBarRef.instance.messageParams.set({ name: 'llibres' });
 snackBarRef.onAction().subscribe(() => restore());
 ```
 
+`actionKey` gives the button another text, for a notice that brings something back under another name.
+
 The application needs `common.undo.action`, `common.undo.shortcut` and `common.undo.shortcutMac` in its language files.
 
 ## Running unit tests

@@ -1,5 +1,12 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import {
   MatSnackBarAction,
@@ -44,7 +51,7 @@ function isTyping(target: EventTarget | null): boolean {
   template: `
     <div matSnackBarLabel>
       {{ messageKey() | translate: messageParams() }}
-      <span class="cdk-visually-hidden">{{ shortcutKey | translate }}</span>
+      <span class="cdk-visually-hidden">{{ shortcutKey() | translate }}</span>
     </div>
     <div matSnackBarActions>
       <button
@@ -53,7 +60,7 @@ function isTyping(target: EventTarget | null): boolean {
         type="button"
         aria-keyshortcuts="Control+Z Meta+Z"
         (click)="undo()">
-        {{ 'common.undo.action' | translate }}
+        {{ actionKey() | translate }}
       </button>
     </div>
   `,
@@ -75,13 +82,22 @@ export class UndoSnackBarComponent {
   readonly messageKey = signal('');
   /** The values the text of `messageKey` takes, when it has any. */
   readonly messageParams = signal<Record<string, unknown>>({});
+  /** The translation key of the button, for a notice that undoes something with a name of its own. */
+  readonly actionKey = signal('common.undo.action');
 
+  /** The translation keys of what a screen reader hears about the shortcut, for a button with another text. */
+  readonly shortcutKeys = signal({
+    control: 'common.undo.shortcut',
+    command: 'common.undo.shortcutMac',
+  });
+
+  readonly #isMac = /Mac|iPhone|iPad/.test(inject(DOCUMENT).defaultView?.navigator.userAgent ?? '');
   /** The shortcut as this keyboard names it: Command on a Mac, Control anywhere else. */
-  protected readonly shortcutKey = /Mac|iPhone|iPad/.test(
-    inject(DOCUMENT).defaultView?.navigator.userAgent ?? ''
-  )
-    ? 'common.undo.shortcutMac'
-    : 'common.undo.shortcut';
+  protected readonly shortcutKey = computed(() => {
+    const { control, command } = this.shortcutKeys();
+
+    return this.#isMac ? command : control;
+  });
 
   #remaining = UNDO_SNACK_BAR_DURATION;
   #startedAt = 0;
