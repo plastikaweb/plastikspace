@@ -99,6 +99,7 @@
 | **META-85** | Claude Code: one task per session, with its ID and title in the window | `123kjkduh27` |
 | **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `123kjkdunx6` |
 | **META-90** | `yarn tracker:serve` takes the first free port and says which checkout it serves | `123kjkdurdj` |
+| **META-91** | `yarn tracker:pb:run` works from any worktree | `123kjkdurdr` |
 
 ### Tech debt
 
@@ -492,6 +493,17 @@ ClickUp `123kjkdurdj`. Asked for by the owner on 2027-01-01: with a task per wor
 - Every checkout talks to the same PocketBase, on 8091, and the links of its emails open 4205, whichever checkout is there.
 
 Done when two worktrees serve the tracker at once, each on the address it printed, and a second run in one of them gives the address of the first.
+
+### META-91 — The tracker's PocketBase from any worktree
+
+ClickUp `123kjkdurdr`. Asked for by the owner on 2027-01-01, the first time the VS Code task «Tracker: arrancar» ran in a worktree: the app started and the backend ended with «command not found: ./pocketbase». Git ignores the binary, its data and its `.env`, so only the main checkout has them.
+
+- When a PocketBase already answers on 8091, `yarn tracker:pb:run` says so and ends well, so the task can be run in every window.
+- Otherwise it starts the one of its checkout, or the one of the main checkout when its own has none, and says whose data it is.
+- It changes no schema, and `sync` and `seed` still need the `.env` of their own checkout: a worktree does not write to the shared data by accident. One that changes the schema gets an instance of its own with `yarn tracker:pb:setup`.
+- `tools/scripts/worktree-setup.cjs` links nothing of the tracker, unlike with eco: the links would reach only the worktrees set up after the change, and a second window would still find 8091 taken.
+
+Done when «Tracker: arrancar» gives no error in a worktree with no PocketBase of its own, whether or not one is running.
 
 ### TECH-33 — `@Service` instead of `@Injectable`
 
