@@ -1,6 +1,8 @@
 import { roundCents, splitVat, vatOfBase } from '@plastik/shared/cents';
 import { TrackerVatLine } from '@plastik/tracker/entities';
 
+const PERCENTAGE = new Intl.NumberFormat('ca', { maximumFractionDigits: 2 });
+
 /** What a person fills in for one VAT rate of a purchase. */
 export interface TrackerVatEntry {
   /** The rate, in hundredths of a point: 2100 is 21 %. */
@@ -20,6 +22,15 @@ export interface TrackerVatBreakdown {
    * cannot be saved as they are.
    */
   readonly excessCents: number;
+}
+
+/**
+ * Writes a rate: `21 %`, `5,5 %`.
+ * @param {number} rate The rate, in hundredths of a point.
+ * @returns {string} The rate, with a no-break space before the sign.
+ */
+export function formatVatRate(rate: number): string {
+  return `${PERCENTAGE.format(rate / 100)}\u00A0%`;
 }
 
 /**

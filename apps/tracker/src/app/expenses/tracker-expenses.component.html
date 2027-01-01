@@ -1,13 +1,205 @@
-<div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
-  <mat-icon
-    aria-hidden="true"
-    class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
-    receipt_long
-  </mat-icon>
-  <h2 class="text-title-large leading-title-large font-bold">
-    {{ 'expenses.provisional.title' | translate }}
-  </h2>
-  <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
-    {{ 'expenses.provisional.body' | translate }}
-  </p>
+<p class="sr-only" role="status">
+  @if (statusKey(); as key) {
+    {{ key | translate: { month: title(), count: spentCount(), planned: plannedCount() } }}
+  }
+</p>
+
+<div class="mb-4 flex items-center gap-2">
+  <h2 class="text-title-large leading-title-large min-w-0 flex-1 font-bold">{{ title() }}</h2>
+  <button
+    matIconButton
+    type="button"
+    [attr.aria-label]="'expenses.list.previous' | translate"
+    (click)="goTo(-1)">
+    <mat-icon aria-hidden="true">chevron_left</mat-icon>
+  </button>
+  <button
+    matIconButton
+    type="button"
+    [attr.aria-label]="'expenses.list.next' | translate"
+    (click)="goTo(1)">
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  </button>
 </div>
+
+<!-- Always there: a region born with its text is often not announced. -->
+<div role="alert">
+  @if (view() === 'error') {
+    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <mat-icon
+        aria-hidden="true"
+        class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
+        error
+      </mat-icon>
+      <h3 class="text-title-large leading-title-large font-bold">
+        {{ 'expenses.error.title' | translate }}
+      </h3>
+      <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
+        {{ 'error.load.body' | translate }}
+      </p>
+      <button matButton="filled" type="button" (click)="retry()">
+        {{ 'error.load.retry' | translate }}
+      </button>
+    </div>
+  } @else if (isStale()) {
+    <div
+      class="bg-status-bg text-status-fg rounded-medium mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-4"
+      data-status="warning">
+      <p class="text-body-medium leading-body-medium flex-1 basis-60">
+        {{ 'expenses.error.stale' | translate }}
+      </p>
+      <button matButton class="text-status-fg!" type="button" (click)="retry()">
+        {{ 'error.load.retry' | translate }}
+      </button>
+    </div>
+  }
+</div>
+
+@if (view() === 'loading') {
+  <div aria-hidden="true" class="motion-safe:animate-pulse">
+    <div
+      class="bg-surface-container-low rounded-extra-large mb-11 flex flex-col gap-3 px-7 py-[26px]">
+      <span class="bg-surface-variant rounded-extra-small h-4 w-[90px]"></span>
+      <span class="bg-surface-variant rounded-small h-11 w-[210px]"></span>
+      <span class="bg-surface-variant rounded-extra-small h-3.5 w-[230px] max-w-full"></span>
+    </div>
+    @for (day of skeletonDays; track $index) {
+      <div class="pb-7">
+        <span
+          class="bg-surface-variant rounded-extra-small mx-1.5 mb-3.5 block h-4"
+          [style.width]="day.heading"></span>
+        <div class="bg-surface-container-low rounded-large py-1.5">
+          @for (row of day.rows; track $index) {
+            <div class="flex min-h-20 items-center gap-4 pr-5 pl-4">
+              <span class="bg-surface-variant rounded-medium size-13 shrink-0"></span>
+              <span class="flex flex-1 flex-col gap-2">
+                <span
+                  class="bg-surface-variant rounded-extra-small h-4"
+                  [style.width]="row[0]"></span>
+                <span
+                  class="bg-surface-variant rounded-extra-small h-3"
+                  [style.width]="row[1]"></span>
+              </span>
+              <span
+                class="bg-surface-variant rounded-extra-small h-4"
+                [style.width]="row[2]"></span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (view() === 'list' || view() === 'empty') {
+  <div class="deck mb-7">
+    <div
+      class="bg-sys-primary text-sys-on-primary rounded-extra-large flex flex-col px-7 py-[26px] max-[360px]:px-6 @min-[560px]:flex-row @min-[560px]:flex-wrap @min-[560px]:items-end @min-[560px]:justify-between @min-[560px]:px-8 @min-[560px]:py-7">
+      <h3 class="text-body-large leading-body-large w-full font-normal">
+        {{ 'expenses.list.total' | translate }}
+      </h3>
+      <tracker-hero-amount class="mt-0.5 mb-2 min-w-0" [amountCents]="totalCents()" />
+      <p class="text-body-medium leading-body-medium @min-[560px]:pb-4">
+        @if (spentCount() === 0 && plannedCount() > 0) {
+          {{ 'expenses.list.plannedCount' | translate: { count: plannedCount() } }}
+        } @else {
+          {{ 'expenses.list.count' | translate: { count: spentCount() } }}
+        }
+      </p>
+    </div>
+  </div>
+}
+
+@switch (view()) {
+  @case ('none') {
+    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <mat-icon
+        aria-hidden="true"
+        class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
+        receipt_long
+      </mat-icon>
+      <h3 class="text-title-large leading-title-large font-bold">
+        {{ 'expenses.none.title' | translate }}
+      </h3>
+      <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
+        {{ 'expenses.none.body' | translate }}
+      </p>
+      <button
+        data-add
+        matButton="filled"
+        type="button"
+        [attr.aria-busy]="editor.isOpening()"
+        (click)="editor.add()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        {{ 'expenses.add.label' | translate }}
+      </button>
+    </div>
+  }
+  @case ('empty') {
+    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <mat-icon
+        aria-hidden="true"
+        class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
+        event_busy
+      </mat-icon>
+      <h3 class="text-title-large leading-title-large font-bold">
+        {{ 'expenses.empty.title' | translate }}
+      </h3>
+      <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
+        {{ (isFuture() ? 'expenses.empty.bodyFuture' : 'expenses.empty.body') | translate }}
+      </p>
+      <button
+        data-add
+        matButton="tonal"
+        type="button"
+        [attr.aria-busy]="editor.isOpening()"
+        (click)="editor.add()">
+        {{ 'expenses.add.label' | translate }}
+      </button>
+    </div>
+  }
+  @case ('list') {
+    @if (plannedCount() > 0) {
+      <div class="pb-5">
+        <h3>
+          <button
+            class="rounded-small text-on-surface-variant text-body-medium leading-body-medium relative flex min-h-11 w-full cursor-pointer items-center gap-3 px-1.5 text-left before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
+            aria-controls="tracker-planned"
+            type="button"
+            [attr.aria-expanded]="isPlannedOpen()"
+            (click)="isPlannedOpen.set(!isPlannedOpen())">
+            <mat-icon aria-hidden="true" class="shrink-0">schedule</mat-icon>
+            <span class="min-w-0">
+              <span class="text-on-surface font-bold">
+                {{ 'expenses.list.plannedCount' | translate: { count: plannedCount() } }}
+              </span>
+              <span aria-hidden="true">{{ ' · ' }}</span><span class="sr-only">, </span>
+              {{ 'expenses.list.plannedNote' | translate: { count: plannedCount() } }}
+            </span>
+            <span class="amount ml-auto whitespace-nowrap tabular-nums">
+              {{ formatCents(plannedCents()) }}
+            </span>
+            <mat-icon
+              aria-hidden="true"
+              class="shrink-0 motion-safe:transition-transform"
+              [class.rotate-180]="isPlannedOpen()">
+              keyboard_arrow_down
+            </mat-icon>
+          </button>
+        </h3>
+        <div class="fold" id="tracker-planned" [attr.inert]="isPlannedOpen() ? null : ''">
+          <div>
+            <tracker-expense-days
+              class="pt-3 pb-2"
+              [days]="plannedDays()"
+              [headingLevel]="4"
+              [today]="today()"
+              (opened)="open($event)" />
+          </div>
+        </div>
+      </div>
+    }
+
+    <tracker-expense-days [days]="spentDays()" [today]="today()" (opened)="open($event)" />
+  }
+}

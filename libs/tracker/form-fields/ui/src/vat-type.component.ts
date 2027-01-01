@@ -26,18 +26,11 @@ import { MatInput } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import { formatCents, parsePercentage } from '@plastik/shared/cents';
 import { TrackerVatLine } from '@plastik/tracker/entities';
-import { TrackerVatBreakdown, TrackerVatEntry } from '@plastik/tracker/util';
+import { formatVatRate, TrackerVatBreakdown, TrackerVatEntry } from '@plastik/tracker/util';
 
 import { TrackerCentsInputDirective } from './cents-input.directive';
 import { TrackerFieldType } from './field-type';
-import {
-  COMMON_VAT_RATES,
-  formatVatRate,
-  isSameVat,
-  shareVat,
-  vatEntriesOf,
-  vatLinesToSave,
-} from './vat-entries';
+import { COMMON_VAT_RATES, isSameVat, shareVat, vatEntriesOf, vatLinesToSave } from './vat-entries';
 
 export interface TrackerVatProps {
   /**

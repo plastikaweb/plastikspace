@@ -1,43 +1,24 @@
-import { signal, WritableSignal } from '@angular/core';
+import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
-import { providePocketBaseEnv } from '@plastik/core/environments';
-import { trackerSessionStore, TrackerSessionUser } from '@plastik/tracker/auth/data-access';
-import PocketBase, { BaseAuthStore } from 'pocketbase';
+import { TrackerSessionUser } from '@plastik/tracker/auth/data-access';
 
-import { TrackerExpensesQuery } from './tracker-expenses-filter';
-import { TrackerExpenseInput, trackerExpensesStore } from './tracker-expenses.store';
-
-const DECEMBER: TrackerExpensesQuery = {
-  from: '2026-12-01',
-  to: '2026-12-31',
-  minCents: null,
-  maxCents: null,
-};
-const NOVEMBER: TrackerExpensesQuery = { ...DECEMBER, from: '2026-11-01', to: '2026-11-30' };
-
-const SPENT = { id: 'spent', date: '2026-12-30', amountCents: 4200, tags: ['food', 'clothes'] };
-const REFUND = { id: 'refund', date: '2026-12-02', amountCents: -1200, tags: ['clothes'] };
-const PLANNED = { id: 'planned', date: '2026-12-31', amountCents: 60_000, tags: ['home'] };
+import {
+  DECEMBER,
+  ExpensesServer,
+  NEW,
+  NOVEMBER,
+  pageOf,
+  PLANNED,
+  prepareServer,
+  REFUND,
+  SPENT,
+} from './expenses-server-driver';
+import { trackerExpensesStore } from './tracker-expenses.store';
 
 describe('trackerExpensesStore', () => {
-  let request: ReturnType<typeof vi.fn<typeof fetch>>;
+  let request: ExpensesServer['request'];
   let user: WritableSignal<TrackerSessionUser | null>;
-
-  const pageOf = (items: object[]): Response =>
-    new Response(JSON.stringify({ page: 1, perPage: 1000, items }), { status: 200 });
-
-  /**
-   * Makes the next request wait for its answer.
-   * @returns {(response: Response) => void} What answers it.
-   */
-  function hold(): (response: Response) => void {
-    let settle: (response: Response) => void = () => undefined;
-
-    request.mockReturnValueOnce(new Promise(resolve => (settle = resolve)));
-
-    return response => settle(response);
-  }
+  let hold: ExpensesServer['hold'];
 
   /** Makes the next request wait until the SDK aborts it, and reject then, as a real `fetch` does. */
   function holdUntilAborted(): void {
@@ -56,28 +37,7 @@ describe('trackerExpensesStore', () => {
   }
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 11, 30, 23, 58));
-    request = vi.fn<typeof fetch>();
-    vi.stubGlobal('fetch', request);
-    user = signal<TrackerSessionUser | null>({ id: 'ana', email: 'ana@tracker.test' });
-
-    TestBed.configureTestingModule({
-      providers: [
-        providePocketBaseEnv({
-          production: false,
-          name: 'tracker',
-          baseApiUrl: 'http://tracker.test/',
-          client: '',
-          environment: 'development',
-        }),
-        {
-          provide: POCKETBASE_INSTANCE,
-          useValue: new PocketBase('http://tracker.test', new BaseAuthStore()),
-        },
-        { provide: trackerSessionStore, useValue: { user } },
-      ],
-    });
+    ({ request, user, hold } = prepareServer());
   });
 
   afterEach(() => {
@@ -93,7 +53,7 @@ describe('trackerExpensesStore', () => {
   });
 
   it('asks the server for the ranges, the latest first', async () => {
-    request.mockResolvedValueOnce(pageOf([]));
+    request.mockResolvedValueOnce(pageOf([SPENT]));
     const store = TestBed.inject(trackerExpensesStore);
 
     await store.load({ ...DECEMBER, minCents: 3000 });
@@ -184,6 +144,7 @@ describe('trackerExpensesStore', () => {
       await store.reload();
 
       expect(store.status()).toBe('error');
+      expect(store.isRead()).toBe(true);
       expect(store.totalCents()).toBe(4200);
     });
 
@@ -202,6 +163,7 @@ describe('trackerExpensesStore', () => {
 
       expect(store.status()).toBe('error');
       expect(store.query()).toEqual({ ...DECEMBER, ...change });
+      expect(store.isRead()).toBe(false);
       expect(store.expenses()).toEqual([]);
     });
 
@@ -324,18 +286,6 @@ describe('trackerExpensesStore', () => {
   });
 
   describe('what it writes', () => {
-    const NEW: TrackerExpenseInput = {
-      date: '2026-12-30',
-      amountCents: 1240,
-      tags: ['food'],
-      vatLines: null,
-      name: '',
-      merchant: '',
-      paymentMethod: '',
-      note: '',
-      importBatch: '',
-      deletedAt: '',
-    };
     const saved = (id: string): Response =>
       new Response(JSON.stringify({ ...NEW, id }), { status: 200 });
     const sent = (call: number): object =>
@@ -346,7 +296,7 @@ describe('trackerExpensesStore', () => {
     it('adds an expense for whoever is signed in, and reads the query again', async () => {
       const store = TestBed.inject(trackerExpensesStore);
 
-      request.mockResolvedValueOnce(pageOf([]));
+      request.mockResolvedValueOnce(pageOf([REFUND]));
       await store.load(DECEMBER);
       request.mockResolvedValueOnce(saved('new')).mockResolvedValueOnce(pageOf([SPENT]));
 

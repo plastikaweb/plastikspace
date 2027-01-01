@@ -13,7 +13,7 @@ import { isPlannedExpense, totalExpenseCents } from '@plastik/tracker/util';
 import { firstValueFrom, Observable } from 'rxjs';
 
 import { currentDay } from './current-day';
-import { TrackerExpensesQuery } from './tracker-expenses-filter';
+import { TrackerExpensesQuery, withSavedExpense } from './tracker-expenses-filter';
 import { TrackerExpensesService } from './tracker-expenses.service';
 
 /** What a new expense says. Its owner is whoever is signed in. */
@@ -31,9 +31,19 @@ export interface TrackerExpensesState {
   /** The last query asked for, set when its load starts. */
   query: TrackerExpensesQuery | null;
   status: TrackerExpensesLoadStatus;
+  /** Whether the expenses are the ones of the query: a later load may be out, or have failed. */
+  isRead: boolean;
+  /** Whether the user has no expense at all, in this query or out of it. Only known with none read. */
+  hasNoExpenses: boolean;
 }
 
-const initialState: TrackerExpensesState = { expenses: [], query: null, status: 'idle' };
+const initialState: TrackerExpensesState = {
+  expenses: [],
+  query: null,
+  status: 'idle',
+  isRead: false,
+  hasNoExpenses: false,
+};
 
 /**
  * Whether two queries ask for the same expenses.
@@ -97,6 +107,42 @@ export const trackerExpensesStore = signalStore(
     };
 
     /**
+     * Whether the user has no expense at all.
+     * @returns {Promise<boolean>} False too when it cannot be known. Never rejects.
+     */
+    const hasNone = async (): Promise<boolean> => {
+      try {
+        return !(await firstValueFrom(store._service.hasAnyExpense()));
+      } catch {
+        return false;
+      }
+    };
+
+    /**
+     * Shows at once what a change did, for when the load after it takes long or fails.
+     * @param {(expenses: TrackerExpense[], query: TrackerExpensesQuery) => TrackerExpense[]} change What
+     * it does to the expenses of the query.
+     */
+    const apply = (
+      change: (expenses: TrackerExpense[], query: TrackerExpensesQuery) => TrackerExpense[]
+    ): void => {
+      updateState(
+        store,
+        '[expenses] apply change',
+        ({ expenses, query, isRead, hasNoExpenses }) => {
+          // Before the first answer, one expense alone would pass for the whole query.
+          if (!query || !isRead) {
+            return {};
+          }
+
+          const changed = change(expenses, query);
+
+          return { expenses: changed, hasNoExpenses: hasNoExpenses && changed.length === 0 };
+        }
+      );
+    };
+
+    /**
      * Reads the expenses of a query.
      *
      * Another query starts with no expenses, so the total of one never shows under another. The same
@@ -123,16 +169,22 @@ export const trackerExpensesStore = signalStore(
       const isCurrent = (): boolean => run === loadRun && untracked(store._userId) === userId;
 
       updateState(store, '[expenses] load', (state): Partial<TrackerExpensesState> => ({
+        ...(hasSameOwner && isSameQuery(state.query, query) ? {} : initialState),
         query,
         status: 'loading',
-        expenses: hasSameOwner && isSameQuery(state.query, query) ? state.expenses : [],
       }));
 
       try {
         const expenses = await firstValueFrom(store._service.getExpenses(query));
+        const hasNoExpenses = expenses.length === 0 && isCurrent() && (await hasNone());
 
         if (isCurrent()) {
-          updateState(store, '[expenses] load success', { expenses, status: 'loaded' });
+          updateState(store, '[expenses] load success', {
+            expenses,
+            hasNoExpenses,
+            isRead: true,
+            status: 'loaded',
+          });
         }
       } catch {
         if (isCurrent()) {
@@ -150,14 +202,19 @@ export const trackerExpensesStore = signalStore(
     };
 
     /**
-     * Writes when the changes before this one are over, and then reads the last query again. It does not
-     * wait for that load, which cannot change how the write ended.
+     * Writes when the changes before this one are over, shows it, and then reads the last query again. It
+     * does not wait for that load, which cannot change how the write ended.
      * @template T
      * @param {T} fallback The answer with nobody signed in, or when it fails or the user changes.
      * @param {(userId: string) => Observable<T>} write The request.
+     * @param {(answer: T) => void} show Puts the answer among the expenses.
      * @returns {Promise<T>} What the server answered. Never rejects.
      */
-    const enqueue = <T>(fallback: T, write: (userId: string) => Observable<T>): Promise<T> => {
+    const enqueue = <T>(
+      fallback: T,
+      write: (userId: string) => Observable<T>,
+      show: (answer: T) => void
+    ): Promise<T> => {
       const userId = untracked(store._userId);
 
       if (userId === null) {
@@ -177,6 +234,7 @@ export const trackerExpensesStore = signalStore(
             return fallback;
           }
 
+          show(answer);
           void reload();
 
           return answer;
@@ -188,6 +246,12 @@ export const trackerExpensesStore = signalStore(
       writes = run;
 
       return run;
+    };
+
+    const showSaved = (saved: TrackerExpense | null): void => {
+      if (saved) {
+        apply((expenses, query) => withSavedExpense(expenses, saved, query));
+      }
     };
 
     return {
@@ -205,8 +269,10 @@ export const trackerExpensesStore = signalStore(
        * @returns {Promise<TrackerExpense | null>} The expense, or null when it was not saved.
        */
       create(expense: TrackerExpenseInput): Promise<TrackerExpense | null> {
-        return enqueue<TrackerExpense | null>(null, userId =>
-          store._service.create({ ...expense, owner: userId })
+        return enqueue<TrackerExpense | null>(
+          null,
+          userId => store._service.create({ ...expense, owner: userId }),
+          showSaved
         );
       },
 
@@ -217,7 +283,11 @@ export const trackerExpensesStore = signalStore(
        * @returns {Promise<TrackerExpense | null>} The expense, or null when it was not saved.
        */
       update(id: string, changes: Partial<TrackerExpenseInput>): Promise<TrackerExpense | null> {
-        return enqueue<TrackerExpense | null>(null, () => store._service.update(id, changes));
+        return enqueue<TrackerExpense | null>(
+          null,
+          () => store._service.update(id, changes),
+          showSaved
+        );
       },
 
       /**
@@ -226,7 +296,11 @@ export const trackerExpensesStore = signalStore(
        * @returns {Promise<boolean>} Whether it was deleted.
        */
       remove(id: string): Promise<boolean> {
-        return enqueue(false, () => store._service.delete(id));
+        return enqueue(
+          false,
+          () => store._service.delete(id),
+          () => apply(expenses => expenses.filter(expense => expense.id !== id))
+        );
       },
 
       /** Empties the store and drops the load in flight. */

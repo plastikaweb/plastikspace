@@ -4,17 +4,6 @@ import { breakDownVat, TrackerVatBreakdown, TrackerVatEntry } from '@plastik/tra
 /** The rates that are always offered, in hundredths of a point: 2100 is 21 %. */
 export const COMMON_VAT_RATES: readonly number[] = [2100, 1000, 400];
 
-const PERCENTAGE = new Intl.NumberFormat('ca', { maximumFractionDigits: 2 });
-
-/**
- * Writes a rate: `21 %`, `5,5 %`.
- * @param {number} rate The rate, in hundredths of a point.
- * @returns {string} The rate, with a no-break space before the sign.
- */
-export function formatVatRate(rate: number): string {
-  return `${PERCENTAGE.format(rate / 100)}\u00A0%`;
-}
-
 /**
  * What a person would have filled in to get some saved lines. When the lines cover the whole amount,
  * the last base is the calculated one, so that it follows the amount if it changes.

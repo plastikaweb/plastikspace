@@ -10,6 +10,7 @@ chair
 check
 check_circle
 checkroom
+chevron_left
 chevron_right
 child_care
 close
@@ -17,6 +18,7 @@ cloud_off
 directions_bus
 directions_car
 error
+event_busy
 fitness_center
 flight
 home
@@ -45,6 +47,7 @@ receipt_long
 redeem
 restaurant
 savings
+schedule
 school
 search
 search_off
@@ -55,6 +58,7 @@ shopping_cart
 sports_esports
 theater_comedy
 train
+undo
 visibility
 visibility_off
 warning

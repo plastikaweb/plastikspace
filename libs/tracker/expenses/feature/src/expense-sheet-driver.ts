@@ -5,7 +5,11 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
 import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
-import { TrackerExpenseInput, trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
+import {
+  TrackerExpenseInput,
+  TrackerExpensesQuery,
+  trackerExpensesStore,
+} from '@plastik/tracker/expenses/data-access';
 import {
   TrackerObtainedTag,
   TrackerTagChanges,
@@ -153,6 +157,7 @@ export function createExpensesStore() {
 
   return {
     today: signal(TODAY),
+    query: signal<TrackerExpensesQuery | null>(null),
     create: vi.fn(async (fields: TrackerExpenseInput): Promise<TrackerExpense | null> =>
       createExpense(`new${++count}`, fields)
     ),

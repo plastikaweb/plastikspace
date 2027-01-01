@@ -1,0 +1,146 @@
+<div class="flex items-center gap-2 pt-4 pr-3 pl-6">
+  <h2
+    mat-dialog-title
+    class="text-title-large! leading-title-large! m-0! min-w-0 flex-1 p-0! font-bold! wrap-anywhere before:hidden!">
+    {{ title() }}
+  </h2>
+  <button
+    matIconButton
+    type="button"
+    [attr.aria-label]="'common.close' | translate"
+    (click)="close($event)">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
+
+<!-- It scrolls with nothing to press inside, so the keyboard needs a stop here to move it. -->
+<mat-dialog-content
+  class="make-it-focusable text-on-surface! flex! flex-1 flex-col gap-7 px-6! pt-3! pb-2!"
+  role="group"
+  tabindex="0"
+  [attr.aria-label]="title()">
+  <div class="flex items-center gap-4">
+    <tracker-expense-tile [isPlanned]="listed().isPlanned" [tags]="listed().tags" />
+    <tracker-hero-amount class="min-w-0" [amountCents]="expense().amountCents" />
+  </div>
+
+  @if (listed().isPlanned) {
+    <p
+      class="bg-status-bg text-status-fg border-status-edge rounded-medium text-body-medium leading-body-medium flex items-start gap-3 border px-4 py-3"
+      data-status="neutral">
+      <mat-icon aria-hidden="true" class="size-5! shrink-0 text-[20px]!">schedule</mat-icon>
+      {{ 'expenses.detail.planned' | translate }}
+    </p>
+  }
+
+  <dl
+    class="text-body-large leading-body-large [&_dt]:text-on-surface-variant [&_dt]:text-body-medium [&_dt]:leading-body-medium grid grid-cols-[auto_minmax(0,1fr)] gap-5 max-[360px]:gap-x-4 [&_dd]:wrap-anywhere [&>div]:col-span-2 [&>div]:grid [&>div]:grid-cols-subgrid [&>div]:items-baseline">
+    <div>
+      <dt>{{ 'expenses.form.date' | translate }}</dt>
+      <dd><tracker-day-name [date]="expense().date" [today]="today()" />, {{ date() }}</dd>
+    </div>
+    @if (listed().tags.length) {
+      <div>
+        <dt>{{ 'nav.tags' | translate }}</dt>
+        <dd>
+          <!-- The chip of the form, drawn here: its library would bring Formly to this screen. -->
+          <ul class="flex flex-wrap gap-2" role="list">
+            @for (tag of listed().tags; track tag.id) {
+              <li
+                class="text-label-large leading-label-large inline-flex min-h-9 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-(--tag-bg) px-4 font-semibold text-(--tag-fg)"
+                [attr.data-tag]="tagColor(tag.color)">
+                @if (tagIcon(tag.icon); as icon) {
+                  <mat-icon aria-hidden="true" class="-ml-1 size-[18px]! shrink-0 text-[18px]!">
+                    {{ icon }}
+                  </mat-icon>
+                }
+                <span class="truncate">{{ tag.name }}</span>
+              </li>
+            }
+          </ul>
+        </dd>
+      </div>
+    }
+    @if (expense().merchant; as merchant) {
+      <div>
+        <dt>{{ 'expenses.form.merchant' | translate }}</dt>
+        <dd>{{ merchant }}</dd>
+      </div>
+    }
+    @if (expense().paymentMethod; as method) {
+      <div>
+        <dt>{{ 'expenses.form.payment.label' | translate }}</dt>
+        <dd>{{ 'expenses.form.payment.' + method | translate }}</dd>
+      </div>
+    }
+    @if (vatLines().length) {
+      <div>
+        <dt>{{ 'expenses.detail.vat.label' | translate }}</dt>
+        <!-- Three columns of amounts do not fit beside the label on a phone: they go under it. -->
+        <dd class="tabular-nums" [class.col-span-2]="vatLines().length > 1">
+          @if (vatLines().length === 1) {
+            @let line = vatLines()[0];
+            {{
+              'expenses.detail.vat.line'
+                | translate
+                  : {
+                      rate: formatRate(line.rate),
+                      base: formatCents(line.baseCents),
+                      vat: formatCents(line.vatCents),
+                    }
+            }}
+          } @else {
+            <table
+              class="w-full [&_:is(td,th)]:py-1 [&_:is(td,th):not(:first-child)]:pl-3 [&_:is(td,th):not(:first-child)]:text-right">
+              <thead class="text-on-surface-variant text-body-medium leading-body-medium text-left">
+                <tr>
+                  <th class="font-normal" scope="col">
+                    {{ 'expenses.detail.vat.rate' | translate }}
+                  </th>
+                  <th class="font-normal" scope="col">
+                    {{ 'expenses.detail.vat.base' | translate }}
+                  </th>
+                  <th class="font-normal" scope="col">
+                    {{ 'expenses.detail.vat.label' | translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of vatLines(); track $index) {
+                  <tr>
+                    <td>{{ formatRate(line.rate) }}</td>
+                    <td>{{ formatCents(line.baseCents) }}</td>
+                    <td>{{ formatCents(line.vatCents) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          @if (restCents()) {
+            <p class="text-on-surface-variant text-body-medium leading-body-medium mt-1">
+              {{ 'expenses.detail.vat.rest' | translate: { amount: formatCents(restCents()) } }}
+            </p>
+          }
+        </dd>
+      </div>
+    }
+    @if (expense().note; as note) {
+      <div>
+        <dt>{{ 'expenses.form.note' | translate }}</dt>
+        <dd class="whitespace-pre-line">{{ note }}</dd>
+      </div>
+    }
+  </dl>
+</mat-dialog-content>
+
+<mat-dialog-actions class="gap-2 px-6! pt-4! pb-[max(24px,env(safe-area-inset-bottom))]!">
+  <button matButton type="button" (click)="close($event, 'delete')">
+    {{ 'expenses.detail.delete' | translate }}
+  </button>
+  <button matButton type="button" (click)="close($event, 'duplicate')">
+    {{ 'expenses.detail.duplicate' | translate }}
+  </button>
+  <button matButton="tonal" class="flex-1" type="button" (click)="close($event, 'edit')">
+    {{ 'expenses.detail.edit' | translate }}
+  </button>
+</mat-dialog-actions>
