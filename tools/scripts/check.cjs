@@ -71,6 +71,7 @@ const CHECKS = [
   { name: 'pb-sync:test', command: ['tools/scripts/test-pb-sync-env.mjs'] },
   { name: 'pocketone:test', command: ['tools/scripts/test-pocketone-install.mjs'] },
   { name: 'tracker:pb:setup:test', command: ['tools/scripts/test-tracker-pocketone-install.mjs'] },
+  { name: 'tracker:serve:test', command: ['tools/scripts/test-tracker-serve.mjs'] },
   { name: 'audit:delta:test', command: ['tools/scripts/test-audit-delta.mjs'] },
   { name: 'markdownlint', command: ['node_modules/.bin/markdownlint-cli2'] },
   { name: 'changelog:check', command: ['tools/scripts/changelog.cjs', 'check'] },
