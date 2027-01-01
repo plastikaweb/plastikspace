@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import type { Page } from '@playwright/test';
 import { expectCredentialsCanBeFilled } from '@plastik/shared/util/a11y-audit';
 import { RESET_LINK, USER } from './support/records';
@@ -18,7 +19,7 @@ async function sendNewPassword(page: Page, confirmation = PASSWORD): Promise<voi
 
 test.describe('sign in', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/accedir');
+    await page.goto(TRACKER_URLS.login);
     await expect(page.getByRole('heading', { name: 'Entra' })).toBeVisible();
   });
 
@@ -49,7 +50,7 @@ test.describe('sign in', () => {
 
 test.describe('recover the password', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/recuperar-contrasenya');
+    await page.goto(TRACKER_URLS.forgotPassword);
     await expect(page.getByRole('heading', { name: 'Recupera la contrasenya' })).toBeVisible();
   });
 
@@ -68,7 +69,7 @@ test.describe('recover the password', () => {
   test('the email sent', async ({ page }, testInfo) => {
     await page.getByLabel('Correu').fill(USER.email);
     await page.getByRole('button', { name: "Envia'm l'enllaç" }).click();
-    await expect(page).toHaveURL('/recuperar-contrasenya-enviada');
+    await expect(page).toHaveURL(TRACKER_URLS.forgotPasswordSent);
     await expect(page.getByText(USER.email)).toBeVisible();
 
     await auditScreen(page, testInfo);
@@ -77,14 +78,14 @@ test.describe('recover the password', () => {
 
 test.describe('set a new password', () => {
   test('the form', async ({ page }, testInfo) => {
-    await page.goto(`/restablir-contrasenya?token=${RESET_LINK}`);
+    await page.goto(`${TRACKER_URLS.resetPassword}?token=${RESET_LINK}`);
     await expect(page.getByLabel('Contrasenya nova', { exact: true })).toBeVisible();
 
     await auditScreen(page, testInfo);
   });
 
   test('with two that are not the same', async ({ page }, testInfo) => {
-    await page.goto(`/restablir-contrasenya?token=${RESET_LINK}`);
+    await page.goto(`${TRACKER_URLS.resetPassword}?token=${RESET_LINK}`);
     await sendNewPassword(page, 'y'.repeat(12));
     await expect(page.getByText('Les dues contrasenyes no són iguals.')).toBeVisible();
 
@@ -92,7 +93,7 @@ test.describe('set a new password', () => {
   });
 
   test('the password changed', async ({ page }, testInfo) => {
-    await page.goto(`/restablir-contrasenya?token=${RESET_LINK}`);
+    await page.goto(`${TRACKER_URLS.resetPassword}?token=${RESET_LINK}`);
     await sendNewPassword(page);
     await expect(page.getByRole('heading', { name: 'Contrasenya canviada' })).toBeVisible();
 
@@ -100,7 +101,7 @@ test.describe('set a new password', () => {
   });
 
   test('with a link that no longer works', async ({ page }, testInfo) => {
-    await page.goto('/restablir-contrasenya?token=caducat');
+    await page.goto(`${TRACKER_URLS.resetPassword}?token=caducat`);
     await sendNewPassword(page);
     await expect(page.getByRole('heading', { name: 'Aquest enllaç ja no serveix' })).toBeVisible();
 

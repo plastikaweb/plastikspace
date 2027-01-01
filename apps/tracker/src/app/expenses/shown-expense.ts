@@ -1,6 +1,6 @@
 import { Params, Router } from '@angular/router';
 import { monthOf } from '@plastik/shared/calendar-day';
-import { TrackerExpense } from '@plastik/tracker/entities';
+import { TRACKER_URLS, TrackerExpense } from '@plastik/tracker/entities';
 
 /** What goes with the navigation, and is not in the address: opened again, it shows nothing. */
 interface ShownExpenseInfo {
@@ -29,7 +29,7 @@ export function showExpense(
   { id, date }: Pick<TrackerExpense, 'id' | 'date'>,
   today: string
 ): Promise<boolean> {
-  return router.navigate(['/despeses'], {
+  return router.navigate([TRACKER_URLS.expenses], {
     queryParams: monthParams(monthOf(date), today),
     // eslint-disable-next-line id-denylist -- The router gives this option its name.
     info: { shownExpenseId: id } satisfies ShownExpenseInfo,

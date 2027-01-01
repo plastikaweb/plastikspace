@@ -1,3 +1,4 @@
+import { TRACKER_PATHS, TRACKER_URLS } from '@plastik/tracker/entities';
 import { signal } from '@angular/core';
 import { axe } from 'vitest-axe';
 
@@ -13,7 +14,7 @@ const NEW_PASSWORD = 'x'.repeat(30);
 describe('TrackerResetPasswordComponent', () => {
   // With a session on purpose: the link has to work in a browser that has one.
   const session = { isSignedIn: signal(true), refresh: vi.fn(), resetPassword: vi.fn() };
-  const routes = [{ path: 'restablir-contrasenya', children: trackerResetPasswordRoutes }];
+  const routes = [{ path: TRACKER_PATHS.resetPassword, children: trackerResetPasswordRoutes }];
 
   let screen: AuthScreenDriver;
 
@@ -33,7 +34,11 @@ describe('TrackerResetPasswordComponent', () => {
 
   describe('with the link of the email', () => {
     beforeEach(async () => {
-      screen = await openAuthScreen(routes, session, '/restablir-contrasenya?token=test-token');
+      screen = await openAuthScreen(
+        routes,
+        session,
+        `${TRACKER_URLS.resetPassword}?token=test-token`
+      );
     });
 
     it('asks for the new password twice, with room for a long one', () => {
@@ -61,7 +66,7 @@ describe('TrackerResetPasswordComponent', () => {
       expect(screen.find(OUTCOME).textContent).toContain('auth.resetPassword.done.title');
       expect(document.activeElement).toBe(screen.find(OUTCOME));
       expect(screen.host.querySelector('form')).toBeNull();
-      expect(screen.host.querySelectorAll('a[href="/accedir"]')).toHaveLength(1);
+      expect(screen.host.querySelectorAll(`a[href="${TRACKER_URLS.login}"]`)).toHaveLength(1);
     });
 
     it('takes the form away and offers another email when the link no longer works', async () => {
@@ -69,7 +74,7 @@ describe('TrackerResetPasswordComponent', () => {
       await change();
 
       expect(screen.find(OUTCOME).textContent).toContain('auth.resetPassword.expired.title');
-      expect(screen.find(`${OUTCOME} a`).getAttribute('href')).toBe('/recuperar-contrasenya');
+      expect(screen.find(`${OUTCOME} a`).getAttribute('href')).toBe(TRACKER_URLS.forgotPassword);
       expect(screen.host.querySelector('form')).toBeNull();
     });
 
@@ -109,10 +114,10 @@ describe('TrackerResetPasswordComponent', () => {
   });
 
   it('says from the start that a URL with no token does not work', async () => {
-    screen = await openAuthScreen(routes, session, '/restablir-contrasenya');
+    screen = await openAuthScreen(routes, session, TRACKER_URLS.resetPassword);
 
     expect(screen.find(OUTCOME).textContent).toContain('auth.resetPassword.expired.title');
     expect(screen.host.querySelector('form')).toBeNull();
-    expect(screen.find('a[href="/accedir"]')).not.toBeNull();
+    expect(screen.find(`a[href="${TRACKER_URLS.login}"]`)).not.toBeNull();
   });
 });

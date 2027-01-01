@@ -8,11 +8,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MatThemeToggleService } from '@plastik/shared/mat-theme-toggle';
 import { leaveWhenSignedOut } from '@plastik/tracker/auth/data-access';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { map, of, switchMap, timer } from 'rxjs';
 
 import { TRACKER_APP_NAME } from '../app-name';
 import { ExpenseEditorLoaderService } from './expense-editor-loader.service';
-import { TRACKER_MORE_PATH, TRACKER_NAV } from './tracker-nav';
+import { TRACKER_NAV } from './tracker-nav';
 import { whenIdle } from './when-idle';
 
 /**
@@ -39,7 +40,7 @@ export class TrackerShellComponent {
   protected readonly expenseEditor = inject(ExpenseEditorLoaderService);
 
   protected readonly appName = TRACKER_APP_NAME;
-  protected readonly morePath = TRACKER_MORE_PATH;
+  protected readonly morePath = TRACKER_URLS.more;
   protected readonly entries = TRACKER_NAV.map(entry => ({
     ...entry,
     isOpen: isActive(entry.path, this.#router),
@@ -92,6 +93,6 @@ export class TrackerShellComponent {
   protected currentState(entry: (typeof this.entries)[number]): 'page' | 'true' | null {
     if (entry.isOpen()) return 'page';
 
-    return entry.path === TRACKER_MORE_PATH && this.isUnderMore() ? 'true' : null;
+    return entry.path === TRACKER_URLS.more && this.isUnderMore() ? 'true' : null;
   }
 }

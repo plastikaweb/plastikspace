@@ -3,8 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService } from '@ngx-translate/core';
-import { TRACKER_LOGIN_URL, trackerSessionStore } from '@plastik/tracker/auth/data-access';
+import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
+import { TRACKER_PATHS, TRACKER_URLS } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
 import { ExpenseEditorLoaderService } from './expense-editor-loader.service';
@@ -54,15 +55,15 @@ describe('TrackerShellComponent', () => {
             path: '',
             component: TrackerShellComponent,
             children: [
-              { path: 'despeses', component: SectionComponent },
-              { path: 'mes', component: SectionComponent },
+              { path: TRACKER_PATHS.expenses, component: SectionComponent },
+              { path: TRACKER_PATHS.more, component: SectionComponent },
               {
-                path: 'ajustos',
+                path: TRACKER_PATHS.settings,
                 loadComponent: () => slowSection.promise,
               },
             ],
           },
-          { path: 'accedir', component: SignInComponent },
+          { path: TRACKER_PATHS.login, component: SignInComponent },
         ]),
         provideTranslateService(),
         { provide: trackerSessionStore, useValue: { isSignedIn } },
@@ -71,7 +72,7 @@ describe('TrackerShellComponent', () => {
       ],
     });
 
-    harness = await RouterTestingHarness.create('/despeses');
+    harness = await RouterTestingHarness.create(TRACKER_URLS.expenses);
   });
 
   afterEach(() => {
@@ -85,7 +86,7 @@ describe('TrackerShellComponent', () => {
    */
   async function openSettings(): Promise<void> {
     slowSection.resolve(SlowSectionComponent);
-    await harness.navigateByUrl('/ajustos');
+    await harness.navigateByUrl(TRACKER_URLS.settings);
   }
 
   it('has one navigation, with a link to each section', () => {
@@ -107,9 +108,11 @@ describe('TrackerShellComponent', () => {
     expect(buttons[0].textContent).toContain('expenses.add.short');
     expect(buttons[1].getAttribute('aria-label')).toBe('expenses.add.label');
     expect(middle?.previousElementSibling?.querySelector('a')?.getAttribute('href')).toBe(
-      '/despeses'
+      TRACKER_URLS.expenses
     );
-    expect(middle?.nextElementSibling?.querySelector('a')?.getAttribute('href')).toBe('/mes');
+    expect(middle?.nextElementSibling?.querySelector('a')?.getAttribute('href')).toBe(
+      TRACKER_URLS.more
+    );
 
     buttons.forEach(button => button.click());
 
@@ -138,24 +141,24 @@ describe('TrackerShellComponent', () => {
   });
 
   it('marks the open section and follows the user to another one', async () => {
-    expect(currentLinks()).toEqual([['/despeses', 'page']]);
+    expect(currentLinks()).toEqual([[TRACKER_URLS.expenses, 'page']]);
 
-    await harness.navigateByUrl('/mes');
+    await harness.navigateByUrl(TRACKER_URLS.more);
 
-    expect(currentLinks()).toEqual([['/mes', 'page']]);
+    expect(currentLinks()).toEqual([[TRACKER_URLS.more, 'page']]);
     expect(heading()).toBe('nav.more');
   });
 
   it('marks «Més» too while a section it leads to is open, with a way back to it', async () => {
-    const backLink = () => host().querySelector('main a[href="/mes"]');
+    const backLink = () => host().querySelector(`main a[href="${TRACKER_URLS.more}"]`);
 
     expect(backLink()).toBeNull();
 
     await openSettings();
 
     expect(currentLinks()).toEqual([
-      ['/mes', 'true'],
-      ['/ajustos', 'page'],
+      [TRACKER_URLS.more, 'true'],
+      [TRACKER_URLS.settings, 'page'],
     ]);
     expect(backLink()?.getAttribute('aria-label')).toBe('nav.backToMore');
   });
@@ -163,7 +166,7 @@ describe('TrackerShellComponent', () => {
   it('says that a screen is opening only when it takes long', async () => {
     vi.useFakeTimers();
 
-    const navigation = harness.navigateByUrl('/ajustos');
+    const navigation = harness.navigateByUrl(TRACKER_URLS.settings);
 
     await vi.advanceTimersByTimeAsync(299);
     harness.detectChanges();
@@ -189,7 +192,7 @@ describe('TrackerShellComponent', () => {
   it('never says it for a screen that opened in time', async () => {
     vi.useFakeTimers();
 
-    const navigation = harness.navigateByUrl('/ajustos');
+    const navigation = harness.navigateByUrl(TRACKER_URLS.settings);
 
     await vi.advanceTimersByTimeAsync(200);
     slowSection.resolve(SlowSectionComponent);
@@ -221,7 +224,7 @@ describe('TrackerShellComponent', () => {
     harness.detectChanges();
     await harness.fixture.whenStable();
 
-    expect(TestBed.inject(Router).url).toBe(TRACKER_LOGIN_URL);
+    expect(TestBed.inject(Router).url).toBe(TRACKER_URLS.login);
   });
 
   it('has no accessibility violations', async () => {

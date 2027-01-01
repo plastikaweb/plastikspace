@@ -2,7 +2,7 @@
 
 ### Added
 
-- **`@plastik/tracker/tags/feature`**: the «Etiquetes» screen, at `/etiquetes`, with how much each tag is used, a search and the archived ones apart. A tag opens in a sheet that changes its name, color and icon, and archives it, brings it back, or deletes it when it has no expenses. Each of those can be undone (TAG-01, [#123kjkdufzj](https://app.clickup.com/t/123kjkdufzj))
+- **`@plastik/tracker/tags/feature`**: the «Etiquetes» screen, at `/tags`, with how much each tag is used, a search and the archived ones apart. A tag opens in a sheet that changes its name, color and icon, and archives it, brings it back, or deletes it when it has no expenses. Each of those can be undone (TAG-01, [#123kjkdufzj](https://app.clickup.com/t/123kjkdufzj))
 - **Colors and icons of the tags**: twelve colors in both themes and 42 icons, in `@plastik/tracker/entities` and the styles of the application (TAG-01, [#123kjkdufzj](https://app.clickup.com/t/123kjkdufzj))
 
 ### Changed

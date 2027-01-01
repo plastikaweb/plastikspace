@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import type { Locator, Page } from '@playwright/test';
 import { gapToRing } from '@plastik/shared/util/a11y-audit';
 import { BINNED, TODAY } from './support/records';
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
  * @param { Page } page - The page of the test.
  */
 async function openBin(page: Page): Promise<void> {
-  await page.goto('/paperera');
+  await page.goto(TRACKER_URLS.bin);
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(BINNED.length);
 }
 
@@ -103,7 +104,7 @@ test.describe('with expenses', () => {
 });
 
 test('with nothing in it', async ({ page }, testInfo) => {
-  await page.goto('/paperera');
+  await page.goto(TRACKER_URLS.bin);
   await expect(page.getByRole('heading', { name: 'La paperera és buida' })).toBeVisible();
 
   await auditScreen(page, testInfo);
@@ -111,7 +112,7 @@ test('with nothing in it', async ({ page }, testInfo) => {
 
 test('that could not be loaded', async ({ page, server }, testInfo) => {
   server.refuse('GET expenses/records', 500);
-  await page.goto('/paperera');
+  await page.goto(TRACKER_URLS.bin);
   await expect(
     page.getByRole('heading', { name: "No s'ha pogut carregar la paperera" })
   ).toBeVisible();

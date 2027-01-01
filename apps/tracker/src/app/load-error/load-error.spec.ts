@@ -75,7 +75,7 @@ describe('load-error screen', () => {
   });
 
   it('is an unknown address for who types it', async () => {
-    const harness = await RouterTestingHarness.create('/error-de-carrega');
+    const harness = await RouterTestingHarness.create('/load-error');
 
     expect(harness.routeNativeElement?.textContent).toContain('Home');
     // How `Location` writes the root.

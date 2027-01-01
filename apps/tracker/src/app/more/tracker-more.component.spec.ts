@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -45,12 +46,12 @@ describe('TrackerMoreComponent', () => {
     const offTheBottomBar = TRACKER_NAV.filter(entry => entry.shownOn === 'side');
 
     expect(links).toEqual(offTheBottomBar.map(entry => entry.path));
-    expect(links).toContain('/etiquetes');
-    expect(links).toContain('/ajustos');
+    expect(links).toContain(TRACKER_URLS.tags);
+    expect(links).toContain(TRACKER_URLS.settings);
   });
 
   it('says how many expenses the bin has, and nothing when it is empty', async () => {
-    const binLink = () => host.querySelector('a[href="/paperera"]');
+    const binLink = () => host.querySelector(`a[href="${TRACKER_URLS.bin}"]`);
 
     await open(0);
     expect(binLink()?.textContent).not.toContain('bin.count');

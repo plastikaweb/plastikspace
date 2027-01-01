@@ -1,5 +1,6 @@
 import { Route } from '@angular/router';
 import { trackerSessionGuard } from '@plastik/tracker/auth/data-access';
+import { TRACKER_PATHS } from '@plastik/tracker/entities';
 
 import { loadErrorRoute } from './load-error/load-error';
 
@@ -17,55 +18,54 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('./shell/tracker-shell.component').then(m => m.TrackerShellComponent),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'despeses' },
+      { path: '', pathMatch: 'full', redirectTo: TRACKER_PATHS.expenses },
       {
-        path: 'despeses',
+        path: TRACKER_PATHS.expenses,
         title: 'nav.expenses',
         loadComponent: () =>
           import('./expenses/tracker-expenses.component').then(m => m.TrackerExpensesComponent),
       },
       {
-        path: 'mes',
+        path: TRACKER_PATHS.more,
         title: 'nav.more',
         loadComponent: () =>
           import('./more/tracker-more.component').then(m => m.TrackerMoreComponent),
       },
       {
-        path: 'etiquetes',
+        path: TRACKER_PATHS.tags,
         title: 'nav.tags',
         loadChildren: () =>
           import('@plastik/tracker/tags/feature').then(m => m.trackerTagsFeatureRoutes),
       },
       {
-        path: 'paperera',
+        path: TRACKER_PATHS.bin,
         title: 'nav.bin',
         loadComponent: () => import('./bin/tracker-bin.component').then(m => m.TrackerBinComponent),
       },
       {
-        path: 'ajustos',
+        path: TRACKER_PATHS.settings,
         title: 'nav.settings',
         loadComponent: () =>
           import('./settings/tracker-settings.component').then(m => m.TrackerSettingsComponent),
       },
     ],
   },
-  // The paths of `tracker-auth-urls.ts`, which the links and the guards use.
   {
-    path: 'accedir',
+    path: TRACKER_PATHS.login,
     loadChildren: () => import('@plastik/tracker/auth/feature').then(m => m.trackerLoginRoutes),
   },
   {
-    path: 'recuperar-contrasenya',
+    path: TRACKER_PATHS.forgotPassword,
     loadChildren: () =>
       import('@plastik/tracker/auth/feature').then(m => m.trackerForgotPasswordRoutes),
   },
   {
-    path: 'recuperar-contrasenya-enviada',
+    path: TRACKER_PATHS.forgotPasswordSent,
     loadChildren: () =>
       import('@plastik/tracker/auth/feature').then(m => m.trackerForgotPasswordSentRoutes),
   },
   {
-    path: 'restablir-contrasenya',
+    path: TRACKER_PATHS.resetPassword,
     loadChildren: () =>
       import('@plastik/tracker/auth/feature').then(m => m.trackerResetPasswordRoutes),
   },

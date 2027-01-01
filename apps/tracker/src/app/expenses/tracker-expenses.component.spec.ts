@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
 import {
@@ -37,7 +38,7 @@ describe('the screen of the expenses', () => {
 
       await screen.click(PREVIOUS);
 
-      expect(screen.router.url).toBe('/despeses?mes=2026-11');
+      expect(screen.router.url).toBe(`${TRACKER_URLS.expenses}?mes=2026-11`);
       expect(title(screen)).toBe('Novembre de 2026');
       expect(screen.rows()).toEqual(['old']);
       expect(spoken(screen)).toBe('expenses.list.loaded');
@@ -45,7 +46,7 @@ describe('the screen of the expenses', () => {
 
       await screen.click(NEXT);
 
-      expect(screen.router.url).toBe('/despeses');
+      expect(screen.router.url).toBe(TRACKER_URLS.expenses);
       expect(screen.expenses.load.mock.lastCall?.[0]).toMatchObject({
         from: '2026-12-01',
         to: '2026-12-31',
@@ -57,7 +58,7 @@ describe('the screen of the expenses', () => {
 
       await screen.click(NEXT);
 
-      expect(screen.router.url).toBe('/despeses?mes=2027-01');
+      expect(screen.router.url).toBe(`${TRACKER_URLS.expenses}?mes=2027-01`);
       expect(screen.hasText('expenses.empty.bodyFuture')).toBe(true);
     });
   });

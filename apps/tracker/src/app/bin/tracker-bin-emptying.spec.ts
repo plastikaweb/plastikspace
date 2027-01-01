@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { TrackerBinEmptying } from '@plastik/tracker/expenses/data-access';
 import { axe } from 'vitest-axe';
 
@@ -116,7 +117,7 @@ describe('emptying the bin', () => {
 
     await screen.press(screen.button(EMPTY));
     await screen.click(CONFIRM);
-    await screen.router.navigateByUrl('/altra');
+    await screen.router.navigateByUrl(TRACKER_URLS.more);
     await screen.settle();
     answer.resolve({ deleted: 1, failed: 2 });
     await screen.rest();
@@ -159,7 +160,7 @@ describe('emptying the bin', () => {
 
     expect(screen.dialog()).toBeNull();
     expect(screen.expenses.emptyBin).not.toHaveBeenCalled();
-    expect(screen.router.url).toBe('/paperera');
+    expect(screen.router.url).toBe(TRACKER_URLS.bin);
     // Its entry is gone: going back leaves the screen.
     expect(window.history.state?.trackerSheet).toBeUndefined();
     expect(textOf(document.activeElement as Element)).toBe(EMPTY);
@@ -167,7 +168,7 @@ describe('emptying the bin', () => {
 
   it.each([
     ['the user changes', async () => screen.session.user.set({ id: 'user2' })],
-    ['the screen goes', async () => void (await screen.router.navigateByUrl('/altra'))],
+    ['the screen goes', async () => void (await screen.router.navigateByUrl(TRACKER_URLS.more))],
   ])('takes the question away when %s', async (_, leave) => {
     screen = await openBin();
     await screen.press(screen.button(EMPTY));

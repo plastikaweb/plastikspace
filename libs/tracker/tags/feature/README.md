@@ -1,6 +1,6 @@
 # @plastik/tracker/tags/feature
 
-The «Etiquetes» screen of plastikTracker (`/etiquetes`), exported as `trackerTagsFeatureRoutes`.
+The «Etiquetes» screen of plastikTracker (`/tags`), exported as `trackerTagsFeatureRoutes`.
 
 It lists the tags of `trackerTagsStore` with how many expenses each one has, the archived ones apart, and searches them by name with no regard for case or accents.
 

@@ -1,3 +1,4 @@
+import { TRACKER_PATHS, TRACKER_URLS } from '@plastik/tracker/entities';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -15,7 +16,7 @@ class ElsewhereStubComponent {}
 
 const EMAIL = 'input[name="email"]';
 const ALERT = 'plastik-shared-alert';
-const SENT_URL = '/recuperar-contrasenya-enviada';
+const SENT_URL = TRACKER_URLS.forgotPasswordSent;
 
 describe('the screens that ask for the recovery email', () => {
   const isSignedIn = signal(false);
@@ -25,8 +26,8 @@ describe('the screens that ask for the recovery email', () => {
     requestPasswordReset: vi.fn(),
   };
   const routes = [
-    { path: 'recuperar-contrasenya', children: trackerForgotPasswordRoutes },
-    { path: 'recuperar-contrasenya-enviada', children: trackerForgotPasswordSentRoutes },
+    { path: TRACKER_PATHS.forgotPassword, children: trackerForgotPasswordRoutes },
+    { path: TRACKER_PATHS.forgotPasswordSent, children: trackerForgotPasswordSentRoutes },
     { path: '**', component: ElsewhereStubComponent },
   ];
 
@@ -45,7 +46,7 @@ describe('the screens that ask for the recovery email', () => {
     session.requestPasswordReset.mockReset().mockResolvedValue(true);
   });
 
-  it.each(['/recuperar-contrasenya', SENT_URL])(
+  it.each([TRACKER_URLS.forgotPassword, SENT_URL])(
     'are not shown to a signed-in user (%s)',
     async url => {
       isSignedIn.set(true);
@@ -57,13 +58,15 @@ describe('the screens that ask for the recovery email', () => {
 
   describe('TrackerForgotPasswordComponent', () => {
     beforeEach(async () => {
-      screen = await openAuthScreen(routes, session, '/recuperar-contrasenya');
+      screen = await openAuthScreen(routes, session, TRACKER_URLS.forgotPassword);
     });
 
     it('says what it is for and offers the way back', () => {
       expect(screen.find('h2').textContent).toContain('auth.forgotPassword.title');
       expect(screen.host.textContent).toContain('auth.forgotPassword.description');
-      expect(screen.find('a[href="/accedir"]').textContent).toContain('auth.common.backToLogin');
+      expect(screen.find(`a[href="${TRACKER_URLS.login}"]`).textContent).toContain(
+        'auth.common.backToLogin'
+      );
     });
 
     it('sends nothing while the address is not one', async () => {
@@ -90,10 +93,10 @@ describe('the screens that ask for the recovery email', () => {
 
     it('keeps the address for whoever asks again, out of the URL', async () => {
       await ask();
-      screen.find('a[href="/recuperar-contrasenya"]').click();
+      screen.find(`a[href="${TRACKER_URLS.forgotPassword}"]`).click();
       await screen.settle();
 
-      expect(TestBed.inject(Router).url).toBe('/recuperar-contrasenya');
+      expect(TestBed.inject(Router).url).toBe(TRACKER_URLS.forgotPassword);
       expect(screen.find<HTMLInputElement>(EMAIL).value).toBe('demo@example.test');
     });
 
@@ -110,7 +113,7 @@ describe('the screens that ask for the recovery email', () => {
       session.requestPasswordReset.mockResolvedValue(false);
       await ask();
 
-      expect(TestBed.inject(Router).url).toBe('/recuperar-contrasenya');
+      expect(TestBed.inject(Router).url).toBe(TRACKER_URLS.forgotPassword);
       expect(screen.find(ALERT).textContent).toContain('auth.forgotPassword.failed.title');
     });
 
@@ -165,8 +168,10 @@ describe('the screens that ask for the recovery email', () => {
     });
 
     it('offers the way back and another request', () => {
-      expect(screen.find('a[href="/accedir"]').textContent).toContain('auth.common.backToLogin');
-      expect(screen.find('a[href="/recuperar-contrasenya"]').textContent).toContain(
+      expect(screen.find(`a[href="${TRACKER_URLS.login}"]`).textContent).toContain(
+        'auth.common.backToLogin'
+      );
+      expect(screen.find(`a[href="${TRACKER_URLS.forgotPassword}"]`).textContent).toContain(
         'auth.forgotPasswordSent.notReceived'
       );
     });

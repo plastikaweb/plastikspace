@@ -7,8 +7,8 @@ import {
   UrlTree,
 } from '@angular/router';
 import { redirectToLogin } from '@plastik/auth/pocketbase/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 
-import { TRACKER_LOGIN_URL } from './tracker-auth-urls';
 import { trackerSessionStore } from './tracker-session.store';
 
 /**
@@ -31,5 +31,5 @@ export const trackerSessionGuard: CanActivateFn = (
     return true;
   }
 
-  return redirectToLogin(router, state.url, TRACKER_LOGIN_URL);
+  return redirectToLogin(router, state.url, TRACKER_URLS.login);
 };

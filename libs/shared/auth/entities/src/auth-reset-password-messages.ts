@@ -3,7 +3,8 @@ import { AuthFormMessage } from './auth-form-facade.type';
 /**
  * How setting a new password ended, as any screen that does it says it. The keys are written out in
  * full because the i18n validator cannot follow a key built at run time, and every app that mounts the
- * screen has to carry them in its language files, and to serve the two routes the links point to.
+ * screen has to carry them in its language files. It also has to serve the two routes the links point
+ * to, or to give the links its own.
  * The reset screens hand them to the `outcome` of the shared auth screen, which draws a heading, a
  * sentence and one filled link, and puts the sentence in a box of the color and icon of `type`
  * (eco design Round 42, 42.3 and 42.4).

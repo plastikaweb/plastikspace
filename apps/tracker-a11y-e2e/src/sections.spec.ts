@@ -1,9 +1,10 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { auditScreen, expect, test } from './support/test';
 
 test.use({ isSignedIn: true });
 
 test('the page is painted in the theme of the project', async ({ page }, testInfo) => {
-  await page.goto('/ajustos');
+  await page.goto(TRACKER_URLS.settings);
   await expect(page.getByRole('heading', { name: 'Tema' })).toBeVisible();
 
   // Otherwise the dark projects would audit the light theme again. The color can be in any
@@ -23,8 +24,8 @@ test('the page is painted in the theme of the project', async ({ page }, testInf
 });
 
 for (const [path, heading] of [
-  ['/mes', 'Més'],
-  ['/ajustos', 'Ajustos'],
+  [TRACKER_URLS.more, 'Més'],
+  [TRACKER_URLS.settings, 'Ajustos'],
 ]) {
   test(`«${heading}»`, async ({ page }, testInfo) => {
     await page.goto(path);
@@ -35,14 +36,14 @@ for (const [path, heading] of [
 }
 
 test('a screen that could not be opened', async ({ page }, testInfo) => {
-  await page.goto('/despeses');
+  await page.goto(TRACKER_URLS.expenses);
   await expect(page.getByRole('heading', { level: 1, name: 'Despeses' })).toBeVisible();
   // The files of a section are asked for when it opens.
   await page.route('**/*.js', route => route.abort());
-  await page.evaluate(() => {
-    history.pushState(null, '', '/ajustos');
+  await page.evaluate(url => {
+    history.pushState(null, '', url);
     dispatchEvent(new PopStateEvent('popstate'));
-  });
+  }, TRACKER_URLS.settings);
   await expect(
     page.getByRole('heading', { name: "No s'ha pogut obrir la pantalla" })
   ).toBeVisible();
@@ -53,7 +54,7 @@ test('a screen that could not be opened', async ({ page }, testInfo) => {
 // A11Y-046: the focus goes to the main content, which has no ring, and the one of the link must not
 // grow to the edges of the window on its way out.
 test('no focus ring is left after opening a screen with the keyboard', async ({ page }) => {
-  await page.goto('/mes');
+  await page.goto(TRACKER_URLS.more);
   const link = page.getByRole('link', { name: 'Despeses' }).locator('visible=true').first();
 
   await link.press('Enter');

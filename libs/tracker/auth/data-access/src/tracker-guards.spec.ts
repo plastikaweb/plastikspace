@@ -1,3 +1,4 @@
+import { TRACKER_PATHS, TRACKER_URLS } from '@plastik/tracker/entities';
 import { ApplicationRef, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
@@ -46,7 +47,7 @@ describe('tracker session guards', () => {
       providers: [
         provideRouter([
           {
-            path: 'accedir',
+            path: TRACKER_PATHS.login,
             // Takes a moment, as the file of the real screen: what else reacts to the end of the session
             // has the time to act before the router arrives.
             loadComponent: () =>
@@ -69,21 +70,21 @@ describe('tracker session guards', () => {
   });
 
   it('sends a visitor to the sign-in screen', async () => {
-    expect(await open('/')).toBe('/accedir');
+    expect(await open('/')).toBe(TRACKER_URLS.login);
   });
 
   it('keeps the address a visitor asked for', async () => {
-    expect(await open('/despeses?mes=2026-12')).toBe(
-      '/accedir?returnUrl=%2Fdespeses%3Fmes%3D2026-12'
+    expect(await open(`${TRACKER_URLS.expenses}?mes=2026-12`)).toBe(
+      `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(`${TRACKER_URLS.expenses}?mes=2026-12`)}`
     );
   });
 
   it('lets a signed-in user in, and keeps them out of the sign-in screen', async () => {
     isSignedIn.set(true);
 
-    expect(await open('/despeses')).toBe('/despeses');
+    expect(await open(TRACKER_URLS.expenses)).toBe(TRACKER_URLS.expenses);
 
-    await TestBed.inject(Router).navigateByUrl('/accedir');
+    await TestBed.inject(Router).navigateByUrl(TRACKER_URLS.login);
 
     expect(TestBed.inject(Router).url).toBe('/');
   });
@@ -91,16 +92,16 @@ describe('tracker session guards', () => {
   it('reads the session again before it decides', async () => {
     refresh.mockImplementation(() => isSignedIn.set(true));
 
-    expect(await open('/despeses')).toBe('/despeses');
+    expect(await open(TRACKER_URLS.expenses)).toBe(TRACKER_URLS.expenses);
   });
 
   it('leaves for the sign-in screen when the session ends with no navigation', async () => {
     isSignedIn.set(true);
-    await open('/despeses');
+    await open(TRACKER_URLS.expenses);
 
     isSignedIn.set(false);
 
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/accedir'));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe(TRACKER_URLS.login));
   });
 
   it('leaves once the navigation is over when the session ends in the middle of one', async () => {
@@ -118,17 +119,19 @@ describe('tracker session guards', () => {
     slowScreen.resolve(VisitorComponent);
     await navigation;
 
-    await vi.waitFor(() => expect(router.url).toBe('/accedir'));
+    await vi.waitFor(() => expect(router.url).toBe(TRACKER_URLS.login));
   });
 
   it('lets the guard keep the address when it is the one that finds the session closed', async () => {
     isSignedIn.set(true);
-    await open('/despeses');
+    await open(TRACKER_URLS.expenses);
     refresh.mockImplementation(() => isSignedIn.set(false));
 
-    await TestBed.inject(Router).navigateByUrl('/ajustos');
+    await TestBed.inject(Router).navigateByUrl(TRACKER_URLS.settings);
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(TestBed.inject(Router).url).toBe('/accedir?returnUrl=%2Fajustos');
+    expect(TestBed.inject(Router).url).toBe(
+      `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(TRACKER_URLS.settings)}`
+    );
   });
 });

@@ -5,6 +5,7 @@ import { BasePocketBaseEntityNameless } from '@plastik/core/entities';
 
 import { TRACKER_PAYMENT_METHODS, TrackerExpense } from './tracker-expense';
 import { TrackerMonthTagTotal, TrackerMonthTotal } from './tracker-month-total';
+import { TRACKER_URLS } from './tracker-routes';
 import { TrackerTag } from './tracker-tag';
 
 const SCHEMA = 'apps/tracker-pocketbase/pocketbase/pb_schema.json';
@@ -51,23 +52,28 @@ interface SchemaField {
   readonly values?: string[];
 }
 
+interface SchemaCollection {
+  readonly name: string;
+  readonly fields: SchemaField[];
+  readonly resetPasswordTemplate?: { readonly body: string };
+}
+
 /**
- * Reads the fields of a collection from the schema of the tracker's PocketBase.
+ * Reads a collection from the schema of the tracker's PocketBase.
  * @param {string} collectionName The name of the collection.
- * @returns {SchemaField[]} Its fields; none when the schema has no such collection.
+ * @returns {SchemaCollection | undefined} The collection, when the schema has it.
  */
-function schemaFields(collectionName: string): SchemaField[] {
+function schemaCollection(collectionName: string): SchemaCollection | undefined {
   let dir = process.cwd();
 
   while (!existsSync(join(dir, SCHEMA)) && dirname(dir) !== dir) dir = dirname(dir);
 
-  const collections = JSON.parse(readFileSync(join(dir, SCHEMA), 'utf8')) as {
-    name: string;
-    fields: SchemaField[];
-  }[];
+  const collections = JSON.parse(readFileSync(join(dir, SCHEMA), 'utf8')) as SchemaCollection[];
 
-  return collections.find(({ name }) => name === collectionName)?.fields ?? [];
+  return collections.find(({ name }) => name === collectionName);
 }
+
+const schemaFields = (collectionName: string) => schemaCollection(collectionName)?.fields ?? [];
 
 describe('the types against the schema of the tracker', () => {
   it.each([
@@ -87,5 +93,12 @@ describe('the types against the schema of the tracker', () => {
     const paymentMethod = schemaFields('expenses').find(({ name }) => name === 'paymentMethod');
 
     expect(paymentMethod?.values).toEqual([...TRACKER_PAYMENT_METHODS]);
+  });
+
+  it('links the email of a new password to its screen', () => {
+    const body = schemaCollection('users')?.resetPasswordTemplate?.body;
+    const links = body?.match(/(?<=href=")[^"]+/g);
+
+    expect(links).toEqual([`{APP_URL}${TRACKER_URLS.resetPassword}?token={TOKEN}`]);
   });
 });

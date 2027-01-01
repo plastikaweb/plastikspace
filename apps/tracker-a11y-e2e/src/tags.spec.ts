@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import type { Locator, Page } from '@playwright/test';
 import { ARCHIVED_TAG, TAGS, UNUSED_TAG, USED_TAG } from './support/records';
 import { auditScreen, expect, test } from './support/test';
@@ -11,7 +12,7 @@ test.use({ isSignedIn: true });
  * @returns { Promise<Locator> } The sheet.
  */
 async function openTag(page: Page, name: string): Promise<Locator> {
-  await page.goto('/etiquetes');
+  await page.goto(TRACKER_URLS.tags);
   await page.getByRole('main').getByRole('button', { name }).click();
   const sheet = page.getByRole('dialog', { name: "Edita l'etiqueta" });
 
@@ -24,7 +25,7 @@ test.describe('the list', () => {
   test('with a tag of each color, one with none and an archived one', async ({
     page,
   }, testInfo) => {
-    await page.goto('/etiquetes');
+    await page.goto(TRACKER_URLS.tags);
     await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(TAGS.length);
     await expect(page.getByRole('heading', { name: 'Arxivades' })).toBeVisible();
 
@@ -32,7 +33,7 @@ test.describe('the list', () => {
   });
 
   test('with nothing that matches the search', async ({ page }, testInfo) => {
-    await page.goto('/etiquetes');
+    await page.goto(TRACKER_URLS.tags);
     await page.getByLabel('Cerca una etiqueta').fill('zzz');
     await expect(page.getByRole('heading', { name: 'Cap etiqueta amb aquest nom' })).toBeVisible();
 
@@ -41,7 +42,7 @@ test.describe('the list', () => {
 
   test('with no tags', async ({ page, server }, testInfo) => {
     server.list('tags', []);
-    await page.goto('/etiquetes');
+    await page.goto(TRACKER_URLS.tags);
     await expect(page.getByRole('heading', { name: 'Encara no hi ha cap etiqueta' })).toBeVisible();
 
     await auditScreen(page, testInfo);
@@ -49,7 +50,7 @@ test.describe('the list', () => {
 
   test('that could not be loaded', async ({ page, server }, testInfo) => {
     server.refuse('GET tags/records', 500);
-    await page.goto('/etiquetes');
+    await page.goto(TRACKER_URLS.tags);
     await expect(
       page.getByRole('heading', { name: "No s'han pogut carregar les etiquetes" })
     ).toBeVisible();
