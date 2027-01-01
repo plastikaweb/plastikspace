@@ -25,7 +25,8 @@
         "tools/audit-baseline.json",
         "lint-staged.config.mjs",
         "commitlint.config.cjs",
-        "apps/eco-a11y-e2e/{playwright.config.mts,project.json,src/support/audit.ts,src/support/known-violations.ts}",
+        "apps/eco-a11y-e2e/{playwright.config.mts,project.json,src/support/known-violations.ts}",
+        "libs/shared/util/a11y-audit/src/**",
         "apps/nasa-images/.pa11yci.json"
       ]
     },

@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { controlsAlike, REPEATED_NAME, TOGGLE_WITHOUT_STATE } from './support/controls-alike';
+import {
+  controlsAlike,
+  REPEATED_NAME,
+  TOGGLE_WITHOUT_STATE,
+} from '@plastik/shared/util/a11y-audit';
 
 /**
  * The check of controls a screen reader user cannot tell apart (META-66) can fail. No screen the
