@@ -10,6 +10,7 @@ import { withPocketBaseCrud } from './stores/with-pocketbase-crud.store';
 
 interface Note extends BasePocketBaseEntity {
   text: string;
+  position?: number;
 }
 
 abstract class NotesApiService {
@@ -42,7 +43,7 @@ describe('withPocketBaseCrud', () => {
 
   type Options = Pick<
     Parameters<typeof withPocketBaseCrud<Note, NotesApiService>>[0],
-    'autoLoad' | 'owner'
+    'autoLoad' | 'customInitialState' | 'owner'
   >;
 
   /**
@@ -136,6 +137,71 @@ describe('withPocketBaseCrud', () => {
       api.delete.mockReturnValue(of(true));
       expect(await store.delete('note-2')).toBe(true);
       expect(store.entities()).toEqual([note('note-1')]);
+    });
+
+    describe('the place of a created record', () => {
+      // PocketBase answers a date as text, whatever the type of the entity says.
+      const dated = (id: string, updated: string, text: string, position: number) =>
+        ({ ...note(id), updated: updated as unknown as Date, text, position }) as Note;
+      const low = dated('low', '2026-12-29 10:00:00.000Z', 'B', 9);
+      const middle = dated('middle', '2026-12-30 10:00:00.000Z', 'C', 10);
+      const high = dated('high', '2026-12-31 10:00:00.000Z', 'D', 100);
+
+      /**
+       * Loads a list as the server sorts it and creates another note.
+       * @param {Note[]} loaded The notes of the list, in its order.
+       * @param {Note} created The note that the server answers.
+       * @param {Options['customInitialState']} [customInitialState] The state with the sort of the list.
+       * @returns {Promise<unknown[]>} The ids of the list after the creation.
+       */
+      const idsAfterCreate = async (
+        loaded: Note[],
+        created: Note,
+        customInitialState?: Options['customInitialState']
+      ) => {
+        api.getList.mockReturnValue(of({ ...page(), items: loaded }));
+        api.create.mockReturnValue(of(created));
+        const store = setup({ customInitialState });
+
+        await store.create({ text: created.text });
+
+        return store.ids();
+      };
+
+      it('is by the last update, the latest first, when the list has no sort of its own', async () => {
+        expect(await idsAfterCreate([high, low], middle)).toEqual(['high', 'middle', 'low']);
+      });
+
+      it.each(['text', 'position'])('follows a list sorted by %s, ascending', async active => {
+        const sort = { active, direction: 'asc' } as const;
+
+        expect(await idsAfterCreate([low, high], middle, { sort })).toEqual([
+          'low',
+          'middle',
+          'high',
+        ]);
+      });
+
+      it.each(['text', 'position'])('follows a list sorted by %s, descending', async active => {
+        const sort = { active, direction: 'desc' } as const;
+
+        expect(await idsAfterCreate([high, low], middle, { sort })).toEqual([
+          'high',
+          'middle',
+          'low',
+        ]);
+      });
+
+      it('is after the records with the same value', async () => {
+        const sort = { active: 'position', direction: 'asc' } as const;
+        const same = { ...middle, position: low.position };
+
+        expect(await idsAfterCreate([low, high], same, { sort })).toEqual([
+          'low',
+          'middle',
+          'high',
+        ]);
+      });
     });
 
     it('getOne selects the record it finds, and reports the one it does not', async () => {
