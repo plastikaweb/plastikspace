@@ -98,6 +98,7 @@
 | **META-83** | CI: show which tests failed in the pull request | `123kjkdug6v` |
 | **META-85** | Claude Code: one task per session, with its ID and title in the window | `123kjkduh27` |
 | **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `123kjkdunx6` |
+| **META-90** | `yarn tracker:serve` takes the first free port and says which checkout it serves | `123kjkdurdj` |
 
 ### Tech debt
 
@@ -481,6 +482,16 @@ ClickUp `123kjkdunx6`. Rule of the owner (2026-12-28), for every project of the 
 Until then `yarn tasks:check` failed on a row with no ticket, so such a task could not be committed. Now `` `pending-ticket` `` stands where the ClickUp ID goes: the check lists the task and passes. It fails on a row with neither, and on a mark left on a task that has its ticket. The branch and the commits of a task with no ticket carry its task ID alone.
 
 The open tasks that were only in ClickUp have their entry here since 2026-12-30: 54 of them, copied from their tickets. Six of them (BUG-037, BUG-038, BUG-047, BUG-048, BUG-050 and SEC-11) say only what changes: they are open security or privacy defects and this repository is public, so the detail stays in the ticket until the fix is deployed.
+
+### META-90 — The tracker served from several worktrees
+
+ClickUp `123kjkdurdj`. Asked for by the owner on 2027-01-01: with a task per worktree, each in its own editor window, it was easy to serve or look at the wrong copy. The tracker always asked for port 4205, so the second server ended with «Port 4205 is already in use».
+
+- `yarn tracker:serve` takes the first free port of 4205, 4215, 4225… 4295, and says on starting the address, the checkout and the branch. 4200 to 4204 are of the other apps, and 4305 of the production build of the tracker.
+- In a checkout that is already served it gives that address and ends. Nx runs a target once per checkout: a second run waits for the first and never opens its port, so a new address would answer nothing.
+- Every checkout talks to the same PocketBase, on 8091, and the links of its emails open 4205, whichever checkout is there.
+
+Done when two worktrees serve the tracker at once, each on the address it printed, and a second run in one of them gives the address of the first.
 
 ### TECH-33 — `@Service` instead of `@Injectable`
 
