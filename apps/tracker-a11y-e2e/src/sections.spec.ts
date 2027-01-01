@@ -49,3 +49,19 @@ test('a screen that could not be opened', async ({ page }, testInfo) => {
 
   await auditScreen(page, testInfo);
 });
+
+// A11Y-046: the focus goes to the main content, which has no ring, and the one of the link must not
+// grow to the edges of the window on its way out.
+test('no focus ring is left after opening a screen with the keyboard', async ({ page }) => {
+  await page.goto('/mes');
+  const link = page.getByRole('link', { name: 'Despeses' }).locator('visible=true').first();
+
+  await link.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Despeses' })).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
+
+  await expect(page.locator('body')).toHaveClass(/is-keyboard-active/);
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::after').display)).toBe(
+    'none'
+  );
+});

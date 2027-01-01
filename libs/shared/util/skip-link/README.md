@@ -51,7 +51,7 @@ The component uses `@ngx-translate/core`, so every app that hosts it provides a 
 ## Keyboard focus
 
 Call `trackKeyboardFocus()` in the constructor of the root component of every app that uses the `core_a11y` styles.
-It sets the class `is-keyboard-active` on the body while the focus comes from the keyboard, and those styles draw the focus ring only then.
+It sets the class `is-keyboard-active` on the body while the focus comes from the keyboard, or from the app when the last thing used was the keyboard. Those styles draw the focus ring only then.
 
 ```ts
 export class AppComponent {

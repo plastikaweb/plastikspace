@@ -109,20 +109,21 @@
     }
   }
 
-  body::before,
-  body::after {
+  /* body::after is the keyboard focus ring (_core_a11y.scss), so nothing here may style it. */
+  body::before {
     content: none;
   }
 
   @media (min-width: theme(--breakpoint-sm)) {
-    body::before,
-    body::after {
+    body::before {
       content: '';
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       will-change: transform;
+      background-image: var(--bg-image-1), var(--bg-image-2);
+      background-position: var(--bg-pos-1), var(--bg-pos-2);
       background-repeat: no-repeat;
       background-size: 18rem;
       background-blend-mode: multiply;
@@ -131,18 +132,6 @@
       transition:
         background-image 0.3s ease-in-out,
         transform 0.3s ease-in-out;
-    }
-
-    /* bg image 1 */
-    body::before {
-      background-image: var(--bg-image-1);
-      background-position: var(--bg-pos-1);
-    }
-
-    /* bg image 2 */
-    body::after {
-      background-image: var(--bg-image-2);
-      background-position: var(--bg-pos-2);
     }
 
     /* grain pattern */
@@ -245,7 +234,7 @@
 }
 
 :root {
-  --focus-ring-color: var(--tertiary-600);
+  --focus-ring-color: var(--mat-sys-tertiary);
   --focus-ring-width: 2px;
 
   --mat-field-height: 48px;

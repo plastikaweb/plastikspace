@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { BINNED, TODAY } from './support/records';
 import { auditScreen, expect, test } from './support/test';
 
@@ -15,6 +15,20 @@ test.beforeEach(async ({ page }) => {
 async function openBin(page: Page): Promise<void> {
   await page.goto('/paperera');
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(BINNED.length);
+}
+
+/**
+ * Tells whether the focus ring is around an element. The styles draw it on the body, around the
+ * element that is its anchor, and only while the body has the class.
+ * @param { Locator } target - The element with the focus.
+ * @returns { Promise<boolean> } True when the ring shows there.
+ */
+function hasRing(target: Locator): Promise<boolean> {
+  return target.evaluate(
+    element =>
+      document.body.classList.contains('is-keyboard-active') &&
+      getComputedStyle(element).getPropertyValue('anchor-name') === '--focus-element'
+  );
 }
 
 test.describe('with expenses', () => {
@@ -54,6 +68,27 @@ test.describe('with expenses', () => {
 
     await auditScreen(page, testInfo);
   });
+
+  // A11Y-046: recovering one takes its button away, and the app moves the focus to the next.
+  for (const { way, press, isRingDrawn } of [
+    { way: 'the keyboard', press: (button: Locator) => button.press('Enter'), isRingDrawn: true },
+    { way: 'the pointer', press: (button: Locator) => button.click(), isRingDrawn: false },
+  ]) {
+    test(`the next one, after recovering one with ${way}`, async ({ page, server }) => {
+      const [recovered, ...others] = BINNED;
+
+      await openBin(page);
+      server.acceptChange('expenses', recovered);
+      server.list('expenses', others);
+      const buttons = page.getByRole('listitem').getByRole('button', { name: 'Recupera' });
+
+      await press(buttons.first());
+      await expect(buttons).toHaveCount(others.length);
+      await expect(buttons.first()).toBeFocused();
+
+      expect(await hasRing(buttons.first())).toBe(isRingDrawn);
+    });
+  }
 });
 
 test('with nothing in it', async ({ page }, testInfo) => {

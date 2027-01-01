@@ -30,7 +30,10 @@
   }
 
   body.is-keyboard-active {
-    &::after {
+    /* A menu or a dialog is a popover, above the whole page: the ring of the body stays under it and
+       cannot be placed around what it holds, so the innermost popover with the focus draws its own. */
+    &::after,
+    [popover]:has(:focus):not(:has([popover] :focus))::after {
       content: '';
       position: fixed;
       position-anchor: --focus-element;
@@ -47,14 +50,45 @@
         inset 0.1s;
     }
 
+    &:has([popover] :focus)::after {
+      display: none !important;
+      content: none !important;
+    }
+
     &:has([disabled]:focus),
     &:has([readonly]:focus),
     &:has(.mat-form-field-disabled :focus),
     &:has(.mat-mdc-form-field :focus[readonly]) {
-      &::after {
+      &::after,
+      [popover]::after {
         display: none !important;
         content: none !important;
       }
+    }
+
+    /* The focus on a container (the main content after a navigation, a dialog) has no ring. Without
+       an anchor, the ring would grow to the edges of the window before it goes out of it. */
+    &:has(
+      [tabindex='-1']:focus:not(
+          a,
+          button,
+          input,
+          .cdk-keyboard-focused,
+          .cdk-program-focused,
+          .make-it-focusable,
+          .mat-mdc-list-item
+        )
+    ) {
+      &::after,
+      [popover]::after {
+        display: none !important;
+        content: none !important;
+      }
+    }
+
+    /* The app moved the focus here after a key: to a radio button, or to the header of a panel. */
+    .cdk-program-focused {
+      anchor-name: --focus-element !important;
     }
 
     /* A card with a visually hidden radio draws the focus ring of that radio. */

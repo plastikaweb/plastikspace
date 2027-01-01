@@ -310,8 +310,7 @@ export class TrackerExpensesComponent {
   #showExpense(id: string): void {
     const focusRow = (): void => {
       if (this.#isFocusLost() || this.#document.activeElement === this.#screen()) {
-        // Nobody sees where it went without the ring, which a click would not leave.
-        this.#rowOf(id)?.focus({ focusVisible: true } as FocusOptions);
+        this.#rowOf(id)?.focus();
       }
     };
 
