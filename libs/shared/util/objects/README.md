@@ -18,6 +18,7 @@ A shared library to transform data that involves object manipulation and/or gene
 
 - `isEmpty`: checks if an array or object are empty.
 - `isString`: checks if passed parameter is a string.
+- `compareText`: compares two texts by their characters, to sort ids and ISO dates. For a list that a person reads in order, use `localeCompare`.
 - `ìsNil`: checks if passed parameter is null or undefined.
 - `isObject`: checks if passed parameter is an object.
 - `getQueryParams`: given an url or a name/value pairs object returns an object with name/value pairs of all the query params available.

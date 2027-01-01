@@ -1,8 +1,7 @@
 import { addDays, daysBetween, isCalendarDay } from '@plastik/shared/calendar-day';
+import { compareText } from '@plastik/shared/objects';
 import { TrackerExpense } from '@plastik/tracker/entities';
 import type PocketBase from 'pocketbase';
-
-import { compareText } from './tracker-expenses-filter';
 
 /** How many days an expense stays in the bin. On the last one it can still be recovered. */
 export const TRACKER_BIN_DAYS = 30;

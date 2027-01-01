@@ -1,3 +1,4 @@
+import { compareText } from '@plastik/shared/objects';
 import { TrackerExpense } from '@plastik/tracker/entities';
 import type PocketBase from 'pocketbase';
 
@@ -99,14 +100,4 @@ function compareLatest(one: TrackerExpense, other: TrackerExpense): number {
     compareText(String(other.created), String(one.created)) ||
     compareText(other.id, one.id)
   );
-}
-
-/**
- * Compares two texts by their characters, as the server does, and not by the rules of a language.
- * @param {string} one A text.
- * @param {string} other Another one.
- * @returns {number} Negative when the first one goes before.
- */
-export function compareText(one: string, other: string): number {
-  return Number(one > other) - Number(one < other);
 }

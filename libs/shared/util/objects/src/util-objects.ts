@@ -37,6 +37,17 @@ export function isString(obj: unknown): obj is string {
 }
 
 /**
+ * @description Compare two texts by their characters and not by the rules of a language.
+ * It sorts ids and ISO dates: `Z` goes before `a`, and `z` before `à`. For a list that a person reads, use `localeCompare`.
+ * @param {string} one A text.
+ * @param {string} other Another one.
+ * @returns {number} Negative when the first one goes before, positive when it goes after, and 0 when they are equal.
+ */
+export function compareText(one: string, other: string): number {
+  return Number(one > other) - Number(one < other);
+}
+
+/**
  * @description Check if passed parameter is null or undefined.
  * @param  {unknown} value The passed parameter.
  * @returns {boolean}.
