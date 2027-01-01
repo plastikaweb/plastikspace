@@ -14,8 +14,8 @@ interface TrackerNavEntry {
 }
 
 /**
- * The navigation of the app, in its order. A section enters with its line here and its route in
- * `app.routes.ts`, and not before it exists.
+ * The navigation of the app, in its order. A section enters with its line here, its path in
+ * `TRACKER_PATHS` and its route in `app.routes.ts`, and not before it exists.
  */
 export const TRACKER_NAV: readonly TrackerNavEntry[] = [
   { path: TRACKER_URLS.expenses, icon: 'receipt_long', labelKey: 'nav.expenses', shownOn: 'both' },
