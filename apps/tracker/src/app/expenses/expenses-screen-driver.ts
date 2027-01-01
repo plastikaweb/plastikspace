@@ -1,6 +1,6 @@
 import { APP_BASE_HREF, PlatformLocation, registerLocaleData } from '@angular/common';
 import localeCa from '@angular/common/locales/ca';
-import { computed, LOCALE_ID, signal } from '@angular/core';
+import { computed, LOCALE_ID, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import {
@@ -10,10 +10,15 @@ import {
   withRouterConfig,
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import {
+  provideTranslateCompiler,
+  provideTranslateService,
+  TranslateService,
+} from '@ngx-translate/core';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
 import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
 import {
+  TrackerBinEmptying,
   TrackerExpenseInput,
   TrackerExpensesLoadStatus,
   TrackerExpensesQuery,
@@ -23,7 +28,11 @@ import { trackerTagsStore, TrackerTagsLoadStatus } from '@plastik/tracker/tags/d
 import { isPlannedExpense, totalExpenseCents } from '@plastik/tracker/util';
 import { TrackerPlatformLocation } from '@plastik/tracker/util/platform-location';
 import { Subject } from 'rxjs';
+import { TranslateFormatJsCompiler } from 'ngx-translate-formatjs-compiler';
 
+import ca from '../../../public/i18n/ca.json';
+import { TrackerBinComponent } from '../bin/tracker-bin.component';
+import { focusMainOnNavigation } from '../focus-main-on-navigation';
 import { ExpenseEditorLoaderService } from '../shell/expense-editor-loader.service';
 import { TrackerExpensesComponent } from './tracker-expenses.component';
 
@@ -105,6 +114,11 @@ export function createExpensesStore(initial: TrackerExpense[]) {
     );
   });
   const answer = { next: 'loaded' as TrackerExpensesLoadStatus };
+  const binStatus = signal<TrackerExpensesLoadStatus>('idle');
+  const isBinRead = signal(false);
+  const binnedExpenses = computed(() =>
+    all().filter(({ deletedAt }) => isBinRead() && deletedAt !== '')
+  );
   const finish = (): void => {
     status.set(answer.next);
     isRead.update(was => was || answer.next === 'loaded');
@@ -129,6 +143,19 @@ export function createExpensesStore(initial: TrackerExpense[]) {
       finish();
     }),
     reload: vi.fn(async () => finish()),
+    binnedExpenses,
+    binStatus,
+    isBinRead,
+    loadBin: vi.fn(async () => {
+      binStatus.set(answer.next);
+      isBinRead.update(was => was || answer.next === 'loaded');
+    }),
+    emptyBin: vi.fn(async (ids: readonly string[]): Promise<TrackerBinEmptying> => {
+      all.update(list => list.filter(({ id }) => !ids.includes(id)));
+
+      return { deleted: ids.length, failed: 0 };
+    }),
+    purgeExpired: vi.fn(async () => undefined),
     create: vi.fn(async (_fields: TrackerExpenseInput): Promise<TrackerExpense | null> => null),
     remove: vi.fn(async (_id: string): Promise<boolean> => true),
     update: vi.fn(
@@ -197,6 +224,8 @@ export interface ExpensesScreenOptions {
   url?: string;
   /** Uses the real loader, with the real sheet. */
   hasRealLoader?: boolean;
+  /** Writes the texts of the application instead of their keys. */
+  hasRealTexts?: boolean;
   /** Changes what stands in for the stores before the screen opens. */
   before?: (stores: Pick<ExpensesScreenDriver, 'expenses' | 'tags'>) => void;
 }
@@ -228,7 +257,7 @@ export function textOf(element: Element): string {
 }
 
 /**
- * Opens the screen with a router, over stores in memory. The texts are their keys.
+ * Opens the screen with a router, over stores in memory, with the bin next to it. The texts are their keys.
  * @param {ExpensesScreenOptions} options How it starts.
  * @returns {Promise<ExpensesScreenDriver>} The screen, painted.
  */
@@ -237,6 +266,7 @@ export async function openExpensesScreen({
   tags = [createTag('menjar'), createTag('casa')],
   url = '/despeses',
   hasRealLoader = false,
+  hasRealTexts = false,
   before,
 }: ExpensesScreenOptions = {}): Promise<ExpensesScreenDriver> {
   const stores = { expenses: createExpensesStore(expenses), tags: createTagsStore(tags) };
@@ -249,6 +279,7 @@ export async function openExpensesScreen({
       provideRouter(
         [
           { path: 'despeses', component: TrackerExpensesComponent },
+          { path: 'paperera', component: TrackerBinComponent },
           { path: 'altra', children: [] },
         ],
         withComponentInputBinding(),
@@ -258,7 +289,9 @@ export async function openExpensesScreen({
       { provide: APP_BASE_HREF, useValue: '/' },
       { provide: PlatformLocation, useExisting: TrackerPlatformLocation },
       { provide: LOCALE_ID, useValue: 'ca' },
-      provideTranslateService(),
+      provideTranslateService(
+        hasRealTexts ? { compiler: provideTranslateCompiler(TranslateFormatJsCompiler) } : {}
+      ),
       { provide: trackerExpensesStore, useValue: stores.expenses },
       { provide: trackerTagsStore, useValue: stores.tags },
       { provide: trackerSessionStore, useValue: session },
@@ -267,8 +300,20 @@ export async function openExpensesScreen({
     ],
   });
 
+  if (hasRealTexts) {
+    const translate = TestBed.inject(TranslateService);
+
+    translate.setTranslation('ca', ca);
+    translate.use('ca');
+  }
+
   const router = TestBed.inject(Router);
-  const harness = await RouterTestingHarness.create(url);
+  const harness = await RouterTestingHarness.create();
+
+  // From the component around the outlet, as in the application: its focus comes after the one of the screen.
+  runInInjectionContext(harness.fixture.debugElement.injector, focusMainOnNavigation);
+  await harness.navigateByUrl(url);
+
   // The shell of the application gives it. Around the root and not on it: Angular finds the root by its
   // id to take it away after each test.
   const main = document.createElement('main');

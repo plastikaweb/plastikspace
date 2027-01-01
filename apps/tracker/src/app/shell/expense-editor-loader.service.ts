@@ -7,10 +7,7 @@ import { TrackerExpense } from '@plastik/tracker/entities';
 import type { TrackerExpenseEditorService } from '@plastik/tracker/expenses/feature';
 import { Subject } from 'rxjs';
 
-/**
- * How long a browser without `requestIdleCallback`, which is Safari, waits before the preload.
- */
-const PRELOAD_DELAY_MS = 1500;
+import { whenIdle } from './when-idle';
 
 /**
  * How long the notice of a failed load stays.
@@ -47,13 +44,7 @@ export class ExpenseEditorLoaderService {
    */
   preload(): void {
     // Without a connection, or with it back later, the tap itself loads it.
-    const load = (): void => void this.#load().catch(() => undefined);
-
-    if (this.#view?.requestIdleCallback) {
-      this.#view.requestIdleCallback(load);
-    } else {
-      this.#view?.setTimeout(load, PRELOAD_DELAY_MS);
-    }
+    whenIdle(this.#view, () => void this.#load().catch(() => undefined));
   }
 
   /**

@@ -16,6 +16,7 @@ This is a simple **confirm dialog component** that can be used to confirm an act
 
 Inject the `SharedConfirmDialogService` in your component, service or configuration file and call the `confirm` method.
 This method returns an observable that emits a boolean value. If the user clicks the confirm button, the observable emits `true`, otherwise `false`.
+The message describes the dialog, so a screen reader says it after the title as the dialog opens.
 
 ### Signature
 
@@ -26,13 +27,15 @@ confirm(
   ko: string | { label: string; route: string[] } = 'Cancel',
   ok: string | { label: string; route: string[] } = 'Delete',
   params: Record<string, unknown> | null = null,
-  icon: string | null = null
+  icon: string | null = null,
+  initialFocus: 'ok' | 'ko' = 'ok'
 ): Observable<boolean>
 ```
 
 - `ko` / `ok` accept either a **translation key** string (closes the dialog) or a **route object** `{ label, route }` that navigates to the given route on click.
 - `params` are optional translation interpolation parameters (passed to `ngx-translate`).
 - `icon` is an optional Material icon name shown in the dialog header.
+- `initialFocus` is the button that has the focus when the dialog opens. Use `'ko'` for what cannot be undone.
 
 ### Basic usage (delete dialog)
 

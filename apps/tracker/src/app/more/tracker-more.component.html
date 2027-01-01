@@ -9,6 +9,12 @@
             {{ section.icon }}
           </mat-icon>
           <span class="grow">{{ section.labelKey | translate }}</span>
+          @if (section.path === binPath && binnedCount() > 0) {
+            <span class="text-on-surface-variant text-body-medium leading-body-medium tabular-nums">
+              <span aria-hidden="true">{{ binnedCount() }}</span>
+              <span class="sr-only">{{ 'bin.count' | translate: { count: binnedCount() } }}</span>
+            </span>
+          }
           <mat-icon aria-hidden="true" class="text-on-surface-variant! shrink-0">
             chevron_right
           </mat-icon>

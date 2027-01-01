@@ -19,6 +19,7 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/test-setup.ts",
-    "src/app/expenses/expenses-screen-driver.ts"
+    "src/app/expenses/expenses-screen-driver.ts",
+    "src/app/bin/bin-screen-driver.ts"
   ]
 }

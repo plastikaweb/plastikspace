@@ -62,6 +62,7 @@
     "expenses": "Despeses",
     "more": "Més",
     "tags": "Etiquetes",
+    "bin": "Paperera",
     "settings": "Ajustos",
     "backToMore": "Torna a Més",
     "loading": "S''està obrint la pantalla."
@@ -177,6 +178,41 @@
       "undoFailed": "No s''ha pogut desfer. Comprova la connexió i torna-ho a provar.",
       "deleted": "S''ha eliminat «{name}».",
       "deleteFailed": "No s''ha pogut eliminar. Comprova la connexió i torna-ho a provar."
+    }
+  },
+  "bin": {
+    "lead": "Les despeses eliminades s''hi queden {days} dies. Després s''esborren per sempre.",
+    "count": "{count, plural, one {# despesa} other {# despeses}}",
+    "loading": "S''està carregant la paperera.",
+    "loaded": "Paperera: {count, plural, =0 {cap despesa} one {# despesa} other {# despeses}}.",
+    "deleted": "Eliminada",
+    "deletedOn": "{day, plural, =1 {l''} =11 {l''} other {el }}{date}",
+    "daysLeft": "{days, plural, =0 {És l''últim dia} one {Queda un dia} other {Queden # dies}}",
+    "restore": "Recupera",
+    "show": "Mostra-la",
+    "none": {
+      "title": "La paperera és buida",
+      "body": "Les despeses que eliminis s''hi quedaran {days} dies, per si les vols recuperar."
+    },
+    "error": {
+      "title": "No s''ha pogut carregar la paperera",
+      "stale": "No s''ha pogut actualitzar la paperera. Potser no és l''última versió."
+    },
+    "empty": {
+      "action": "Buida-la",
+      "title": "Vols buidar la paperera?",
+      "message": "{count, plural, one {S''esborrarà una despesa} other {S''esborraran # despeses}} per sempre. No es pot desfer.",
+      "cancel": "Cancel·la",
+      "confirm": "Buida la paperera",
+      "emptying": "S''està buidant la paperera."
+    },
+    "notice": {
+      "restored": "S''ha recuperat «{name}».",
+      "restoreFailed": "No s''ha pogut recuperar. Comprova la connexió i torna-ho a provar.",
+      "emptied": "S''ha buidat la paperera.",
+      "deleted": "{count, plural, one {S''ha esborrat una despesa.} other {S''han esborrat # despeses.}}",
+      "nothingDeleted": "No s''ha esborrat res: aquestes despeses ja no eren a la paperera.",
+      "emptyFailed": "{count, plural, one {Una despesa no s''ha pogut esborrar i continua a la paperera.} other {# despeses no s''han pogut esborrar i continuen a la paperera.}} Comprova la connexió i torna-ho a provar."
     }
   },
   "fields": {

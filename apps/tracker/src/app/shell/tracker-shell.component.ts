@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatFabButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -6,11 +7,13 @@ import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatThemeToggleService } from '@plastik/shared/mat-theme-toggle';
 import { leaveWhenSignedOut } from '@plastik/tracker/auth/data-access';
+import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { map, of, switchMap, timer } from 'rxjs';
 
 import { TRACKER_APP_NAME } from '../app-name';
 import { ExpenseEditorLoaderService } from './expense-editor-loader.service';
 import { TRACKER_MORE_PATH, TRACKER_NAV } from './tracker-nav';
+import { whenIdle } from './when-idle';
 
 /**
  * How long a screen may take to open before the bones stand in for it. Under it they would only flicker.
@@ -70,6 +73,14 @@ export class TrackerShellComponent {
     // by then: at the start of the app, the service would add 60 kB to the first files.
     inject(MatThemeToggleService);
     this.expenseEditor.preload();
+
+    // Here and not in the bin, which somebody may never open: an expense that is over, and that nobody
+    // sees, would keep its tags from being deleted.
+    const expenses = inject(trackerExpensesStore);
+
+    inject(DestroyRef).onDestroy(
+      whenIdle(inject(DOCUMENT).defaultView, () => void expenses.purgeExpired())
+    );
   }
 
   /**

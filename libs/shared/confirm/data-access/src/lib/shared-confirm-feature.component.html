@@ -24,6 +24,7 @@
     <div
       mat-dialog-content
       class="text-body-large text-on-surface-variant px-6 py-8! pl-8! leading-relaxed"
+      [id]="data.messageId"
       [innerHTML]="message()"></div>
 
     <!-- Actions -->
@@ -31,6 +32,7 @@
       class="border-outline-variant flex min-h-auto flex-col-reverse gap-3 border-t px-6 py-5 pl-8! sm:flex-row sm:justify-end sm:gap-4">
       @if (data.ko.route) {
         <button
+          data-confirm-ko
           matButton
           type="button"
           mat-dialog-close
@@ -40,6 +42,7 @@
         </button>
       } @else {
         <button
+          data-confirm-ko
           matButton
           type="button"
           mat-dialog-close
