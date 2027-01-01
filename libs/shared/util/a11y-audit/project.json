@@ -1,0 +1,10 @@
+{
+  "name": "a11y-audit",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/util/a11y-audit/src",
+  "prefix": "plastik",
+  "projectType": "library",
+  "tags": ["type:util", "scope:shared"],
+  "// targets": "to see all targets run: nx show project a11y-audit --web",
+  "targets": {}
+}

@@ -128,10 +128,10 @@ function toSaved({ created: _created, updated: _updated, ...collection }) {
  * and the new ones last. The system ones depend on the PocketBase version and no rule of ours is
  * in them.
  * @param {PocketBase} pb The client, signed in as the superuser.
+ * @param {object[]} [saved] The collections of the file.
  * @returns {Promise<object[]>} The collections.
  */
-export async function fetchSchema(pb) {
-  const saved = readSchema();
+export async function fetchSchema(pb, saved = readSchema()) {
   const order = new Map(saved.map(({ id }, index) => [id, index]));
   const rank = ({ id }) => order.get(id) ?? order.size;
   const collections = await pb.collections.getFullList({ sort: 'created' });
@@ -140,6 +140,23 @@ export async function fetchSchema(pb) {
     .filter(({ system }) => !system)
     .sort((first, second) => rank(first) - rank(second))
     .map(collection => keepSavedView(toSaved(collection), saved[order.get(collection.id)]));
+}
+
+/**
+ * Removes the avatar that every new PocketBase gives `users`, unless the file has one: nothing uses
+ * it, and anyone with its address can open such a file. The import leaves it there.
+ * @param {PocketBase} pb The client, signed in as the superuser.
+ * @param {object[]} schema The collections of the file.
+ * @returns {Promise<boolean>} Whether there was one to remove.
+ */
+export async function dropDefaultAvatar(pb, schema) {
+  const isAvatar = ({ name, type }) => name === 'avatar' && type === 'file';
+  if (schema.find(({ name }) => name === 'users')?.fields.some(isAvatar)) return false;
+  const { id, fields } = await pb.collections.getOne('users');
+  if (!fields.some(isAvatar)) return false;
+  await pb.collections.update(id, { fields: fields.filter(field => !isAvatar(field)) });
+
+  return true;
 }
 
 /**

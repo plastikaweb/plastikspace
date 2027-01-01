@@ -46,8 +46,9 @@ jobs:
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       # A pull request that only changes Markdown skips the tests, the build and the a11y suite
-      # (META-84), as the pre-push does. It skips steps and not the workflow, because `develop` is
-      # a required check. Whatever goes wrong here leaves the output empty, and everything runs.
+      # (META-84), as the pre-push does, and the checks of the tracker's PocketBase. It skips steps
+      # and not the workflow, because `develop` is a required check. Whatever goes wrong here leaves
+      # the output empty, and everything runs.
       # --no-renames also lists the old name of a file renamed to .md.
       - name: Look for changes other than Markdown
         id: scope
@@ -56,7 +57,7 @@ jobs:
           if changed=$(git diff --name-only --no-renames "$NX_BASE" HEAD) && [ -n "$changed" ] &&
             [ "$(grep -cv '\.md$' <<< "$changed")" = "0" ]; then
             echo "markdown_only=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Only Markdown changed: the Test, Build Affected and Eco a11y suite steps are skipped."
+            echo "::notice::Only Markdown changed: the Tracker schema and isolation, Test, Build Affected and Eco a11y suite steps are skipped."
           else
             echo "Something other than Markdown changed, or the changes could not be read: every step runs."
           fi
@@ -92,6 +93,21 @@ jobs:
           npx nx affected --target=lint --exclude=llecoop-firebase --parallel=3
           # Last, so a failure still leaves the full lint output above (META-18).
           yarn lint:delta
+
+      # Here and not in a workflow of its own, because `develop` is the only required check: the
+      # others can fail and the pull request still merges (BAS-07). Only a change to what it
+      # checks starts it. When git cannot compare, its exit code is not 0 either, and it runs.
+      - name: Tracker schema and isolation
+        if: ${{ !cancelled() && steps.scope.outputs.markdown_only != 'true' }}
+        run: |
+          if git diff --quiet "$NX_BASE" HEAD -- apps/tracker-pocketbase 'tools/scripts/*tracker-p*' .github/workflows/ci.yml; then
+            echo "The PocketBase of the tracker did not change: skipped."
+            exit 0
+          fi
+          node apps/tracker-pocketbase/scripts/setup.js
+          node tools/scripts/test-tracker-pb-schema.mjs
+          node tools/scripts/tracker-pb-isolation.mjs
+          node tools/scripts/test-tracker-pb-isolation.mjs
 
       # High and critical advisories may not grow past tools/audit-baseline.json (META-45).
       - name: Dependency audit

@@ -4,7 +4,7 @@
  * (tools/risk-lanes.json, META-48). Take the entry out when the task lands, or the report flags it
  * as «not found».
  */
-import type { KnownViolation } from './audit';
+import type { KnownViolation } from '@plastik/shared/util/a11y-audit';
 
 // Found when the suite was written (META-40, 2026-11-24).
 const HEADER_NAMES: KnownViolation = {

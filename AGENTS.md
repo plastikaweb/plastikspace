@@ -212,6 +212,8 @@ A check that never fires looks the same as a clean repo: the lint rule for priva
 - **llecoop-firebase** excluded from lint/test/build (handled separately)
 - Nx Cloud for caching; CI falls back to local cache if unavailable
 - Nx Cloud runs out of credits most months; `ci.yml` then sets `NX_NO_CLOUD=true`, and its 401 is harmless
+- **PocketBase of the tracker** (BAS-07): the "Tracker schema and isolation" step of `ci.yml` loads its schema and checks its rules when `apps/tracker-pocketbase` or its scripts change
+- New checks that must stop a merge go in a step of `ci.yml`: its `develop` job is the only required one
 - **Eco accessibility on a PR** (META-60): after the build, the "Eco a11y suite" step of `ci.yml` runs `eco-a11y-e2e` when Nx finds it affected
 - **After each CI run on develop**: `eco-a11y.yml` (the Playwright suite of eco-store and eco-admin) and `nasa-images-pa11y.yml` (Pa11y)
 - **eco-store on staging** (TECH-25): after a green CI run on develop, `eco-store-deploy-staging.yml` deploys if a `DEPLOY_PATHS` entry (`tools/scripts/staging-deploy.cjs`) changed since the last deploy

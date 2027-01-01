@@ -168,7 +168,8 @@
     "eco-admin:e2e": "nx run eco-admin-e2e:e2e",
     "eco-admin:e2e:local": "yarn nx run eco-admin-e2e:e2e --ui",
     "tracker:serve": "npm-run-all --parallel --race tracker:serve:app tracker:watch-scss",
-    "tracker:serve:app": "nx run tracker:serve",
+    "tracker:serve:app": "node tools/scripts/tracker-serve.mjs",
+    "tracker:serve:test": "node tools/scripts/test-tracker-serve.mjs",
     "tracker:watch-scss": "chokidar 'apps/tracker/src/styles/_*.scss' 'libs/core/styles/util/{material,tailwind4}/src/*.{scss,css}' -c 'touch apps/tracker/src/styles/styles.scss'",
     "tracker:serve:prod": "nx run tracker:serve:production",
     "tracker:lint": "nx run tracker:lint",
@@ -184,6 +185,7 @@
     "tracker:pb:seed": "node apps/tracker-pocketbase/scripts/seed.js",
     "tracker:pb:isolation": "node tools/scripts/tracker-pb-isolation.mjs",
     "tracker:pb:isolation:test": "node tools/scripts/test-tracker-pb-isolation.mjs",
+    "tracker:pb:schema:test": "node tools/scripts/test-tracker-pb-schema.mjs",
     "eco-a11y:e2e": "nx run eco-a11y-e2e:e2e"
   },
   "dependencies": {
