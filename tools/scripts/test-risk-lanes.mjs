@@ -64,6 +64,7 @@ const CASES = {
     'lint-staged.config.mjs',
     'commitlint.config.cjs',
     'apps/eco-a11y-e2e/src/support/known-violations.ts',
+    'libs/shared/util/a11y-audit/src/audit.ts',
     'apps/nasa-images/.pa11yci.json',
     'apps/eco-pocketbase/scripts/sync-pocketbase-schema.js',
     'apps/eco-store/scripts/generate-cf-headers.cjs',

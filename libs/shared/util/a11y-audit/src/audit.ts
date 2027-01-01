@@ -63,7 +63,7 @@ export async function auditInPlace(
 /**
  * Waits for the loading overlay of eco-store to leave the page.
  * It fades out for 200 ms over content that is already visible, and axe reads its text half
- * transparent: a fast machine gets there first (META-54). eco-admin has no such overlay.
+ * transparent: a fast machine gets there first (META-54). An app without it waits for nothing.
  * @param { Page } page - The page to wait on.
  */
 async function loadingOverlayGone(page: Page): Promise<void> {

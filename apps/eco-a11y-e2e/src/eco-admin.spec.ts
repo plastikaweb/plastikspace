@@ -4,7 +4,7 @@ import {
   auditInPlace,
   expectCodeCanBeFilled,
   expectCredentialsCanBeFilled,
-} from './support/audit';
+} from '@plastik/shared/util/a11y-audit';
 import { refusePassword } from './support/pocketbase';
 import { ADMIN, INVITED_EMAIL, LOGIN_CODE, RESET_LINK } from './support/records';
 import { ADMIN_APP, expect, test } from './support/test';

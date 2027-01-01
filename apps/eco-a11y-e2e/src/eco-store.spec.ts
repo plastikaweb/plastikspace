@@ -1,5 +1,5 @@
 import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { audit, expectCredentialsCanBeFilled } from './support/audit';
+import { audit, expectCredentialsCanBeFilled } from '@plastik/shared/util/a11y-audit';
 import { CART_REMOVE, CATALOGUE_ADD, RATING_LINK, STORE_KNOWN } from './support/known-violations';
 import { refuseList, refusePassword, withoutDeliveryMethods } from './support/pocketbase';
 import { MEMBER, MEMBER_ADDRESS, PRODUCTS, RESET_LINK } from './support/records';

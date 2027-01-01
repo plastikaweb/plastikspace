@@ -1,5 +1,5 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
-import { animationsDone, audit, auditInPlace } from './support/audit';
+import { animationsDone, audit, auditInPlace } from '@plastik/shared/util/a11y-audit';
 import { MONTH_BUTTON_NAME } from './support/known-violations';
 import { refuseReplyMail } from './support/pocketbase';
 import { ADMIN, REQUESTS } from './support/records';
