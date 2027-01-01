@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { auditInPlace, expectNothingOffTheSides } from '@plastik/shared/util/a11y-audit';
+import { auditInPlace, expectNothingOffTheSides, gapToRing } from '@plastik/shared/util/a11y-audit';
 import { USED_TAG } from './support/records';
 import { auditScreen, expect, test } from './support/test';
 
@@ -19,7 +19,9 @@ async function openSheet(page: Page): Promise<Locator> {
   const sheet = page.getByRole('dialog', { name: 'Nova despesa' });
 
   await expect(sheet.getByLabel('Etiquetes', { exact: true })).toBeVisible();
-  // The sheet takes the focus there as it opens: before that, what is typed would end up in it.
+  // The sheet takes the focus there twice, the last time when it has finished opening: before that,
+  // what is typed would end up in it, and a calendar opened with a key would lose the focus.
+  await expect(page.locator('.mdc-dialog--open:not(.mdc-dialog--opening)')).toBeVisible();
   await expect(sheet.getByLabel('Import')).toBeFocused();
 
   return sheet;
@@ -73,6 +75,22 @@ test('with the calendar', async ({ page }, testInfo) => {
 
   await expectNothingOffTheSides(page);
   await auditInPlace(page, testInfo);
+});
+
+// BAS-10: the sheet and the calendar are two popovers, and the ring is of the one with the focus.
+test('the focus ring, in the calendar and back in the sheet', async ({ page }) => {
+  const sheet = await openSheet(page);
+  const toggle = sheet.getByRole('button', { name: 'Obre el calendari' });
+
+  await toggle.press('Enter');
+  const day = page.getByRole('grid').locator('button:focus');
+
+  await expect(day).toBeVisible();
+  await expect.poll(() => gapToRing(day)).toBeLessThan(2);
+
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect.poll(() => gapToRing(toggle)).toBeLessThan(2);
 });
 
 test('with no tags because they could not be loaded', async ({ page, server }, testInfo) => {

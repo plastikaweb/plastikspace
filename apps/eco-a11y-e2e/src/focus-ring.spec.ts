@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { gapToRing } from '@plastik/shared/util/a11y-audit';
 import { ADMIN_APP, expect, STORE, test } from './support/test';
 import { ADMIN, INVITED_EMAIL } from './support/records';
 
@@ -98,28 +99,6 @@ test.describe('the button of a row, after revoking its invitation', () => {
   }
 });
 
-/**
- * Measures how far the focus ring is from the control it goes around, once it has stopped moving.
- * @param {Locator} control - The control with the focus.
- * @returns {Promise<number>} The widest gap between two of their sides, in pixels; the ring of the
- * popover that holds the control counts, since the one of the body stays under it.
- */
-function gapToRing(control: Locator): Promise<number> {
-  return control.evaluate(element => {
-    const painter = element.closest('[popover]') ?? document.body;
-    const ring = getComputedStyle(painter, '::after');
-    const box = element.getBoundingClientRect();
-    const gaps = [
-      parseFloat(ring.top) - box.top,
-      parseFloat(ring.left) - box.left,
-      parseFloat(ring.width) - box.width,
-      parseFloat(ring.height) - box.height,
-    ].map(Math.abs);
-
-    return ring.display === 'block' ? Math.max(...gaps) : Infinity;
-  });
-}
-
 // A11Y-046: a menu or a dialog in a popover opens above the page, and the ring stays under it.
 test.describe('the focus ring goes around the control', () => {
   test.use({ account: ADMIN, isSignedIn: true });
@@ -148,9 +127,11 @@ test.describe('the focus ring goes around the control', () => {
 
     await expect(header).toBeVisible();
     await page.keyboard.press('Tab');
-    await header
-      .locator('.mat-sort-header-container')
-      .evaluate(box => (box as HTMLElement).focus());
+    await header.locator('.mat-sort-header-container').evaluate(async box => {
+      // Until the timer that the CDK starts with the key ends, it takes the focus as of the keyboard.
+      await new Promise(resolve => setTimeout(resolve, 50));
+      (box as HTMLElement).focus();
+    });
 
     await expect(header).toHaveClass(/cdk-program-focused/);
     await expect.poll(() => gapToRing(header)).toBeLessThan(2);

@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { gapToRing } from '@plastik/shared/util/a11y-audit';
 import { BINNED, TODAY } from './support/records';
 import { auditScreen, expect, test } from './support/test';
 
@@ -50,6 +51,16 @@ test.describe('with expenses', () => {
     await expect(question.getByRole('button', { name: 'Cancel·la' })).toBeFocused();
 
     await auditScreen(page, testInfo);
+  });
+
+  // BAS-10: the dialog is a popover, above the page, and has to draw the focus ring itself.
+  test('the focus ring, in the question before emptying it', async ({ page }) => {
+    await openBin(page);
+    await page.getByRole('button', { name: 'Buida-la' }).press('Enter');
+    const cancel = page.getByRole('dialog').getByRole('button', { name: 'Cancel·la' });
+
+    await expect(cancel).toBeFocused();
+    await expect.poll(() => gapToRing(cancel)).toBeLessThan(2);
   });
 
   test('the notice of a recovered one', async ({ page, server }, testInfo) => {
