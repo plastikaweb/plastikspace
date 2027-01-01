@@ -5,27 +5,13 @@
  */
 import {
   APP_ADDRESS,
+  dropDefaultAvatar,
   fetchSchema,
   MAIL_PORT,
   readSchema,
   runScript,
   signInAsAdmin,
 } from './instance.js';
-
-/**
- * Removes the avatar that every new PocketBase gives `users`, unless the file has one: nothing uses
- * it, and anyone with its address can open such a file. The import leaves it there.
- * @param {import('pocketbase').default} pb The client, signed in as the superuser.
- * @param {object[]} schema The collections of the file.
- */
-async function dropDefaultAvatar(pb, schema) {
-  const isAvatar = ({ name, type }) => name === 'avatar' && type === 'file';
-  if (schema.find(({ name }) => name === 'users')?.fields.some(isAvatar)) return;
-  const { id, fields } = await pb.collections.getOne('users');
-  if (!fields.some(isAvatar)) return;
-  await pb.collections.update(id, { fields: fields.filter(field => !isAvatar(field)) });
-  console.info('✅ The default users.avatar removed');
-}
 
 /**
  * Sets the name and the address of the app that the emails carry, and sends them to
@@ -71,7 +57,7 @@ await runScript('yarn tracker:pb:sync', async () => {
   const pb = await signInAsAdmin();
   await pb.collections.import(schema, false);
   console.info(`✅ ${schema.length} collections loaded`);
-  await dropDefaultAvatar(pb, schema);
+  if (await dropDefaultAvatar(pb, schema)) console.info('✅ The default users.avatar removed');
   await saveMailSettings(pb);
 
   const extras = extrasOf(schema, await fetchSchema(pb));
