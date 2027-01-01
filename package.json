@@ -304,7 +304,7 @@
     "baseline-browser-mapping": "^2.11.46",
     "branch-name-lint": "^3.0.1",
     "chokidar-cli": "^3.0.0",
-    "commitizen": "^4.3.1",
+    "commitizen": "^6.1.1",
     "cz-customizable": "^7.5.4",
     "cz-customizable-ghooks": "^2.0.0",
     "dotenv": "^17.4.2",
