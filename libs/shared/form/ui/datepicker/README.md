@@ -16,6 +16,10 @@ providers: [provideFormlyCore([withFormlyFormField()]), provideDatepickerFormly(
 - Material names the buttons in English only. The application needs these keys under `common.datepicker`:
   `calendar`, `open`, `close`, `previousMonth`, `nextMonth`, `previousYear`, `nextYear`,
   `previousYears`, `nextYears`, `chooseDate` and `chooseMonthAndYear`.
+- The button of the period starts its name with the text it shows («GEN. 2027. Tria el mes i l'any», WCAG 2.5.3), which
+  Material's own header leaves out. `CalendarHeaderComponent` is a copy of that header, and differs from it in the name
+  of this button, in having no `aria-describedby` (the name already says the period) nor the `id` it pointed to, and in
+  having no `<ng-content />`. When Material changes its header, bring the change here.
 
 ## Running unit tests
 

@@ -187,6 +187,7 @@
     "tracker:pb:isolation": "node tools/scripts/tracker-pb-isolation.mjs",
     "tracker:pb:isolation:test": "node tools/scripts/test-tracker-pb-isolation.mjs",
     "tracker:pb:schema:test": "node tools/scripts/test-tracker-pb-schema.mjs",
+    "tracker-a11y:e2e": "nx run tracker-a11y-e2e:e2e",
     "eco-a11y:e2e": "nx run eco-a11y-e2e:e2e"
   },
   "dependencies": {

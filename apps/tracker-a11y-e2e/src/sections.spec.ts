@@ -1,0 +1,51 @@
+import { auditScreen, expect, test } from './support/test';
+
+test.use({ isSignedIn: true });
+
+test('the page is painted in the theme of the project', async ({ page }, testInfo) => {
+  await page.goto('/ajustos');
+  await expect(page.getByRole('heading', { name: 'Tema' })).toBeVisible();
+
+  // Otherwise the dark projects would audit the light theme again. The color can be in any
+  // notation, so the browser paints it and the pixel is read.
+  const brightness = await page.evaluate(() => {
+    const canvas = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+
+    canvas.fillStyle = getComputedStyle(document.body).backgroundColor;
+    canvas.fillRect(0, 0, 1, 1);
+    const [red, green, blue, alpha] = canvas.getImageData(0, 0, 1, 1).data;
+
+    return alpha === 255 ? (red + green + blue) / 3 / 255 : null;
+  });
+
+  expect(brightness, 'the background of the page is opaque').not.toBeNull();
+  expect(Number(brightness) < 0.5).toBe(testInfo.project.use.colorScheme === 'dark');
+});
+
+for (const [path, heading] of [
+  ['/mes', 'Més'],
+  ['/ajustos', 'Ajustos'],
+]) {
+  test(`«${heading}»`, async ({ page }, testInfo) => {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+
+    await auditScreen(page, testInfo);
+  });
+}
+
+test('a screen that could not be opened', async ({ page }, testInfo) => {
+  await page.goto('/despeses');
+  await expect(page.getByRole('heading', { level: 1, name: 'Despeses' })).toBeVisible();
+  // The files of a section are asked for when it opens.
+  await page.route('**/*.js', route => route.abort());
+  await page.evaluate(() => {
+    history.pushState(null, '', '/ajustos');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(
+    page.getByRole('heading', { name: "No s'ha pogut obrir la pantalla" })
+  ).toBeVisible();
+
+  await auditScreen(page, testInfo);
+});

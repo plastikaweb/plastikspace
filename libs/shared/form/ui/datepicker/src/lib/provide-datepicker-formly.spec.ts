@@ -19,7 +19,11 @@ class HostComponent {
   readonly form = new FormGroup({});
   readonly model = { day: new Date(2026, 11, 25) };
   readonly fields: FormlyFieldConfig[] = [
-    { key: 'day', type: 'datepicker', props: { label: 'Data' } },
+    {
+      key: 'day',
+      type: 'datepicker',
+      props: { label: 'Data', datepickerOptions: { min: new Date(2026, 10, 10) } },
+    },
   ];
 }
 
@@ -79,6 +83,73 @@ describe('provideDatepickerFormly', () => {
 
     expect(TestBed.inject(MatDatepickerIntl).openCalendarLabel).toBe('Abre el calendario');
     expect(button().getAttribute('aria-label')).toBe('Abre el calendario');
+  });
+
+  describe('the header of the calendar', () => {
+    const headerButton = (part: 'period' | 'previous' | 'next'): HTMLButtonElement =>
+      document.querySelector(`.mat-calendar-${part}-button`) as HTMLButtonElement;
+
+    const press = async (button: HTMLButtonElement): Promise<void> => {
+      button.click();
+      await fixture.whenStable();
+    };
+
+    const shownPeriod = (): string => headerButton('period').textContent.trim();
+
+    beforeEach(async () => {
+      const translate = TestBed.inject(TranslateService);
+
+      translate.setTranslation(
+        'ca',
+        {
+          common: {
+            datepicker: { chooseDate: 'Tria el dia', chooseMonthAndYear: 'Tria el mes i l’any' },
+          },
+        },
+        true
+      );
+      translate.use('ca');
+      await press(fixture.nativeElement.querySelector('button'));
+    });
+
+    it('should name the month button after the month it shows and what it does', () => {
+      expect(shownPeriod()).toMatch(/^DES\.? 2026$/);
+      expect(headerButton('period').getAttribute('aria-label')).toBe(
+        `${shownPeriod()}. Tria el mes i l’any`
+      );
+    });
+
+    it('should show the next month, and name the month button after it', async () => {
+      await press(headerButton('next'));
+
+      expect(shownPeriod()).toMatch(/^GEN\.? 2027$/);
+      expect(headerButton('period').getAttribute('aria-label')).toBe(
+        `${shownPeriod()}. Tria el mes i l’any`
+      );
+    });
+
+    it('should go back as far as the month of the first day allowed', async () => {
+      expect(headerButton('previous').getAttribute('aria-disabled')).not.toBe('true');
+
+      await press(headerButton('previous'));
+
+      expect(shownPeriod()).toMatch(/^NOV\.? 2026$/);
+      expect(headerButton('previous').getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should open the years from the month button, and say how to go back to the days', async () => {
+      await press(headerButton('period'));
+
+      expect(document.querySelector('mat-multi-year-view')).not.toBeNull();
+      expect(document.querySelector('mat-month-view')).toBeNull();
+      expect(headerButton('period').getAttribute('aria-label')).toBe(
+        `${shownPeriod()}. Tria el dia`
+      );
+
+      await press(headerButton('period'));
+
+      expect(document.querySelector('mat-month-view')).not.toBeNull();
+    });
   });
 
   it('should give each button the text of its own key', () => {

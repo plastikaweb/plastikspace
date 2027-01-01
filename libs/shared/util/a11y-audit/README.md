@@ -18,7 +18,9 @@ test('the sign-in screen', async ({ page }, testInfo) => {
 | `auditInPlace(page, testInfo, known?)`                  | The same without the walk with Tab, for a state that a key press would end, such as an open menu         |
 | `animationsDone(page)`                                  | Waits for the running animations to end                                                                  |
 | `expectCredentialsCanBeFilled`, `expectCodeCanBeFilled` | 3.3.8 on a sign-in form and on the field of an emailed code                                              |
+| `expectNothingOffTheSides(page)`                        | 1.4.10: nothing visible goes past the sides of the window                                                |
 | `controlsAlike(page)`                                   | The buttons and links that a screen reader user cannot tell apart                                        |
+| `authToken(user)`                                       | The token of a PocketBase session, for a test that starts signed in                                      |
 | `KnownViolation`                                        | A failure that a suite lets pass until its task fixes it. Each suite keeps its own list, never in a spec |
 
 What each check looks for: `documentation/accessibility.md`, "Playwright and axe".

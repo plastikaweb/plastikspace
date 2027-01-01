@@ -19,7 +19,7 @@ const EMAIL = 'input[name="email"]';
 const PASSWORD = 'input[name="password"]';
 // One under the shared minimum of 8, built at run time: a short literal reads as a leaked password to GitGuardian.
 const SHORT_PASSWORD = 'x'.repeat(7);
-const PASSWORD_TOGGLE = 'button[aria-pressed]';
+const PASSWORD_TOGGLE = 'plastik-input-password-with-visibility-type button';
 const CODE = 'input[name="code"]';
 const CODE_INTRO = '#ecoAdminLoginCodeIntro';
 const ALERT = 'plastik-shared-alert';
@@ -284,16 +284,18 @@ describe('EcoAdminAuthLoginComponent', () => {
     it('shows and hides the password, and says which', () => {
       const toggle = find(PASSWORD_TOGGLE);
 
-      expect(toggle.getAttribute('aria-pressed')).toBe('false');
-      expect(toggle.getAttribute('aria-label')).toBe('common.form.showPassword');
+      expect(toggle.getAttribute('aria-label')).toBe(
+        'common.form.showPassword: auth.login.password'
+      );
       expect(toggle.getAttribute('type')).toBe('button');
 
       toggle.click();
       fixture.detectChanges();
 
       expect(find<HTMLInputElement>(PASSWORD).type).toBe('text');
-      expect(toggle.getAttribute('aria-pressed')).toBe('true');
-      expect(toggle.getAttribute('aria-label')).toBe('common.form.hidePassword');
+      expect(toggle.getAttribute('aria-label')).toBe(
+        'common.form.hidePassword: auth.login.password'
+      );
 
       toggle.click();
       fixture.detectChanges();
