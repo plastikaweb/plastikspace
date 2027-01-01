@@ -24,7 +24,8 @@ yarn tracker:pb:mail    # optional: prints the emails it sends, password recover
 | :------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
 | `yarn tracker:pb:setup`          | Installs the pinned PocketOne and creates what is missing. Safe to repeat                                               |
 | `yarn tracker:pb:setup:test`     | Tests the installer, with no network. `yarn check` and CI run it too                                                    |
-| `yarn tracker:pb:run`            | Starts it                                                                                                               |
+| `yarn tracker:pb:run`            | Starts it, or says that one is already running. In a worktree that has none, it starts the one of the main checkout     |
+| `yarn tracker:pb:run:test`       | Tests the previous command, with a stub for PocketBase. `yarn check` and CI run it too                                  |
 | `yarn tracker:pb:sync`           | Loads `pb_schema.json` into it. It deletes nothing but the default `users.avatar`, and names what only the instance has |
 | `yarn tracker:pb:export`         | Writes `pb_schema.json` from it                                                                                         |
 | `yarn tracker:pb:seed`           | Deletes the demo user with its records, and creates them again around the current month                                 |
@@ -51,7 +52,9 @@ A pull request that fails them cannot merge. No hook runs them.
   - These are settings of the instance, so the published one needs its own (PUB-03).
   - The text of the recovery email is in `pb_schema.json`.
 - **A recovery email is sent once every two minutes** to the same address, and its link is valid for 30 minutes.
-- **Each worktree has its own instance**, and only one can run at a time.
+- **The worktrees use the instance of the main checkout**, with its data and its schema. Only one runs at a time.
+  - `sync`, `export` and `seed` need the `.env` of their own checkout, so in a worktree with none they stop.
+  - A branch that changes the schema takes an instance of its own: stop the one that is running, then `yarn tracker:pb:setup`, `run`, `sync` and `seed` in the worktree. From then on `run` starts that one there.
 - **An expense points only at tags and imports of its owner.** The rules check it on create and on update, so a new relation between records needs the same clause.
 - **A tag or an import in use cannot be deleted**, by an expense in the trash included. PocketBase would take it off the expense with no warning.
 - **`users` has no avatar.** Every new PocketBase brings one whose files anyone with the address can open. An instance that gets the schema in another way than `yarn tracker:pb:sync` keeps it: delete it there.

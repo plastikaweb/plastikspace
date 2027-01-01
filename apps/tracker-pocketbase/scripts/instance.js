@@ -31,7 +31,10 @@ export const ENV_KEYS = {
  *   The accounts.
  */
 export function readAccounts() {
-  if (!fs.existsSync(ENV_FILE)) throw new Error('there is no .env yet: run yarn tracker:pb:setup');
+  if (!fs.existsSync(ENV_FILE))
+    throw new Error(
+      'this checkout has no .env: yarn tracker:pb:setup gives it a PocketBase of its own. In a worktree, to use the shared one, run this in the main checkout'
+    );
   const env = parseEnv(fs.readFileSync(ENV_FILE, 'utf8'));
   const missing = Object.values(ENV_KEYS).filter(key => !env[key]);
   if (missing.length) throw new Error(`${ENV_FILE} lacks ${missing.join(', ')}`);
