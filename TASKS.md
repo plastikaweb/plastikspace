@@ -573,7 +573,7 @@ ClickUp `123kjkdurgn`. Found in the review of GAS-04. The tracker, eco-store and
 
 - The ring shows after a key and not after a click or a touch, whoever moves the focus. The last thing used comes from the `InputModalityDetector` of Angular CDK.
 - A container that takes the focus (the main content after a navigation) has no ring, and the previous one does not grow to the edges of the window on its way out.
-- Inside a menu or a dialog of eco-store and eco-admin the ring did not show, with Tab either: the CDK opens them in popovers, above the whole page, and the ring stays under them. Now the popover with the focus draws its own. The `usePopover: false` of the tracker lost: importing its token puts the overlay code of the CDK in the first load, over the size limit of both apps (110 kB more in eco-store).
+- Inside a menu or a dialog of eco-store and eco-admin the ring did not show, with Tab either: the CDK opens them in popovers, above the whole page, and the ring stays under them. Now the popover with the focus draws its own. Setting `usePopover: false` in both apps, as the tracker did until BAS-10, lost: importing its token puts the overlay code of the CDK in the first load, over the size limit of both apps (110 kB more in eco-store).
 - Nx did not know that the eco apps load `libs/core/styles/util/material`: a change there reused their old builds and skipped their checks. `eco-styles` now declares it.
 - eco-store painted its background pattern on `body::after`, the element of the ring, so from 600 px up the ring had 5% opacity, with Tab too. In dark its color had a contrast of 1.8:1 with the page, and WCAG 1.4.11 asks for 3:1.
 

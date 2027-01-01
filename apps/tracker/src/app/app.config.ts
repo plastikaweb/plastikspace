@@ -1,4 +1,3 @@
-import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import { PlatformLocation, registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import localeCa from '@angular/common/locales/ca';
@@ -85,9 +84,6 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     { provide: LOCALE_ID, useValue: LANGUAGE },
-    // The focus ring of `core_a11y` is drawn on the page, and a popover opens above the page: with it, a
-    // dialog or a menu shows no focus.
-    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
     { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-outlined' } },
     {
       provide: AUTH_SCREEN_DEFAULTS,

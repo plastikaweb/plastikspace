@@ -20,6 +20,7 @@ test('the sign-in screen', async ({ page }, testInfo) => {
 | `expectCredentialsCanBeFilled`, `expectCodeCanBeFilled` | 3.3.8 on a sign-in form and on the field of an emailed code                                              |
 | `expectNothingOffTheSides(page)`                        | 1.4.10: nothing visible goes past the sides of the window                                                |
 | `controlsAlike(page)`                                   | The buttons and links that a screen reader user cannot tell apart                                        |
+| `gapToRing(control)`                                    | How far the focus ring is from the control that has the focus, in the page or in a popover               |
 | `authToken(user)`                                       | The token of a PocketBase session, for a test that starts signed in                                      |
 | `KnownViolation`                                        | A failure that a suite lets pass until its task fixes it. Each suite keeps its own list, never in a spec |
 
