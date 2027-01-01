@@ -146,12 +146,21 @@ A todo list of accessibility actions and related information can be found in the
 - Focus is only visually emphasized when the user is navigating with the keyboard.
 - When the page is in keyboard navigation mode, `body` has the class `is-keyboard-active`.
 - The focused element is “marked” using `anchor-name: --focus-element` (CSS Anchor Positioning), and a fixed `body::after` draws a single focus ring around that anchor.
+- The CDK opens menus and dialogs in popovers, which the browser paints above the whole page, ring of the body
+  included. So the popover that holds the focus draws the ring on its own `::after`, and that pseudo-element is
+  not free for other styles either (A11Y-046).
 - The focus ring styling can be customized via CSS variables.
+- `body::after` belongs to the ring. An app that styles it, to paint a background for instance, changes the
+  ring too: in eco-store its `opacity: 0.05` made the ring almost invisible (A11Y-046). Use another
+  pseudo-element.
 
 #### How `is-keyboard-active` is set on `body`
 
 - The root component of your app calls `trackKeyboardFocus()` (`@plastik/shared/skip-link`) in its constructor. It watches the focus origin with the `FocusMonitor` of Angular CDK and toggles the class on `document.body`.
-- When the focus origin is `keyboard`, `body` gets `is-keyboard-active`. For any other origin (mouse/touch/program), the class is removed.
+- When the focus origin is `keyboard`, `body` gets `is-keyboard-active`. A mouse or touch origin removes it.
+- When the app moves the focus (origin `program`), what the person used last decides: after a key the ring
+  shows, and after a click or a touch it does not (A11Y-046). So call `focus()` and nothing else:
+  `focusVisible: true` draws no ring without the class.
 
 ```ts
 constructor() {
@@ -165,6 +174,7 @@ constructor() {
 
 - `--focus-ring-color` and `--focus-ring-width` are the design tokens used by the global focus ring.
 - Defaults are defined in `libs/core/styles/util/material/src/_core_a11y.scss` under `:root`.
+- The color needs 3:1 against the page in light and in dark (WCAG 1.4.11), so take a Material role (`var(--mat-sys-tertiary)`), which changes with the theme, and not a fixed tone of a palette.
 - You can override them at app level (e.g. in `apps/<app>/src/styles/styles.scss` or a theme file) to match the brand colors.
 
 ```css
@@ -177,7 +187,8 @@ constructor() {
 #### Which elements get the focus ring
 
 - Native interactive elements, e.g. `a:focus-visible`, `button:focus-visible`.
-- Angular CDK keyboard focus class: `.cdk-keyboard-focused`.
+- Angular CDK focus classes: `.cdk-keyboard-focused`, and `.cdk-program-focused` when the app moved the focus after a key.
+- Not a container that takes the focus with `tabindex="-1"`, such as the main content after a navigation or a dialog: the ring is hidden while it has the focus.
 - Angular Material buttons: `.mat-mdc-button:focus-visible` (and variants).
 - Custom elements that opt-in with the class `.make-it-focusable:focus-visible`.
 - A card with `.make-it-focusable-within` that holds a visually hidden radio button: the card draws

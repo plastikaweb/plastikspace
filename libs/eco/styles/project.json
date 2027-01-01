@@ -3,6 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/eco/styles/src",
+  "implicitDependencies": ["core-styles-util-material"],
   "targets": {},
   "tags": ["scope:eco", "type:util"]
 }
