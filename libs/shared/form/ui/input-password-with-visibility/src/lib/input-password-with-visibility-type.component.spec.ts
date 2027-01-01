@@ -1,6 +1,8 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 import { FormlyModule } from '@ngx-formly/core';
 
 import { InputPasswordWithVisibilityTypeComponent } from './input-password-with-visibility-type.component';
@@ -59,17 +61,29 @@ describe('InputPasswordWithVisibilityTypeComponent', () => {
     expect(component.hiddenPass()).toBe(!initialVisibility);
   });
 
-  it('should sync aria-label, tooltip and aria-pressed with visibility state', () => {
-    const button = fixture.nativeElement.querySelector('button');
+  it('should say in the name of the button, and in nothing else, what a press does', async () => {
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
 
-    expect(button.getAttribute('aria-label')).toBe('common.form.showPassword');
-    expect(button.getAttribute('aria-pressed')).toBe('false');
+    await fixture.whenStable();
 
-    component.hidePassword(new Event('click'));
-    fixture.detectChanges();
+    expect(button.getAttribute('aria-label')).toBe('common.form.showPassword: Contrasenya');
 
-    expect(button.getAttribute('aria-label')).toBe('common.form.hidePassword');
-    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    await fixture.whenStable();
+
+    expect(button.getAttribute('aria-label')).toBe('common.form.hidePassword: Contrasenya');
+    // A pressed state would contradict it: «Hide password, pressed».
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
+    // Material describes the button with its tooltip when the two texts differ.
+    expect(button.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('should show the name of the button as its tooltip', () => {
+    const button = fixture.debugElement.query(By.directive(MatTooltip));
+
+    expect(button.injector.get(MatTooltip).message).toBe(
+      button.nativeElement.getAttribute('aria-label')
+    );
   });
 
   it('should leave the naming of the input to the form field when props.label is set', () => {
@@ -93,6 +107,9 @@ describe('InputPasswordWithVisibilityTypeComponent', () => {
 
     expect(label.textContent).toContain('common.form.password');
     expect(label.htmlFor).toBe(input.id);
+    expect(unlabelled.nativeElement.querySelector('button').getAttribute('aria-label')).toBe(
+      'common.form.showPassword'
+    );
   });
 
   it('should carry the name of the field only when the field has one', () => {

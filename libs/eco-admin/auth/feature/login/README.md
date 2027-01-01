@@ -157,7 +157,7 @@ The route may keep one instance of the facade across visits, which is why the sc
 - The success is announced through `LiveAnnouncer`: the navigation destroys the screen, and a live region inside it would be cut short.
 - Each field is named once, by the `<mat-label>` of its form field; the messages under a field are `mat-error` (`common.form.error.*`), tied to it by Material.
   Every field keeps the room of one message line (`subscriptSizing: 'fixed'`), so the card does not grow when one shows.
-- The password toggle is a 44×44 button with `aria-pressed` and a label that says what a press will do.
+- The password toggle is a 44×44 button whose name says what a press will do and on which field. It has no `aria-pressed`, which would contradict a name that changes.
 - The icons that lead the fields and the ones inside the links are hidden from assistive technology.
 - The shake is switched off under `prefers-reduced-motion: reduce`.
 - The submit is the shared form's with `alwaysEnabled` (Carlos, 2026-11-20): it never carries `disabled`, so it stays in the tab order and a press on an invalid form

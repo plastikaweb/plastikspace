@@ -92,6 +92,35 @@ export async function animationsDone(page: Page): Promise<void> {
 }
 
 /**
+ * Fails when something on screen reaches past either side of the window.
+ * There it cannot be read at 320 px (1.4.10, which axe does not check).
+ * Two Material boxes reach past on purpose and are left out: the tabs of a header, which scrolls
+ * them with its arrows, and the label inside the outline of a field, which is cut with an ellipsis.
+ * Neither is what is only there for a screen reader.
+ * @param { Page } page - The page, in the state the user sees it.
+ */
+export async function expectNothingOffTheSides(page: Page): Promise<void> {
+  // A sheet that slides out, or a calendar that grows from its field, is not where it will stay.
+  await animationsDone(page);
+  const outside = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('body *'))
+      .filter(element => {
+        const rect = element.getBoundingClientRect();
+
+        return (
+          !element.closest('.mat-mdc-tab-header, .mdc-notched-outline, .cdk-visually-hidden') &&
+          rect.width > 1 &&
+          element.checkVisibility({ visibilityProperty: true }) &&
+          (rect.right > window.innerWidth + 1 || rect.left < -1)
+        );
+      })
+      .map(element => `${element.tagName.toLowerCase()}.${Array.from(element.classList).join('.')}`)
+  );
+
+  expect(outside, `past the sides of the window:\n${outside.join('\n')}`).toEqual([]);
+}
+
+/**
  * Runs axe and fails on any violation that `known` does not list.
  * Attaches the full result to the report either way, and annotates each known violation as
  * found or not found.
