@@ -1,0 +1,10 @@
+{
+  "name": "tracker-ui",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tracker/ui/src",
+  "prefix": "tracker",
+  "projectType": "library",
+  "tags": ["scope:tracker", "type:ui"],
+  "// targets": "to see all targets run: nx show project tracker-ui --web",
+  "targets": {}
+}

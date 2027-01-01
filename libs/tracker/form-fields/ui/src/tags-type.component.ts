@@ -24,6 +24,7 @@ import { MatInput } from '@angular/material/input';
 import { FormlyAttributes, FormlyValidationMessagesPipe } from '@ngx-formly/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TrackerTag } from '@plastik/tracker/entities';
+import { TrackerTagChipComponent } from '@plastik/tracker/ui';
 import {
   cleanTagName,
   MAX_TAG_NAME_LENGTH,
@@ -36,7 +37,6 @@ import {
 import { TrackerFieldType } from './field-type';
 import { registerTagSettler, setHalfTypedTag } from './half-typed-tag';
 import { TrackerRequiredInputDirective } from './required-input.directive';
-import { TrackerTagChipComponent } from './tracker-tag-chip.component';
 import { TrackerTagValue } from './tracker-tag-value';
 
 /** The most tags proposed under the field. */

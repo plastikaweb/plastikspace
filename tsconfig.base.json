@@ -358,7 +358,8 @@
       "@plastik/tracker/tags/data-access": ["./libs/tracker/tags/data-access/src/index.ts"],
       "@plastik/tracker/tags/feature": ["./libs/tracker/tags/feature/src/index.ts"],
       "@plastik/tracker/form-fields/ui": ["./libs/tracker/form-fields/ui/src/index.ts"],
-      "@plastik/tracker/expenses/feature": ["./libs/tracker/expenses/feature/src/index.ts"]
+      "@plastik/tracker/expenses/feature": ["./libs/tracker/expenses/feature/src/index.ts"],
+      "@plastik/tracker/ui": ["./libs/tracker/ui/src/index.ts"]
     },
     "strict": true,
     "noUncheckedSideEffectImports": false

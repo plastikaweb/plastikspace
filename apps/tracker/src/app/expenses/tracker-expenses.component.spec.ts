@@ -156,7 +156,7 @@ describe('the screen of the expenses', () => {
         },
       });
 
-      expect(textOf(screen.main.querySelector('[role="alert"]') as Element)).toContain(
+      expect(textOf(screen.main.querySelector('[role="alert"] h3') as Element)).toBe(
         'expenses.error.title'
       );
       expect(await axe(screen.main)).toHaveNoViolations();
@@ -190,7 +190,7 @@ describe('the screen of the expenses', () => {
       expect(screen.rows()).toHaveLength(5);
     });
 
-    it('keeps the old list when reading it again fails, and says that it is old', async () => {
+    it('keeps the old list when reading it again fails, and says that it is old until it is read', async () => {
       const screen = await openExpensesScreen({ expenses: ALL });
 
       screen.expenses.answer.next = 'error';
@@ -198,6 +198,12 @@ describe('the screen of the expenses', () => {
       await screen.settle();
 
       expect(screen.hasText('expenses.error.stale')).toBe(true);
+      expect(screen.rows()).toHaveLength(5);
+
+      screen.expenses.answer.next = 'loaded';
+      await screen.click(RETRY);
+
+      expect(screen.hasText('expenses.error.stale')).toBe(false);
       expect(screen.rows()).toHaveLength(5);
     });
 
@@ -207,7 +213,7 @@ describe('the screen of the expenses', () => {
     ])('offers to add one to whoever %s', async (_, expenses, text) => {
       const screen = await openExpensesScreen({ expenses });
 
-      expect(screen.hasText(text)).toBe(true);
+      expect(textOf(screen.main.querySelector('tracker-state-block h3') as Element)).toBe(text);
       expect(await axe(screen.main)).toHaveNoViolations();
 
       await screen.click('expenses.add.label');

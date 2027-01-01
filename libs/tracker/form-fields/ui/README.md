@@ -30,8 +30,6 @@ What the form has to do:
 - **Set `amountCents` together with the VAT value.** With the lines of one expense and the amount of another, the lines are worked out again.
 - **Reset `isRefund` with the form.** It is not part of the value.
 
-`TrackerTagChipComponent` paints a tag, here and on the «Etiquetes» screen.
-
 The application provides:
 
 - The texts of `fields`, and `tags.uses`.
