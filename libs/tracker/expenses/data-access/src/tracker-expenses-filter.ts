@@ -107,6 +107,6 @@ function compareLatest(one: TrackerExpense, other: TrackerExpense): number {
  * @param {string} other Another one.
  * @returns {number} Negative when the first one goes before.
  */
-function compareText(one: string, other: string): number {
+export function compareText(one: string, other: string): number {
   return Number(one > other) - Number(one < other);
 }

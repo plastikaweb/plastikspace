@@ -1,27 +1,46 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
+import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { axe } from 'vitest-axe';
 
+import { createExpense, createExpensesStore, TODAY } from '../expenses/expenses-screen-driver';
 import { TRACKER_NAV } from '../shell/tracker-nav';
 import { TrackerMoreComponent } from './tracker-more.component';
 
 describe('TrackerMoreComponent', () => {
   let host: HTMLElement;
 
-  beforeEach(async () => {
+  /**
+   * Paints the screen.
+   * @param {number} binned How many expenses are in the bin.
+   */
+  async function open(binned: number): Promise<void> {
+    const expenses = createExpensesStore([
+      createExpense('kept'),
+      ...Array.from({ length: binned }, (_, index) =>
+        createExpense(`deleted${index}`, { deletedAt: TODAY })
+      ),
+    ]);
+
     await TestBed.configureTestingModule({
       imports: [TrackerMoreComponent],
-      providers: [provideRouter([]), provideTranslateService()],
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        { provide: trackerExpensesStore, useValue: expenses },
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(TrackerMoreComponent);
 
-    fixture.detectChanges();
+    await fixture.whenStable();
     host = fixture.nativeElement;
-  });
+  }
 
-  it('links to every section that the bottom bar leaves out', () => {
+  it('links to every section that the bottom bar leaves out', async () => {
+    await open(0);
+
     const links = [...host.querySelectorAll('a')].map(link => link.getAttribute('href'));
     const offTheBottomBar = TRACKER_NAV.filter(entry => entry.shownOn === 'side');
 
@@ -30,7 +49,21 @@ describe('TrackerMoreComponent', () => {
     expect(links).toContain('/ajustos');
   });
 
+  it('says how many expenses the bin has, and nothing when it is empty', async () => {
+    const binLink = () => host.querySelector('a[href="/paperera"]');
+
+    await open(0);
+    expect(binLink()?.textContent).not.toContain('bin.count');
+
+    TestBed.resetTestingModule();
+    await open(2);
+    expect(binLink()?.querySelector('.tabular-nums > [aria-hidden]')?.textContent).toBe('2');
+    expect(binLink()?.querySelector('.sr-only')?.textContent).toBe('bin.count');
+  });
+
   it('has no accessibility violations', async () => {
+    await open(2);
+
     expect(await axe(host)).toHaveNoViolations();
   });
 });

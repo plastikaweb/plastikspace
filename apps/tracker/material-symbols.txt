@@ -15,6 +15,7 @@ chevron_right
 child_care
 close
 cloud_off
+delete
 directions_bus
 directions_car
 error

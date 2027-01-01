@@ -2,10 +2,26 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2027-01-01 · GAS-04 · la papelera en la app
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
+- **Veredicto:** las filas, los días que quedan, «Recupera» y la papelera vacía siguen el diseño. Cambia la forma de vaciarla, que es lo único que no se puede deshacer
+
+| Dónde | Diseño | App | Por qué |
+| --- | --- | --- | --- |
+| «Buida-la» | En la cabecera de la pantalla | Junto al texto que explica los 30 días | La cabecera es la misma en todas las pantallas y no lleva botones |
+| Pregunta antes de vaciar | Un diálogo propio | El diálogo de confirmación que comparten las demás apps | Ya resuelve el teclado y el lector de pantalla. El foco empieza en «Cancel·la», como en el diseño |
+| Color del botón que vacía | El de peligro | El principal | Es el del diálogo compartido |
+| Qué se borra al vaciar | Todo | Solo los gastos que había en pantalla al preguntar | Uno que llegue entretanto desde otro dispositivo no estaba en la pregunta |
+
+**Comprobado:** en Chrome, con un PocketBase aparte y datos inventados. A 320 y 1280 px, en claro y en oscuro, con la pregunta abierta en móvil, y cargando, con error de lectura y vacía: sin fallos de axe (WCAG 2.2 AA) ni desplazamiento horizontal. Con dos usuarios y gastos eliminados hace 30 y 31 días: al entrar uno se borra solo su gasto de 31 días, y los del otro siguen ahí. Con el teclado: recuperar el primero y el último, con el foco en el gasto que queda al lado, e Intro dos veces sobre «Buida-la», que no borra nada. «Mostra-la» abre el mes del gasto con el foco en su fila. El botón «atrás» cierra la pregunta y deja la papelera como estaba.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2027-01-01 · GAS-04 · la lista de gastos en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
-- **Veredicto:** el total, los días, las filas, los previstos y el detalle siguen el diseño. Falta la papelera, que va en otra entrega de la misma tarea
+- **Veredicto:** el total, los días, las filas, los previstos y el detalle siguen el diseño. La papelera llegó después, en otra entrega de la misma tarea
 
 | Dónde | Diseño | App | Por qué |
 | --- | --- | --- | --- |

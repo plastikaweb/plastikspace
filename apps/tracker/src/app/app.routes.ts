@@ -37,6 +37,11 @@ export const appRoutes: Route[] = [
           import('@plastik/tracker/tags/feature').then(m => m.trackerTagsFeatureRoutes),
       },
       {
+        path: 'paperera',
+        title: 'nav.bin',
+        loadComponent: () => import('./bin/tracker-bin.component').then(m => m.TrackerBinComponent),
+      },
+      {
         path: 'ajustos',
         title: 'nav.settings',
         loadComponent: () =>

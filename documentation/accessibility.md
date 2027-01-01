@@ -387,8 +387,8 @@ and `.github/workflows/eco-a11y.yml` after each CI run on `develop`. Both workfl
 
 `apps/tracker-a11y-e2e` (BAS-07) runs the same audit on plastikTracker. What is different from the suite of the eco apps:
 
-- **Screens.** Signing in and recovering the password, with their validation errors and refusals; «Despeses», «Mes», «Etiquetes» and «Ajustos»;
-  the screen that did not load; the sheet of a tag and the sheet of an expense.
+- **Screens.** Signing in and recovering the password, with their validation errors and refusals; «Despeses», «Mes», «Etiquetes», «Paperera» and «Ajustos»;
+  the screen that did not load; the sheet of a tag and the sheet of an expense; the question before emptying the bin.
   Each one at 320 px and 1280 px, in light and in dark, and a test checks that the dark projects paint a dark page.
 - **Data.** `src/support/pocketbase.ts` answers `/api/` on any host, so the address of the backend can change without touching the suite.
   A request that no answer covers fails the test. The service worker is blocked, since its requests would pass by the answers.

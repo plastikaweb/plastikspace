@@ -22,7 +22,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addMonths, monthOf } from '@plastik/shared/calendar-day';
 import { formatCents } from '@plastik/shared/cents';
-import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { TrackerStaleNoticeComponent, TrackerStateBlockComponent } from '@plastik/tracker/ui';
@@ -30,9 +29,11 @@ import { ignoreSecondClick } from '@plastik/tracker/util';
 import { merge } from 'rxjs';
 
 import { ExpenseEditorLoaderService } from '../shell/expense-editor-loader.service';
-import { groupByDay, ListedExpense } from './expense-days';
+import { groupByDay, listExpense, ListedExpense } from './expense-days';
 import { ExpenseDetailService } from './expense-detail.service';
 import { monthFromParam, monthQuery, monthTitle } from './expense-month';
+import { isFocusLost } from './lost-focus';
+import { monthParams, shownExpenseId } from './shown-expense';
 import { ExpenseOpening, TrackerExpenseDaysComponent } from './tracker-expense-days.component';
 import { TrackerHeroAmountComponent } from './tracker-hero-amount.component';
 
@@ -93,6 +94,9 @@ export class TrackerExpensesComponent {
   /** Whether somebody asked for what is on screen, and has to hear how it goes. */
   readonly #isAsked = signal(false);
 
+  /** The expense that the bin asked to show, until it is on screen. */
+  #shownId = shownExpenseId(this.#router);
+
   protected readonly month = computed(() => monthFromParam(this.mes(), this.today()));
   protected readonly title = computed(() => monthTitle(this.month(), this.#locale));
   protected readonly isFuture = computed(() => this.month() > monthOf(this.today()));
@@ -102,7 +106,9 @@ export class TrackerExpensesComponent {
   protected readonly totalCents = this.#store.totalCents;
   protected readonly spentCount = computed(() => this.#store.spentExpenses().length);
   protected readonly spentDays = computed(() =>
-    groupByDay(this.#store.spentExpenses().map(expense => this.#listed(expense, false)))
+    groupByDay(
+      this.#store.spentExpenses().map(expense => listExpense(expense, this.#tagsById(), false))
+    )
   );
   protected readonly plannedCount = computed(() => this.#store.plannedExpenses().length);
   protected readonly plannedCents = computed(() =>
@@ -113,7 +119,7 @@ export class TrackerExpensesComponent {
     groupByDay(
       this.#store
         .plannedExpenses()
-        .map(expense => this.#listed(expense, true))
+        .map(expense => listExpense(expense, this.#tagsById(), true))
         .reverse()
     )
   );
@@ -168,6 +174,20 @@ export class TrackerExpensesComponent {
       untracked(() => void this.#store.load(query));
     });
 
+    effect(() => {
+      const id = this.#shownId;
+
+      if (
+        id !== null &&
+        this.#router.currentNavigation() === null &&
+        this.view() === 'list' &&
+        this.#store.expenses().some(expense => expense.id === id)
+      ) {
+        this.#shownId = null;
+        untracked(() => this.#showExpense(id));
+      }
+    });
+
     if (untracked(this.#tags.status) !== 'loading') {
       void this.#tags.load();
     }
@@ -187,9 +207,10 @@ export class TrackerExpensesComponent {
     const month = monthOf(addMonths(`${this.month()}-01`, months));
 
     this.#isAsked.set(true);
+    this.#shownId = null;
     void this.#router.navigate([], {
       relativeTo: this.#route,
-      queryParams: { mes: month === monthOf(this.today()) ? null : month },
+      queryParams: monthParams(month, this.today()),
       replaceUrl: true,
     });
   }
@@ -224,7 +245,7 @@ export class TrackerExpensesComponent {
     }
 
     // Before the sheet opens: it gives the focus back to what had it.
-    (this.#rows().find(row => row.dataset['expenseId'] === id) ?? this.#screen())?.focus();
+    (this.#rowOf(id) ?? this.#screen())?.focus();
 
     // It may have changed since the detail opened.
     const expense = this.#store.expenses().find(one => one.id === id) ?? listed.expense;
@@ -248,14 +269,6 @@ export class TrackerExpensesComponent {
     }
   }
 
-  #listed(expense: TrackerExpense, isPlanned: boolean): ListedExpense {
-    const tags = expense.tags
-      .map(id => this.#tagsById().get(id))
-      .filter((tag): tag is TrackerTag => tag !== undefined);
-
-    return { expense, tags, isPlanned };
-  }
-
   /**
    * The rows that can take the focus, in order. The ones of the folded block cannot.
    * @returns {HTMLElement[]} The rows.
@@ -276,14 +289,11 @@ export class TrackerExpensesComponent {
       return;
     }
 
-    if (this.#store.plannedExpenses().some(expense => expense.id === id)) {
-      this.isPlannedOpen.set(true);
-    }
-
+    this.#unfold(id);
     afterNextRender(
       () => {
         if (this.#isFocusLost()) {
-          const row = this.#rows().find(({ dataset }) => dataset['expenseId'] === id);
+          const row = this.#rowOf(id);
           const addButton = this.#host.nativeElement.querySelector<HTMLElement>('[data-add]');
 
           (row ?? addButton ?? this.#screen())?.focus();
@@ -294,23 +304,36 @@ export class TrackerExpensesComponent {
   }
 
   /**
-   * Whether the focus is nowhere, or in something about to go. That is a notice, or the row of an
-   * expense that the list has already lost.
-   * @returns {boolean} False when somebody has put it in another place.
+   * Goes to the row of the expense that the bin asked to show. Not when the focus is in use.
+   * @param {string} id The id of the expense.
    */
-  #isFocusLost(): boolean {
-    const focused = this.#document.activeElement;
+  #showExpense(id: string): void {
+    const focusRow = (): void => {
+      if (this.#isFocusLost() || this.#document.activeElement === this.#screen()) {
+        // Nobody sees where it went without the ring, which a click would not leave.
+        this.#rowOf(id)?.focus({ focusVisible: true } as FocusOptions);
+      }
+    };
 
-    if (!focused || focused === this.#document.body) {
-      return true;
+    this.#unfold(id);
+    // After the next render, the navigation takes the focus to the main content: this goes one later.
+    afterNextRender(() => afterNextRender(focusRow, { injector: this.#injector }), {
+      injector: this.#injector,
+    });
+  }
+
+  #unfold(id: string | undefined): void {
+    if (this.#store.plannedExpenses().some(expense => expense.id === id)) {
+      this.isPlannedOpen.set(true);
     }
+  }
 
-    const rowId = focused.getAttribute('data-expense-id');
+  #rowOf(id: string | undefined): HTMLElement | undefined {
+    return this.#rows().find(({ dataset }) => dataset['expenseId'] === id);
+  }
 
-    return (
-      focused.closest('mat-snack-bar-container') !== null ||
-      (rowId !== null && !this.#store.expenses().some(({ id }) => id === rowId))
-    );
+  #isFocusLost(): boolean {
+    return isFocusLost(this.#document, id => this.#store.expenses().some(one => one.id === id));
   }
 
   #focusScreen(): void {

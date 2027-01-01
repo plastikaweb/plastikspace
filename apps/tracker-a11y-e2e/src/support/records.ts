@@ -130,3 +130,17 @@ export const EXPENSES = [
     createExpense(5 + index, { date: '2026-12-10', name: `Despesa de ${name}`, tags: [id] })
   ),
 ];
+
+/** What is in the bin, the last one deleted first. The last one is on its last day. */
+export const BINNED = [
+  createExpense(20, { name: 'Entrades del teatre', deletedAt: TODAY }),
+  // With no concept, its tags name it.
+  createExpense(21, { tags: [UNUSED_TAG.id, ARCHIVED_TAG.id], deletedAt: '2026-12-11' }),
+  createExpense(22, {
+    date: '2026-11-14',
+    amountCents: 123456,
+    tags: COLORED.slice(0, 5).map(({ id }) => id),
+    name: 'Reparació de la caldera i revisió de tots els radiadors',
+    deletedAt: '2026-11-16',
+  }),
+];

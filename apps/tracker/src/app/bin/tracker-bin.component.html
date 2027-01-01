@@ -1,0 +1,113 @@
+<p class="sr-only" role="status">
+  @if (statusKey(); as key) {
+    {{ key | translate: { count: rows().length } }}
+  }
+</p>
+
+<!-- Always there: a region born with its text is often not announced. -->
+<div role="alert">
+  @if (view() === 'error') {
+    <tracker-state-block
+      icon="error"
+      [body]="'error.load.body' | translate"
+      [heading]="'bin.error.title' | translate"
+      [headingLevel]="2">
+      <button matButton="filled" type="button" (click)="retry()">
+        {{ 'error.load.retry' | translate }}
+      </button>
+    </tracker-state-block>
+  } @else if (isStale()) {
+    <tracker-stale-notice [text]="'bin.error.stale' | translate" (retried)="retry()" />
+  }
+</div>
+
+@switch (view()) {
+  @case ('loading') {
+    <div aria-hidden="true" class="motion-safe:animate-pulse">
+      <span
+        class="bg-surface-variant rounded-extra-small mb-7 block h-4 w-[420px] max-w-full"></span>
+      <div class="bg-surface-container-low rounded-large py-1.5">
+        @for (row of skeletonRows; track $index) {
+          <div class="flex min-h-28 items-center gap-4 pr-5 pl-4">
+            <span class="bg-surface-variant rounded-medium size-13 shrink-0"></span>
+            <span class="flex flex-1 flex-col gap-2">
+              <span
+                class="bg-surface-variant rounded-extra-small h-4"
+                [style.width]="row[0]"></span>
+              <span
+                class="bg-surface-variant rounded-extra-small h-3"
+                [style.width]="row[1]"></span>
+            </span>
+            <span class="bg-surface-variant rounded-extra-small h-4" [style.width]="row[2]"></span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @case ('none') {
+    <tracker-state-block
+      icon="delete"
+      [body]="'bin.none.body' | translate: { days: binDays }"
+      [heading]="'bin.none.title' | translate"
+      [headingLevel]="2" />
+  }
+  @case ('list') {
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <p
+        class="text-on-surface-variant text-body-medium leading-body-medium max-w-[60ch] min-w-0 flex-[1_1_240px]">
+        {{ 'bin.lead' | translate: { days: binDays } }}
+      </p>
+      <button
+        aria-haspopup="dialog"
+        class="ml-auto"
+        disabledInteractive
+        matButton
+        type="button"
+        [disabled]="isEmptying()"
+        (click)="empty()">
+        {{ 'bin.empty.action' | translate }}
+      </button>
+    </div>
+
+    <ul class="bg-surface-container-low rounded-large py-1.5" role="list">
+      @for (row of rows(); track row.expense.id) {
+        <li
+          class="grid grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-[3px] py-3.5 pr-5 pl-4 max-[360px]:gap-x-3">
+          <tracker-expense-tile
+            class="row-span-2 max-[600px]:self-start"
+            [isPlanned]="false"
+            [tags]="row.tags" />
+          <h2 class="text-title-medium leading-title-medium font-semibold wrap-anywhere">
+            {{ row.title }}
+          </h2>
+          <span class="amount text-right whitespace-nowrap tabular-nums">{{ row.amount }}</span>
+          <div
+            class="col-start-2 -col-end-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <p
+              class="text-on-surface-variant text-body-medium leading-body-medium flex flex-wrap gap-x-3">
+              <span>
+                {{ 'bin.deleted' | translate }}
+                <span class="whitespace-nowrap">
+                  {{ 'bin.deletedOn' | translate: { day: row.deletedDay, date: row.deletedOn } }}
+                </span>
+              </span>
+              <span class="whitespace-nowrap">
+                {{ 'bin.daysLeft' | translate: { days: row.daysLeft } }}
+              </span>
+            </p>
+            <button
+              class="-mr-3 ml-auto"
+              disabledInteractive
+              matButton
+              type="button"
+              [attr.data-expense-id]="row.expense.id"
+              [disabled]="isEmptying()"
+              (click)="restore(row)">
+              {{ 'bin.restore' | translate }}<span class="sr-only">: {{ row.title }}</span>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

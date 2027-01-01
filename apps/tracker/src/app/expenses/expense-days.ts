@@ -9,6 +9,25 @@ export interface ListedExpense {
   readonly isPlanned: boolean;
 }
 
+/**
+ * Puts next to an expense what its row needs.
+ * @param {TrackerExpense} expense The expense.
+ * @param {ReadonlyMap<string, TrackerTag>} tagsById The tags of the user.
+ * @param {boolean} isPlanned Whether its day is still to come.
+ * @returns {ListedExpense} The expense, without the tags that are not there.
+ */
+export function listExpense(
+  expense: TrackerExpense,
+  tagsById: ReadonlyMap<string, TrackerTag>,
+  isPlanned: boolean
+): ListedExpense {
+  const tags = expense.tags
+    .map(id => tagsById.get(id))
+    .filter((tag): tag is TrackerTag => tag !== undefined);
+
+  return { expense, tags, isPlanned };
+}
+
 /** The expenses of one day. */
 export interface ExpenseDay {
   /** The day, as `YYYY-MM-DD`. */

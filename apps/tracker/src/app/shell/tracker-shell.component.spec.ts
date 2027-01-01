@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { TRACKER_LOGIN_URL, trackerSessionStore } from '@plastik/tracker/auth/data-access';
+import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { axe } from 'vitest-axe';
 
 import { ExpenseEditorLoaderService } from './expense-editor-loader.service';
@@ -22,6 +23,7 @@ class SignInComponent {}
 describe('TrackerShellComponent', () => {
   const isSignedIn = signal(true);
   const isOpening = signal(false);
+  const expenses = { purgeExpired: vi.fn(async () => undefined) };
   const expenseEditor = { isOpening, preload: vi.fn(), add: vi.fn() };
 
   let harness: RouterTestingHarness;
@@ -64,6 +66,7 @@ describe('TrackerShellComponent', () => {
         ]),
         provideTranslateService(),
         { provide: trackerSessionStore, useValue: { isSignedIn } },
+        { provide: trackerExpensesStore, useValue: expenses },
         { provide: ExpenseEditorLoaderService, useValue: expenseEditor },
       ],
     });
@@ -198,6 +201,15 @@ describe('TrackerShellComponent', () => {
     expect(status()).toBe('');
     expect(bones()).toBeNull();
     expect(host().textContent).toContain('Slow section');
+  });
+
+  it('deletes what has been in the bin for too long once the first screen is in place', async () => {
+    expect(expenses.purgeExpired).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => expect(expenses.purgeExpired).toHaveBeenCalledOnce(), 2500);
+
+    await openSettings();
+    expect(expenses.purgeExpired).toHaveBeenCalledOnce();
   });
 
   it('puts the theme the browser kept on the page', () => {
