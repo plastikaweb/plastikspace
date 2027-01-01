@@ -114,6 +114,12 @@
 | **TECH-40** | One set of scripts for the two local PocketBases | `123kjkdunx5` |
 | **TECH-41** | Move `ws` and `js-yaml` to the releases without the new advisories, which fail every PR | `123kjkduq26` |
 
+### Accessibility
+
+| ID | Description | ClickUp |
+| --- | --- | --- |
+| **A11Y-046** | The focus ring shows when the app moves the focus after a key, inside menus and dialogs, and can be seen in eco-store | `123kjkdurgn` |
+
 ### META-06 — Task state in ClickUp, specifications in the repo
 
 ClickUp `123kjkdpqjq`. The first plan (one ClickUp list and one `TASKS.md` per task home, in step by hand) was replaced by the owner on 2026-12-02: keeping the state twice is what drifted. Measured that day: 34 tasks only in the docs, 12 open only in ClickUp, 15 rows blocked in ClickUp and unmarked in the docs. Since then ClickUp alone holds which tasks exist (until META-89), their status, priority, order and blocks; the repo holds requirements, contracts, design decisions and measured causes, each with its ClickUp ID. `apps/eco-store/BACKLOG.md` went (its rows are tickets), the `TASKS.md` files lost their state, and `yarn tasks:check` fails on a state mark and on a task named in the repo without a ticket. The four homes stay as ClickUp lists (`tools/scripts/task-homes.json`); there is no `libs/eco/TASKS.md`: an Eco Shared task is specified where its requirement lives.
@@ -560,3 +566,15 @@ ClickUp `123kjkduq26`. Since 2026-12-31 `yarn audit:delta` fails every PR on fiv
 - Drop from `tools/audit-baseline.json` the five older advisories that the same releases fix.
 
 Done when `yarn audit:delta` passes, and `wrangler dev` still serves a worker over HTTP and WebSocket.
+
+### A11Y-046 — The focus ring after the app moves the focus
+
+ClickUp `123kjkdurgn`. Found in the review of GAS-04. The tracker, eco-store and eco-admin hide the native outlines and draw one ring while the body has the class `is-keyboard-active`. `trackKeyboardFocus()` removed it every time the app moved the focus, so who uses the keyboard lost sight of where they were (WCAG 2.4.7, AA): after recovering an expense from the bin of the tracker, or after revoking an invitation in eco-admin.
+
+- The ring shows after a key and not after a click or a touch, whoever moves the focus. The last thing used comes from the `InputModalityDetector` of Angular CDK.
+- A container that takes the focus (the main content after a navigation) has no ring, and the previous one does not grow to the edges of the window on its way out.
+- Inside a menu or a dialog of eco-store and eco-admin the ring did not show, with Tab either: the CDK opens them in popovers, above the whole page, and the ring stays under them. Now the popover with the focus draws its own. The `usePopover: false` of the tracker lost: importing its token puts the overlay code of the CDK in the first load, over the size limit of both apps (110 kB more in eco-store).
+- Nx did not know that the eco apps load `libs/core/styles/util/material`: a change there reused their old builds and skipped their checks. `eco-styles` now declares it.
+- eco-store painted its background pattern on `body::after`, the element of the ring, so from 600 px up the ring had 5% opacity, with Tab too. In dark its color had a contrast of 1.8:1 with the page, and WCAG 1.4.11 asks for 3:1.
+
+Done when `apps/tracker-a11y-e2e` and `apps/eco-a11y-e2e` check the ring after a key and after a click, its place in a menu and a dialog, and its opacity and contrast in eco-store and eco-admin, with tests that fail without the fix.
