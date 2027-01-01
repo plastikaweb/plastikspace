@@ -17,7 +17,8 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { formatCents } from '@plastik/shared/cents';
-import { formatVatRate, ignoreSecondClick, tagColor, tagIcon } from '@plastik/tracker/util';
+import { TrackerTagChipComponent } from '@plastik/tracker/ui';
+import { formatVatRate, ignoreSecondClick } from '@plastik/tracker/util';
 
 import { expenseTitle, ListedExpense } from './expense-days';
 import { TrackerDayNameComponent } from './tracker-day-name.component';
@@ -40,6 +41,7 @@ export type ExpenseDetailAction = 'edit' | 'duplicate' | 'delete';
     TrackerDayNameComponent,
     TrackerExpenseTileComponent,
     TrackerHeroAmountComponent,
+    TrackerTagChipComponent,
     TranslatePipe,
   ],
   templateUrl: './tracker-expense-detail.component.html',
@@ -57,8 +59,6 @@ export class TrackerExpenseDetailComponent {
 
   protected readonly formatCents = formatCents;
   protected readonly formatRate = formatVatRate;
-  protected readonly tagColor = tagColor;
-  protected readonly tagIcon = tagIcon;
 
   protected readonly expense = computed(() => this.listed().expense);
   protected readonly title = computed(() => expenseTitle(this.listed()));

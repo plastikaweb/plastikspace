@@ -12,11 +12,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
 import { TrackerTag } from '@plastik/tracker/entities';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
+import { TrackerStaleNoticeComponent, TrackerStateBlockComponent } from '@plastik/tracker/ui';
 import { tagNameKey } from '@plastik/tracker/util';
 
 import { TrackerTagAvatarComponent } from './tracker-tag-avatar.component';
@@ -35,9 +35,10 @@ const SKELETON_WIDTHS = ['40%', '56%', '34%', '48%', '42%', '52%'];
   selector: 'tracker-tags-feature',
   imports: [
     MatButton,
-    MatIcon,
     NgTemplateOutlet,
     SharedFormFeatureComponent,
+    TrackerStaleNoticeComponent,
+    TrackerStateBlockComponent,
     TrackerTagAvatarComponent,
     TranslatePipe,
   ],

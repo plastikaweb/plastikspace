@@ -7,22 +7,14 @@
 <!-- Always there: a region born with its text is often not announced. -->
 <div role="alert">
   @if (view() === 'error') {
-    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <mat-icon
-        aria-hidden="true"
-        class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
-        error
-      </mat-icon>
-      <h2 class="text-title-large leading-title-large font-bold">
-        {{ 'tags.error.title' | translate }}
-      </h2>
-      <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
-        {{ 'error.load.body' | translate }}
-      </p>
+    <tracker-state-block
+      icon="error"
+      [body]="'error.load.body' | translate"
+      [heading]="'tags.error.title' | translate">
       <button matButton="filled" type="button" (click)="retry()">
         {{ 'error.load.retry' | translate }}
       </button>
-    </div>
+    </tracker-state-block>
   }
 </div>
 
@@ -44,19 +36,10 @@
     </div>
   }
   @case ('empty') {
-    <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <mat-icon
-        aria-hidden="true"
-        class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
-        sell
-      </mat-icon>
-      <h2 class="text-title-large leading-title-large font-bold">
-        {{ 'tags.empty.title' | translate }}
-      </h2>
-      <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
-        {{ 'tags.empty.body' | translate }}
-      </p>
-    </div>
+    <tracker-state-block
+      icon="sell"
+      [body]="'tags.empty.body' | translate"
+      [heading]="'tags.empty.title' | translate" />
   }
   @case ('list') {
     <plastik-shared-form-feature
@@ -69,16 +52,7 @@
 
     <div role="alert">
       @if (isStale()) {
-        <div
-          class="bg-status-bg text-status-fg rounded-medium mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-4"
-          data-status="warning">
-          <p class="text-body-medium leading-body-medium flex-1 basis-60">
-            {{ 'tags.error.stale' | translate }}
-          </p>
-          <button matButton class="text-status-fg!" type="button" (click)="retry()">
-            {{ 'error.load.retry' | translate }}
-          </button>
-        </div>
+        <tracker-stale-notice [text]="'tags.error.stale' | translate" (retried)="retry()" />
       }
     </div>
 
@@ -104,22 +78,14 @@
     }
 
     @if (foundCount() === 0) {
-      <div class="flex flex-col items-center gap-3 px-6 py-12 text-center">
-        <mat-icon
-          aria-hidden="true"
-          class="bg-sys-primary-container text-sys-on-primary-container! rounded-extra-large mb-3 grid! size-22! place-items-center text-[36px]!">
-          search_off
-        </mat-icon>
-        <h2 class="text-title-large leading-title-large font-bold">
-          {{ 'tags.search.none.title' | translate }}
-        </h2>
-        <p class="text-on-surface-variant text-body-large leading-body-large max-w-prose">
-          {{ 'tags.search.none.body' | translate }}
-        </p>
+      <tracker-state-block
+        icon="search_off"
+        [body]="'tags.search.none.body' | translate"
+        [heading]="'tags.search.none.title' | translate">
         <button matButton="outlined" type="button" (click)="showAll()">
           {{ 'tags.search.none.showAll' | translate }}
         </button>
-      </div>
+      </tracker-state-block>
     }
   }
 }

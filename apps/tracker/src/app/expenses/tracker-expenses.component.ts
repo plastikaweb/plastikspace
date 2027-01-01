@@ -25,6 +25,7 @@ import { formatCents } from '@plastik/shared/cents';
 import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
+import { TrackerStaleNoticeComponent, TrackerStateBlockComponent } from '@plastik/tracker/ui';
 import { ignoreSecondClick } from '@plastik/tracker/util';
 import { merge } from 'rxjs';
 
@@ -61,6 +62,8 @@ const SKELETON_DAYS = [
     MatIconButton,
     TrackerExpenseDaysComponent,
     TrackerHeroAmountComponent,
+    TrackerStaleNoticeComponent,
+    TrackerStateBlockComponent,
     TranslatePipe,
   ],
   templateUrl: './tracker-expenses.component.html',

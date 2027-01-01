@@ -43,19 +43,9 @@
       <div>
         <dt>{{ 'nav.tags' | translate }}</dt>
         <dd>
-          <!-- The chip of the form, drawn here: its library would bring Formly to this screen. -->
           <ul class="flex flex-wrap gap-2" role="list">
             @for (tag of listed().tags; track tag.id) {
-              <li
-                class="text-label-large leading-label-large inline-flex min-h-9 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-(--tag-bg) px-4 font-semibold text-(--tag-fg)"
-                [attr.data-tag]="tagColor(tag.color)">
-                @if (tagIcon(tag.icon); as icon) {
-                  <mat-icon aria-hidden="true" class="-ml-1 size-[18px]! shrink-0 text-[18px]!">
-                    {{ icon }}
-                  </mat-icon>
-                }
-                <span class="truncate">{{ tag.name }}</span>
-              </li>
+              <li class="flex max-w-full min-w-0"><tracker-tag-chip [tag]="tag" /></li>
             }
           </ul>
         </dd>

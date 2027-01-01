@@ -25,7 +25,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
 import { TrackerTagChanges, trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { TrackerTag } from '@plastik/tracker/entities';
-import { TrackerTagChipComponent } from '@plastik/tracker/form-fields/ui';
+import { TrackerTagChipComponent } from '@plastik/tracker/ui';
 import {
   cleanTagName,
   ignoreSecondClick,
