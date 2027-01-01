@@ -24,13 +24,6 @@ export const RATING_LINK: KnownViolation = {
   reason: 'A11Y-028, 2.5.3: the rating link drops «4.8» from its name',
 };
 
-/** Material names the button that shows the month after what it does, not after what it shows. */
-export const MONTH_BUTTON_NAME: KnownViolation = {
-  rule: 'label-content-name-mismatch',
-  target: /mat-calendar-period-button/,
-  reason: "2.5.3: «DES. 2026» is named «Tria el mes i l'any». A11Y-030.",
-};
-
 // Found when the suite learned to tell repeated controls apart (META-66, 2026-12-20).
 
 /** Every product card of the catalogue has an «Afegir» button, with no product in its name. */

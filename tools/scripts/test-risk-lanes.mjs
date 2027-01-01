@@ -64,6 +64,7 @@ const CASES = {
     'lint-staged.config.mjs',
     'commitlint.config.cjs',
     'apps/eco-a11y-e2e/src/support/known-violations.ts',
+    'apps/tracker-a11y-e2e/playwright.config.mts',
     'libs/shared/util/a11y-audit/src/audit.ts',
     'apps/nasa-images/.pa11yci.json',
     'apps/eco-pocketbase/scripts/sync-pocketbase-schema.js',
@@ -197,13 +198,17 @@ function checkRepositoryMap() {
     .filter(glob => !listed.some(file => globToRegExp(glob).test(file)));
   check('every pattern of the map holds a file', idle.join(', '), '');
 
-  const folder = 'apps/eco-a11y-e2e/src';
-  const specs = fs
-    .readdirSync(path.join(ROOT, folder), { recursive: true })
-    .filter(name => name.endsWith('.spec.ts'));
-  const listing = specs.filter(name => /\brule:/.test(read(`${folder}/${name}`)));
-  check('there are accessibility specs to read', specs.length > 0, true);
-  check('no accessibility spec lists a known violation', listing.join(', '), '');
+  // The tracker has no list of known violations: what its suite finds is fixed (BAS-07).
+  const suites = {
+    'apps/eco-a11y-e2e/src': name => name.endsWith('.spec.ts'),
+    'apps/tracker-a11y-e2e/src': name => name.endsWith('.ts'),
+  };
+  for (const [folder, isRead] of Object.entries(suites)) {
+    const files = fs.readdirSync(path.join(ROOT, folder), { recursive: true }).filter(isRead);
+    const listing = files.filter(name => /\brule:/.test(read(`${folder}/${name}`)));
+    check(`${folder}: there are files to read`, files.length > 0, true);
+    check(`${folder}: no file lists a known violation`, listing.join(', '), '');
+  }
 }
 
 /** Maps that must be refused. */

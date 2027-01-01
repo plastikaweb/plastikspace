@@ -15,6 +15,7 @@ Today it holds the sign-in, the password recovery and the frame of the app: the 
 | **Build**                     | `yarn tracker:build`      |
 | **Lint**                      | `yarn tracker:lint`       |
 | **Unit tests**                | `yarn tracker:test`       |
+| **Accessibility suite**       | `yarn tracker-a11y:e2e`   |
 | **Validate translations**     | `yarn i18n:validate`      |
 
 `yarn tracker:serve` opens on `http://localhost:4205`, or on the next free port of 4215, 4225… 4295 when another worktree has it. It says on starting the address, the checkout and the branch.

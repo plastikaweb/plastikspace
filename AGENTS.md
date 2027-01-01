@@ -82,6 +82,7 @@ yarn eco-admin:e2e:local                             # interactive
 
 # Accessibility
 yarn eco-a11y:e2e                                    # eco-store and eco-admin: Playwright + axe
+yarn tracker-a11y:e2e                                # tracker: Playwright + axe
 yarn nasa-images:a11y                                # Pa11y: builds, serves, runs pa11y-ci
 
 # Formatting
@@ -192,7 +193,7 @@ A check that never fires looks the same as a clean repo: the lint rule for priva
 
 - **PR:** `nx affected --target=test` (fast feedback)
 - **Push to develop:** `nx run-many --target=test --all` (full validation + coverage badge)
-- **A PR that only changes Markdown** skips the test, build and eco a11y steps (META-84); format, lint, the fast checks and the audit still run. If the changed files cannot be read, every step runs
+- **A PR that only changes Markdown** skips the test, build, a11y and tracker PocketBase steps (META-84); format, lint, the fast checks and the audit still run. If the changed files cannot be read, every step runs
 - **A Markdown file never makes its app or library affected**: `.nxignore` lists `*.md` (META-86). `nx format` skips those files too unless it gets `--all`, so every call to it does
 - **Format check** runs first, then lint → test → build (in that order)
 - **Lint** runs with `ESLINT_TYPED=1`, the profile with the rules that need type information (META-13)
@@ -215,6 +216,7 @@ A check that never fires looks the same as a clean repo: the lint rule for priva
 - **PocketBase of the tracker** (BAS-07): the "Tracker schema and isolation" step of `ci.yml` loads its schema and checks its rules when `apps/tracker-pocketbase` or its scripts change
 - New checks that must stop a merge go in a step of `ci.yml`: its `develop` job is the only required one
 - **Eco accessibility on a PR** (META-60): after the build, the "Eco a11y suite" step of `ci.yml` runs `eco-a11y-e2e` when Nx finds it affected
+- **Tracker accessibility** (BAS-07): the "Tracker a11y suite" step does the same with `tracker-a11y-e2e`, on a PR and on develop. The pre-push does not run it
 - **After each CI run on develop**: `eco-a11y.yml` (the Playwright suite of eco-store and eco-admin) and `nasa-images-pa11y.yml` (Pa11y)
 - **eco-store on staging** (TECH-25): after a green CI run on develop, `eco-store-deploy-staging.yml` deploys if a `DEPLOY_PATHS` entry (`tools/scripts/staging-deploy.cjs`) changed since the last deploy
 - The last deploy is the newest GitHub deployment with the task `deploy:eco-store`, which the workflow writes after each deploy. A deploy or a rollback by hand does not write it

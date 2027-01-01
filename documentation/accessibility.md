@@ -316,7 +316,7 @@ This script (`my-app:a11y`) can be used with `husky hooks` and `github actions C
 Pa11y loads a URL and audits what is there.
 For eco-store that is little: without products the product page never leaves its loading screen, the cart pages redirect with an empty cart, and nothing is signed in.
 `apps/eco-a11y-e2e` (META-40) audits each screen in the state a user sees it instead.
-The audit itself is `libs/shared/util/a11y-audit`, so that the suite of another app runs the same one; the screens, the data and the known violations are the suite's:
+The audit itself is `libs/shared/util/a11y-audit`, which the suite of the tracker runs too (below); the screens, the data and the known violations are the suite's:
 
 - **Screens.** eco-store: the catalogue, the catalogue sorted 75 a page, a product page, the cart summary with two products, the delivery step after signing in,
   the sign-in and password recovery screens, the two ends of a password reset (the password changed, a link that no longer works),
@@ -382,6 +382,20 @@ The audit itself is `libs/shared/util/a11y-audit`, so that the suite of another 
 
 The pre-push and the "Eco a11y suite" step of `ci.yml` on a pull request run it when Nx finds `eco-a11y-e2e` affected,
 and `.github/workflows/eco-a11y.yml` after each CI run on `develop`. Both workflows keep the HTML report as an artifact when it fails.
+
+### Playwright and axe (tracker)
+
+`apps/tracker-a11y-e2e` (BAS-07) runs the same audit on plastikTracker. What is different from the suite of the eco apps:
+
+- **Screens.** Signing in and recovering the password, with their validation errors and refusals; «Despeses», «Mes», «Etiquetes» and «Ajustos»;
+  the screen that did not load; the sheet of a tag and the sheet of an expense.
+  Each one at 320 px and 1280 px, in light and in dark, and a test checks that the dark projects paint a dark page.
+- **Data.** `src/support/pocketbase.ts` answers `/api/` on any host, so the address of the backend can change without touching the suite.
+  A request that no answer covers fails the test. The service worker is blocked, since its requests would pass by the answers.
+- **Every screen** also fails on anything past the sides of the window (1.4.10, `expectNothingOffTheSides` of the library).
+- **No known violations.** What the suite finds is fixed, so it has no list, and `yarn risk-lanes:test` fails if one appears.
+- **Running it.** `yarn tracker-a11y:e2e` builds the app and serves it on 4306.
+  The "Tracker a11y suite" step of `ci.yml` runs it on a pull request and on `develop` when Nx finds it affected; the pre-push does not.
 
 ### jest axe
 

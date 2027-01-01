@@ -250,8 +250,8 @@ config of a new library.
 
 Generator defaults (`nx.json`): components get `OnPush` change detection, SCSS styles and `displayBlock: true`; libraries and
 applications use Vitest (`vitest-analog`), applications Playwright for e2e and ESLint. `@nx/playwright/plugin` infers the
-`e2e` target of the two Playwright projects: `apps/eco-a11y-e2e`, the accessibility suite of the eco apps, and
-`apps/eco-admin-e2e`, whose target waits for `eco-admin:serve` and is not cached (`project.json`), since it runs against
+`e2e` target of the three Playwright projects: `apps/eco-a11y-e2e` and `apps/tracker-a11y-e2e`, the accessibility suites of the eco apps
+and of the tracker, and `apps/eco-admin-e2e`, whose target waits for `eco-admin:serve` and is not cached (`project.json`), since it runs against
 the local PocketBase.
 
 ### Module Names
