@@ -3,10 +3,18 @@ import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideTranslateService } from '@ngx-translate/core';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
+import { TrackerExpense } from '@plastik/tracker/entities';
+import { Subject } from 'rxjs';
 
 import { ExpenseEditorLoaderService } from './expense-editor-loader.service';
 
-const editor = vi.hoisted(() => ({ add: vi.fn(async () => undefined), isBroken: false }));
+const editor = vi.hoisted(() => ({
+  add: vi.fn(async () => undefined),
+  edit: vi.fn(async () => undefined),
+  duplicate: vi.fn(async () => undefined),
+  changed$: undefined as unknown as Subject<string>,
+  isBroken: false,
+}));
 
 vi.mock('@plastik/tracker/expenses/feature', async () => {
   const { InjectionToken } = await import('@angular/core');
@@ -29,6 +37,7 @@ describe('ExpenseEditorLoaderService', () => {
 
   beforeEach(() => {
     editor.isBroken = false;
+    editor.changed$ = new Subject();
     user.set({ id: 'user1' });
     vi.clearAllMocks();
     TestBed.configureTestingModule({
@@ -89,6 +98,31 @@ describe('ExpenseEditorLoaderService', () => {
     await loader.add();
 
     expect(editor.add).toHaveBeenCalledOnce();
+  });
+
+  it.each(['edit', 'duplicate'] as const)('opens an expense to %s it', async action => {
+    const expense = { id: 'dinner' } as TrackerExpense;
+
+    editor.isBroken = true;
+    await loader[action](expense);
+
+    expect(openNotice.mock.calls[0][0]).toBe('expenses.detail.failed');
+
+    editor.isBroken = false;
+    await loader[action](expense);
+
+    expect(editor[action]).toHaveBeenCalledExactlyOnceWith(expense);
+  });
+
+  it('passes on what the sheet changed, to who asked before it was loaded', async () => {
+    const changed: string[] = [];
+
+    loader.changed$.subscribe(id => changed.push(id));
+    await loader.add();
+    await loader.add();
+    editor.changed$.next('dinner');
+
+    expect(changed).toEqual(['dinner']);
   });
 
   it.each([true, false])(

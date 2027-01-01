@@ -2,10 +2,27 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2027-01-01 · GAS-04 · la lista de gastos en la app
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
+- **Veredicto:** el total, los días, las filas, los previstos y el detalle siguen el diseño. Falta la papelera, que va en otra entrega de la misma tarea
+
+| Dónde | Diseño | App | Por qué |
+| --- | --- | --- | --- |
+| Periodo | Un menú con meses, años y otros periodos | El nombre del mes y dos flechas | El menú llega con FIL-01. Sin flechas, el día 1 no se podría ver el mes anterior |
+| Total | La media junto al número de gastos | Solo el número de gastos | La media se calcula sobre el periodo que se elija en FIL-01 |
+| Guardar en otro mes | Un segundo aviso | El mismo aviso dice en qué mes está | El segundo taparía el botón de deshacer |
+| Duración del aviso | 8 segundos | 6 segundos, y también Control+Z | Es el aviso de deshacer que ya usa el resto de la app |
+| Varios tipos de IVA en el detalle | La tabla, al lado de su nombre | La tabla, debajo y a todo el ancho | A 320 px no cabían tres columnas con importes de cuatro cifras |
+
+**Comprobado:** en Chrome, con un PocketBase aparte y datos inventados. La lista, el detalle y los previstos a 320, 768 y 1280 px, en claro y en oscuro (a 768 solo en claro), y los estados sin gastos, mes vacío y error de lectura: sin fallos de axe (WCAG 2.2 AA) ni desplazamiento horizontal. Con el teclado: abrir un gasto, eliminar el último de la lista y deshacer, con el foco de vuelta en su fila, y desplazar un detalle que no cabe. Del detalle a «Edita» y «atrás»: se cierra la hoja y sigue la lista. Pasar un gasto a otro mes, apuntar uno para mañana, y eliminar y leer sin conexión. Cada usuario ve solo lo suyo.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2026-12-31 · GAS-03 · la hoja del gasto en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
-- **Veredicto:** la hoja, sus textos y el botón «Afegeix» siguen el diseño. Editar y duplicar están hechos, pero no tienen botón hasta que GAS-04 traiga la lista
+- **Veredicto:** la hoja, sus textos y el botón «Afegeix» siguen el diseño. Editar y duplicar se hicieron aquí, y sus botones llegaron con la lista de GAS-04
 
 | Dónde | Diseño | App | Por qué |
 | --- | --- | --- | --- |
@@ -30,7 +47,7 @@ Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo
 | Dónde | Diseño | App | Por qué |
 | --- | --- | --- | --- |
 | Navegación | Ocho secciones y «Afegeix» | «Despeses» y «Ajustos», más «Més» en móvil y tableta | Cada sección entra con su tarea. «Afegeix», con GAS-03 |
-| «Despeses» | La lista | Un texto provisional | La lista llega con GAS-04 |
+| «Despeses» | La lista | Un texto provisional | La lista llegó después, con GAS-04 |
 | «Més» | Un número junto a algunas secciones | Sin números | Ninguna sección de hoy lleva uno |
 | Separador de la barra lateral | Una línea | Un espacio | Con dos secciones, la línea separa una de otra |
 | Selector de tema | La píldora se desliza | Cambia de sitio sin deslizarse | Es el selector de Material, que no lo hace |

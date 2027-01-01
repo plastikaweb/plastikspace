@@ -1,0 +1,56 @@
+/* The sheets under the total stand for the months before it. */
+.deck {
+  isolation: isolate;
+  padding-bottom: 1rem;
+  position: relative;
+
+  &::before,
+  &::after {
+    border-radius: var(--mat-sys-corner-extra-large);
+    content: '';
+    height: 4rem;
+    position: absolute;
+    z-index: -1;
+  }
+
+  &::before {
+    background: color-mix(in oklab, var(--mat-sys-primary) 42%, var(--mat-sys-surface));
+    bottom: 0.5rem;
+    inset-inline: 1rem;
+  }
+
+  &::after {
+    background: color-mix(in oklab, var(--mat-sys-primary) 18%, var(--mat-sys-surface));
+    bottom: 0;
+    inset-inline: 2.125rem;
+    z-index: -2;
+  }
+}
+
+.amount {
+  font-size: var(--amount-small-size);
+  font-weight: var(--amount-small-weight);
+  line-height: var(--amount-small-line-height);
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--duration-medium) var(--easing-standard),
+    opacity var(--duration-medium) var(--easing-standard);
+
+  &[inert] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

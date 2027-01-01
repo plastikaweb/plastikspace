@@ -1,9 +1,11 @@
+import { formatDate } from '@angular/common';
 import {
   createEnvironmentInjector,
   effect,
   EnvironmentInjector,
   inject,
   Injectable,
+  LOCALE_ID,
   untracked,
 } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -18,7 +20,7 @@ import { TrackerExpense } from '@plastik/tracker/entities';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { isPlannedExpense, TrackerSheetHistoryService } from '@plastik/tracker/util';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 
 import { provideTrackerExpenseForm } from './provide-tracker-expense-form';
 import { draftOf, hasUnsavedWork, newDraft, TrackerExpenseDraft } from './tracker-expense-draft';
@@ -42,6 +44,13 @@ export class TrackerExpenseEditorService {
   readonly #session = inject(trackerSessionStore);
   readonly #writer = inject(TrackerExpenseWriterService);
   readonly #history = inject(TrackerSheetHistoryService);
+  readonly #locale = inject(LOCALE_ID);
+  readonly #changed$ = new Subject<TrackerExpense['id']>();
+  /**
+   * The id of an expense that was just saved, with the sheet already closed, or whose change was undone.
+   * Its row may be in another place, or gone, and the focus with it.
+   */
+  readonly changed$ = this.#changed$.asObservable();
   readonly #injector = createEnvironmentInjector(
     [provideTrackerExpenseForm()],
     inject(EnvironmentInjector)
@@ -160,6 +169,7 @@ export class TrackerExpenseEditorService {
 
     if (saved) {
       this.#offerUndo(saved);
+      this.#changed$.next(saved.id);
     } else {
       this.#offerToGoOn(sheet.currentDraft(), opener);
     }
@@ -172,11 +182,27 @@ export class TrackerExpenseEditorService {
 
     const isPlanned = isPlannedExpense(saved, this.#expenses.today());
     const added = isPlanned ? 'planned' : 'added';
-
-    this.#notify(
-      `expenses.notice.${saved.previous ? 'edited' : added}`,
+    const isElsewhere = this.#isOutOfList(saved.date);
+    const notice = this.#notify(
+      `expenses.notice.${saved.previous ? 'edited' : added}${isElsewhere ? 'Elsewhere' : ''}`,
       () => void this.#undo(saved)
     );
+
+    if (isElsewhere) {
+      // `MMMM` brings its preposition in Catalan: «de gener», «d’abril».
+      notice.messageParams.set({ month: formatDate(saved.date, `MMMM 'de' y`, this.#locale) });
+    }
+  }
+
+  /**
+   * Whether the list that was last read does not show a day.
+   * @param {string} date The day, as `YYYY-MM-DD`.
+   * @returns {boolean} False when no list was read.
+   */
+  #isOutOfList(date: string): boolean {
+    const { from = null, to = null } = untracked(this.#expenses.query) ?? {};
+
+    return (from !== null && date < from) || (to !== null && date > to);
   }
 
   /**
@@ -225,8 +251,15 @@ export class TrackerExpenseEditorService {
 
   async #undo(saved: TrackerSavedExpense): Promise<void> {
     const userId = this.#userId;
+    const isUndone = await this.#writer.undo(saved);
 
-    if (!(await this.#writer.undo(saved)) && this.#userId === userId) {
+    if (this.#userId !== userId) {
+      return;
+    }
+
+    if (isUndone) {
+      this.#changed$.next(saved.id);
+    } else {
       this.#snackBar.open(this.#translate.instant('expenses.notice.undoFailed'), undefined, {
         duration: UNDO_SNACK_BAR_DURATION,
         politeness: 'assertive',

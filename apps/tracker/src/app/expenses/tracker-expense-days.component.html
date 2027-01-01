@@ -1,0 +1,37 @@
+@for (day of days(); track day.date) {
+  <div class="pb-7 last:pb-0">
+    @if (headingLevel() === 3) {
+      <h3>
+        <ng-container [ngTemplateOutlet]="heading" [ngTemplateOutletContext]="{ $implicit: day }" />
+      </h3>
+    } @else {
+      <h4>
+        <ng-container [ngTemplateOutlet]="heading" [ngTemplateOutletContext]="{ $implicit: day }" />
+      </h4>
+    }
+
+    <!-- Safari takes a list with no marks for no list, unless it says that it is one. -->
+    <ul class="bg-surface-container-low rounded-large py-1.5" role="list">
+      @for (listed of day.expenses; track listed.expense.id) {
+        <li>
+          <tracker-expense-row
+            [listed]="listed"
+            (opened)="opened.emit({ listed, event: $event })" />
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<ng-template #heading let-day>
+  <span
+    class="text-on-surface-variant text-body-medium leading-body-medium flex items-baseline gap-2 px-1.5 pb-2.5 font-normal">
+    <tracker-day-name class="text-on-surface font-bold" [date]="day.date" [today]="today()" />
+    <span>{{ shortDate(day.date) }}</span>
+    @if (day.totalCents !== null) {
+      <span class="amount ml-auto whitespace-nowrap tabular-nums">
+        {{ formatCents(day.totalCents) }}
+      </span>
+    }
+  </span>
+</ng-template>

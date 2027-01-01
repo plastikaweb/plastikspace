@@ -67,9 +67,49 @@
     "loading": "S''està obrint la pantalla."
   },
   "expenses": {
-    "provisional": {
-      "title": "En construcció",
-      "body": "Aquí podràs apuntar i consultar les teves despeses."
+    "list": {
+      "loading": "S''estan carregant les despeses.",
+      "loaded": "{month}: {count, plural, =0 {cap despesa} one {# despesa} other {# despeses}}{planned, plural, =0 {} one { i # prevista} other { i # previstes}}.",
+      "previous": "Període anterior",
+      "next": "Període següent",
+      "total": "Has gastat",
+      "count": "{count, plural, =0 {Cap despesa} one {# despesa} other {# despeses}}",
+      "plannedCount": "{count, plural, one {# prevista} other {# previstes}}",
+      "plannedNote": "{count, plural, one {no suma encara} other {no sumen encara}}",
+      "planned": "Previst",
+      "refund": "Devolució",
+      "moreTags": "{count, plural, one {etiqueta més} other {etiquetes més}}: {names}"
+    },
+    "day": {
+      "today": "Avui",
+      "yesterday": "Ahir"
+    },
+    "none": {
+      "title": "Encara no hi ha cap despesa",
+      "body": "Apunta la primera amb la data, l''import i una etiqueta."
+    },
+    "empty": {
+      "title": "Cap despesa en aquest període",
+      "body": "Pots apuntar-ne una amb la data que vulguis.",
+      "bodyFuture": "Si n''hi apuntes una, quedarà com a prevista i no sumarà fins al seu dia."
+    },
+    "error": {
+      "title": "No s''han pogut carregar les despeses",
+      "stale": "No s''han pogut actualitzar les despeses. Potser no són les últimes."
+    },
+    "detail": {
+      "planned": "Està prevista i no suma fins al seu dia.",
+      "delete": "Elimina",
+      "duplicate": "Duplica",
+      "edit": "Edita",
+      "failed": "No s''ha pogut obrir el formulari. Comprova la connexió i torna-ho a provar.",
+      "vat": {
+        "label": "IVA",
+        "line": "{rate} · Base {base} · IVA {vat}",
+        "rate": "Tipus",
+        "base": "Base",
+        "rest": "Queden {amount} sense desglossar."
+      }
     },
     "add": {
       "short": "Afegeix",
@@ -126,12 +166,17 @@
       "added": "S''ha desat la despesa.",
       "planned": "S''ha desat com a prevista. Encara no suma.",
       "edited": "S''han desat els canvis.",
+      "addedElsewhere": "S''ha desat la despesa al mes {month}.",
+      "plannedElsewhere": "S''ha desat com a prevista al mes {month}. Encara no suma.",
+      "editedElsewhere": "S''han desat els canvis. La despesa és al mes {month}.",
       "addDiscarded": "No s''ha desat la despesa.",
       "editDiscarded": "No s''han desat els canvis.",
       "goOn": "Continua",
       "goOnShortcut": "Per continuar, prem Control+Z.",
       "goOnShortcutMac": "Per continuar, prem Ordre+Z.",
-      "undoFailed": "No s''ha pogut desfer. Comprova la connexió i torna-ho a provar."
+      "undoFailed": "No s''ha pogut desfer. Comprova la connexió i torna-ho a provar.",
+      "deleted": "S''ha eliminat «{name}».",
+      "deleteFailed": "No s''ha pogut eliminar. Comprova la connexió i torna-ho a provar."
     }
   },
   "fields": {

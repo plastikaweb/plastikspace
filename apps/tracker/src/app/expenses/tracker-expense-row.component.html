@@ -1,0 +1,69 @@
+<button
+  class="rounded-medium relative mx-1.5 grid min-h-20 w-[calc(100%-12px)] cursor-pointer grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-[3px] py-3.5 pr-3.5 pl-2.5 text-left outline-offset-[-3px]! before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14 max-[360px]:gap-x-3 max-[360px]:pr-3"
+  aria-haspopup="dialog"
+  type="button"
+  [attr.data-expense-id]="expense().id"
+  (click)="opened.emit($event)">
+  <tracker-expense-tile
+    [class.row-span-2]="hasMeta()"
+    [isPlanned]="listed().isPlanned"
+    [tags]="listed().tags" />
+
+  @if (name()) {
+    <span class="text-title-medium leading-title-medium truncate font-semibold">
+      {{ name() }}
+      @if (expense().merchant) {
+        <span
+          class="text-on-surface-variant text-body-medium leading-body-medium ml-3 font-normal @max-[560px]:hidden">
+          {{ expense().merchant }}
+        </span>
+      }
+    </span>
+  } @else {
+    <span class="text-title-medium leading-title-medium font-semibold wrap-anywhere">
+      @for (tag of namingTags(); track $index) {
+        @if (!$first) {
+          <span aria-hidden="true">{{ ' · ' }}</span><span class="sr-only">, </span>
+        }
+        <span>{{ tag }}</span>
+      }
+      @if (otherTags().length; as count) {
+        <span>
+          +{{ count }}
+          <span class="sr-only">
+            {{ 'expenses.list.moreTags' | translate: { count, names: otherTags().join(', ') } }}
+          </span>
+        </span>
+      }
+    </span>
+  }
+
+  <span
+    class="amount text-right whitespace-nowrap tabular-nums"
+    [class.text-on-surface-variant]="listed().isPlanned">
+    {{ amount() }}
+  </span>
+
+  @if (hasMeta()) {
+    <span
+      class="text-on-surface-variant text-body-medium leading-body-medium col-start-2 -col-end-1 flex min-w-0 whitespace-nowrap">
+      @if (flag(); as mark) {
+        <span
+          class="text-status-ink inline-flex flex-none items-center font-semibold"
+          data-status="neutral">
+          <mat-icon aria-hidden="true" class="mr-1 size-4! text-[16px]!">{{ mark.icon }}</mat-icon>
+          {{ mark.key | translate }}
+        </span>
+        @if (merchantBelow() || name()) {
+          <span aria-hidden="true" class="flex-none whitespace-pre">{{ ' · ' }}</span>
+          <span class="sr-only">, </span>
+        }
+      }
+      @if (name()) {
+        <tracker-tag-line [names]="tagNames()" />
+      } @else {
+        <span class="truncate">{{ merchantBelow() }}</span>
+      }
+    </span>
+  }
+</button>

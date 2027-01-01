@@ -1,0 +1,65 @@
+import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
+
+/** An expense with what the list needs to paint it. */
+export interface ListedExpense {
+  readonly expense: TrackerExpense;
+  /** Its tags, in the order it has them. */
+  readonly tags: readonly TrackerTag[];
+  /** Whether its day is still to come. */
+  readonly isPlanned: boolean;
+}
+
+/** The expenses of one day. */
+export interface ExpenseDay {
+  /** The day, as `YYYY-MM-DD`. */
+  readonly date: string;
+  readonly expenses: readonly ListedExpense[];
+  /** What they add up to, in cents. Null with a single one, which already says it. */
+  readonly totalCents: number | null;
+}
+
+/**
+ * Groups expenses by day.
+ * @param {readonly ListedExpense[]} expenses The expenses, already sorted by day.
+ * @returns {ExpenseDay[]} The days that have any, in the same order.
+ */
+export function groupByDay(expenses: readonly ListedExpense[]): ExpenseDay[] {
+  const groups = new Map<string, ListedExpense[]>();
+
+  for (const listed of expenses) {
+    const { date } = listed.expense;
+    const group = groups.get(date);
+
+    if (group) {
+      group.push(listed);
+    } else {
+      groups.set(date, [listed]);
+    }
+  }
+
+  return [...groups].map(([date, group]) => ({
+    date,
+    expenses: group,
+    totalCents:
+      group.length > 1 ? group.reduce((sum, { expense }) => sum + expense.amountCents, 0) : null,
+  }));
+}
+
+/**
+ * What an expense is called: its concept or, without one, its tags.
+ * @param {ListedExpense} listed The expense.
+ * @returns {string} The name.
+ */
+export function expenseTitle({ expense, tags }: ListedExpense): string {
+  return expense.name.trim() || tags.map(({ name }) => name).join(', ');
+}
+
+/**
+ * Puts the first letter of a text in upper case. Dates come in lower case in Catalan.
+ * @param {string} text The text.
+ * @param {string} locale The language.
+ * @returns {string} The text.
+ */
+export function capitalize(text: string, locale: string): string {
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+}

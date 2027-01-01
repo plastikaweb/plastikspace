@@ -3,7 +3,7 @@ import { POCKETBASE_INSTANCE, PocketBaseCrudService } from '@plastik/core/api-po
 import { TrackerExpense } from '@plastik/tracker/entities';
 import { map, Observable } from 'rxjs';
 
-import { trackerExpensesFilter, TrackerExpensesQuery } from './tracker-expenses-filter';
+import { NOT_IN_BIN, trackerExpensesFilter, TrackerExpensesQuery } from './tracker-expenses-filter';
 
 /** The records of `expenses`. The API rules keep each user to their own. */
 @Injectable({ providedIn: 'root' })
@@ -32,5 +32,18 @@ export class TrackerExpensesService extends PocketBaseCrudService<TrackerExpense
     return this.getFullList({ filter, sort: '-date,-created,-id' }).pipe(
       map(expenses => [...new Map(expenses.map(expense => [expense.id, expense])).values()])
     );
+  }
+
+  /**
+   * Whether there is any expense out of the bin, whatever its date.
+   * @returns {Observable<boolean>} True with one at least.
+   */
+  hasAnyExpense(): Observable<boolean> {
+    return this.getList({
+      filter: NOT_IN_BIN,
+      perPage: 1,
+      skipTotal: true,
+      requestKey: 'expenses_any',
+    }).pipe(map(({ items }) => items.length > 0));
   }
 }

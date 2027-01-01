@@ -13,12 +13,14 @@ import {
   TRACKER_RESET_PASSWORD_URL,
   trackerSessionStore,
 } from '@plastik/tracker/auth/data-access';
+import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import PocketBase, { LocalAuthStore } from 'pocketbase';
 import { firstValueFrom } from 'rxjs';
 
 import ca from '../../public/i18n/ca.json';
 import { appRoutes } from './app.routes';
+import { createExpensesStore, createTagsStore } from './expenses/expenses-screen-driver';
 import { TRACKER_NAV } from './shell/tracker-nav';
 import { TrackerShellComponent } from './shell/tracker-shell.component';
 import { TrackerTitleStrategy } from './tracker-title.strategy';
@@ -55,6 +57,7 @@ describe('appRoutes', () => {
             load: vi.fn(),
           },
         },
+        { provide: trackerExpensesStore, useValue: createExpensesStore([]) },
       ],
     });
   });
@@ -139,6 +142,8 @@ describe('appRoutes with a session that expires while the device sleeps', () => 
         provideRouter(appRoutes),
         provideTranslateService(),
         { provide: POCKETBASE_INSTANCE, useValue: pocketBase },
+        { provide: trackerExpensesStore, useValue: createExpensesStore([]) },
+        { provide: trackerTagsStore, useValue: createTagsStore([]) },
       ],
     });
 
