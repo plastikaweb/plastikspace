@@ -214,7 +214,7 @@ El navegador nunca habla con Claude: lo hace el servidor.
 
 ### Librerías nuevas
 
-Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son `scope:shared` porque servirían igual a otra app. Las de `libs/tracker` se crean con `yarn new-lib --app tracker`: `entities` y `util`, sin dominio, y las demás, con el suyo (`--domain expenses`).
+Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son `scope:shared` porque servirían igual a otra app. Las de `libs/tracker` se crean con `yarn new-lib --app tracker`: `entities`, `util` y `ui`, sin dominio, y las demás, con el suyo (`--domain expenses`).
 
 | Ruta | Tipo | Contenido |
 | --- | --- | --- |
@@ -225,6 +225,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 | `libs/tracker/expenses/{data-access,feature}` | data-access, feature | Store, lista, filtros y formulario |
 | `libs/tracker/tags/{data-access,feature}` | data-access, feature | Etiquetas y vistas guardadas |
 | `libs/tracker/form-fields/ui` | ui | Campos de importe, etiquetas e IVA para los formularios de gastos e ingresos |
+| `libs/tracker/ui` | ui | Piezas que comparten varias pantallas: etiqueta, bloque de error o de lista vacía y aviso de datos sin actualizar |
 | `libs/tracker/reports/{data-access,feature}` | data-access, feature | Resumen, calendario, tabla y tendencias de lo filtrado |
 | `libs/tracker/incomes/{data-access,feature}` | data-access, feature | Ingresos (fase 2) |
 | `libs/tracker/balances/{data-access,feature}` | data-access, feature | Cuentas, saldos y cuadre del mes (fase 2) |
