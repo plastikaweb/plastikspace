@@ -18,9 +18,9 @@ Today it holds the sign-in, the password recovery and the frame of the app: the 
 | **Validate translations**     | `yarn i18n:validate`      |
 
 `yarn tracker:serve` opens on `http://localhost:4205`, or on the next free port of 4215, 4225… 4295 when another worktree has it. It says on starting the address, the checkout and the branch.
-The worktrees share one PocketBase, and the links of its emails always open 4205.
+The worktrees share the PocketBase of the main checkout unless they have one of their own, and the links of its emails always open 4205.
 
-Sign in with the demo user, whose password is in `apps/tracker-pocketbase/.env`.
+Sign in with the demo user, whose password is in `apps/tracker-pocketbase/.env` of the checkout whose PocketBase is running.
 
 ## What to know
 
