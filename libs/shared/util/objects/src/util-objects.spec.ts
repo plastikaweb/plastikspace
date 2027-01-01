@@ -2,6 +2,7 @@ import {
   allAreFalsy,
   areObjectEntriesEqual,
   collectionToArray,
+  compareText,
   deepClone,
   escapeHtml,
   getQueryParams,
@@ -74,6 +75,21 @@ describe('Object Util', () => {
       expect(isString(2)).toBeFalsy();
       expect(isString(null)).toBeFalsy();
       expect(isString(true)).toBeFalsy();
+    });
+  });
+
+  describe('compareText method', () => {
+    it('should put the lower text first, whichever side it is on', () => {
+      expect(compareText('2026-12-30', '2026-12-31')).toBe(-1);
+      expect(compareText('2026-12-31', '2026-12-30')).toBe(1);
+    });
+
+    it('should return 0 for equal texts, so that the next field decides', () => {
+      expect(compareText('abc', 'abc')).toBe(0);
+    });
+
+    it('should compare by characters and not by the rules of a language', () => {
+      expect(['à', 'a', 'z', 'Z'].sort(compareText)).toEqual(['Z', 'a', 'z', 'à']);
     });
   });
 
