@@ -1,4 +1,4 @@
-import { TrackerExpense } from '@plastik/tracker/entities';
+import { TRACKER_URLS, TrackerExpense } from '@plastik/tracker/entities';
 
 import {
   createExpense,
@@ -39,7 +39,7 @@ export async function openBin(
   expenses: TrackerExpense[] = ALL,
   options: ExpensesScreenOptions = {}
 ): Promise<BinScreenDriver> {
-  const screen = await openExpensesScreen({ expenses, url: '/paperera', ...options });
+  const screen = await openExpensesScreen({ expenses, url: TRACKER_URLS.bin, ...options });
 
   return {
     ...screen,

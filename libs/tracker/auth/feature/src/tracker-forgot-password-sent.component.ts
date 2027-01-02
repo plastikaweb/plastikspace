@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthFeatureComponent } from '@plastik/auth/feature';
-import { TRACKER_FORGOT_PASSWORD_URL, TRACKER_LOGIN_URL } from '@plastik/tracker/auth/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 
 /**
  * The screen that says the email is on its way. It says the same whether the address has an account
@@ -21,6 +21,6 @@ import { TRACKER_FORGOT_PASSWORD_URL, TRACKER_LOGIN_URL } from '@plastik/tracker
 export class TrackerForgotPasswordSentComponent {
   protected readonly email =
     (inject(Location).getState() as { email?: string } | null)?.email ?? null;
-  protected readonly loginUrl = TRACKER_LOGIN_URL;
-  protected readonly forgotPasswordUrl = TRACKER_FORGOT_PASSWORD_URL;
+  protected readonly loginUrl = TRACKER_URLS.login;
+  protected readonly forgotPasswordUrl = TRACKER_URLS.forgotPassword;
 }

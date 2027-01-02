@@ -1,3 +1,5 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
+
 /**
  * An entry of the main navigation. Its label is also the heading of its screen.
  */
@@ -12,31 +14,21 @@ interface TrackerNavEntry {
 }
 
 /**
- * The screen that lists the sections with no place on the bottom bar.
- */
-export const TRACKER_MORE_PATH = '/mes';
-
-/**
- * The expenses that can still be recovered.
- */
-export const TRACKER_BIN_PATH = '/paperera';
-
-/**
- * The navigation of the app, in its order. A section enters with its line here and its route in
- * `app.routes.ts`, and not before it exists.
+ * The navigation of the app, in its order. A section enters with its line here, its path in
+ * `TRACKER_PATHS` and its route in `app.routes.ts`, and not before it exists.
  */
 export const TRACKER_NAV: readonly TrackerNavEntry[] = [
-  { path: '/despeses', icon: 'receipt_long', labelKey: 'nav.expenses', shownOn: 'both' },
-  { path: TRACKER_MORE_PATH, icon: 'more_horiz', labelKey: 'nav.more', shownOn: 'bottom' },
-  { path: '/etiquetes', icon: 'sell', labelKey: 'nav.tags', shownOn: 'side' },
+  { path: TRACKER_URLS.expenses, icon: 'receipt_long', labelKey: 'nav.expenses', shownOn: 'both' },
+  { path: TRACKER_URLS.more, icon: 'more_horiz', labelKey: 'nav.more', shownOn: 'bottom' },
+  { path: TRACKER_URLS.tags, icon: 'sell', labelKey: 'nav.tags', shownOn: 'side' },
   {
-    path: TRACKER_BIN_PATH,
+    path: TRACKER_URLS.bin,
     icon: 'delete',
     labelKey: 'nav.bin',
     shownOn: 'side',
     startsGroup: true,
   },
-  { path: '/ajustos', icon: 'settings', labelKey: 'nav.settings', shownOn: 'side' },
+  { path: TRACKER_URLS.settings, icon: 'settings', labelKey: 'nav.settings', shownOn: 'side' },
 ];
 
 /**

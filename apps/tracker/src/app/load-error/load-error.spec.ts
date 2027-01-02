@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { axe } from 'vitest-axe';
 
-import { loadErrorRoute, openLoadError } from './load-error';
+import { LOAD_ERROR_PATH, loadErrorRoute, openLoadError } from './load-error';
 
 @Component({ template: '<main id="mainContent" tabindex="-1">Home</main>' })
 class HomeComponent {}
@@ -75,7 +75,7 @@ describe('load-error screen', () => {
   });
 
   it('is an unknown address for who types it', async () => {
-    const harness = await RouterTestingHarness.create('/error-de-carrega');
+    const harness = await RouterTestingHarness.create(`/${LOAD_ERROR_PATH}`);
 
     expect(harness.routeNativeElement?.textContent).toContain('Home');
     // How `Location` writes the root.

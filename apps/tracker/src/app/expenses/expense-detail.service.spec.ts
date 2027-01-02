@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
 import {
@@ -119,11 +120,11 @@ describe('what is done with an expense of the list', () => {
     it('closes when the screen goes', async () => {
       await open(LUNCH);
       await screen.click(screen.row('lunch'));
-      await screen.router.navigateByUrl('/altra');
+      await screen.router.navigateByUrl(TRACKER_URLS.more);
       await rest();
 
       expect(screen.detail()).toBeNull();
-      expect(screen.router.url).toBe('/altra');
+      expect(screen.router.url).toBe(TRACKER_URLS.more);
     });
 
     it('edits the expense as it is now, and opens the sheet from its row', async () => {
@@ -165,7 +166,7 @@ describe('what is done with an expense of the list', () => {
       await rest();
 
       expect(document.querySelector('tracker-expense-sheet')).toBeNull();
-      expect(screen.router.url).toBe('/despeses');
+      expect(screen.router.url).toBe(TRACKER_URLS.expenses);
       expect(screen.rows()).toEqual(['lunch']);
       expect(focused()).toBe('lunch');
     }, 30_000);
@@ -251,7 +252,7 @@ describe('what is done with an expense of the list', () => {
     it('can still bring it back from another screen', async () => {
       await open(LUNCH, BREAD);
       await screen.choose('lunch', DELETE);
-      await screen.router.navigateByUrl('/altra');
+      await screen.router.navigateByUrl(TRACKER_URLS.more);
       await rest();
       await screen.click(UNDO);
 

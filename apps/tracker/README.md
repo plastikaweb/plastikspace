@@ -32,7 +32,7 @@ Sign in with the demo user, whose password is in `apps/tracker-pocketbase/.env` 
   - `src/styles/_auth.scss` gives them the look of the approved design.
   - Nobody can sign up: the administrator creates the accounts.
 - **Navigation**: `src/app/shell` frames the signed-in screens and draws their heading. The bar is at the bottom, and at the side from 1024 px (the `desk` breakpoint of `_tokens.scss`).
-  - A section needs its line in `tracker-nav.ts`, its route in `app.routes.ts` and its label in `ca.json`. «Més» lists the ones with no place on the bottom bar.
+  - A section needs its line in `tracker-nav.ts`, its path in `TRACKER_PATHS`, its route in `app.routes.ts` and its label in `ca.json`. «Més» lists the ones with no place on the bottom bar.
   - The page scrolls, not `<main>`: the router takes only the page back to the top.
 - **A screen that does not load**: `src/app/load-error` takes its place and keeps its address, so a reload tries it again. It comes in the initial bundle, with no Material in it.
 - **Expired session**: it closes by itself, with no request, and the app goes back to the sign-in.

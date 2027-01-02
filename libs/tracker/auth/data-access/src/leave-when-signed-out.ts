@@ -1,7 +1,7 @@
 import { effect, inject, untracked } from '@angular/core';
 import { Router } from '@angular/router';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 
-import { TRACKER_LOGIN_URL } from './tracker-auth-urls';
 import { trackerSessionStore } from './tracker-session.store';
 
 /**
@@ -18,7 +18,7 @@ export function leaveWhenSignedOut(): void {
 
   effect(() => {
     if (!session.isSignedIn() && router.currentNavigation() === null) {
-      untracked(() => void router.navigateByUrl(TRACKER_LOGIN_URL));
+      untracked(() => void router.navigateByUrl(TRACKER_URLS.login));
     }
   });
 }

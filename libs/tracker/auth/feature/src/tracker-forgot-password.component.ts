@@ -7,7 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { RequestPasswordData } from '@plastik/auth/entities';
 import { AuthFeatureComponent } from '@plastik/auth/feature';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
-import { TRACKER_LOGIN_URL } from '@plastik/tracker/auth/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 
 import { TrackerForgotPasswordFacadeService } from './tracker-forgot-password-facade.service';
 
@@ -33,5 +33,5 @@ export class TrackerForgotPasswordComponent {
   protected readonly request: RequestPasswordData = {
     email: (inject(Location).getState() as { email?: string } | null)?.email ?? '',
   };
-  protected readonly loginUrl = TRACKER_LOGIN_URL;
+  protected readonly loginUrl = TRACKER_URLS.login;
 }

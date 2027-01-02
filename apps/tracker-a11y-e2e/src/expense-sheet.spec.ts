@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import type { Locator, Page } from '@playwright/test';
 import { auditInPlace, expectNothingOffTheSides, gapToRing } from '@plastik/shared/util/a11y-audit';
 import { USED_TAG } from './support/records';
@@ -11,7 +12,7 @@ test.use({ isSignedIn: true });
  * @returns { Promise<Locator> } The sheet, once it has the tags.
  */
 async function openSheet(page: Page): Promise<Locator> {
-  await page.goto('/despeses');
+  await page.goto(TRACKER_URLS.expenses);
   await page
     .getByRole('navigation')
     .getByRole('button', { name: /^Afegeix/ })
@@ -95,7 +96,7 @@ test('the focus ring, in the calendar and back in the sheet', async ({ page }) =
 
 test('with no tags because they could not be loaded', async ({ page, server }, testInfo) => {
   server.refuse('GET tags/records', 500);
-  await page.goto('/despeses');
+  await page.goto(TRACKER_URLS.expenses);
   await page
     .getByRole('navigation')
     .getByRole('button', { name: /^Afegeix/ })

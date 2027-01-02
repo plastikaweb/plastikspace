@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import type { Locator, Page } from '@playwright/test';
 import { EXPENSES, FULL_EXPENSE, PLANNED_EXPENSE, REFUND, TODAY } from './support/records';
 import { auditScreen, expect, test } from './support/test';
@@ -15,7 +16,7 @@ test.beforeEach(async ({ page }) => {
  * @returns { Promise<Locator> } The detail.
  */
 async function openDetail(page: Page, name: string): Promise<Locator> {
-  await page.goto('/despeses');
+  await page.goto(TRACKER_URLS.expenses);
   await openPlanned(page);
   await page.getByRole('main').getByRole('button', { name }).click();
   const detail = page.getByRole('dialog', { name });
@@ -38,7 +39,7 @@ test.describe('with expenses', () => {
   test.beforeEach(({ server }) => server.list('expenses', EXPENSES));
 
   test('the list, with the planned ones', async ({ page }, testInfo) => {
-    await page.goto('/despeses');
+    await page.goto(TRACKER_URLS.expenses);
     await openPlanned(page);
     await expect(page.getByRole('main').locator('[data-expense-id]')).toHaveCount(EXPENSES.length);
 
@@ -86,14 +87,14 @@ test.describe('with expenses', () => {
 
 test('a month with none', async ({ page, server }, testInfo) => {
   server.list('expenses', EXPENSES);
-  await page.goto('/despeses?mes=2026-10');
+  await page.goto(`${TRACKER_URLS.expenses}?mes=2026-10`);
   await expect(page.getByRole('heading', { name: 'Cap despesa en aquest període' })).toBeVisible();
 
   await auditScreen(page, testInfo);
 });
 
 test('with no expenses at all', async ({ page }, testInfo) => {
-  await page.goto('/despeses');
+  await page.goto(TRACKER_URLS.expenses);
   await expect(page.getByRole('heading', { name: 'Encara no hi ha cap despesa' })).toBeVisible();
 
   await auditScreen(page, testInfo);
@@ -101,7 +102,7 @@ test('with no expenses at all', async ({ page }, testInfo) => {
 
 test('that could not be loaded', async ({ page, server }, testInfo) => {
   server.refuse('GET expenses/records', 500);
-  await page.goto('/despeses');
+  await page.goto(TRACKER_URLS.expenses);
   await expect(
     page.getByRole('heading', { name: "No s'han pogut carregar les despeses" })
   ).toBeVisible();

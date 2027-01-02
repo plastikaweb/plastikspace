@@ -1,3 +1,4 @@
+import { TRACKER_PATHS, TRACKER_URLS } from '@plastik/tracker/entities';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -19,7 +20,7 @@ describe('TrackerLoginComponent', () => {
   const isSignedIn = signal(false);
   const session = { isSignedIn, refresh: vi.fn(), signIn: vi.fn() };
   const routes = [
-    { path: 'accedir', children: trackerLoginRoutes },
+    { path: TRACKER_PATHS.login, children: trackerLoginRoutes },
     { path: '**', component: InsideStubComponent },
   ];
 
@@ -41,7 +42,11 @@ describe('TrackerLoginComponent', () => {
 
   describe('opened with no session', () => {
     beforeEach(async () => {
-      screen = await openAuthScreen(routes, session, '/accedir?returnUrl=%2Fdespeses%3Fmes%3D3');
+      screen = await openAuthScreen(
+        routes,
+        session,
+        `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(`${TRACKER_URLS.expenses}?mes=3`)}`
+      );
     });
 
     it('names the app and the screen, and labels both fields for a password manager', () => {
@@ -60,7 +65,7 @@ describe('TrackerLoginComponent', () => {
     it('offers a way to recover the password and none to create an account', () => {
       const links = Array.from(screen.host.querySelectorAll('a'));
 
-      expect(links.map(link => link.getAttribute('href'))).toEqual(['/recuperar-contrasenya']);
+      expect(links.map(link => link.getAttribute('href'))).toEqual([TRACKER_URLS.forgotPassword]);
     });
 
     it('takes a password longer than the 25 characters of the shared field', () => {
@@ -85,7 +90,7 @@ describe('TrackerLoginComponent', () => {
       await signIn();
 
       expect(session.signIn).toHaveBeenCalledWith('demo@example.test', LONG_PASSWORD);
-      expect(TestBed.inject(Router).url).toBe('/despeses?mes=3');
+      expect(TestBed.inject(Router).url).toBe(`${TRACKER_URLS.expenses}?mes=3`);
     });
 
     // An email field already trims what is typed, so the facade is asked directly.
@@ -104,7 +109,7 @@ describe('TrackerLoginComponent', () => {
       session.signIn.mockResolvedValue(outcome);
       await signIn();
 
-      expect(TestBed.inject(Router).url).toContain('/accedir');
+      expect(TestBed.inject(Router).url).toContain(TRACKER_URLS.login);
       expect(screen.find(ALERT).textContent).toContain(title);
     });
 
@@ -146,10 +151,13 @@ describe('TrackerLoginComponent', () => {
   });
 
   it.each([
-    ['asked for no screen', '/accedir'],
-    ['asked for one that cannot be read', '/accedir?returnUrl=%2Fdespeses(aux:'],
-    ['asked for the sign-in screen', '/accedir?returnUrl=%2Faccedir'],
-    ['asked for another site', '/accedir?returnUrl=%2F%2Fexample.test'],
+    ['asked for no screen', TRACKER_URLS.login],
+    ['asked for one that cannot be read', `${TRACKER_URLS.login}?returnUrl=%2Fexpenses(aux:`],
+    [
+      'asked for the sign-in screen',
+      `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(TRACKER_URLS.login)}`,
+    ],
+    ['asked for another site', `${TRACKER_URLS.login}?returnUrl=%2F%2Fexample.test`],
   ])('goes home when the URL %s', async (_, url) => {
     screen = await openAuthScreen(routes, session, url);
     await signIn();
@@ -159,7 +167,7 @@ describe('TrackerLoginComponent', () => {
 
   it('is not shown to a signed-in user', async () => {
     isSignedIn.set(true);
-    screen = await openAuthScreen(routes, session, '/accedir');
+    screen = await openAuthScreen(routes, session, TRACKER_URLS.login);
 
     expect(TestBed.inject(Router).url).toBe('/');
   });

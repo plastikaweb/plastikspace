@@ -179,7 +179,7 @@
     },
     "resetPasswordTemplate": {
       "subject": "Posa una contrasenya nova a {APP_NAME}",
-      "body": "<p>Hola,</p><p>Has demanat una contrasenya nova per a {APP_NAME}. L'enllaç val durant 30 minuts.</p><p>  <a class=\"btn\" href=\"{APP_URL}/restablir-contrasenya?token={TOKEN}\" target=\"_blank\" rel=\"noopener\">Posa una contrasenya nova</a></p><p><i>Si no l'has demanada, no cal que facis res.</i></p>"
+      "body": "<p>Hola,</p><p>Has demanat una contrasenya nova per a {APP_NAME}. L'enllaç val durant 30 minuts.</p><p>  <a class=\"btn\" href=\"{APP_URL}/reset-password?token={TOKEN}\" target=\"_blank\" rel=\"noopener\">Posa una contrasenya nova</a></p><p><i>Si no l'has demanada, no cal que facis res.</i></p>"
     },
     "confirmEmailChangeTemplate": {
       "subject": "Confirm your {APP_NAME} new email address",

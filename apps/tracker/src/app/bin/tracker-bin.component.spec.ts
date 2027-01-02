@@ -1,3 +1,4 @@
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
 import { createExpense, createTag, textOf } from '../expenses/expenses-screen-driver';
@@ -91,9 +92,9 @@ describe('the bin', () => {
 
     it('keeps what it had when it cannot read it again, and says that it is old', async () => {
       screen = await openBin();
-      await screen.router.navigateByUrl('/altra');
+      await screen.router.navigateByUrl(TRACKER_URLS.more);
       screen.expenses.answer.next = 'error';
-      await screen.router.navigateByUrl('/paperera');
+      await screen.router.navigateByUrl(TRACKER_URLS.bin);
       await screen.settle();
 
       expect(screen.rows()).toHaveLength(3);
@@ -181,7 +182,7 @@ describe('the bin', () => {
       const answer = screen.holdUpdate();
 
       screen.row('late').click();
-      await screen.router.navigateByUrl('/altra');
+      await screen.router.navigateByUrl(TRACKER_URLS.more);
       answer.resolve({ ...LATE, deletedAt: '' });
       await screen.settle();
 
@@ -201,7 +202,7 @@ describe('the bin', () => {
     it('takes its notice away when the screen goes', async () => {
       screen = await openBin();
       await screen.press(screen.row('late'));
-      await screen.router.navigateByUrl('/altra');
+      await screen.router.navigateByUrl(TRACKER_URLS.more);
       await screen.settle();
 
       expect(screen.hasText('bin.notice.restored')).toBe(false);
@@ -214,7 +215,7 @@ describe('the bin', () => {
       await screen.press(screen.row('late'));
       await screen.press(screen.button(SHOW));
 
-      expect(screen.router.url).toBe('/despeses?mes=2026-11');
+      expect(screen.router.url).toBe(`${TRACKER_URLS.expenses}?mes=2026-11`);
       expect(screen.rows()).toEqual(['late']);
       expect(focused()).toBe('late');
     });
@@ -224,7 +225,7 @@ describe('the bin', () => {
       await screen.press(screen.row('last'));
       await screen.press(screen.button(SHOW));
 
-      expect(screen.router.url).toBe('/despeses');
+      expect(screen.router.url).toBe(TRACKER_URLS.expenses);
       expect(
         screen.main
           .querySelector('[aria-controls="tracker-planned"]')

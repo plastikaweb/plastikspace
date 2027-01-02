@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthFeatureComponent } from '@plastik/auth/feature';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
-import { TRACKER_FORGOT_PASSWORD_URL } from '@plastik/tracker/auth/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 
 import { TrackerLoginFacadeService } from './tracker-login-facade.service';
 
@@ -25,5 +25,5 @@ import { TrackerLoginFacadeService } from './tracker-login-facade.service';
 })
 export class TrackerLoginComponent {
   protected readonly facade = inject(TrackerLoginFacadeService);
-  protected readonly forgotPasswordUrl = TRACKER_FORGOT_PASSWORD_URL;
+  protected readonly forgotPasswordUrl = TRACKER_URLS.forgotPassword;
 }

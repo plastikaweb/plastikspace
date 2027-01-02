@@ -2,10 +2,8 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthFormFacade, AuthFormMessage, RequestPasswordData } from '@plastik/auth/entities';
 import { FORM_TOKEN, FormConfig } from '@plastik/core/entities';
-import {
-  TRACKER_FORGOT_PASSWORD_SENT_URL,
-  trackerSessionStore,
-} from '@plastik/tracker/auth/data-access';
+import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 
 const REQUEST_FAILED: AuthFormMessage = {
   type: 'error',
@@ -42,7 +40,7 @@ export class TrackerForgotPasswordFacadeService implements AuthFormFacade<Reques
       this.#error.set(REQUEST_FAILED);
     } else if (this.#router.url === startUrl) {
       // Whoever left the screen in the meantime stays where they went.
-      await this.#router.navigateByUrl(TRACKER_FORGOT_PASSWORD_SENT_URL, { state: { email } });
+      await this.#router.navigateByUrl(TRACKER_URLS.forgotPasswordSent, { state: { email } });
     }
 
     this.#isLoading.set(false);

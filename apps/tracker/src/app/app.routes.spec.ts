@@ -6,15 +6,10 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { provideEnvironmentMock } from '@plastik/core/environments/testing';
-import {
-  TRACKER_FORGOT_PASSWORD_SENT_URL,
-  TRACKER_FORGOT_PASSWORD_URL,
-  TRACKER_LOGIN_URL,
-  TRACKER_RESET_PASSWORD_URL,
-  trackerSessionStore,
-} from '@plastik/tracker/auth/data-access';
+import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import PocketBase, { LocalAuthStore } from 'pocketbase';
 import { firstValueFrom } from 'rxjs';
 
@@ -69,23 +64,26 @@ describe('appRoutes', () => {
 
       await harness.navigateByUrl(url, TrackerShellComponent);
 
-      expect(path()).toBe('/despeses');
+      expect(path()).toBe(TRACKER_URLS.expenses);
     }
   );
 
-  it.each(['/', '/unknown', '/ajustos'])('asks to sign in at %s without a session', async url => {
-    isSignedIn.set(false);
+  it.each(['/', '/unknown', TRACKER_URLS.settings])(
+    'asks to sign in at %s without a session',
+    async url => {
+      isSignedIn.set(false);
 
-    await RouterTestingHarness.create(url);
+      await RouterTestingHarness.create(url);
 
-    expect(path()).toBe(TRACKER_LOGIN_URL);
-  });
+      expect(path()).toBe(TRACKER_URLS.login);
+    }
+  );
 
   it.each([
-    TRACKER_LOGIN_URL,
-    TRACKER_FORGOT_PASSWORD_URL,
-    TRACKER_FORGOT_PASSWORD_SENT_URL,
-    TRACKER_RESET_PASSWORD_URL,
+    TRACKER_URLS.login,
+    TRACKER_URLS.forgotPassword,
+    TRACKER_URLS.forgotPasswordSent,
+    TRACKER_URLS.resetPassword,
   ])('opens %s without a session', async url => {
     isSignedIn.set(false);
 
@@ -149,13 +147,15 @@ describe('appRoutes with a session that expires while the device sleeps', () => 
 
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/despeses', TrackerShellComponent);
-    expect(path()).toBe('/despeses');
+    await harness.navigateByUrl(TRACKER_URLS.expenses, TrackerShellComponent);
+    expect(path()).toBe(TRACKER_URLS.expenses);
 
     vi.setSystemTime(new Date('2026-12-30T12:00:00Z'));
-    await harness.navigateByUrl('/ajustos');
+    await harness.navigateByUrl(TRACKER_URLS.settings);
 
-    expect(TestBed.inject(Router).url).toBe(`${TRACKER_LOGIN_URL}?returnUrl=%2Fajustos`);
+    expect(TestBed.inject(Router).url).toBe(
+      `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(TRACKER_URLS.settings)}`
+    );
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });

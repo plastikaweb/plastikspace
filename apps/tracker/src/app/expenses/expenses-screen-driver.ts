@@ -16,7 +16,7 @@ import {
   TranslateService,
 } from '@ngx-translate/core';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
-import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
+import { TRACKER_PATHS, TRACKER_URLS, TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
 import {
   TrackerBinEmptying,
   TrackerExpenseInput,
@@ -24,11 +24,11 @@ import {
   TrackerExpensesQuery,
   trackerExpensesStore,
 } from '@plastik/tracker/expenses/data-access';
-import { trackerTagsStore, TrackerTagsLoadStatus } from '@plastik/tracker/tags/data-access';
+import { TrackerTagsLoadStatus, trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { isPlannedExpense, totalExpenseCents } from '@plastik/tracker/util';
 import { TrackerPlatformLocation } from '@plastik/tracker/util/platform-location';
-import { Subject } from 'rxjs';
 import { TranslateFormatJsCompiler } from 'ngx-translate-formatjs-compiler';
+import { Subject } from 'rxjs';
 
 import ca from '../../../public/i18n/ca.json';
 import { TrackerBinComponent } from '../bin/tracker-bin.component';
@@ -264,7 +264,7 @@ export function textOf(element: Element): string {
 export async function openExpensesScreen({
   expenses = [],
   tags = [createTag('menjar'), createTag('casa')],
-  url = '/despeses',
+  url = TRACKER_URLS.expenses,
   hasRealLoader = false,
   hasRealTexts = false,
   before,
@@ -278,9 +278,9 @@ export async function openExpensesScreen({
     providers: [
       provideRouter(
         [
-          { path: 'despeses', component: TrackerExpensesComponent },
-          { path: 'paperera', component: TrackerBinComponent },
-          { path: 'altra', children: [] },
+          { path: TRACKER_PATHS.expenses, component: TrackerExpensesComponent },
+          { path: TRACKER_PATHS.bin, component: TrackerBinComponent },
+          { path: TRACKER_PATHS.more, children: [] },
         ],
         withComponentInputBinding(),
         withRouterConfig({ onSameUrlNavigation: 'reload' })

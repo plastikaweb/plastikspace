@@ -4,8 +4,9 @@ import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 
-import { TRACKER_BIN_PATH, TRACKER_SECTIONS_UNDER_MORE } from '../shell/tracker-nav';
+import { TRACKER_SECTIONS_UNDER_MORE } from '../shell/tracker-nav';
 
 /**
  * The sections that have no place on the bottom bar, as a list of links. A wide screen has them all on
@@ -23,7 +24,7 @@ export class TrackerMoreComponent {
   readonly #expenses = inject(trackerExpensesStore);
 
   protected readonly sections = TRACKER_SECTIONS_UNDER_MORE;
-  protected readonly binPath = TRACKER_BIN_PATH;
+  protected readonly binPath = TRACKER_URLS.bin;
   protected readonly binnedCount = computed(() => this.#expenses.binnedExpenses().length);
 
   constructor() {

@@ -12,7 +12,18 @@ import {
   TrackerPasswordResetOutcome,
   trackerSessionStore,
 } from '@plastik/tracker/auth/data-access';
+import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { map } from 'rxjs';
+
+const { done, expired } = AUTH_RESET_PASSWORD_MESSAGES;
+
+/**
+ * The shared messages, with their links to the screens of this app: theirs are the routes of eco.
+ */
+const OUTCOMES = {
+  changed: { ...done, link: { ...done.link, route: TRACKER_URLS.login } },
+  expired: { ...expired, link: { ...expired.link, route: TRACKER_URLS.forgotPassword } },
+} as const satisfies Record<string, AuthFormMessage>;
 
 /**
  * The failures after which the same link still works, so the form stays on the screen.
@@ -51,11 +62,9 @@ export class TrackerResetPasswordFacadeService implements AuthFormFacade<ResetPa
    * How the flow ended, in place of the form. A URL with no token starts here.
    */
   readonly outcome = computed<AuthFormMessage | null>(() => {
-    if (this.isChanged()) return AUTH_RESET_PASSWORD_MESSAGES.done;
+    if (this.isChanged()) return OUTCOMES.changed;
 
-    return !this.#token() || this.#result() === 'expired'
-      ? AUTH_RESET_PASSWORD_MESSAGES.expired
-      : null;
+    return !this.#token() || this.#result() === 'expired' ? OUTCOMES.expired : null;
   });
 
   /**

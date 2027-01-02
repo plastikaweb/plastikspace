@@ -6,7 +6,7 @@ import { TrackerLoadErrorComponent } from './tracker-load-error.component';
 /**
  * The path of the load-error screen inside the router. The address bar never shows it.
  */
-export const LOAD_ERROR_PATH = 'error-de-carrega';
+export const LOAD_ERROR_PATH = 'load-error';
 
 /**
  * Lets the load-error screen open only after a failed navigation. Typed by hand, its address is an
