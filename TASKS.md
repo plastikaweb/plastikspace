@@ -100,6 +100,7 @@
 | **META-89** | Tasks are written in the TASKS docs first, and their tickets created from them | `123kjkdunx6` |
 | **META-90** | `yarn tracker:serve` takes the first free port and says which checkout it serves | `123kjkdurdj` |
 | **META-91** | `yarn tracker:pb:run` works from any worktree | `123kjkdurdr` |
+| **META-92** | Claude Code keeps to one worktree per task: the flow written down, and what breaks it stopped or named | `123kjkdut26` |
 
 ### Tech debt
 
@@ -510,6 +511,21 @@ ClickUp `123kjkdurdr`. Asked for by the owner on 2027-01-01, the first time the 
 - `tools/scripts/worktree-setup.cjs` links nothing of the tracker, unlike with eco: the links would reach only the worktrees set up after the change, and a second window would still find 8091 taken.
 
 Done when «Tracker: arrancar» gives no error in a worktree with no PocketBase of its own, whether or not one is running.
+
+### META-92 — One worktree per task, kept by Claude Code
+
+ClickUp `123kjkdut26`. Asked for by the owner on 2027-01-02, after working on several tasks at once: one task, one worktree, one editor window, one Claude session. The main checkout stays on `develop` as the control window, which creates and deletes the worktrees and runs PocketBase. The flow was only in a conversation, and nothing noticed when a session left it.
+
+- The flow is written in `documentation/claude-code.md`, "Parallel tasks", and the root `CLAUDE.md` points to it.
+- Claude cannot edit a file of the main checkout, nor one of a worktree other than the one its session works in. The message says what to do. Files outside the repository, ignored files and cloud sessions are not affected.
+- A prompt that starts a task in the main checkout goes through, with a notice for Claude to propose a worktree before it edits anything.
+- A task starts in its worktree with a plan that the owner approves before any edit (added by the owner on the same day). Claude gets a notice; nothing blocks an edit without a plan.
+- In a worktree whose branch is already in `develop`, Claude is told, once per session and when a task starts there, that the worktree can be deleted. A new branch with no commits is not taken for a merged one.
+- The logic and its tests are in `tools/scripts/`. `permissions.deny` refuses edits to `.claude/hooks/`, so the owner applies the lines that call it from `guard.sh`, which the pull request gives.
+
+Out of scope: edits made by hand or by a terminal command, and two sessions in one worktree.
+
+Done when an edit from the main checkout and one that crosses worktrees are refused, an edit inside the session's own worktree is not, and each rule has been seen to fail with its code broken.
 
 ### TECH-33 — `@Service` instead of `@Injectable`
 

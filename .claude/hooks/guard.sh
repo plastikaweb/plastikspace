@@ -3,6 +3,8 @@
 #
 # Turns rules that used to live only in prose or in Claude's memory into hard checks:
 #   - Edit/Write on generated or tool-owned files is blocked.
+#   - Edit/Write in the main checkout, or in a worktree other than the session's, is blocked
+#     (META-92: tools/scripts/worktree-guard.cjs).
 #   - Edit/Write on a file in risk lane 3 needs the user's OK (META-48: tools/risk-lanes.json,
 #     read by tools/scripts/risk-lanes.mjs). A write from the shell does not ask:
 #     stop-check.mjs reports it when the turn ends, unless git does not list the file (ignored,
@@ -83,6 +85,11 @@ Edit | Write | MultiEdit)
     block "yarn.lock changes only through yarn (add, remove, upgrade, install), never by hand."
     ;;
   esac
+
+  # Each task in its own worktree (META-92). Before the lanes: their question would let it through.
+  cwd=$(jq -r '.cwd // empty' <<<"$input")
+  refusal=$(node "$(dirname "${BASH_SOURCE[0]}")/../../tools/scripts/worktree-guard.cjs" "$file" "$cwd")
+  [[ -z "$refusal" ]] || block "$refusal"
 
   # No answer from the reader asks too: a lane 3 edit never passes in silence.
   lanes="$(dirname "${BASH_SOURCE[0]}")/../../tools/scripts/risk-lanes.mjs"
