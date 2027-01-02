@@ -1,6 +1,6 @@
 import { LocalizedFields } from '@plastik/core/entities';
 import { EcoStoreCartItem, EcoStoreOrderItemSnapshot } from '@plastik/eco-store/entities';
-import { latinize } from '@plastik/shared/latinize';
+import { normalizeText } from '@plastik/shared/latinize';
 import { cartLineTotal } from './cart-amounts';
 
 /**
@@ -15,9 +15,9 @@ export const toOrderItemSnapshot = (cartItem: EcoStoreCartItem): EcoStoreOrderIt
   const searchName =
     typeof name === 'object' && name !== null
       ? Object.values(name as unknown as LocalizedFields<string>)
-          .map(value => latinize(value).toLowerCase())
+          .map(value => normalizeText(value))
           .join(' ')
-      : latinize(name).toLowerCase();
+      : normalizeText(name);
 
   return {
     productId: cartItem.product.id,

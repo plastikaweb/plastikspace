@@ -6,6 +6,7 @@ import {
 } from '@angular-architects/ngrx-toolkit';
 import { computed, effect, inject, isDevMode, untracked } from '@angular/core';
 import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
+import { pocketBaseStatusOf } from '@plastik/core/api-pocketbase';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
 import { TrackerTag } from '@plastik/tracker/entities';
 import { cleanTagName, tagNameKey } from '@plastik/tracker/util';
@@ -64,9 +65,7 @@ function byName(one: TrackerTag, other: TrackerTag): number {
  * @returns {boolean} False for anything else, such as no connection.
  */
 function isRefused(error: unknown): boolean {
-  const { code } = (error ?? {}) as { code?: unknown };
-
-  return code === 400 || code === 404;
+  return [400, 404].includes(pocketBaseStatusOf(error));
 }
 
 /**

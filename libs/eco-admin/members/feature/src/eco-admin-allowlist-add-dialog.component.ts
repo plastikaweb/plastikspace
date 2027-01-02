@@ -17,6 +17,7 @@ import {
   ecoAdminAllowlistStore,
 } from '@plastik/eco-admin/members/data-access';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
+import { areObjectEntriesEqual } from '@plastik/shared/objects';
 import { debounceTime, filter, from, of, switchMap } from 'rxjs';
 
 import {
@@ -81,9 +82,7 @@ export class EcoAdminAllowlistAddDialogComponent {
 
   /** The addresses in the text. The same list again is the same value, so it asks nothing new. */
   protected readonly addresses = computed(() => ecoAdminAllowlistAddressesOf(this.#text()), {
-    equal: (previous, next) =>
-      previous.length === next.length &&
-      previous.every((address, index) => address === next[index]),
+    equal: areObjectEntriesEqual,
   });
   protected readonly isOverCap = computed(() => this.addresses().length > this.max);
 

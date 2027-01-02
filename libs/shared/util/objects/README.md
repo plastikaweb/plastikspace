@@ -25,7 +25,7 @@ A shared library to transform data that involves object manipulation and/or gene
 - `formatURLQueryParams`: returns an object from a url with query params.
 - `removeNullProperties`: returns an object without properties with null value.
 - `setEmptyStringPropertiesToNull`: returns an object with properties with empty string value replaced by null.
-- `areObjectEntriesEqual`: returns a boolean after comparing the object entries.
+- `areObjectEntriesEqual`: returns a boolean after comparing the object entries. It compares two arrays too, in order.
 - `transformStringToBooleanProperties`: returns an object with replaced values for "false" and "true" as boolean values.
 - `allAreFalsy`: returns a boolean value depending if all elements in the passed array are false or not.
 - `transformToString`: returns a string value when the input was able to be converted in string format otherwise it returns an empty string.

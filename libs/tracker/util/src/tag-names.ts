@@ -1,4 +1,4 @@
-import { latinize } from '@plastik/shared/latinize';
+import { normalizeText } from '@plastik/shared/latinize';
 
 /** The most characters the name of a tag can have. */
 export const MAX_TAG_NAME_LENGTH = 30;
@@ -22,5 +22,5 @@ export function cleanTagName(text: string): string {
  * @returns {string} Two names with the same key are the same tag.
  */
 export function tagNameKey(name: string): string {
-  return latinize(cleanTagName(name)).toLowerCase();
+  return normalizeText(cleanTagName(name));
 }

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { EcoStoreCrudService } from '@plastik/eco-store/api';
 import { EcoStoreOrder } from '@plastik/eco-store/entities';
-import { latinize } from '@plastik/shared/latinize';
+import { normalizeText } from '@plastik/shared/latinize';
 import { ListResult, RecordListOptions } from 'pocketbase';
 import { Observable } from 'rxjs';
 
@@ -19,7 +19,7 @@ export class EcoStoreOrdersApiService extends EcoStoreCrudService<EcoStoreOrder>
       // We also normalize the search term.
       // PocketBase will search for this term anywhere in the JSON blob.
       params.filter = params.filter.replace(/items='([^']*)'/g, (_, value) => {
-        const normalizedValue = latinize(value).toLowerCase();
+        const normalizedValue = normalizeText(value);
 
         return `items~'${normalizedValue}'`;
       });

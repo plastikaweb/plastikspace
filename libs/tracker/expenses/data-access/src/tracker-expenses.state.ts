@@ -1,4 +1,5 @@
 import { BasePocketBaseEntityNameless } from '@plastik/core/entities';
+import { areObjectEntriesEqual } from '@plastik/shared/objects';
 import { TrackerExpense, TrackerExpensesQuery } from '@plastik/tracker/entities';
 
 /** What a new expense says. Its owner is whoever is signed in. */
@@ -81,17 +82,7 @@ export function isSameQuery(
     one.minCents === other.minCents &&
     one.maxCents === other.maxCents &&
     one.tagsMode === other.tagsMode &&
-    hasSameIds(one.tags, other.tags) &&
-    hasSameIds(one.withoutTags, other.withoutTags)
+    areObjectEntriesEqual(one.tags, other.tags) &&
+    areObjectEntriesEqual(one.withoutTags, other.withoutTags)
   );
-}
-
-/**
- * Whether two lists have the same ids in the same order.
- * @param {readonly string[]} one A list.
- * @param {readonly string[]} other Another one.
- * @returns {boolean} True with both empty.
- */
-function hasSameIds(one: readonly string[], other: readonly string[]): boolean {
-  return one.length === other.length && one.every((id, index) => id === other[index]);
 }

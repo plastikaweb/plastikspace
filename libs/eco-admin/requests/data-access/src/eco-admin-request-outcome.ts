@@ -1,3 +1,5 @@
+import { pocketBaseFieldCodesOf, pocketBaseStatusOf } from '@plastik/core/api-pocketbase';
+
 /**
  * How a write to a request ended (AREQ-07, AREQ-09). Every result but `done` and `sentNotSaved`
  * means that nothing was mailed by this write; only `done` means that something was saved.
@@ -69,29 +71,12 @@ const FAILURE_BY_CODE: Partial<Record<string, EcoAdminRequestWriteFailure>> = {
 };
 
 /**
- * The part of a PocketBase `ClientResponseError` this file reads. Its `response` is the body of the
- * answer, whose `data` holds one entry per refused field, each with a `code`.
- */
-interface PocketBaseFailure {
-  readonly status?: number;
-  readonly response?: Record<string, unknown>;
-}
-
-/**
  * Reads the NOT-07 code of a PocketBase error, whichever field carries it.
- * @param {PocketBaseFailure | null} failure The error the SDK threw.
- * @returns {string | null} The code, or null when the error has none.
+ * @param {unknown} error The error the SDK threw.
+ * @returns {string | undefined} The code, or undefined when the error has none.
  */
-function hookCodeOf(failure: PocketBaseFailure | null): string | null {
-  const fields = Object.values(failure?.response?.['data'] ?? {}) as ({ code?: unknown } | null)[];
-  const code = fields
-    .map(field => field?.code)
-    .find(
-      (candidate): candidate is string =>
-        typeof candidate === 'string' && candidate.startsWith('not07_')
-    );
-
-  return code ?? null;
+function hookCodeOf(error: unknown): string | undefined {
+  return Object.values(pocketBaseFieldCodesOf(error)).find(code => code.startsWith('not07_'));
 }
 
 /**
@@ -105,14 +90,13 @@ function hookCodeOf(failure: PocketBaseFailure | null): string | null {
  * @returns {EcoAdminRequestWriteFailure} What the failure means.
  */
 export function ecoAdminRequestWriteFailure(error: unknown): EcoAdminRequestWriteFailure {
-  const failure = (error ?? null) as PocketBaseFailure | null;
-  const byCode = FAILURE_BY_CODE[hookCodeOf(failure) ?? ''];
+  const byCode = FAILURE_BY_CODE[hookCodeOf(error) ?? ''];
 
   if (byCode) {
     return byCode;
   }
 
-  const status = failure?.status ?? 0;
+  const status = pocketBaseStatusOf(error);
 
   if (status === 404) {
     return 'conflict';

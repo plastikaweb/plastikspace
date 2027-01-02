@@ -1,5 +1,5 @@
 import { EcoTenantRequest, EcoTenantRequestType } from '@plastik/eco/entities';
-import { latinize } from '@plastik/shared/latinize';
+import { normalizeText } from '@plastik/shared/latinize';
 
 /**
  * The marker of each type (design rounds 27.2 and 27.3: one icon per domain family, never `delete`,
@@ -57,13 +57,13 @@ export function ecoAdminRequestMatches(
   request: Pick<EcoTenantRequest, 'name' | 'email'>,
   search: string
 ): boolean {
-  const words = latinize(search.toLowerCase()).split(/\s+/).filter(Boolean);
+  const words = normalizeText(search).split(/\s+/).filter(Boolean);
 
   if (words.length === 0) {
     return true;
   }
 
-  const haystack = latinize(`${request.name} ${request.email}`.toLowerCase());
+  const haystack = normalizeText(`${request.name} ${request.email}`);
 
   return words.every(word => haystack.includes(word));
 }

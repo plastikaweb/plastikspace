@@ -1,6 +1,6 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { latinize } from '@plastik/shared/latinize';
+import { normalizeText } from '@plastik/shared/latinize';
 import { escapeHtml } from '@plastik/shared/objects';
 
 @Pipe({
@@ -18,8 +18,8 @@ export class HighlightPipe implements PipeTransform {
       return escapeHtml(value);
     }
 
-    const normalizedValue = latinize(value).toLowerCase();
-    const normalizedSearch = latinize(search).toLowerCase();
+    const normalizedValue = normalizeText(value);
+    const normalizedSearch = normalizeText(search);
 
     const startIdx = normalizedValue.indexOf(normalizedSearch);
 

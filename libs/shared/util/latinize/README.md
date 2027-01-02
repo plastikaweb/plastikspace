@@ -1,9 +1,9 @@
-# @plastik/shared/util/latinize
+# @plastik/shared/latinize
 
 ![Nx](https://img.shields.io/badge/nx-143055?style=for-the-badge&logo=nx&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
 
-- [@plastik/shared/util/latinize](#plastiksharedutillatinize)
+- [@plastik/shared/latinize](#plastiksharedlatinize)
   - [Description](#description)
   - [Usage](#usage)
   - [Running unit tests](#running-unit-tests)
@@ -15,12 +15,20 @@ Angular utility to convert **special characters (diacritics)** to their Latin eq
 ## Usage
 
 ```typescript
-import { latinize } from '@plastik/shared/util/latinize';
+import { latinize } from '@plastik/shared/latinize';
 
 const text = 'áéíóú'; // Special characters
 const latinizedText = latinize(text);
 
 console.log(latinizedText); // 'aeiou'
+```
+
+To search or to compare, use `normalizeText`, which also puts the text in lower case:
+
+```typescript
+import { normalizeText } from '@plastik/shared/latinize';
+
+normalizeText('Òptica'); // 'optica'
 ```
 
 ## Running unit tests

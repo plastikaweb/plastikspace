@@ -1,4 +1,5 @@
 export * from './lib/pocketbase-aborted-request';
+export * from './lib/pocketbase-failure';
 export * from './lib/pocketbase-get-one.service';
 export * from './lib/pocketbase-crud.service';
 export * from './lib/pocketbase-get-all.service';
