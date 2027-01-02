@@ -2,6 +2,40 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2027-01-02 · DES-02 · el mock, al día con la app
+
+- **Diseño revisado:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798903273-8998, y el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), versión 1798903288-13d9. Los dos enlaces son privados
+- **Veredicto:** el mock es el punto de partida de cualquier tarea. Tiene todo lo aprobado, con los grupos y los recurrentes, y también lo que se decidió al programar: las rondas de BAS-04, BAS-06, GAS-03, GAS-04 y FIL-01
+
+**Lo que sigue distinto** está en el README del mock, en «En la app es distinto». Casi todo viene de Angular Material o de una pieza compartida. Tres diferencias no estaban en ninguna ronda, y valen como están en la app: «Despeses» con título, la columna de filtros en una tarjeta redondeada y las pantallas vacías sin tarjeta.
+
+**Las pantallas que faltan por programar** siguen ya las mismas reglas que las hechas:
+
+| Dónde | Cómo queda en el mock |
+| --- | --- |
+| Importador | Sin botones en la cabecera, como las demás pantallas de «Més». «Cancel·la» está al pie desde el paso 3; antes basta con «Enrere» |
+| Falla al guardar | El motivo, encima de los botones, también en vistas, grupos, recurrentes e importación. Lo que se hace sin una hoja, como eliminar, lo dice en un mensaje de 6 segundos |
+| Tocar fuera de una hoja | No la cierra si has cambiado algo. La de filtros sí se cierra |
+| Deshacer | Control+Z también, siempre que haya «Desfés» |
+| Falla al leer | Si aún no había nada, un aviso ocupa su sitio. Si ya había datos, se quedan, con un aviso encima. Los dos llevan «Torna-ho a provar» |
+| Estados nuevos del prototipo | «No se puede leer», «Datos sin actualizar», «No se abre la pantalla», «Contraseña nueva» y «Enlace caducado» |
+
+**Pantallas que se programan por partes:**
+
+- **Resumen por etiqueta (INF-01).** En móvil y tableta está en «Gràfic», así que hasta INF-02 solo hay dos formas de ver: «Llista» y «Gràfic». En el ordenador va al lado de la lista, y hasta entonces no hace falta elegir.
+- **Barras de «Gràfic», por día y por mes.** Son de INF-02, con «Calendari» y «Taula».
+- **Exportar (CSV-01).** Hasta CSV-02, «Importa i exporta» se llama «Exporta» y solo lleva esa parte.
+
+**Tareas:** las que ya tienen diseño dicen en TASKS.md dónde verlo. Seis de la fase 3 no esperaban a ninguno, y ahora dependen de DES-04: GAS-06, GAS-07, TAG-03, INF-06, SAL-03 y CSV-04.
+
+**Aún sin diseño:** el icono (DES-06), que hace falta para publicar el MVP; los artículos de una compra y la búsqueda por producto (GAS-09 y FIL-04); la fase 2 (DES-05) y la fase 3 (DES-04).
+
+**Sistema de diseño:** gana la ficha RecurringExpenses, y la de avisos, Notices, enseña también los fallos al guardar y al leer.
+
+**Comprobado:** en Chrome, a 320, 390, 834 y 1280 px. Los recorridos, con clics y teclado, y cada paso de «Qué probar», en el móvil y en el ordenador. axe (WCAG 2.2 AA) en 168 pantallas, en claro y en oscuro: solo el aviso ya conocido de la tabla de 12 meses. Al comparar con la versión anterior, píxel a píxel, solo cambia lo que se cambió a propósito.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2027-01-02 · GAS-05 · gastos recurrentes
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798889962-891c, que no tiene recurrentes
@@ -30,7 +64,7 @@ Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo
 
 **Requisitos:** en el modelo de datos, `recurring_expenses` gana `skippedMonths`, los meses saltados después de `nextMonth`. Sin él, al saltar diciembre con noviembre aún por confirmar, diciembre volvería a salir. «També per als mesos següents» es nuevo, y queda en las reglas de RF-06; las demás no cambian. Probado en un PocketBase aparte, con datos inventados.
 
-**Sistema de diseño:** las piezas nuevas son la línea por confirmar, con su círculo, y el interruptor con una explicación debajo, que se lee al cambiar. Al aprobar esta ronda pasan al [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV) y al mock, en el estado «Gastos recurrentes».
+**Sistema de diseño:** las piezas nuevas son la línea por confirmar, con su círculo, y el interruptor con una explicación debajo, que se lee al cambiar. Desde el mismo 2 de enero están en el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), en la ficha RecurringExpenses, y el mock ya tiene los recurrentes, en el estado «Gastos recurrentes».
 
 **Comprobado:** en Chrome, a 320, 390, 834 y 1280 px, en claro y en oscuro. Con clics, con el teclado y con el dedo: crear uno desde un gasto nuevo y desde uno antiguo; confirmar uno y todos; cambiarlo antes; saltarlo; deshacer cada cosa; uno atrasado, uno que aún no ha llegado, uno del día 31 y nueve a la vez; sin conexión y con un fallo al guardar. axe (WCAG 2.2 AA), sin avisos en las 23 pantallas nuevas. También con nombres e importes largos, con contraste alto y con el movimiento normal y el reducido. Con los recurrentes apagados, las 105 pantallas del mock salen idénticas, píxel a píxel.
 
