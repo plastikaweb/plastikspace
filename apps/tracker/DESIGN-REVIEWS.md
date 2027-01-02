@@ -63,7 +63,7 @@ Lleva identificadores y no nombres: cambiar el nombre de una etiqueta no rompe u
 
 **Requisitos:** en el modelo de datos, es el grupo el que guarda qué etiquetas incluye (`members`), y no cada etiqueta sus grupos. La hoja cambia varias a la vez, y así basta con una petición, que se deshace con otra. Las reglas de RF-15 no cambian. Probado en un PocketBase aparte, con datos inventados: no deja incluir la etiqueta de otro usuario, poner un grupo dentro de otro ni borrar un grupo con etiquetas, y la vista del grupo cuenta cada gasto una vez.
 
-**Sistema de diseño:** las piezas nuevas son las líneas de dentro, la flecha de las tablas y la lista para marcar varias. Están en `app/app.css` del diseño nuevo, en «Grupos de etiquetas (TAG-04)», y pasan al sistema de diseño con esta ronda.
+**Sistema de diseño:** las piezas nuevas son las líneas de dentro, la flecha de las tablas y la lista para marcar varias. Desde el mismo 2 de enero están en el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV), en la ficha TagGroups, y el mock aprobado ya tiene los grupos, en el estado «Grupos de etiquetas».
 
 **Comprobado:** en Chrome, a 320, 390, 834 y 1280 px, en claro y en oscuro. Con clics y teclado: montar un grupo, crearlo desde una etiqueta, deshacer, filtrar por él y por lo de dentro, desplegarlo y apuntar un gasto. axe (WCAG 2.2 AA) solo avisa, a 834 px, de una casilla de la tabla de 12 meses que asoma por debajo de la columna fija, como ya pasaba a 320 px en el diseño aprobado. También con nombres de 30 letras, con contraste alto y con el movimiento normal y el reducido. Con los grupos apagados, las 81 pantallas del mock aprobado salen idénticas, píxel a píxel.
 
