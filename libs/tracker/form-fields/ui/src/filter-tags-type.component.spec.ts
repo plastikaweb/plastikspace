@@ -3,21 +3,13 @@ import { TrackerTag } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
 import { cleanText } from './testing/clean-text';
+import { createTag } from './testing/create-tag';
 import { FormDriver, openForm } from './testing/form-driver';
 import { TRACKER_FILTER_TAGS_TYPE } from './provide-tracker-form-fields';
 
 const ENTER = 13;
 const ESCAPE = 27;
 const ARROW_UP = 38;
-
-const createTag = (name: string, isArchived = false): TrackerTag => ({
-  id: `id-${name}`,
-  owner: 'me',
-  name,
-  color: 'cel',
-  icon: '',
-  archived: isArchived,
-});
 
 const TAGS = [
   createTag('menjar'),

@@ -3,6 +3,7 @@ import { TrackerTag } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
 import { cleanText } from './testing/clean-text';
+import { createTag } from './testing/create-tag';
 import { FormDriver, openForm } from './testing/form-driver';
 import { settleTypedTag } from './half-typed-tag';
 import { TRACKER_TAGS_TYPE } from './provide-tracker-form-fields';
@@ -11,15 +12,6 @@ import { TRACKER_STARTER_TAGS, TrackerTagValue } from './tracker-tag-value';
 const ENTER = 13;
 const ESCAPE = 27;
 const ARROW_UP = 38;
-
-const createTag = (name: string, isArchived = false): TrackerTag => ({
-  id: `id-${name}`,
-  owner: 'me',
-  name,
-  color: 'cel',
-  icon: '',
-  archived: isArchived,
-});
 
 const TAGS = [
   createTag('supermercat'),
@@ -281,6 +273,16 @@ describe('TrackerTagsTypeComponent', () => {
 
     await screen.click(screen.button('remove restaurant'));
     expect(document.activeElement).toBe(search(screen));
+  });
+
+  it('does not go through the search when a tag is taken out: a phone would open its keyboard', async () => {
+    const screen = await open({ value: [TAGS[0], TAGS[1]] });
+    const focused = vi.fn();
+
+    search(screen).addEventListener('focus', focused);
+    await screen.click(screen.button('remove supermercat'));
+
+    expect(focused).not.toHaveBeenCalled();
   });
 
   it('says that it has to be filled in only while there is no tag', async () => {

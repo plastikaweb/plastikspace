@@ -33,7 +33,7 @@ import { TrackerBinComponent } from '../bin/tracker-bin.component';
 import { focusMainOnNavigation } from '../focus-main-on-navigation';
 import { ExpenseEditorLoaderService } from '../shell/expense-editor-loader.service';
 import { createTag } from '../testing/records';
-import { createExpensesStore, createTagsStore } from '../testing/store-stand-ins';
+import { createAppExpensesStore, createAppTagsStore } from '../testing/store-stand-ins';
 import { textOf } from '../testing/text-of';
 import { TrackerExpensesComponent } from './tracker-expenses.component';
 
@@ -55,8 +55,8 @@ export function createEditorLoader() {
 
 /** What the specs ask the screen, its detail and its notices. */
 export interface ExpensesScreenDriver {
-  expenses: ReturnType<typeof createExpensesStore>;
-  tags: ReturnType<typeof createTagsStore>;
+  expenses: ReturnType<typeof createAppExpensesStore>;
+  tags: ReturnType<typeof createAppTagsStore>;
   loader: ReturnType<typeof createEditorLoader>;
   session: { user: ReturnType<typeof signal<{ id: string } | null>> };
   /** Counts what passes a filter on other dates. It finds none. */
@@ -109,7 +109,7 @@ export async function openExpensesScreen({
   isWide = false,
   before,
 }: ExpensesScreenOptions = {}): Promise<ExpensesScreenDriver> {
-  const stores = { expenses: createExpensesStore(expenses), tags: createTagsStore(tags) };
+  const stores = { expenses: createAppExpensesStore(expenses), tags: createAppTagsStore(tags) };
   const loader = createEditorLoader();
   const session = { user: signal<{ id: string } | null>({ id: 'user1' }) };
 

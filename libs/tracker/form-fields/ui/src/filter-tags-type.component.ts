@@ -17,12 +17,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocomplete, MatAutocompleteTrigger, MatOption } from '@angular/material/autocomplete';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { FormlyAttributes } from '@ngx-formly/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TrackerTag } from '@plastik/tracker/entities';
-import { TrackerTagChipComponent } from '@plastik/tracker/ui';
+import { removeButtonsOf, TrackerRemovableTagChipComponent } from '@plastik/tracker/ui';
 import {
   focusNear,
   MAX_TAG_NAME_LENGTH,
@@ -61,12 +60,11 @@ export interface TrackerFilterTagsProps {
     MatAutocomplete,
     MatAutocompleteTrigger,
     MatFormField,
-    MatIcon,
     MatInput,
     MatLabel,
     MatOption,
     ReactiveFormsModule,
-    TrackerTagChipComponent,
+    TrackerRemovableTagChipComponent,
     TrackerTagLineComponent,
     TranslatePipe,
   ],
@@ -84,7 +82,8 @@ export class TrackerFilterTagsTypeComponent
 
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly trigger = viewChild.required(MatAutocompleteTrigger);
-  private readonly removeButtons = viewChildren<ElementRef<HTMLButtonElement>>('removeButton');
+  private readonly removableChips = viewChildren(TrackerRemovableTagChipComponent);
+  readonly #removeButtons = removeButtonsOf(this.removableChips);
 
   protected readonly maxLength = MAX_TAG_NAME_LENGTH;
   /** The text of the search. Material also puts the tag in it for an instant when one is picked. */
@@ -187,7 +186,7 @@ export class TrackerFilterTagsTypeComponent
       () => {
         // The list opens when the search takes the focus, and here nobody asked for it.
         this.trigger().autocompleteDisabled = true;
-        focusNear(this.removeButtons(), index, this.search());
+        focusNear(this.#removeButtons(), index, this.search());
         this.trigger().autocompleteDisabled = false;
       },
       { injector: this.#injector }

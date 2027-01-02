@@ -17,8 +17,7 @@ export function injectTagOf(): Signal<(id: string) => TagLook> {
 
   return computed(() => {
     const tagsById = new Map(store.tags().map(tag => [tag.id, tag]));
-    const isRead = tagsById.size > 0 || store.status() === 'loaded';
-    const name = translate.instant(isRead ? 'tags.deleted' : 'tags.unread');
+    const name = translate.instant(store.isRead() ? 'tags.deleted' : 'tags.unread');
 
     return id => tagsById.get(id) ?? { name, color: '', icon: '' };
   });

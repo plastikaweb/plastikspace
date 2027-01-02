@@ -84,6 +84,8 @@ export const trackerTagsStore = signalStore(
     _session: inject(trackerSessionStore),
   })),
   withComputed(store => ({
+    /** Whether the tags are known: a later load may be out, or have failed. */
+    isRead: computed(() => store.status() === 'loaded' || store.tags().length > 0),
     /** Every tag, the most used first and then by name: the order that `tagOptions` expects. */
     tagsByUse: computed(() => {
       const uses = store.uses() ?? {};

@@ -124,9 +124,7 @@ export class TrackerExpenseFilterFormComponent implements OnInit {
 
   readonly #tagsSource: TrackerFilterTagsSource = {
     tags: this.#tagsStore.tags,
-    areTagsRead: computed(
-      () => this.#tagsStore.status() === 'loaded' || this.#tagsStore.tags().length > 0
-    ),
+    areTagsRead: this.#tagsStore.isRead,
     uses: this.#tagsStore.uses,
   };
   protected readonly wantedFields = filterTagsFields(

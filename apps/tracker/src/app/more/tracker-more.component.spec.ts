@@ -6,7 +6,7 @@ import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { axe } from 'vitest-axe';
 
 import { createExpense, TODAY } from '../testing/records';
-import { createExpensesStore } from '../testing/store-stand-ins';
+import { createAppExpensesStore } from '../testing/store-stand-ins';
 import { TRACKER_NAV } from '../shell/tracker-nav';
 import { TrackerMoreComponent } from './tracker-more.component';
 
@@ -18,7 +18,7 @@ describe('TrackerMoreComponent', () => {
    * @param {number} binned How many expenses are in the bin.
    */
   async function open(binned: number): Promise<void> {
-    const expenses = createExpensesStore([
+    const expenses = createAppExpensesStore([
       createExpense('kept'),
       ...Array.from({ length: binned }, (_, index) =>
         createExpense(`deleted${index}`, { deletedAt: TODAY })

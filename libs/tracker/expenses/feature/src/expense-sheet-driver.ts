@@ -1,5 +1,5 @@
 import { PlatformLocation } from '@angular/common';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -84,7 +84,7 @@ export function createExpense(id: string, changes: Partial<TrackerExpense> = {})
  * @param {TrackerTagsLoadStatus} initialStatus Whether it has read them.
  * @returns {object} The store.
  */
-export function createTagsStore(
+export function createSheetTagsStore(
   initial: TrackerTag[],
   initialStatus: TrackerTagsLoadStatus = 'loaded'
 ) {
@@ -96,6 +96,7 @@ export function createTagsStore(
   return {
     tags,
     status,
+    isRead: computed(() => status() === 'loaded' || tags().length > 0),
     uses: signal<Record<string, number> | null>(null),
     load: vi.fn(async (): Promise<void> => {
       const isFirst = tags().length === 0;
@@ -148,7 +149,7 @@ export function createTagsStore(
  * Stands in for the store of the expenses. It says yes to everything until a test tells it otherwise.
  * @returns {object} The store.
  */
-export function createExpensesStore() {
+export function createSheetExpensesStore() {
   let count = 0;
 
   return {
@@ -175,8 +176,8 @@ export function createSessionStore() {
 
 /** What stands in for the stores in a test. */
 export interface ExpenseStores {
-  tags: ReturnType<typeof createTagsStore>;
-  expenses: ReturnType<typeof createExpensesStore>;
+  tags: ReturnType<typeof createSheetTagsStore>;
+  expenses: ReturnType<typeof createSheetExpensesStore>;
   session: ReturnType<typeof createSessionStore>;
 }
 
@@ -188,8 +189,8 @@ export interface ExpenseStores {
  */
 export function provideStores(tags: TrackerTag[], status?: TrackerTagsLoadStatus): ExpenseStores {
   const stores: ExpenseStores = {
-    tags: createTagsStore(tags, status),
-    expenses: createExpensesStore(),
+    tags: createSheetTagsStore(tags, status),
+    expenses: createSheetExpensesStore(),
     session: createSessionStore(),
   };
 

@@ -5,16 +5,10 @@
       <ul role="list" class="contents">
         @for (tag of chosen(); track tag.name) {
           <li class="flex max-w-full min-w-0">
-            <tracker-tag-chip [tag]="tag">
-              <button
-                #removeButton
-                type="button"
-                class="-mr-4 -ml-1.5 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full"
-                [attr.aria-label]="'fields.tags.remove' | translate: { name: tag.name }"
-                (click)="remove($event, $index)">
-                <mat-icon aria-hidden="true" class="size-[18px]! text-[18px]!">close</mat-icon>
-              </button>
-            </tracker-tag-chip>
+            <tracker-removable-tag-chip
+              [tag]="tag"
+              [removeLabel]="'fields.tags.remove' | translate: { name: tag.name }"
+              (removed)="remove($event, $index)" />
           </li>
         }
       </ul>

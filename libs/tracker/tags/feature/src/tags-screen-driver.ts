@@ -48,7 +48,10 @@ export function createTag(name: string, changes: Partial<TrackerTag> = {}): Trac
  * are not known.
  * @returns {object} The store.
  */
-export function createTagsStore(initial: TrackerTag[], counts: Record<string, number> | null = {}) {
+export function createTagsScreenStore(
+  initial: TrackerTag[],
+  counts: Record<string, number> | null = {}
+) {
   const tags = signal(initial);
 
   return {
@@ -79,7 +82,7 @@ export function createTagsStore(initial: TrackerTag[], counts: Record<string, nu
   };
 }
 
-export type TagsStoreStub = ReturnType<typeof createTagsStore>;
+export type TagsStoreStub = ReturnType<typeof createTagsScreenStore>;
 
 /**
  * What the specs of this library ask the screen, its sheet and its notices. No code of the application
