@@ -5,6 +5,7 @@ autorenew
 bakery_dining
 bolt
 build
+calendar_month
 call
 chair
 check
@@ -59,6 +60,7 @@ shopping_cart
 sports_esports
 theater_comedy
 train
+tune
 undo
 visibility
 visibility_off

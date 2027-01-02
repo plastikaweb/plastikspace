@@ -1,7 +1,8 @@
 import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
-import { createExpense, createTag, textOf } from '../expenses/expenses-screen-driver';
+import { createExpense, createTag } from '../testing/records';
+import { textOf } from '../testing/text-of';
 import { ALL, BinScreenDriver, closeBin, LATE, openBin } from './bin-screen-driver';
 
 const RETRY = 'error.load.retry';

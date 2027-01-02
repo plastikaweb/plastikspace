@@ -37,6 +37,18 @@ export function calendarDayOf(instant: Date, timeZone?: string): string {
 }
 
 /**
+ * The first instant of a day in the time zone of the browser, which is what a calendar control holds.
+ * `new Date('2026-12-25')` is the first instant in UTC, so in America it falls on the day before.
+ * @param {string} day The day, as `YYYY-MM-DD`.
+ * @returns {Date} The instant. `calendarDayOf` turns it back into the day.
+ */
+export function dateOf(day: string): Date {
+  const [year, month, dayOfMonth] = day.split('-').map(Number);
+
+  return new Date(year, month - 1, dayOfMonth);
+}
+
+/**
  * Adds days to a day.
  * @param {string} day The day, as `YYYY-MM-DD`.
  * @param {number} count How many days; negative to go back.

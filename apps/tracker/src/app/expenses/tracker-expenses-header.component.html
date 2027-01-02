@@ -1,0 +1,78 @@
+<h2 class="min-w-0 flex-1">
+  <button
+    class="rounded-small text-title-large leading-title-large relative -ml-2 flex min-h-11 max-w-full cursor-pointer items-center gap-1 px-2 text-left font-bold before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
+    type="button"
+    [matMenuTriggerFor]="periods"
+    (menuClosed)="afterMenu()">
+    <span class="min-w-0">
+      <span class="sr-only">{{ 'expenses.period.label' | translate }}: </span>{{ periodName() }}
+    </span>
+    <mat-icon aria-hidden="true" class="shrink-0">keyboard_arrow_down</mat-icon>
+  </button>
+</h2>
+<mat-menu #periods="matMenu" [aria-label]="'expenses.period.label' | translate">
+  @for (choice of choices(); track choice.key) {
+    <button
+      mat-menu-item
+      role="menuitemradio"
+      type="button"
+      [attr.aria-checked]="choice.isChosen"
+      (click)="periodChosen.emit(choice.period)">
+      <span class="flex items-center gap-4">
+        <span class="flex-1" [class.font-bold]="choice.isChosen">{{ choice.key | translate }}</span>
+        <mat-icon aria-hidden="true" class="m-0!" [class.invisible]="!choice.isChosen">
+          check
+        </mat-icon>
+      </span>
+    </button>
+  }
+  <button mat-menu-item type="button" (click)="askDates()">
+    <span class="flex items-center gap-4">
+      <span class="flex-1">{{ 'expenses.period.pick' | translate }}</span>
+      <mat-icon aria-hidden="true" class="m-0!">calendar_month</mat-icon>
+    </span>
+  </button>
+</mat-menu>
+<button
+  matIconButton
+  type="button"
+  [attr.aria-label]="'expenses.list.previous' | translate"
+  [disabled]="!canMove()"
+  (click)="move(-1)">
+  <mat-icon aria-hidden="true">chevron_left</mat-icon>
+</button>
+<button
+  matIconButton
+  type="button"
+  [attr.aria-label]="'expenses.list.next' | translate"
+  [disabled]="!canMove()"
+  (click)="move(1)">
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+</button>
+<button
+  #filtersButton
+  class="filters shrink-0"
+  type="button"
+  [attr.aria-busy]="isOpening()"
+  [attr.aria-controls]="hasPanel() ? panelId() : null"
+  [attr.aria-expanded]="hasPanel() ? isPanelOpen() : null"
+  [attr.aria-haspopup]="hasPanel() ? null : 'dialog'"
+  [matButton]="isPanelOpen() ? 'tonal' : 'outlined'"
+  (click)="askFilters($event)">
+  <mat-icon aria-hidden="true">tune</mat-icon>
+  <span class="sr-only @min-[760px]:not-sr-only">{{
+    'expenses.filter.title' | translate
+  }}</span><span class="sr-only">{{
+    'expenses.filter.active' | translate: { count: count() }
+  }}</span>
+  @if (count() > 0) {
+    <!-- Out of the label, whose corner is not the one of the button. -->
+    <span
+      aria-hidden="true"
+      class="bg-sys-primary text-sys-on-primary text-label-small outline-sys-surface absolute -top-1.5 -right-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 font-bold outline-2"
+      iconPositionEnd
+      matButtonIcon>
+      {{ count() }}
+    </span>
+  }
+</button>

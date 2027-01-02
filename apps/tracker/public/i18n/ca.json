@@ -78,11 +78,12 @@
       "year": "Any {year}",
       "dates": "{dates}",
       "since": "{article, select, elided {Des de l''} other {Des del }}{dates}",
-      "until": "{article, select, elided {Fins a l''} other {Fins al }}{dates}"
+      "until": "{article, select, elided {Fins a l''} other {Fins al }}{dates}",
+      "pick": "Tria les dates…"
     },
     "list": {
       "loading": "S''estan carregant les despeses.",
-      "loaded": "{period}: {count, plural, =0 {cap despesa} one {# despesa} other {# despeses}}{planned, plural, =0 {} one { i # prevista} other { i # previstes}}.",
+      "loaded": "{period}: {count, plural, =0 {cap despesa} one {# despesa} other {# despeses}}{planned, plural, =0 {} one { i # prevista} other { i # previstes}}{filters, plural, =0 {} one {, amb # filtre} other {, amb # filtres}}.",
       "previous": "Període anterior",
       "next": "Període següent",
       "total": "Has gastat",
@@ -107,6 +108,67 @@
       "title": "Cap despesa en aquest període",
       "body": "Pots apuntar-ne una amb la data que vulguis.",
       "bodyFuture": "Si n''hi apuntes una, quedarà com a prevista i no sumarà fins al seu dia."
+    },
+    "filter": {
+      "title": "Filtres",
+      "active": "{count, plural, =0 {} one {, # actiu} other {, # actius}}",
+      "opening": "S''estan obrint els filtres.",
+      "failed": "No s''han pogut obrir els filtres. Comprova la connexió i torna-ho a provar.",
+      "clear": "Treu-los tots",
+      "close": "Tanca els filtres",
+      "show": "Mostra les despeses",
+      "showCount": "{count, plural, =0 {Mostra el resultat: cap despesa} one {Mostra # despesa} other {Mostra # despeses}}",
+      "count": "{count, plural, =0 {Cap despesa} one {# despesa} other {# despeses}}",
+      "tags": {
+        "title": "Etiquetes",
+        "wanted": "Amb",
+        "unwanted": "Sense cap d''aquestes",
+        "all": "Totes les despeses",
+        "mode": {
+          "label": "Com es combinen",
+          "any": "Alguna",
+          "all": "Totes"
+        }
+      },
+      "dates": {
+        "title": "Dates",
+        "quick": "Períodes ràpids",
+        "from": "Des de",
+        "to": "Fins a",
+        "error": "No pot ser anterior a la data inicial.",
+        "limits": "Escriu una data entre els anys {first} i {last}."
+      },
+      "amount": {
+        "title": "Import",
+        "min": "Mínim",
+        "max": "Màxim",
+        "noLimit": "Cap límit",
+        "error": "No pot ser més petit que el mínim.",
+        "between": "de {min} a {max}",
+        "from": "a partir de {min}",
+        "to": "fins a {max}"
+      },
+      "description": {
+        "without": "sense {tags}",
+        "onlyWithout": "tot sense {tags}",
+        "nor": "{tags} ni {name}"
+      },
+      "chips": {
+        "label": "Filtres actius",
+        "without": "sense {name}",
+        "remove": "Treu el filtre {name}",
+        "any": "Amb alguna",
+        "all": "Amb totes",
+        "anyToAll": "Amb alguna etiqueta. Canvia-ho a totes",
+        "allToAny": "Amb totes les etiquetes. Canvia-ho a alguna"
+      },
+      "none": {
+        "title": "Cap despesa amb aquests filtres",
+        "body": "Prova un altre import o treu alguna etiqueta.",
+        "elsewhere": "Amb els mateixos filtres n''hi ha {count} en altres dates.",
+        "showElsewhere": "{count, plural, one {Mostra-la} other {Mostra-les}}",
+        "clear": "Treu els filtres"
+      }
     },
     "error": {
       "title": "No s''han pogut carregar les despeses",
@@ -184,6 +246,9 @@
       "addedElsewhere": "S''ha desat la despesa al mes {month}.",
       "plannedElsewhere": "S''ha desat com a prevista al mes {month}. Encara no suma.",
       "editedElsewhere": "S''han desat els canvis. La despesa és al mes {month}.",
+      "addedHidden": "S''ha desat, però aquests filtres no la mostren.",
+      "plannedHidden": "S''ha desat com a prevista, però aquests filtres no la mostren.",
+      "editedHidden": "S''han desat els canvis. Ja no surt amb aquests filtres.",
       "addDiscarded": "No s''ha desat la despesa.",
       "editDiscarded": "No s''han desat els canvis.",
       "goOn": "Continua",
@@ -252,6 +317,15 @@
         "halfTyped": "Has escrit «{text}». Tria una opció de la llista."
       }
     },
+    "filterAmount": {
+      "tooLarge": "Escriu un import de com a màxim 9.999.999,99 €."
+    },
+    "filterTags": {
+      "none": "No queda cap etiqueta per triar.",
+      "notFound": "Cap etiqueta amb aquest nom",
+      "full": "No hi caben més etiquetes.",
+      "unread": "Encara no s''han carregat les etiquetes."
+    },
     "vat": {
       "label": "IVA",
       "help": "Opcional. Tria els tipus del tiquet i l''aplicació calcula la base i la quota.",
@@ -271,6 +345,8 @@
   "tags": {
     "loading": "S''estan carregant les etiquetes.",
     "reloaded": "S''han tornat a carregar les etiquetes.",
+    "deleted": "Etiqueta esborrada",
+    "unread": "Etiqueta",
     "uses": "{count, plural, =0 {Sense despeses} one {1 despesa} other {# despeses}}",
     "search": {
       "label": "Cerca una etiqueta",

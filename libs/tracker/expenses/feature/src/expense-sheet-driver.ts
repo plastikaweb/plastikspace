@@ -11,8 +11,8 @@ import {
   TrackerTagChanges,
   TrackerTagLook,
   TrackerTagRemoval,
-  trackerTagsStore,
   TrackerTagsLoadStatus,
+  trackerTagsStore,
   TrackerTagUpdate,
 } from '@plastik/tracker/tags/data-access';
 import { TrackerPlatformLocation } from '@plastik/tracker/util/platform-location';
@@ -230,13 +230,18 @@ export interface ExpenseSheetDriver extends ExpenseStores {
   settle(): Promise<void>;
 }
 
-const cleanText = (element: Element): string => {
+/**
+ * The text of an element, without its icons and with its spaces collapsed.
+ * @param {Element} element The element.
+ * @returns {string} The text.
+ */
+export function cleanText(element: Element): string {
   const copy = element.cloneNode(true) as Element;
 
   copy.querySelectorAll('mat-icon').forEach(icon => icon.remove());
 
   return copy.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-};
+}
 
 /**
  * Prepares the service that opens the sheet, over stores in memory. The texts are their keys.

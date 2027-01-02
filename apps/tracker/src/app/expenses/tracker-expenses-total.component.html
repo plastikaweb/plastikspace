@@ -1,0 +1,21 @@
+<div
+  class="card bg-sys-primary text-sys-on-primary rounded-extra-large px-7 py-[26px] max-[360px]:px-6 @min-[560px]:px-8 @min-[560px]:py-7">
+  <h3 class="title text-body-large leading-body-large font-normal">
+    {{ title() }}
+  </h3>
+  <tracker-hero-amount class="amount mt-0.5 mb-2 min-w-0" [amountCents]="totalCents()" />
+  <p class="count text-body-medium leading-body-medium">
+    @if (spentCount() === 0 && plannedCount() > 0) {
+      {{ 'expenses.list.plannedCount' | translate: { count: plannedCount() } }}
+    } @else {
+      {{ 'expenses.list.count' | translate: { count: spentCount() } }}
+    }
+    @if (average(); as mean) {
+      <span aria-hidden="true">{{ ' · ' }}</span><span class="sr-only">, </span>
+      {{
+        (mean.per === 'month' ? 'expenses.list.averageMonth' : 'expenses.list.averageDay')
+          | translate: { amount: formatCents(mean.cents), count: mean.count }
+      }}
+    }
+  </p>
+</div>

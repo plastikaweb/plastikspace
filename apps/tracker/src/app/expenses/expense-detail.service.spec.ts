@@ -1,12 +1,8 @@
 import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
-import {
-  createExpense,
-  ExpensesScreenDriver,
-  openExpensesScreen,
-  TODAY,
-} from './expenses-screen-driver';
+import { createExpense, TODAY } from '../testing/records';
+import { ExpensesScreenDriver, openExpensesScreen } from './expenses-screen-driver';
 
 const EDIT = 'expenses.detail.edit';
 const DUPLICATE = 'expenses.detail.duplicate';

@@ -2,6 +2,7 @@ import {
   addDays,
   addMonths,
   calendarDayOf,
+  dateOf,
   daysBetween,
   isCalendarDay,
   lastDayOfMonth,
@@ -47,6 +48,18 @@ describe('calendarDayOf', () => {
     expect(calendarDayOf(new Date(2026, 0, 5, 0, 30))).toBe('2026-01-05');
     expect(calendarDayOf(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
   });
+});
+
+describe('dateOf', () => {
+  it.each(['2026-01-01', '2026-03-29', '2026-10-25', '2028-02-29'])(
+    'is midnight here, and turns back into %s',
+    day => {
+      const date = dateOf(day);
+
+      expect([date.getHours(), date.getMinutes()]).toEqual([0, 0]);
+      expect(calendarDayOf(date)).toBe(day);
+    }
+  );
 });
 
 describe('addDays', () => {

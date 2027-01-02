@@ -26,6 +26,8 @@ export class TrackerSheetHistoryService {
   #sheetId?: number;
   /** Whether the browser is still on its way back from an entry that is no longer needed. */
   #isRemoving = false;
+  /** Who waits for that entry to be out. */
+  readonly #onRemoved: (() => void)[] = [];
 
   constructor() {
     inject(TrackerPlatformLocation).keepMoves(event => this.#isKept(event));
@@ -44,13 +46,21 @@ export class TrackerSheetHistoryService {
     }
   }
 
-  /** Takes the entry out when the sheet closes by any other way. */
-  leave(): void {
+  /**
+   * Takes the entry out when the sheet closes by any other way.
+   * @returns {Promise<void>} Resolves when it is out. Wait for it before changing the address: going back
+   * lands later, and would undo the change.
+   */
+  leave(): Promise<void> {
     this.#onBack = undefined;
 
     if (!this.#isRemoving && this.#isEntry(this.#window?.history.state)) {
       this.#removeEntry();
     }
+
+    return this.#isRemoving
+      ? new Promise(resolve => this.#onRemoved.push(resolve))
+      : Promise.resolve();
   }
 
   /**
@@ -71,6 +81,7 @@ export class TrackerSheetHistoryService {
     const isRemoval = this.#isRemoving;
 
     this.#isRemoving = false;
+    this.#onRemoved.splice(0).forEach(resolve => resolve());
 
     // Several steps at once end in another screen, and that is for the router.
     if (!this.#isSameScreen()) {

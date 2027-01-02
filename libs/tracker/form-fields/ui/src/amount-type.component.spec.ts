@@ -1,7 +1,8 @@
 import { signal, WritableSignal } from '@angular/core';
 import { axe } from 'vitest-axe';
 
-import { cleanText, FormDriver, openForm } from './form-driver';
+import { cleanText } from './testing/clean-text';
+import { FormDriver, openForm } from './testing/form-driver';
 import { TRACKER_AMOUNT_TYPE } from './provide-tracker-form-fields';
 
 describe('TrackerAmountTypeComponent', () => {

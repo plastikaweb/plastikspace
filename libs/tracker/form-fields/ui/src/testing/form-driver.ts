@@ -1,56 +1,12 @@
-import { Component, inject, InjectionToken } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AbstractControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import {
-  FormlyFieldConfig,
-  FormlyForm,
-  FormlyFormOptions,
-  provideFormlyCore,
-} from '@ngx-formly/core';
+import { AbstractControl, FormGroup } from '@angular/forms';
+import { FormlyFieldConfig, FormlyFormOptions, provideFormlyCore } from '@ngx-formly/core';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
-import { provideTrackerFormFields } from './provide-tracker-form-fields';
-
-const TEXTS = {
-  fields: {
-    amount: { error: 'write an amount' },
-    tags: {
-      similar: 'have {{name}}',
-      create: 'create {{name}}',
-      restore: 'restore {{name}}',
-      remove: 'remove {{name}}',
-      added: 'added {{name}}',
-      removed: 'removed {{name}}',
-      error: { none: 'no tags', halfTyped: 'half {{text}}' },
-    },
-    vat: { base: 'base {{rate}}', excess: 'over by {{amount}}', remaining: 'left {{amount}}' },
-  },
-  tags: { uses: '{{count}} uses' },
-};
-
-/** What the host opens with, because it needs it before its first render. */
-const SETUP = new InjectionToken<{
-  readonly fields: FormlyFieldConfig[];
-  readonly model: Record<string, unknown>;
-}>('form setup');
-
-@Component({
-  imports: [ReactiveFormsModule, FormlyForm],
-  template: `
-    <form [formGroup]="form">
-      <formly-form [form]="form" [fields]="fields" [model]="model" [options]="options" />
-      <button type="submit">Save</button>
-    </form>
-  `,
-})
-class FormHostComponent {
-  readonly #setup = inject(SETUP);
-
-  readonly form = new FormGroup({});
-  readonly options: FormlyFormOptions = {};
-  readonly fields = this.#setup.fields;
-  readonly model = this.#setup.model;
-}
+import { provideTrackerFormFields } from '../provide-tracker-form-fields';
+import { cleanText } from './clean-text';
+import { FORM_SETUP, FormHostComponent } from './form-host.component';
+import { FORM_TEXTS } from './form-texts';
 
 /** A form with some fields of this library, and what somebody does in it. */
 export interface FormDriver {
@@ -91,13 +47,13 @@ export async function openForm(
       provideTranslateService(),
       provideFormlyCore([]),
       provideTrackerFormFields(),
-      { provide: SETUP, useValue: { fields, model } },
+      { provide: FORM_SETUP, useValue: { fields, model } },
     ],
   });
 
   const translate = TestBed.inject(TranslateService);
 
-  translate.setTranslation('ca', TEXTS);
+  translate.setTranslation('ca', FORM_TEXTS);
   translate.use('ca');
 
   const fixture = TestBed.createComponent(FormHostComponent);
@@ -157,17 +113,4 @@ export async function openForm(
       await settled();
     },
   };
-}
-
-/**
- * The text of an element, without its icons and with its spaces collapsed.
- * @param {Element | null} element The element.
- * @returns {string} The text, empty when there is no element.
- */
-export function cleanText(element: Element | null): string {
-  const copy = element?.cloneNode(true) as Element | undefined;
-
-  copy?.querySelectorAll('mat-icon').forEach(icon => icon.remove());
-
-  return (copy?.textContent ?? '').replace(/\s+/g, ' ').trim();
 }

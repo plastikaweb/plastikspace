@@ -1,5 +1,5 @@
 import { expenseTitle, groupByDay, groupByMonth } from './expense-days';
-import { createExpense, createTag } from './expenses-screen-driver';
+import { createExpense, createTag } from '../testing/records';
 
 describe('the days of a list', () => {
   const list = (...expenses: ReturnType<typeof createExpense>[]) =>

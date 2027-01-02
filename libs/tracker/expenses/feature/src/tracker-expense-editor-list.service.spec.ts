@@ -2,7 +2,9 @@ import { registerLocaleData } from '@angular/common';
 import localeCa from '@angular/common/locales/ca';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { TRACKER_URLS, TrackerExpensesQuery } from '@plastik/tracker/entities';
 
 import { createExpense, ExpenseSheetDriver, prepareSheet } from './expense-sheet-driver';
 
@@ -34,7 +36,7 @@ describe('the sheet of an expense with a list on screen', () => {
     vi.useRealTimers();
   });
 
-  const showMonth = (from: string, to: string): void =>
+  const showMonth = (from: string, to: string, filters: Partial<TrackerExpensesQuery> = {}): void =>
     screen.expenses.query.set({
       from,
       to,
@@ -43,7 +45,11 @@ describe('the sheet of an expense with a list on screen', () => {
       tags: [],
       tagsMode: 'any',
       withoutTags: [],
+      ...filters,
     });
+  const goTo = (url: string): void => {
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue(url);
+  };
 
   it('tells what it saved once the sheet has closed, and what it undid', async () => {
     showMonth('2026-11-01', '2026-11-30');
@@ -90,5 +96,48 @@ describe('the sheet of an expense with a list on screen', () => {
 
     expect(screen.hasText(`al mes ${month}`)).toBe(true);
     expect(screen.button(UNDO)).toBeTruthy();
+  });
+
+  it.each([
+    ['editedHidden', '03/11/2026'],
+    ['addedHidden', '03/11/2026'],
+    ['plannedHidden', '30/12/2026'],
+  ])('says that the filters on screen do not show what it saved (%s)', async (key, day) => {
+    goTo(`${TRACKER_URLS.expenses}?period=all&min=2000`);
+    showMonth('2026-11-01', '2026-12-31', { minCents: 2000 });
+    void (key === 'editedHidden' ? screen.editor.edit(lunch) : screen.editor.duplicate(lunch));
+    await screen.settle();
+    await screen.type(AMOUNT, '13');
+    await screen.type(DATE, day);
+    await screen.click(SAVE);
+
+    expect(screen.hasText(`expenses.notice.${key}`)).toBe(true);
+    expect(screen.button(UNDO)).toBeTruthy();
+  });
+
+  it.each([
+    ['the filters show it', `${TRACKER_URLS.expenses}?min=1000`, 1000, 'edited'],
+    ['the list is of another screen', TRACKER_URLS.bin, 2000, 'edited'],
+  ])('does not speak of the filters when %s', async (_, url, minCents, key) => {
+    goTo(url);
+    showMonth('2026-11-01', '2026-11-30', { minCents });
+    void screen.editor.edit(lunch);
+    await screen.settle();
+    await screen.type(AMOUNT, '13');
+    await screen.click(SAVE);
+
+    expect(screen.hasText(`expenses.notice.${key}`)).toBe(true);
+    expect(screen.hasText('expenses.notice.editedHidden')).toBe(false);
+  });
+
+  it('says the month before the filters when both leave it out', async () => {
+    goTo(TRACKER_URLS.expenses);
+    showMonth('2026-12-01', '2026-12-31', { minCents: 2000 });
+    void screen.editor.edit(lunch);
+    await screen.settle();
+    await screen.type(AMOUNT, '13');
+    await screen.click(SAVE);
+
+    expect(screen.hasText('expenses.notice.editedElsewhere')).toBe(true);
   });
 });

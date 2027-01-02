@@ -7,7 +7,8 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { TrackerExpense } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
-import { createExpense, createTag, textOf, TODAY } from './expenses-screen-driver';
+import { createExpense, createTag, TODAY } from '../testing/records';
+import { textOf } from '../testing/text-of';
 import { TrackerExpenseDetailComponent } from './tracker-expense-detail.component';
 
 registerLocaleData(localeCa);

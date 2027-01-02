@@ -2,6 +2,37 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2027-01-02 · FIL-01 · los filtros en la app
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
+- **Veredicto:** el formulario de etiquetas, fechas e importes sigue el diseño: en móvil y tableta, en una hoja que se aplica con su botón; en el ordenador, en una columna que cambia la lista al momento. También los filtros activos encima del total. Quedan cerradas las notas que esperaban a FIL-01: las fechas a mano, la media y RF-24
+
+| Dónde | Diseño | App | Por qué |
+| --- | --- | --- | --- |
+| Accesos rápidos de las fechas | También años anteriores | Este mes, el anterior, los últimos 12 meses, este año y todo | Son los de RF-23. Un año anterior se ve con las flechas |
+| Todo el historial | «Tot» | «Tot l'historial» | Se entiende sin ver el resto |
+| Importe sin límite | «Sense límit» | «Cap límit» | El símbolo del euro cortaba el texto largo |
+| Columna de filtros | 360 px | 320 px entre 1024 y 1279 px de ancho, y 360 desde 1280 | Con 360 la lista quedaba demasiado estrecha |
+| «Treu-los tots», con la columna abierta | Encima de la lista y en la columna | Solo en la columna | Dos botones iguales a la vez en pantalla |
+| Media, en la tarjeta baja del móvil | Texto más corto | El mismo texto, en dos líneas si no cabe | El mismo en todos los anchos |
+| Guardar un gasto que los filtros no dejan ver | Sin definir | El aviso lo dice | Si no, parece que no se ha guardado |
+
+**La dirección (RF-24):**
+
+| Qué | Cómo |
+| --- | --- |
+| Periodo | `month=2026-12`, `year=2026`, `period=last-12-months`, `period=all`, o `from` y `to`. Sin nada, este mes |
+| Etiquetas | `tags` y `withoutTags`, con sus identificadores separados por comas; `tagsMode=all` pide todas |
+| Importes | `min` y `max`, en céntimos |
+
+Lleva identificadores y no nombres: cambiar el nombre de una etiqueta no rompe un favorito. Cambiar un filtro no añade un paso al historial, así que «atrás» sale de la pantalla.
+
+**Otras decisiones:** el número del botón «Mostra N despeses» incluye los gastos previstos, que también salen en la lista. Las dos fechas de un rango, o los dos importes, pueden ser iguales. Al abrir los filtros, el foco va a su título.
+
+**Comprobado:** en Chrome, con la app compilada para producción, un PocketBase simulado y datos inventados, a 390, 1024 y 1440 px. «menjar» sin «llum» en 12 meses: el número de gastos y la suma cuadran con la lista, y siguen igual al recargar. La flecha del periodo conserva las etiquetas. Al editar un gasto para que deje de cumplir el filtro, sale de la lista, baja el total y el aviso lo dice. Al abrir y cerrar la columna, la lista se estrecha y se ensancha a la vez, y la tarjeta del total cambia de alto poco a poco. Para quien pide menos movimiento, todo cambia de golpe. La lista con filtros, la lista sin resultados, la hoja y la columna, sin fallos de axe (WCAG 2.2 AA) ni desplazamiento horizontal, en claro y en oscuro. Las consultas, también con un PocketBase de verdad.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2027-01-02 · FIL-01 · el periodo de la lista en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6

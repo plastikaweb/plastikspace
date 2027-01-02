@@ -1,234 +1,183 @@
 @let periodName = title().key | translate: title().params;
 
-<p class="sr-only" role="status">
-  @if (statusKey(); as key) {
-    {{ key | translate: { period: periodName, count: spentCount(), planned: plannedCount() } }}
-  }
-</p>
+<div class="desk:flex desk:items-start">
+  <div class="@container min-w-0 flex-1">
+    <p class="sr-only" role="status">
+      @if (statusKey(); as key) {
+        {{
+          key
+            | translate
+              : {
+                  period: periodName,
+                  count: spentCount(),
+                  planned: plannedCount(),
+                  filters: filterCount(),
+                }
+        }}
+      }
+    </p>
 
-<div class="mb-4 flex items-center gap-2">
-  <h2 class="min-w-0 flex-1">
-    <button
-      class="rounded-small text-title-large leading-title-large relative -ml-2 flex min-h-11 max-w-full cursor-pointer items-center gap-1 px-2 text-left font-bold before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
-      type="button"
-      [matMenuTriggerFor]="periods">
-      <span class="min-w-0">
-        <span class="sr-only">{{ 'expenses.period.label' | translate }}: </span>{{ periodName }}
-      </span>
-      <mat-icon aria-hidden="true" class="shrink-0">keyboard_arrow_down</mat-icon>
-    </button>
-  </h2>
-  <mat-menu #periods="matMenu" [aria-label]="'expenses.period.label' | translate">
-    @for (choice of periodChoices(); track choice.key) {
-      <button
-        mat-menu-item
-        role="menuitemradio"
-        type="button"
-        [attr.aria-checked]="choice.isChosen"
-        (click)="showPeriod(choice.period)">
-        <span class="flex items-center gap-4">
-          <span class="flex-1" [class.font-bold]="choice.isChosen">{{
-            choice.key | translate
-          }}</span>
-          <mat-icon aria-hidden="true" class="m-0!" [class.invisible]="!choice.isChosen">
-            check
-          </mat-icon>
-        </span>
-      </button>
+    <tracker-expenses-header
+      panelId="tracker-filters"
+      [filter]="filter()"
+      [hasPanel]="filters.isWide()"
+      [isOpening]="filters.isOpening()"
+      [isPanelOpen]="filters.isPanelOpen()"
+      [periodName]="periodName"
+      [today]="today()"
+      (filtersAsked)="openFilters($event)"
+      (periodChosen)="showPeriod($event)" />
+
+    @if (description()) {
+      <tracker-active-filters
+        [canClear]="!filters.isPanelOpen()"
+        [fallback]="filtersButton()"
+        [filter]="filter()"
+        [label]="'expenses.filter.chips.label' | translate"
+        [tagOf]="tagOf()"
+        (changed)="show($event)" />
     }
-  </mat-menu>
-  <button
-    matIconButton
-    type="button"
-    [attr.aria-label]="'expenses.list.previous' | translate"
-    [disabled]="!canMove()"
-    (click)="move(-1)">
-    <mat-icon aria-hidden="true">chevron_left</mat-icon>
-  </button>
-  <button
-    matIconButton
-    type="button"
-    [attr.aria-label]="'expenses.list.next' | translate"
-    [disabled]="!canMove()"
-    (click)="move(1)">
-    <mat-icon aria-hidden="true">chevron_right</mat-icon>
-  </button>
-</div>
 
-<!-- Always there: a region born with its text is often not announced. -->
-<div role="alert">
-  @if (view() === 'error') {
-    <tracker-state-block
-      icon="error"
-      [body]="'error.load.body' | translate"
-      [heading]="'expenses.error.title' | translate"
-      [headingLevel]="3">
-      <button matButton="filled" type="button" (click)="retry()">
-        {{ 'error.load.retry' | translate }}
-      </button>
-    </tracker-state-block>
-  } @else if (isStale()) {
-    <tracker-stale-notice [text]="'expenses.error.stale' | translate" (retried)="retry()" />
-  }
-</div>
-
-@if (view() === 'loading') {
-  <div aria-hidden="true" class="motion-safe:animate-pulse">
-    <div
-      class="bg-surface-container-low rounded-extra-large mb-11 flex flex-col gap-3 px-7 py-[26px]">
-      <span class="bg-surface-variant rounded-extra-small h-4 w-[90px]"></span>
-      <span class="bg-surface-variant rounded-small h-11 w-[210px]"></span>
-      <span class="bg-surface-variant rounded-extra-small h-3.5 w-[230px] max-w-full"></span>
-    </div>
-    @for (day of skeletonDays; track $index) {
-      <div class="pb-7">
-        <span
-          class="bg-surface-variant rounded-extra-small mx-1.5 mb-3.5 block h-4"
-          [style.width]="day.heading"></span>
-        <div class="bg-surface-container-low rounded-large py-1.5">
-          @for (row of day.rows; track $index) {
-            <div class="flex min-h-20 items-center gap-4 pr-5 pl-4">
-              <span class="bg-surface-variant rounded-medium size-13 shrink-0"></span>
-              <span class="flex flex-1 flex-col gap-2">
-                <span
-                  class="bg-surface-variant rounded-extra-small h-4"
-                  [style.width]="row[0]"></span>
-                <span
-                  class="bg-surface-variant rounded-extra-small h-3"
-                  [style.width]="row[1]"></span>
-              </span>
-              <span
-                class="bg-surface-variant rounded-extra-small h-4"
-                [style.width]="row[2]"></span>
-            </div>
-          }
-        </div>
-      </div>
-    }
-  </div>
-}
-
-@if (view() === 'list' || view() === 'empty') {
-  <div class="deck mb-7">
-    <div
-      class="bg-sys-primary text-sys-on-primary rounded-extra-large flex flex-col px-7 py-[26px] max-[360px]:px-6 @min-[560px]:flex-row @min-[560px]:flex-wrap @min-[560px]:items-end @min-[560px]:justify-between @min-[560px]:px-8 @min-[560px]:py-7">
-      <h3 class="text-body-large leading-body-large w-full font-normal">
-        {{ 'expenses.list.total' | translate }}
-      </h3>
-      <tracker-hero-amount class="mt-0.5 mb-2 min-w-0" [amountCents]="totalCents()" />
-      <p class="text-body-medium leading-body-medium @min-[560px]:pb-4">
-        @if (spentCount() === 0 && plannedCount() > 0) {
-          {{ 'expenses.list.plannedCount' | translate: { count: plannedCount() } }}
-        } @else {
-          {{ 'expenses.list.count' | translate: { count: spentCount() } }}
-        }
-        @if (average(); as mean) {
-          <span aria-hidden="true">{{ ' · ' }}</span><span class="sr-only">, </span>
-          {{
-            (mean.per === 'month' ? 'expenses.list.averageMonth' : 'expenses.list.averageDay')
-              | translate: { amount: formatCents(mean.cents), count: mean.count }
-          }}
-        }
-      </p>
-    </div>
-  </div>
-}
-
-@switch (view()) {
-  @case ('none') {
-    <tracker-state-block
-      icon="receipt_long"
-      [body]="'expenses.none.body' | translate"
-      [heading]="'expenses.none.title' | translate"
-      [headingLevel]="3">
-      <button
-        data-add
-        matButton="filled"
-        type="button"
-        [attr.aria-busy]="editor.isOpening()"
-        (click)="editor.add()">
-        <mat-icon aria-hidden="true">add</mat-icon>
-        {{ 'expenses.add.label' | translate }}
-      </button>
-    </tracker-state-block>
-  }
-  @case ('empty') {
-    <tracker-state-block
-      icon="event_busy"
-      [body]="(isFuture() ? 'expenses.empty.bodyFuture' : 'expenses.empty.body') | translate"
-      [heading]="'expenses.empty.title' | translate"
-      [headingLevel]="3">
-      <button
-        data-add
-        matButton="tonal"
-        type="button"
-        [attr.aria-busy]="editor.isOpening()"
-        (click)="editor.add()">
-        {{ 'expenses.add.label' | translate }}
-      </button>
-    </tracker-state-block>
-  }
-  @case ('list') {
-    @if (plannedCount() > 0) {
-      <div class="pb-5">
-        <h3>
-          <button
-            class="rounded-small text-on-surface-variant text-body-medium leading-body-medium relative flex min-h-11 w-full cursor-pointer items-center gap-3 px-1.5 text-left before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
-            aria-controls="tracker-planned"
-            type="button"
-            [attr.aria-expanded]="isPlannedOpen()"
-            (click)="isPlannedOpen.set(!isPlannedOpen())">
-            <mat-icon aria-hidden="true" class="shrink-0">schedule</mat-icon>
-            <span class="min-w-0">
-              <span class="text-on-surface font-bold">
-                {{ 'expenses.list.plannedCount' | translate: { count: plannedCount() } }}
-              </span>
-              <span aria-hidden="true">{{ ' · ' }}</span><span class="sr-only">, </span>
-              {{ 'expenses.list.plannedNote' | translate: { count: plannedCount() } }}
-            </span>
-            <span class="amount ml-auto whitespace-nowrap tabular-nums">
-              {{ formatCents(plannedCents()) }}
-            </span>
-            <mat-icon
-              aria-hidden="true"
-              class="shrink-0 motion-safe:transition-transform"
-              [class.rotate-180]="isPlannedOpen()">
-              keyboard_arrow_down
-            </mat-icon>
+    <!-- Always there: a region born with its text is often not announced. -->
+    <div role="alert">
+      @if (view() === 'error') {
+        <tracker-state-block
+          icon="error"
+          [body]="'error.load.body' | translate"
+          [heading]="'expenses.error.title' | translate"
+          [headingLevel]="3">
+          <button matButton="filled" type="button" (click)="retry()">
+            {{ 'error.load.retry' | translate }}
           </button>
-        </h3>
-        <div class="fold" id="tracker-planned" [attr.inert]="isPlannedOpen() ? null : ''">
-          <div>
+        </tracker-state-block>
+      } @else if (isStale()) {
+        <tracker-stale-notice [text]="'expenses.error.stale' | translate" (retried)="retry()" />
+      }
+    </div>
+
+    @if (view() === 'loading') {
+      <tracker-expenses-skeleton />
+    }
+
+    @if (view() === 'list' || view() === 'empty' || view() === 'noResults') {
+      <tracker-expenses-total
+        class="mb-7"
+        [average]="average()"
+        [description]="description()"
+        [plannedCount]="plannedCount()"
+        [spentCount]="spentCount()"
+        [totalCents]="totalCents()" />
+    }
+
+    @switch (view()) {
+      @case ('none') {
+        <tracker-state-block
+          icon="receipt_long"
+          [body]="'expenses.none.body' | translate"
+          [heading]="'expenses.none.title' | translate"
+          [headingLevel]="3">
+          <button
+            data-add
+            matButton="filled"
+            type="button"
+            [attr.aria-busy]="editor.isOpening()"
+            (click)="editor.add()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            {{ 'expenses.add.label' | translate }}
+          </button>
+        </tracker-state-block>
+      }
+      @case ('noResults') {
+        <tracker-no-results
+          [filter]="filter()"
+          (allAsked)="showAllDates()"
+          (cleared)="clearFilters()" />
+      }
+      @case ('empty') {
+        <tracker-state-block
+          icon="event_busy"
+          [body]="(isFuture() ? 'expenses.empty.bodyFuture' : 'expenses.empty.body') | translate"
+          [heading]="'expenses.empty.title' | translate"
+          [headingLevel]="3">
+          <button
+            data-add
+            matButton="tonal"
+            type="button"
+            [attr.aria-busy]="editor.isOpening()"
+            (click)="editor.add()">
+            {{ 'expenses.add.label' | translate }}
+          </button>
+        </tracker-state-block>
+      }
+      @case ('list') {
+        @if (plannedCount() > 0) {
+          <div class="pb-5">
+            <h3>
+              <button
+                class="rounded-small text-on-surface-variant text-body-medium leading-body-medium relative flex min-h-11 w-full cursor-pointer items-center gap-3 px-1.5 text-left before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
+                aria-controls="tracker-planned"
+                type="button"
+                [attr.aria-expanded]="isPlannedOpen()"
+                (click)="isPlannedOpen.set(!isPlannedOpen())">
+                <mat-icon aria-hidden="true" class="shrink-0">schedule</mat-icon>
+                <span class="min-w-0">
+                  <span class="text-on-surface font-bold">
+                    {{ 'expenses.list.plannedCount' | translate: { count: plannedCount() } }}
+                  </span>
+                  <span aria-hidden="true">{{ ' · ' }}</span><span class="sr-only">, </span>
+                  {{ 'expenses.list.plannedNote' | translate: { count: plannedCount() } }}
+                </span>
+                <span class="amount ml-auto whitespace-nowrap tabular-nums">
+                  {{ formatCents(plannedCents()) }}
+                </span>
+                <mat-icon
+                  aria-hidden="true"
+                  class="shrink-0 motion-safe:transition-transform"
+                  [class.rotate-180]="isPlannedOpen()">
+                  keyboard_arrow_down
+                </mat-icon>
+              </button>
+            </h3>
+            <div class="fold" id="tracker-planned" [attr.inert]="isPlannedOpen() ? null : ''">
+              <div>
+                <tracker-expense-days
+                  class="pt-3 pb-2"
+                  [days]="plannedDays()"
+                  [hasYear]="hasMonths()"
+                  [headingLevel]="4"
+                  [today]="today()"
+                  (opened)="open($event)" />
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (hasMonths()) {
+          @for (month of spentMonths(); track month.month) {
+            <h3
+              class="text-title-large leading-title-large flex items-baseline gap-3 px-1.5 pt-2 pb-4 font-bold">
+              <span class="min-w-0">{{ month.title }}</span>
+              <span class="amount-medium ml-auto whitespace-nowrap tabular-nums">
+                {{ formatCents(month.totalCents) }}
+              </span>
+            </h3>
             <tracker-expense-days
-              class="pt-3 pb-2"
-              [days]="plannedDays()"
-              [hasYear]="hasMonths()"
+              class="pb-10 last:pb-0"
+              [days]="month.days"
               [headingLevel]="4"
               [today]="today()"
               (opened)="open($event)" />
-          </div>
-        </div>
-      </div>
-    }
-
-    @if (hasMonths()) {
-      @for (month of spentMonths(); track month.month) {
-        <h3
-          class="text-title-large leading-title-large flex items-baseline gap-3 px-1.5 pt-2 pb-4 font-bold">
-          <span class="min-w-0">{{ month.title }}</span>
-          <span class="amount-medium ml-auto whitespace-nowrap tabular-nums">
-            {{ formatCents(month.totalCents) }}
-          </span>
-        </h3>
-        <tracker-expense-days
-          class="pb-10 last:pb-0"
-          [days]="month.days"
-          [headingLevel]="4"
-          [today]="today()"
-          (opened)="open($event)" />
+          }
+        } @else {
+          <tracker-expense-days [days]="spentDays()" [today]="today()" (opened)="open($event)" />
+        }
       }
-    } @else {
-      <tracker-expense-days [days]="spentDays()" [today]="today()" (opened)="open($event)" />
     }
-  }
-}
+  </div>
+  <div
+    class="filters desk:sticky desk:top-6 grid shrink-0"
+    id="tracker-filters"
+    [class.is-open]="filters.isPanelOpen()">
+    <ng-container #filtersSlot />
+  </div>
+</div>

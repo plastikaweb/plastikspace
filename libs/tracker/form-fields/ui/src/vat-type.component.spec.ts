@@ -2,7 +2,8 @@ import { signal, WritableSignal } from '@angular/core';
 import { TrackerVatLine } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
-import { cleanText, FormDriver, openForm } from './form-driver';
+import { cleanText } from './testing/clean-text';
+import { FormDriver, openForm } from './testing/form-driver';
 import { TRACKER_VAT_TYPE } from './provide-tracker-form-fields';
 
 describe('TrackerVatTypeComponent', () => {

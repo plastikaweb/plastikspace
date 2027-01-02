@@ -1,4 +1,4 @@
-import { calendarDayOf } from '@plastik/shared/calendar-day';
+import { calendarDayOf, dateOf } from '@plastik/shared/calendar-day';
 import { TrackerExpenseInput } from '@plastik/tracker/expenses/data-access';
 import {
   TrackerExpense,
@@ -43,17 +43,6 @@ export interface TrackerExpenseDraft {
   readonly isRefund: boolean;
   /** The tags written for this expense by a save that then failed. */
   readonly written: readonly TrackerObtainedTag[];
-}
-
-/**
- * The first instant of a day, here. `new Date('2026-12-25')` would be the day before in America.
- * @param {string} day The day, as `YYYY-MM-DD`.
- * @returns {Date} The date that the calendar shows.
- */
-function dateOf(day: string): Date {
-  const [year, month, dayOfMonth] = day.split('-').map(Number);
-
-  return new Date(year, month - 1, dayOfMonth);
 }
 
 /**

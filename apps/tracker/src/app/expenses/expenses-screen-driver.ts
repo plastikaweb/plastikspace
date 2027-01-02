@@ -1,6 +1,7 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { APP_BASE_HREF, PlatformLocation, registerLocaleData } from '@angular/common';
 import localeCa from '@angular/common/locales/ca';
-import { computed, LOCALE_ID, runInInjectionContext, signal } from '@angular/core';
+import { LOCALE_ID, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideRouter, Router, withRouterConfig } from '@angular/router';
@@ -19,169 +20,24 @@ import {
   TrackerTag,
 } from '@plastik/tracker/entities';
 import {
-  TrackerBinEmptying,
-  TrackerExpenseInput,
-  TrackerExpensesLoadStatus,
-  isInTrackerExpensesQuery,
+  TrackerExpensesService,
   trackerExpensesStore,
 } from '@plastik/tracker/expenses/data-access';
-import { TrackerTagsLoadStatus, trackerTagsStore } from '@plastik/tracker/tags/data-access';
-import { isPlannedExpense, totalExpenseCents } from '@plastik/tracker/util';
+import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { TrackerPlatformLocation } from '@plastik/tracker/util/platform-location';
 import { TranslateFormatJsCompiler } from 'ngx-translate-formatjs-compiler';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 
 import ca from '../../../public/i18n/ca.json';
 import { TrackerBinComponent } from '../bin/tracker-bin.component';
 import { focusMainOnNavigation } from '../focus-main-on-navigation';
 import { ExpenseEditorLoaderService } from '../shell/expense-editor-loader.service';
+import { createTag } from '../testing/records';
+import { createExpensesStore, createTagsStore } from '../testing/store-stand-ins';
+import { textOf } from '../testing/text-of';
 import { TrackerExpensesComponent } from './tracker-expenses.component';
 
 registerLocaleData(localeCa);
-
-/** The day of the tests, a Monday. */
-export const TODAY = '2026-12-28';
-
-/** What PocketBase gives to every record. */
-const SYSTEM_FIELDS = {
-  created: new Date('2026-01-01'),
-  updated: new Date('2026-01-01'),
-  owner: 'user1',
-};
-
-/**
- * A tag with invented values.
- * @param {string} name Its name, which is also its id.
- * @param {Partial<TrackerTag>} changes What it has different.
- * @returns {TrackerTag} The tag.
- */
-export function createTag(name: string, changes: Partial<TrackerTag> = {}): TrackerTag {
-  return {
-    ...SYSTEM_FIELDS,
-    id: name,
-    collectionId: 'tags',
-    collectionName: 'tags',
-    name,
-    color: '',
-    icon: '',
-    archived: false,
-    ...changes,
-  };
-}
-
-/**
- * An expense with invented values and nothing optional but its concept, which is its id.
- * @param {string} id Its id.
- * @param {Partial<TrackerExpense>} changes What it has different.
- * @returns {TrackerExpense} The expense.
- */
-export function createExpense(id: string, changes: Partial<TrackerExpense> = {}): TrackerExpense {
-  return {
-    ...SYSTEM_FIELDS,
-    id,
-    collectionId: 'expenses',
-    collectionName: 'expenses',
-    date: TODAY,
-    amountCents: 1000,
-    tags: ['menjar'],
-    vatLines: null,
-    name: id,
-    merchant: '',
-    paymentMethod: '',
-    note: '',
-    importBatch: '',
-    deletedAt: '',
-    ...changes,
-  };
-}
-
-/**
- * Stands in for the store of the expenses. It keeps them in memory, the bin too, and shows the ones of
- * the query, as the real one does.
- * @param {TrackerExpense[]} initial Every expense of the user, the latest first.
- * @returns {object} The store.
- */
-export function createExpensesStore(initial: TrackerExpense[]) {
-  const all = signal(initial);
-  const today = signal(TODAY);
-  const query = signal<TrackerExpensesQuery | null>(null);
-  const status = signal<TrackerExpensesLoadStatus>('idle');
-  const isRead = signal(false);
-  const expenses = computed(() => {
-    const asked = query();
-
-    return all().filter(
-      expense => isRead() && asked !== null && isInTrackerExpensesQuery(expense, asked)
-    );
-  });
-  const answer = { next: 'loaded' as TrackerExpensesLoadStatus };
-  const binStatus = signal<TrackerExpensesLoadStatus>('idle');
-  const isBinRead = signal(false);
-  const binnedExpenses = computed(() =>
-    all().filter(({ deletedAt }) => isBinRead() && deletedAt !== '')
-  );
-  const finish = (): void => {
-    status.set(answer.next);
-    isRead.update(was => was || answer.next === 'loaded');
-  };
-
-  return {
-    all,
-    /** How the next loads end. With `loading` they do not. */
-    answer,
-    today,
-    query,
-    status,
-    isRead,
-    expenses,
-    hasNoExpenses: computed(() => isRead() && !all().some(({ deletedAt }) => !deletedAt)),
-    spentExpenses: computed(() => expenses().filter(one => !isPlannedExpense(one, today()))),
-    plannedExpenses: computed(() => expenses().filter(one => isPlannedExpense(one, today()))),
-    totalCents: computed(() => totalExpenseCents(expenses(), today())),
-    load: vi.fn(async (asked: TrackerExpensesQuery) => {
-      isRead.set(false);
-      query.set(asked);
-      finish();
-    }),
-    reload: vi.fn(async () => finish()),
-    binnedExpenses,
-    binStatus,
-    isBinRead,
-    loadBin: vi.fn(async () => {
-      binStatus.set(answer.next);
-      isBinRead.update(was => was || answer.next === 'loaded');
-    }),
-    emptyBin: vi.fn(async (ids: readonly string[]): Promise<TrackerBinEmptying> => {
-      all.update(list => list.filter(({ id }) => !ids.includes(id)));
-
-      return { deleted: ids.length, failed: 0 };
-    }),
-    purgeExpired: vi.fn(async () => undefined),
-    create: vi.fn(async (_fields: TrackerExpenseInput): Promise<TrackerExpense | null> => null),
-    remove: vi.fn(async (_id: string): Promise<boolean> => true),
-    update: vi.fn(
-      async (id: string, changes: Partial<TrackerExpenseInput>): Promise<TrackerExpense | null> => {
-        all.update(list => list.map(one => (one.id === id ? { ...one, ...changes } : one)));
-
-        return all().find(one => one.id === id) ?? null;
-      }
-    ),
-  };
-}
-
-/**
- * Stands in for the store of the tags.
- * @param {TrackerTag[]} initial The tags of the user.
- * @returns {object} The store.
- */
-export function createTagsStore(initial: TrackerTag[]) {
-  return {
-    tags: signal(initial),
-    status: signal<TrackerTagsLoadStatus>('loaded'),
-    uses: signal<Record<string, number> | null>(null),
-    load: vi.fn(async () => undefined),
-  };
-}
 
 /**
  * Stands in for what loads the sheet of an expense.
@@ -203,6 +59,10 @@ export interface ExpensesScreenDriver {
   tags: ReturnType<typeof createTagsStore>;
   loader: ReturnType<typeof createEditorLoader>;
   session: { user: ReturnType<typeof signal<{ id: string } | null>> };
+  /** Counts what passes a filter on other dates. It finds none. */
+  countExpenses: ReturnType<
+    typeof vi.fn<(query: TrackerExpensesQuery, requestKey?: string) => Observable<number>>
+  >;
   router: Router;
   main: HTMLElement;
   /** The ids of the rows, in order, the folded ones too. */
@@ -215,6 +75,8 @@ export interface ExpensesScreenDriver {
   click(target: HTMLElement | string): Promise<void>;
   /** Opens the detail of an expense and presses one of its buttons. */
   choose(id: string, name: string): Promise<void>;
+  /** Whether the filters fit next to the list. */
+  setWide(isWide: boolean): Promise<void>;
   settle(): Promise<void>;
 }
 
@@ -227,34 +89,10 @@ export interface ExpensesScreenOptions {
   hasRealLoader?: boolean;
   /** Writes the texts of the application instead of their keys. */
   hasRealTexts?: boolean;
+  /** Opens it on a computer, where the filters go next to the list. */
+  isWide?: boolean;
   /** Changes what stands in for the stores before the screen opens. */
   before?: (stores: Pick<ExpensesScreenDriver, 'expenses' | 'tags'>) => void;
-}
-
-/**
- * The text of an element without the names of its icons. Elements side by side are a space apart, as a
- * screen reader says them: here they are all cells, or items of a flex or a grid.
- * @param {Element} element The element.
- * @returns {string} The text, in one line.
- */
-export function textOf(element: Element): string {
-  const copy = element.cloneNode(true) as Element;
-
-  copy.querySelectorAll('mat-icon').forEach(icon => icon.remove());
-  copy.querySelectorAll('* + *').forEach(sibling => {
-    const previous = sibling.previousElementSibling as Element;
-    let between = previous.nextSibling;
-
-    while (between?.nodeType === Node.COMMENT_NODE) {
-      between = between.nextSibling;
-    }
-
-    if (between === sibling) {
-      sibling.before(' ');
-    }
-  });
-
-  return copy.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 }
 
 /**
@@ -268,11 +106,15 @@ export async function openExpensesScreen({
   url = TRACKER_URLS.expenses,
   hasRealLoader = false,
   hasRealTexts = false,
+  isWide = false,
   before,
 }: ExpensesScreenOptions = {}): Promise<ExpensesScreenDriver> {
   const stores = { expenses: createExpensesStore(expenses), tags: createTagsStore(tags) };
   const loader = createEditorLoader();
   const session = { user: signal<{ id: string } | null>({ id: 'user1' }) };
+
+  const width$ = new BehaviorSubject({ matches: isWide, breakpoints: {} });
+  const countExpenses: ExpensesScreenDriver['countExpenses'] = vi.fn(() => of(0));
 
   before?.(stores);
   TestBed.configureTestingModule({
@@ -295,6 +137,8 @@ export async function openExpensesScreen({
       { provide: trackerExpensesStore, useValue: stores.expenses },
       { provide: trackerTagsStore, useValue: stores.tags },
       { provide: trackerSessionStore, useValue: session },
+      { provide: TrackerExpensesService, useValue: { countExpenses } },
+      { provide: BreakpointObserver, useValue: { observe: () => width$ } },
       { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
       hasRealLoader ? [] : { provide: ExpenseEditorLoaderService, useValue: loader },
     ],
@@ -328,6 +172,11 @@ export async function openExpensesScreen({
     ...stores,
     loader,
     session,
+    countExpenses,
+    async setWide(matches) {
+      width$.next({ matches, breakpoints: {} });
+      await driver.settle();
+    },
     router,
     main,
     rows: () =>

@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
 
 import ca from '../../public/i18n/ca.json';
 import { appRoutes } from './app.routes';
-import { createExpensesStore, createTagsStore } from './expenses/expenses-screen-driver';
+import { createExpensesStore, createTagsStore } from './testing/store-stand-ins';
 import { TRACKER_NAV } from './shell/tracker-nav';
 import { TrackerShellComponent } from './shell/tracker-shell.component';
 import { TrackerTitleStrategy } from './tracker-title.strategy';

@@ -66,6 +66,28 @@ describe('TrackerSheetHistoryService', () => {
     expect(router.url).toBe('/tags');
   });
 
+  it('says when the entry is out, so that the address can change then', async () => {
+    history.enter(vi.fn());
+    await history.leave();
+    await router.navigateByUrl('/settings?year=2025', { replaceUrl: true });
+    await rest();
+
+    expect(window.location.search).toBe('?year=2025');
+
+    await go(-1);
+
+    expect(router.url).toBe('/tags');
+  });
+
+  it('has nothing to wait for when the back button closed the sheet', async () => {
+    let left: Promise<void> | undefined;
+
+    history.enter(() => (left = history.leave()));
+    await go(-1);
+
+    await expect(left).resolves.toBeUndefined();
+  });
+
   it('keeps the entry of a sheet that opens while that of the last one is on its way out', async () => {
     const closeFirst = vi.fn();
     const closeSecond = vi.fn();

@@ -1,0 +1,66 @@
+<form
+  novalidate
+  class="flex flex-col gap-8"
+  [id]="formId()"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  (change)="commit()">
+  <div role="group" aria-labelledby="filter-tags" class="flex flex-col gap-5">
+    <h3 id="filter-tags" class="text-title-medium leading-title-medium font-semibold">
+      {{ 'expenses.filter.tags.title' | translate }}
+    </h3>
+    <formly-form [fields]="wantedFields" [form]="parts.wanted" [model]="model" />
+    @if (values().tags.length > 1) {
+      <div>
+        <p id="filter-tags-mode" class="text-body-medium leading-body-medium pb-2">
+          {{ 'expenses.filter.tags.mode.label' | translate }}
+        </p>
+        <mat-button-toggle-group
+          aria-labelledby="filter-tags-mode"
+          class="tracker-segments"
+          hideSingleSelectionIndicator
+          [value]="base().tagsMode"
+          (change)="chooseMode($event.value)">
+          <mat-button-toggle value="any">
+            {{ 'expenses.filter.tags.mode.any' | translate }}
+          </mat-button-toggle>
+          <mat-button-toggle value="all">
+            {{ 'expenses.filter.tags.mode.all' | translate }}
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    }
+    <formly-form [fields]="unwantedFields" [form]="parts.unwanted" [model]="model" />
+  </div>
+
+  <div role="group" aria-labelledby="filter-dates" class="flex flex-col gap-5">
+    <h3 id="filter-dates" class="text-title-medium leading-title-medium font-semibold">
+      {{ 'expenses.filter.dates.title' | translate }}
+    </h3>
+    <div
+      role="group"
+      class="flex flex-wrap gap-2"
+      [attr.aria-label]="'expenses.filter.dates.quick' | translate">
+      @for (choice of periods(); track choice.key) {
+        <button
+          type="button"
+          class="border-outline text-label-large leading-label-large aria-pressed:bg-secondary-container aria-pressed:text-on-secondary-container aria-pressed:border-secondary-container flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-4"
+          [attr.aria-pressed]="choice.isChosen"
+          (click)="choosePeriod(choice.period)">
+          @if (choice.isChosen) {
+            <mat-icon aria-hidden="true" class="size-[18px]! text-[18px]!">check</mat-icon>
+          }
+          {{ choice.key | translate }}
+        </button>
+      }
+    </div>
+    <formly-form #dates [fields]="datesFields" [form]="parts.dates" [model]="model" />
+  </div>
+
+  <div role="group" aria-labelledby="filter-amount" class="flex flex-col gap-5">
+    <h3 id="filter-amount" class="text-title-medium leading-title-medium font-semibold">
+      {{ 'expenses.filter.amount.title' | translate }}
+    </h3>
+    <formly-form [fields]="amountFields" [form]="parts.amount" [model]="model" />
+  </div>
+</form>

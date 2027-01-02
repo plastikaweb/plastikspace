@@ -7,6 +7,7 @@ import {
   isSamePeriod,
   monthTitle,
   movePeriod,
+  periodChoices,
   periodDays,
   periodOf,
   periodTitle,
@@ -24,6 +25,15 @@ const range = (from: string | null, to: string | null): TrackerExpensesPeriod =>
   kind: 'range',
   from,
   to,
+});
+
+it('offers the periods that are one tap away', () => {
+  expect(periodChoices('2027-01-31').map(({ period }) => period)).toEqual([
+    month('2027-01'),
+    month('2026-12'),
+    LAST_12_MONTHS,
+    year('2027'),
+  ]);
 });
 
 describe('the days of a period', () => {
@@ -121,6 +131,18 @@ describe('the period before and the one after', () => {
       expect(movePeriod(previous, 1, today)).toEqual(LAST_12_MONTHS);
     }
   );
+
+  it.each<[TrackerExpensesPeriod, 1 | -1]>([
+    [range('2026-01-30', '2026-02-27'), 1],
+    [range('2026-08-31', '2026-09-29'), 1],
+    [range('2028-02-29', '2029-02-27'), -1],
+    [range('2025-12-31', '2026-12-30'), 1],
+  ])('come back to %o, which starts on a day that not every month has', (period, step) => {
+    const moved = movePeriod(period, step, TODAY) as TrackerExpensesPeriod;
+
+    expect(moved).not.toEqual(period);
+    expect(movePeriod(moved, -step, TODAY)).toEqual(period);
+  });
 
   it('keep a year a year on its last day, when it has the days of the last 12 months', () => {
     expect(movePeriod(year('2025'), 1, '2026-12-31')).toEqual(year('2026'));

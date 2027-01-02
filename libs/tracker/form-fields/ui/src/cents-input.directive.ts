@@ -7,6 +7,7 @@ import {
   inject,
   input,
   model,
+  output,
   untracked,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -44,6 +45,8 @@ export class TrackerCentsInputDirective implements ControlValueAccessor {
   readonly isUnsigned = input(false, { transform: booleanAttribute });
   /** The cents it shows, without the focus, while its control has none. They never reach the control. */
   readonly fallbackCents = input<number | null>(null);
+  /** Whether the text is not an amount, each time it changes and before the control has its value. */
+  readonly wrongTextChange = output<boolean>();
 
   readonly #input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 
@@ -79,6 +82,7 @@ export class TrackerCentsInputDirective implements ControlValueAccessor {
     }
 
     this.#show();
+    this.wrongTextChange.emit(false);
   }
 
   registerOnChange(onChange: (cents: number | null) => void): void {
@@ -105,6 +109,7 @@ export class TrackerCentsInputDirective implements ControlValueAccessor {
 
     this.#text = text;
     this.#cents = this.#withSign(this.#read(), this.isNegative());
+    this.wrongTextChange.emit(this.#isInvalid());
     this.#onChange?.(this.#cents);
   }
 

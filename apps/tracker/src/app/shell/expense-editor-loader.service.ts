@@ -1,18 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, Injector, signal } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateService } from '@ngx-translate/core';
-import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
+import { inject, Injectable, Injector } from '@angular/core';
 import { TrackerExpense } from '@plastik/tracker/entities';
 import type { TrackerExpenseEditorService } from '@plastik/tracker/expenses/feature';
 import { Subject } from 'rxjs';
 
+import { injectLazyPiece } from './lazy-piece';
 import { whenIdle } from './when-idle';
-
-/**
- * How long the notice of a failed load stays.
- */
-const FAILURE_DURATION_MS = 8000;
 
 /**
  * Loads the sheet of an expense apart: its form fields weigh more than the screen it opens over.
@@ -20,16 +13,23 @@ const FAILURE_DURATION_MS = 8000;
 @Injectable({ providedIn: 'root' })
 export class ExpenseEditorLoaderService {
   readonly #injector = inject(Injector);
-  readonly #snackBar = inject(MatSnackBar);
-  readonly #translate = inject(TranslateService);
-  readonly #session = inject(trackerSessionStore);
   readonly #view = inject(DOCUMENT).defaultView;
+  readonly #editor = injectLazyPiece(async () => {
+    const { TrackerExpenseEditorService } = await import('@plastik/tracker/expenses/feature');
 
-  readonly #isOpening = signal(false);
+    return () => {
+      const editor = this.#injector.get(TrackerExpenseEditorService);
+
+      editor.changed$.subscribe(this.#changed$);
+
+      return editor;
+    };
+  });
+
   /**
    * Whether somebody asked for the sheet and its file is still on its way.
    */
-  readonly isOpening = this.#isOpening.asReadonly();
+  readonly isOpening = this.#editor.isOpening;
 
   readonly #changed$ = new Subject<TrackerExpense['id']>();
   /**
@@ -37,14 +37,12 @@ export class ExpenseEditorLoaderService {
    */
   readonly changed$ = this.#changed$.asObservable();
 
-  #editor?: TrackerExpenseEditorService;
-
   /**
    * Loads the sheet once the browser has nothing else to do, so it is there at the first tap.
    */
   preload(): void {
     // Without a connection, or with it back later, the tap itself loads it.
-    whenIdle(this.#view, () => void this.#load().catch(() => undefined));
+    whenIdle(this.#view, () => void this.#editor.load().catch(() => undefined));
   }
 
   /**
@@ -74,53 +72,10 @@ export class ExpenseEditorLoaderService {
     return this.#open(editor => editor.duplicate(expense), 'expenses.detail.failed');
   }
 
-  /**
-   * Opens a sheet, before returning when its file is already here.
-   * @param {(editor: TrackerExpenseEditorService) => Promise<void>} open What opens it.
-   * @param {string} failureKey What to say when its file does not arrive.
-   */
-  async #open(
+  #open(
     open: (editor: TrackerExpenseEditorService) => Promise<void>,
     failureKey: string
   ): Promise<void> {
-    if (this.#editor) {
-      void open(this.#editor);
-
-      return;
-    }
-
-    if (this.#isOpening()) {
-      return;
-    }
-
-    const userId = this.#session.user()?.id;
-
-    this.#isOpening.set(true);
-
-    try {
-      const editor = await this.#load();
-
-      if (this.#session.user()?.id === userId) {
-        void open(editor);
-      }
-    } catch {
-      this.#snackBar.open(this.#translate.instant(failureKey), undefined, {
-        duration: FAILURE_DURATION_MS,
-        politeness: 'assertive',
-      });
-    } finally {
-      this.#isOpening.set(false);
-    }
-  }
-
-  async #load(): Promise<TrackerExpenseEditorService> {
-    const { TrackerExpenseEditorService } = await import('@plastik/tracker/expenses/feature');
-
-    if (!this.#editor) {
-      this.#editor = this.#injector.get(TrackerExpenseEditorService);
-      this.#editor.changed$.subscribe(this.#changed$);
-    }
-
-    return this.#editor;
+    return this.#editor.use(editor => void open(editor), failureKey);
   }
 }

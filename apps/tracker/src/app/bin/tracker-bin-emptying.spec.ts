@@ -2,7 +2,8 @@ import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { TrackerBinEmptying } from '@plastik/tracker/expenses/data-access';
 import { axe } from 'vitest-axe';
 
-import { createExpense, textOf } from '../expenses/expenses-screen-driver';
+import { createExpense } from '../testing/records';
+import { textOf } from '../testing/text-of';
 import { ALL, BinScreenDriver, closeBin, LATE, openBin } from './bin-screen-driver';
 
 const EMPTY = 'bin.empty.action';
