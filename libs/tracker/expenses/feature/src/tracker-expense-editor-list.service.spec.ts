@@ -35,7 +35,15 @@ describe('the sheet of an expense with a list on screen', () => {
   });
 
   const showMonth = (from: string, to: string): void =>
-    screen.expenses.query.set({ from, to, minCents: null, maxCents: null });
+    screen.expenses.query.set({
+      from,
+      to,
+      minCents: null,
+      maxCents: null,
+      tags: [],
+      tagsMode: 'any',
+      withoutTags: [],
+    });
 
   it('tells what it saved once the sheet has closed, and what it undid', async () => {
     showMonth('2026-11-01', '2026-11-30');

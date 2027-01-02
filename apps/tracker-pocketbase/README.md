@@ -33,6 +33,7 @@ yarn tracker:pb:mail    # optional: prints the emails it sends, password recover
 | `yarn tracker:pb:isolation`      | Checks, with two users on a throwaway instance, that nobody reads or changes what is not theirs                         |
 | `yarn tracker:pb:isolation:test` | Breaks the rules on copies of the schema, and checks that the previous command reports it                               |
 | `yarn tracker:pb:schema:test`    | Loads `pb_schema.json` into a throwaway instance, and checks that its export gives the same file back                   |
+| `yarn tracker:pb:filter:test`    | Checks, on a throwaway instance, that the filter of the expenses finds what it says, and that the app agrees            |
 
 The address is fixed in the code, so no command can write to another instance.
 
@@ -42,7 +43,8 @@ The address is fixed in the code, so no command can write to another instance.
 2. `yarn tracker:pb:export`, and read the diff. `pb_schema.json` is not edited by hand.
 3. `yarn tracker:pb:isolation`. A new collection fails there until `tools/scripts/tracker-pb-isolation.mjs` describes it.
 
-The "Tracker schema and isolation" step of `ci.yml` runs the two isolation commands and `yarn tracker:pb:schema:test` when this folder or its scripts change.
+The "Tracker schema and isolation" step of `ci.yml` runs the two isolation commands, `yarn tracker:pb:schema:test` and `yarn tracker:pb:filter:test`.
+It does when this folder, its scripts or `tracker-expenses-filter.ts` change.
 A pull request that fails them cannot merge. No hook runs them.
 
 ## What to know

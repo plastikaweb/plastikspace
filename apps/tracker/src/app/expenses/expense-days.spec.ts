@@ -55,6 +55,9 @@ describe('the month of the address', () => {
       to: '2028-02-29',
       minCents: null,
       maxCents: null,
+      tags: [],
+      tagsMode: 'any',
+      withoutTags: [],
     });
   });
 

@@ -14,7 +14,7 @@ import { firstValueFrom, from, Observable } from 'rxjs';
 import { currentDay } from './current-day';
 import { deleteExpenses } from './delete-expenses';
 import { isExpiredInBin, withBinnedExpense } from './tracker-expenses-bin';
-import { TrackerExpensesQuery, withSavedExpense } from './tracker-expenses-filter';
+import { normalizedQuery, TrackerExpensesQuery, withSavedExpense } from './tracker-expenses-filter';
 import { TrackerExpensesService } from './tracker-expenses.service';
 import {
   initialList,
@@ -134,10 +134,11 @@ export const trackerExpensesStore = signalStore(
      * Another query starts with no expenses, so the total of one never shows under another. The same
      * one keeps them meanwhile, and also when it fails. With nobody signed in the store empties and
      * asks nothing.
-     * @param {TrackerExpensesQuery} query The ranges.
+     * @param {TrackerExpensesQuery} asked The ranges and the tags. `query()` has them normalized.
      * @returns {Promise<void>} Resolves when the load is over. Never rejects.
      */
-    const load = async (query: TrackerExpensesQuery): Promise<void> => {
+    const load = async (asked: TrackerExpensesQuery): Promise<void> => {
+      const query = normalizedQuery(asked);
       const userId = untracked(store._userId);
 
       if (userId === null) {

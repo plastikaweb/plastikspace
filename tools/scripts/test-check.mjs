@@ -47,6 +47,7 @@ const EXCEPTIONS = {
   'test-pb-schema-check.sh': 'pb-schema-guard.yml runs it',
   'test-pb-schema-export.mjs': 'starts PocketBase; pb-schema-guard.yml runs it',
   'test-pb-tenant-isolation.mjs': 'starts PocketBase; pb-schema-guard.yml runs it',
+  'test-tracker-pb-filter.mjs': 'starts PocketBase; ci.yml runs it on its own',
   'test-tracker-pb-isolation.mjs': 'starts PocketBase; ci.yml runs it on its own',
   'test-tracker-pb-schema.mjs': 'starts PocketBase; ci.yml runs it on its own',
 };
