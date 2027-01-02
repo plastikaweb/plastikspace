@@ -110,7 +110,7 @@ Primer uso sin gastos, filtro sin resultados, carga, error al guardar sin perder
 2. Todas las pantallas y estados anteriores.
 3. Una lista de lo que has decidido por tu cuenta y de lo que no encaja con los requisitos.
 
-**Fuera de este encargo:** ingresos y saldos, que son de la fase 2 (DES-05), y escaneo de tickets, recurrentes, presupuestos y comparativas, que son de la fase 3 (DES-04). Deja sitio para ellos en la navegación, pero no los dibujes.
+**Fuera de este encargo:** ingresos y saldos, que son de la fase 2 (DES-05); gastos recurrentes, que tienen su propia ronda (GAS-05); y escaneo de tickets, presupuestos y comparativas, que son de la fase 3 (DES-04). Deja sitio para ellos en la navegación, pero no los dibujes.
 
 ## 5. Datos inventados
 

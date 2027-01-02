@@ -18,7 +18,7 @@ Todas están aprobadas: las tres últimas, desde el 28 de diciembre de 2026, y e
 | Usuarios | Solo tú, con el campo `owner` en cada registro desde el primer día | Permite compartir más adelante sin migrar datos | Multiusuario desde el inicio |
 | Idiomas | Un solo idioma, catalán, con los textos en ngx-translate | La hoja está en catalán y el repo ya usa ngx-translate; añadir otro idioma será sumar un archivo de textos y activarlo | Catalán y castellano desde el inicio |
 | Nombre técnico | `tracker` para la app, el scope y las carpetas | Es corto y no repite el prefijo de los alias, `@plastik/`. El nombre visible sigue siendo plastikTracker | El nombre completo en kebab-case, con el que se hizo BAS-01 |
-| Orden de las fases | Primero los gastos, en dos entregas: un MVP de 10 tareas, tras las 9 de la fase 0, para empezar a usar la app, y después el resto. Los ingresos y los saldos forman la fase 2 | La hoja no tiene ingresos, así que no hacen falta para dejar de apuntar los gastos en ella. Cuanto antes se use la app, antes se ve qué le falta | Todo lo de gastos en una sola entrega, de 17 tareas; tickets y recurrentes antes que los ingresos |
+| Orden de las fases | Primero los gastos, en dos entregas: un MVP de 10 tareas, tras las 9 de la fase 0, para empezar a usar la app, y después el resto. Los ingresos y los saldos forman la fase 2 | La hoja no tiene ingresos, así que no hacen falta para dejar de apuntar los gastos en ella. Cuanto antes se use la app, antes se ve qué le falta | Todo lo de gastos en una sola entrega, de 17 tareas; los tickets antes que los ingresos |
 | Saldos | Se escriben a mano el día 1 de cada mes y se comparan en total con los gastos y los ingresos | Así el saldo se conecta con lo demás: sirve para estimar los ingresos y para avisar si falta apuntar algo, sin decir con qué cuenta se paga cada gasto | Un saldo por cuenta que cambia con cada gasto: obliga a elegir cuenta siempre y a apuntar los traspasos |
 | Ingresos | Un registro propio, `incomes`, con las mismas etiquetas que los gastos | La fase 1 no cambia, no hay que migrar nada y un ingreso nunca se cuela en un total de gastos | Gastos e ingresos en un mismo registro, con un tipo: habría que separarlos en cada total. Un gasto negativo: ya significa devolución |
 
@@ -35,10 +35,11 @@ La columna «Fase» indica cuándo entra cada requisito: «MVP» es la primera e
 | RF-03 | Editar y duplicar un gasto | Hoja, ampliado | MVP |
 | RF-04 | Eliminar con opción de deshacer; el gasto queda 30 días en una papelera | Nuevo | MVP |
 | RF-05 | Editar o eliminar varios gastos a la vez, por ejemplo para añadir o quitar una etiqueta | Nuevo | 3 |
-| RF-06 | Gastos recurrentes (una cuota, un seguro, un suministro): la app propone el apunte y tú confirmas el importe. Se pueden pausar, y acabar en una fecha o tras un número de veces, como una compra a plazos | Nuevo | 3 |
+| RF-06 | Gastos recurrentes, con el mismo importe cada mes, como una cuota: la app propone el apunte y tú lo confirmas, o lo cambias antes. Ninguno se apunta solo | Nuevo | 1 |
 | RF-07 | Gastos con fecha futura, marcados como previstos y separados de lo ya gastado: no suman hasta su día | Hoja | MVP |
 | RF-08 | Un gasto con varias etiquetas, por ejemplo una compra con comida y ropa, aparece al filtrar por cualquiera de ellas y cuenta una sola vez en el total | Nuevo | MVP |
 | RF-09 | Desglosar el IVA de un gasto, si se conoce: al elegir el tipo, la app calcula la base y la cuota. Es opcional y admite varios tipos en una misma compra | Nuevo | MVP |
+| RF-16 | Más opciones para los recurrentes: pausarlos; acabarlos en una fecha o tras un número de veces, como una compra a plazos; otras frecuencias, como un seguro anual; e importes que cambian, como un suministro | Nuevo | 3 |
 
 #### IVA de un gasto
 
@@ -50,6 +51,20 @@ Decidido por Carlos el 25 de diciembre de 2026.
 - Una compra con varios tipos guarda una línea por cada uno. Si no cubren todo el importe, el resto queda sin desglosar. Nunca pueden sumar más que el total.
 - «Sin desglosar» no es lo mismo que «0 %», y la app los distingue.
 - No hay informes trimestrales ni cálculo de impuestos a pagar.
+
+#### Gastos recurrentes
+
+Carlos decidió el 2 de enero de 2027 adelantar a la fase 1 la versión sencilla (RF-06). El resto (RF-16) sigue en la fase 3.
+
+- Un recurrente guarda lo mismo que un gasto, con un día del mes en lugar de la fecha. Se crea al apuntar o editar un gasto, que cuenta como el de su mes.
+- Desde el día 1, la app propone los de ese mes. Cada uno se confirma, se cambia antes de confirmarlo o se salta. También se pueden confirmar todos a la vez.
+- Una propuesta no es un gasto: no suma, y no sale en los filtros ni en el CSV. Confirmada, es un gasto normal. Si su día no ha llegado, queda como previsto (RF-07).
+- Si el mes no tiene ese día, cae en el último: uno del 31 se apunta el 28 de febrero, y en marzo vuelve al 31.
+- Si quedan meses sin confirmar, la app los propone también, cada uno con su fecha.
+- Un cambio en el recurrente vale desde la propuesta siguiente, y los gastos ya confirmados no cambian. Para dejar de recibir propuestas se elimina, y sus gastos se quedan.
+- Cada recurrente deja como mucho un gasto por mes, aunque se confirme a la vez en dos dispositivos. Lo impide la base de datos, no la pantalla.
+
+Se descartaron otras dos opciones. Apuntar el gasto sin preguntar contaría dinero que quizá no se ha pagado, o que ha cambiado de importe. Proponerlo el mismo día obligaría a confirmar varias veces al mes, y lo que falta por pagar no saldría como previsto.
 
 ### Etiquetas y vistas
 
@@ -170,7 +185,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 
 | Colección | Campos principales | Notas |
 | --- | --- | --- |
-| `expenses` | `date`, `amountCents`, `tags`, `vatLines`, `name`, `merchant`, `paymentMethod`, `note`, `receipt`, `importBatch`, `deletedAt` | Obligatorios: `date`, `amountCents` y al menos una etiqueta en `tags`. `name` es el concepto y `merchant`, un texto libre; `vatLines` es una lista opcional con `rate`, `baseCents` y `vatCents`, vacía si no hay desglose. `receipt` llega en la fase 3 |
+| `expenses` | `date`, `amountCents`, `tags`, `vatLines`, `name`, `merchant`, `paymentMethod`, `note`, `receipt`, `importBatch`, `recurring`, `recurringMonth`, `deletedAt` | Obligatorios: `date`, `amountCents` y al menos una etiqueta en `tags`. `name` es el concepto y `merchant`, un texto libre; `vatLines` es una lista opcional con `rate`, `baseCents` y `vatCents`, vacía si no hay desglose. `receipt` llega en la fase 3. `recurring` y `recurringMonth` llegan con GAS-05 y dicen de qué recurrente sale y de qué mes es: un índice único impide que haya dos, y al duplicar un gasto no se copian |
 | `incomes` | `date`, `amountCents`, `tags`, `name`, `payer`, `note`, `importBatch`, `deletedAt` | Fase 2. Aparte de `expenses`, con las mismas etiquetas y los mismos campos obligatorios. `date` es el día del cobro |
 | `saved_views` | `name`, `filters`, `groupBy`, `display`, `order` | Guarda la consulta, no los datos. «Indispensables» es una vista más |
 | `tags` | `name`, `color`, `icon`, `archived`, `members` | Lista plana, salvo los grupos (RF-15): `members` dice qué etiquetas incluye un grupo, con un solo nivel. Una etiqueta en uso se archiva o se fusiona, no se borra |
@@ -178,7 +193,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 | `receipts` | `file`, `status`, `extracted`, `model` | Fase 3. Archivo protegido; `extracted` guarda la lectura original |
 | `accounts` | `name`, `active` | Fase 2. El efectivo es una cuenta más |
 | `balance_snapshots` | `account`, `date`, `amountCents`, `forecast` | Fase 2. Un saldo por cuenta y mes, escrito a mano; `forecast` llega en la fase 3 |
-| `recurring_expenses` | `name`, `tags`, `amountCents`, `rule`, `nextDate`, `endDate`, `paused` | Fase 3 |
+| `recurring_expenses` | `day`, `nextMonth`, `amountCents`, `tags`, `vatLines`, `name`, `merchant`, `paymentMethod`, `note` | Desde GAS-05. `day` es el día del mes y `nextMonth`, el primer mes sin confirmar ni saltar. Lo demás es lo mismo que en un gasto. La fase 3 añade la frecuencia, el final y la pausa |
 | `budgets` | `tag` o `view`, `amountCents`, `from`, `to` | Fase 3 |
 | `import_batches` | `fileName`, `rows` | Permite deshacer una importación; su fecha es `created`, que lleva toda colección |
 | `monthly_totals` y `monthly_tag_totals` | `month`, `totalCents`, `count`; la segunda añade `tag` | Vistas SQL de solo lectura, sin contar lo previsto. El total del mes sale de la primera, que cuenta cada gasto una vez; sumar etiquetas lo contaría de más. Por lo mismo, los grupos (RF-15) necesitan su propia vista |
@@ -195,7 +210,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 - **El `rate` del IVA va en centésimas de punto:** 2100 es el 21 %.
 - **`groupBy` y `filters` no tienen todavía valores cerrados.** Los decide TAG-02.
 - **El nombre de una etiqueta es único para su propietario**, sin distinguir mayúsculas. La base de datos solo lo sabe hacer con letras sin acento: «Llum» y «llum» chocan, pero «Òptica» y «òptica» no. Ese caso lo tiene que comprobar el formulario (TAG-01).
-- **No se puede borrar una etiqueta ni una importación que tenga algún gasto**, tampoco si el gasto está en la papelera. Para deshacer una importación (CSV-02) hay que borrar antes sus gastos del todo, sin pasar por la papelera.
+- **No se puede borrar una etiqueta ni una importación que tenga algún gasto**, tampoco si el gasto está en la papelera. Una etiqueta que lleve algún recurrente, tampoco. Para deshacer una importación (CSV-02) hay que borrar antes sus gastos del todo, sin pasar por la papelera.
 
 ### Carga inicial desde la hoja
 
@@ -239,6 +254,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 | `libs/tracker/util` | util | Reglas de los gastos como funciones puras: gasto previsto, reparto del IVA entre varios tipos, medias, resumen por año y CSV |
 | `libs/tracker/auth/{data-access,feature}` | data-access, feature | Sesión, guards y pantallas de acceso y recuperación |
 | `libs/tracker/expenses/{data-access,feature}` | data-access, feature | Store, lista, filtros y formulario |
+| `libs/tracker/recurring/{data-access,feature}` | data-access, feature | Recurrentes: propuestas del mes y su pantalla (GAS-05) |
 | `libs/tracker/tags/{data-access,feature}` | data-access, feature | Etiquetas y vistas guardadas |
 | `libs/tracker/form-fields/ui` | ui | Campos de importe, etiquetas e IVA para los formularios de gastos e ingresos |
 | `libs/tracker/ui` | ui | Piezas que comparten varias pantallas: etiqueta, bloque de error o de lista vacía y aviso de datos sin actualizar |
@@ -262,7 +278,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 - **Una instancia por copia de trabajo:** cada worktree crea la suya, con sus datos inventados, y solo puede haber una en marcha.
 - **Aislamiento:** lo garantizan las reglas de la API, sin hooks. `yarn tracker:pb:isolation` lo comprueba con dos usuarios en una instancia desechable, y falla si aparece una colección que no conoce.
 - **Usuarios:** los da de alta el administrador. Desde la app nadie puede registrarse ni borrar su cuenta, porque se borrarían con ella todos sus gastos. La ficha no tiene foto: el campo `avatar` que PocketBase trae de serie se quita, porque nada lo usa y sus archivos los abre cualquiera que tenga la dirección.
-- **Colecciones de la fase 1:** `expenses`, `tags`, `saved_views`, `import_batches` y las dos vistas de totales, además de la de usuarios. Las otras llegan con su fase.
+- **Colecciones de la fase 1:** `expenses`, `tags`, `saved_views`, `import_batches` y las dos vistas de totales, además de la de usuarios. `recurring_expenses` llega con GAS-05, y las otras, con su fase.
 
 ### Qué se reutiliza
 
@@ -341,9 +357,9 @@ La imagen sale hacia Anthropic, y un ticket puede mostrar los últimos dígitos 
 1. **Fase 0, base.** App vacía en el repo con sus reglas, instancia de PocketBase, esquema, acceso, tema y CI. Termina cuando puedes iniciar sesión en la app en local.
 2. **Fase 1, gastos.** Es la prioritaria y se entrega en dos partes, para empezar a usar la app cuanto antes:
    - **MVP.** Apuntar, editar y eliminar gastos con sus etiquetas y su IVA, filtrarlos, ver el total y el reparto por etiqueta, y exportarlos. Termina con la app publicada en PocketHost y una copia de seguridad restaurada. Desde ese momento, los gastos nuevos se apuntan en la app.
-   - **Dejar la hoja de gastos.** Búsqueda, grupos de etiquetas, vistas guardadas, calendario, tabla de meses, tendencias, importador e histórico desde el primer año de la hoja. Termina cuando los totales cuadran y llevas un mes apuntando los gastos solo en la app; ese mes cuenta desde el MVP.
+   - **Dejar la hoja de gastos.** Recurrentes sencillos, grupos de etiquetas, búsqueda, vistas guardadas, calendario, tabla de meses, tendencias, importador e histórico desde el primer año de la hoja. Termina cuando los totales cuadran y llevas un mes apuntando los gastos solo en la app; ese mes cuenta desde el MVP.
 3. **Fase 2, ingresos y saldos.** En este orden: saldos del día 1, ingreso estimado, registro de ingresos, cuadre del mes y ahorro. Termina cuando cierras un mes entero sin abrir la hoja.
-4. **Fase 3, mejoras.** Tickets, recurrentes, presupuestos, comparativas, sugerencia de etiquetas, gastos sin conexión, avisos, previsión de saldo y plantillas de banco. El orden se decide con la app en uso; la propuesta es empezar por los tickets.
+4. **Fase 3, mejoras.** Tickets, más opciones para los recurrentes, presupuestos, comparativas, sugerencia de etiquetas, gastos sin conexión, avisos, previsión de saldo y plantillas de banco. El orden se decide con la app en uso; la propuesta es empezar por los tickets.
 
 Conviene estrenar el MVP un día 1. Así, cada mes está entero en la hoja o en la app, y el histórico se carga después sin repetir nada. Los saldos quedan fuera de la app hasta la fase 2.
 
@@ -359,12 +375,12 @@ El 27 de diciembre de 2026 se revisaron las cuatro apps de finanzas de [HeyPuter
 | Barras de ingresos, de gastos y de lo que queda, y columnas de 12 meses | Accounting | RF-45 |
 | Botón para ocultar los importes | Accounting | RF-46 |
 | Un ingreso cuenta el día que se cobra, no el de la factura | Invoicing | RF-43 |
-| Lista de lo pendiente, cada cosa con el botón que la resuelve | Accounting y Cap Table | El aviso de los saldos del día 1 (RF-40); más adelante, recurrentes y tickets |
+| Lista de lo pendiente, cada cosa con el botón que la resuelve | Accounting y Cap Table | Los recurrentes del mes (RF-06); más adelante, el aviso de los saldos del día 1 (RF-40) y los tickets |
 | Los estados salen de las fechas y no se guardan | Accounting e Invoicing | Lo previsto (RF-07) |
 | Un texto exportado nunca se toma por una fórmula | Expenses | RF-60 |
 | Reconocer en el extracto un gasto ya apuntado, aunque el banco lo cobre días después | Expenses | RF-67 |
 | Proponer la clasificación que diste a un movimiento parecido | Accounting | RF-14, también al importar |
-| Recurrentes con final y pausa, sin duplicados si se abre la app en dos dispositivos | Accounting e Invoicing | RF-06 |
+| Recurrentes con final y pausa, sin duplicados si se abre la app en dos dispositivos | Accounting e Invoicing | RF-06, y RF-16 para el final y la pausa |
 | Seguir a mano sin esperar a que se lea el ticket | Expenses | RF-55 |
 | Un fallo que evitar: comparar el mes a medias con el anterior entero | Expenses | RF-34, con los mismos días |
 
