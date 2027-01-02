@@ -1,8 +1,7 @@
 import { formatDate } from '@angular/common';
 import { isCalendarDay, lastDayOfMonth, monthOf } from '@plastik/shared/calendar-day';
+import { capitalize } from '@plastik/shared/capitalize';
 import { TrackerExpensesQuery } from '@plastik/tracker/expenses/data-access';
-
-import { capitalize } from './expense-days';
 
 /**
  * The month that an address asks for.

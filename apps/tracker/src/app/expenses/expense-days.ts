@@ -72,13 +72,3 @@ export function groupByDay(expenses: readonly ListedExpense[]): ExpenseDay[] {
 export function expenseTitle({ expense, tags }: ListedExpense): string {
   return expense.name.trim() || tags.map(({ name }) => name).join(', ');
 }
-
-/**
- * Puts the first letter of a text in upper case. Dates come in lower case in Catalan.
- * @param {string} text The text.
- * @param {string} locale The language.
- * @returns {string} The text.
- */
-export function capitalize(text: string, locale: string): string {
-  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
-}

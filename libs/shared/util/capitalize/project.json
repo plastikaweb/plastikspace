@@ -1,0 +1,10 @@
+{
+  "name": "capitalize",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/util/capitalize/src",
+  "prefix": "plastik",
+  "projectType": "library",
+  "tags": ["type:util", "scope:shared"],
+  "// targets": "to see all targets run: nx show project capitalize --web",
+  "targets": {}
+}
