@@ -92,6 +92,26 @@ describe('pocketBaseFactory', () => {
     expect(client.authStore.token).toBe('');
   });
 
+  it('lets the session end when its token expires, with no request to renew it', async () => {
+    // The timers too, so the one the SDK renews the session with would run.
+    vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+
+    client.authStore.save(tokenFor(HOUR), {
+      id: 'u1',
+      collectionId: 'users',
+      collectionName: 'users',
+    });
+    await vi.advanceTimersByTimeAsync(HOUR * 1000);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(client.authStore.isValid).toBe(false);
+
+    await client.collection('products').getList();
+
+    expect(sentTokens()).toEqual([null]);
+    expect(client.authStore.token).toBe('');
+  });
+
   it('keeps the other headers of a request it takes the token from', async () => {
     client.authStore.save(tokenFor(-HOUR));
     await client.collection('products').getList(1, 1, { headers: { 'X-Custom': 'kept' } });

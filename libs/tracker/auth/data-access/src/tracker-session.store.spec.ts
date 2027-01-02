@@ -58,6 +58,8 @@ describe('trackerSessionStore', () => {
     vi.stubGlobal('fetch', request);
 
     pocketBase = new PocketBase('http://tracker.test', new BaseAuthStore());
+    // As `pocketBaseFactory` does.
+    pocketBase.autoAuthRefresh(false);
     TestBed.configureTestingModule({
       providers: [{ provide: POCKETBASE_INSTANCE, useValue: pocketBase }],
     });

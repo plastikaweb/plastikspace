@@ -26406,7 +26406,7 @@ __metadata:
     npm-run-all: "npm:^4.1.5"
     nx: "npm:24.2.1"
     pa11y-ci: "npm:^4.1.0"
-    pocketbase: "npm:^0.29.0"
+    pocketbase: "npm:^0.30.0"
     postcss: "npm:^8.5.35"
     postcss-preset-env: "npm:^11.6.3"
     prettier: "npm:^3.10.3"
@@ -26447,10 +26447,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pocketbase@npm:^0.29.0":
-  version: 0.29.0
-  resolution: "pocketbase@npm:0.29.0"
-  checksum: 10c0/612c8357fefda1168e0106434ca17d9c1ec3705cd7aae18f2dc7cd9d90080e84563916761e466993ef23250749954e78e1abd38242661011b85277b4beb5313e
+"pocketbase@npm:^0.30.0":
+  version: 0.30.0
+  resolution: "pocketbase@npm:0.30.0"
+  checksum: 10c0/16de0376f237df58673a481978b613958f4f0f17d6b75a53b97c6fa9af087923aa6eaa66c771cd5feca8012bd61107ff80f49c2732f01bab8b1ea3525573f4a0
   languageName: node
   linkType: hard
 

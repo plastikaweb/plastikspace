@@ -65,6 +65,8 @@ describe('closeSessionOnExpiry', () => {
     localStorage.clear();
     // The store of a real browser: what is left in `localStorage` is what the tests ask about.
     pocketBase = new PocketBase('http://app.test', new LocalAuthStore(STORAGE_KEY));
+    // As `pocketBaseFactory` does: the only timer is the one of the function.
+    pocketBase.autoAuthRefresh(false);
   });
 
   afterEach(() => {

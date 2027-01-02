@@ -1,4 +1,5 @@
 export const mockPocketBase = {
+  send: vi.fn().mockResolvedValue({}),
   collection: vi.fn().mockReturnValue({
     getList: vi.fn().mockResolvedValue({
       items: [],

@@ -68,6 +68,8 @@ async function roundTrip(schema) {
   try {
     const pb = new PocketBase(instance.base);
     pb.autoCancellation(false);
+    // The timer that renews the session would keep Node running after the last case.
+    pb.autoAuthRefresh(false);
     pb.authStore.save(instance.token);
     await dropDefaultAvatar(pb, schema);
     const byName = collections => new Map(collections.map(col => [col.name, col]));

@@ -49,6 +49,8 @@ export function readAccounts() {
 export function createClient() {
   const pb = new PocketBase(ADDRESS);
   pb.autoCancellation(false);
+  // The timer that renews the session would keep Node running after the last request.
+  pb.autoAuthRefresh(false);
 
   return pb;
 }

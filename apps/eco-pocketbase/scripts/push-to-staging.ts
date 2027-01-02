@@ -31,6 +31,10 @@ const pbStaging = new PocketBase(STAGING_URL);
 pbLocal.autoCancellation(false);
 pbStaging.autoCancellation(false);
 
+// The timer that renews the session would keep Node running after the last request.
+pbLocal.autoAuthRefresh(false);
+pbStaging.autoAuthRefresh(false);
+
 const COLLECTIONS = [
   'tenants',
   'users',

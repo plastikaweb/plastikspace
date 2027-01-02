@@ -31,6 +31,8 @@ if (environment === 'staging') loadStagingEnv();
 
 const url = getPocketBaseUrl(environment);
 const pb = new PocketBase(url);
+// The timer that renews the session would keep Node running after the last request.
+pb.autoAuthRefresh(false);
 
 /**
  * The fields of a user that differ from what the hook sets.

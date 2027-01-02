@@ -1,7 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { AuthFacade, ChangePasswordData } from '@plastik/auth/entities';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
-import { RecordAuthResponse, type AuthModel } from 'pocketbase';
+import { type AuthRecord, type RecordAuthResponse } from 'pocketbase';
 
 @Injectable({
   providedIn: 'root',
@@ -57,7 +57,7 @@ export class PocketBaseAuthService implements AuthFacade {
     return this.#pb.authStore.onChange(() => listener());
   }
 
-  async login(email: string, password: string): Promise<RecordAuthResponse<AuthModel>> {
+  async login(email: string, password: string): Promise<RecordAuthResponse<AuthRecord>> {
     return await this.#pb.collection('users').authWithPassword(email, password);
   }
 
@@ -78,13 +78,13 @@ export class PocketBaseAuthService implements AuthFacade {
    * @param {string} otpId The id returned by `requestOtp`.
    * @param {string} code The code the user received by email.
    * @param {string} mfaId The id of the pending login, taken from the 401 that `login` rejected with.
-   * @returns {Promise<RecordAuthResponse<AuthModel>>} The auth response; the token is already in the auth store.
+   * @returns {Promise<RecordAuthResponse<AuthRecord>>} The auth response; the token is already in the auth store.
    */
   async loginWithOtp(
     otpId: string,
     code: string,
     mfaId: string
-  ): Promise<RecordAuthResponse<AuthModel>> {
+  ): Promise<RecordAuthResponse<AuthRecord>> {
     return await this.#pb.collection('users').authWithOTP(otpId, code, { mfaId });
   }
 
@@ -92,7 +92,7 @@ export class PocketBaseAuthService implements AuthFacade {
     email: string,
     password: string,
     name: string
-  ): Promise<RecordAuthResponse<AuthModel>> {
+  ): Promise<RecordAuthResponse<AuthRecord>> {
     return await this.#pb.collection('users').create({
       email,
       password,
@@ -127,18 +127,23 @@ export class PocketBaseAuthService implements AuthFacade {
    * @param {string} id The id of the user.
    * @param {string} email The email of the user.
    * @param {ChangePasswordData} passwords The current password and the new one, twice.
-   * @returns {Promise<RecordAuthResponse<AuthModel> | null>} The new session, or null when the password changed
+   * @returns {Promise<RecordAuthResponse<AuthRecord> | null>} The new session, or null when the password changed
    * but the session of the user had ended meanwhile, so nobody was signed in.
    */
   async changePassword(
     id: string,
     email: string,
     passwords: ChangePasswordData
-  ): Promise<RecordAuthResponse<AuthModel> | null> {
-    await this.#pb.collection('users').update(id, {
-      oldPassword: passwords.oldPassword,
-      password: passwords.password,
-      passwordConfirm: passwords.passwordConfirm,
+  ): Promise<RecordAuthResponse<AuthRecord> | null> {
+    // Not `collection('users').update()`: when the server says that the change ends the tokens of the user,
+    // it empties the auth store, and that would look like a session closed in another tab.
+    await this.#pb.send(`/api/collections/users/records/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: {
+        oldPassword: passwords.oldPassword,
+        password: passwords.password,
+        passwordConfirm: passwords.passwordConfirm,
+      },
     });
 
     // The session is shared between tabs: the login below would replace the one of another user, or open
@@ -150,15 +155,15 @@ export class PocketBaseAuthService implements AuthFacade {
     return await this.#pb.collection('users').authWithPassword(email, passwords.password);
   }
 
-  async updateProfile(id: string, profile: { name: string; phone: string }): Promise<AuthModel> {
+  async updateProfile(id: string, profile: { name: string; phone: string }): Promise<AuthRecord> {
     return await this.#pb.collection('users').update(id, profile);
   }
 
-  async updateLanguage(id: string, language: string): Promise<AuthModel> {
+  async updateLanguage(id: string, language: string): Promise<AuthRecord> {
     return await this.#pb.collection('users').update(id, { language });
   }
 
-  async updateAvatar(id: string, file: File): Promise<AuthModel> {
+  async updateAvatar(id: string, file: File): Promise<AuthRecord> {
     const formData = new FormData();
 
     formData.append('avatar', file, file.name);
@@ -166,11 +171,11 @@ export class PocketBaseAuthService implements AuthFacade {
     return await this.#pb.collection('users').update(id, formData);
   }
 
-  async deleteAvatar(id: string): Promise<AuthModel> {
+  async deleteAvatar(id: string): Promise<AuthRecord> {
     return await this.#pb.collection('users').update(id, { avatar: null });
   }
 
-  async convertTrialToActive(id: string): Promise<AuthModel> {
+  async convertTrialToActive(id: string): Promise<AuthRecord> {
     const updated = await this.#pb.collection('users').update(id, {
       membershipStatus: 'ACTIVE',
       trialEndsAt: null,
@@ -189,7 +194,7 @@ export class PocketBaseAuthService implements AuthFacade {
     return this.#pb.authStore.token;
   }
 
-  get authModel(): AuthModel | null {
+  get authModel(): AuthRecord | null {
     return this.#pb.authStore.record;
   }
 }

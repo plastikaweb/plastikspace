@@ -24,6 +24,8 @@ const PB_ADMIN_PASSWORD = process.env.POCKETBASE_DEV_ADMIN_PASSWORD || 'password
 const pb = new PocketBase(PB_URL);
 
 pb.autoCancellation(false);
+// The timer that renews the session would keep Node running after the last request.
+pb.autoAuthRefresh(false);
 
 interface SeedOrderCycle {
   id: string;

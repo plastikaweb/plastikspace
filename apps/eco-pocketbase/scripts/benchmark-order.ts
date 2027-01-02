@@ -10,6 +10,9 @@ const PB_ADMIN_PASSWORD = process.env.POCKETBASE_DEV_ADMIN_PASSWORD || 'password
 
 const pb = new PocketBase(PB_URL);
 
+// The timer that renews the session would keep Node running after the last request.
+pb.autoAuthRefresh(false);
+
 /**
  * @description Benchmark function to measure the performance of creating an order.
  * @returns {Promise<void>}

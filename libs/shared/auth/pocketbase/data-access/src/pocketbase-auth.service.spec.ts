@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { mockPocketBase } from '@plastik/core/api-pocketbase/testing';
 import { POCKETBASE_ENVIRONMENT } from '@plastik/core/environments';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import PocketBase, { BaseAuthStore } from 'pocketbase';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PocketBaseAuthService } from './pocketbase-auth.service';
 
 describe('PocketBaseAuthService', () => {
@@ -72,18 +73,19 @@ describe('PocketBaseAuthService', () => {
   it('should update password fields and re-authenticate on changePassword', async () => {
     const usersCollection = mockPocketBase.collection('users');
 
-    usersCollection.update.mockResolvedValueOnce({ id: '123' });
-
     const result = await service.changePassword('123', 'test@test.com', {
       oldPassword: 'test-current-pw',
       password: 'test-new-pw',
       passwordConfirm: 'test-new-pw',
     });
 
-    expect(usersCollection.update).toHaveBeenCalledWith('123', {
-      oldPassword: 'test-current-pw',
-      password: 'test-new-pw',
-      passwordConfirm: 'test-new-pw',
+    expect(mockPocketBase.send).toHaveBeenCalledWith('/api/collections/users/records/123', {
+      method: 'PATCH',
+      body: {
+        oldPassword: 'test-current-pw',
+        password: 'test-new-pw',
+        passwordConfirm: 'test-new-pw',
+      },
     });
     expect(usersCollection.authWithPassword).toHaveBeenCalledWith('test@test.com', 'test-new-pw');
     expect(result.record).toEqual({ id: '123', email: 'test@test.com' });
@@ -92,7 +94,6 @@ describe('PocketBaseAuthService', () => {
   it('should not re-authenticate on changePassword when the session is of another user', async () => {
     const usersCollection = mockPocketBase.collection('users');
 
-    usersCollection.update.mockResolvedValueOnce({ id: '456' });
     usersCollection.authWithPassword.mockClear();
 
     expect(
@@ -109,6 +110,46 @@ describe('PocketBaseAuthService', () => {
     expect(service.authModel).toEqual({ id: '123', email: 'test@test.com' });
     mockPocketBase.authStore.record = null as unknown as Record<string, unknown>;
     expect(service.authModel).toBeNull();
+  });
+});
+
+describe('PocketBaseAuthService — password change with the real SDK', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps the user signed in when the server says that the change ends their tokens', async () => {
+    const tokenOf = (id: string): string =>
+      `header.${btoa(JSON.stringify({ id, exp: Math.floor(Date.now() / 1000) + 3600 }))}.signature`;
+    const record = { id: 'u1', collectionId: 'users', collectionName: 'users' };
+    const renewed = tokenOf('renewed');
+    const answers = [
+      { ...record, tokenKeyChanged: true },
+      { token: renewed, record },
+    ];
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(answers.shift())))
+    );
+    const pocketBase = new PocketBase('http://app.test', new BaseAuthStore());
+
+    pocketBase.autoAuthRefresh(false);
+    pocketBase.authStore.save(tokenOf('first'), record);
+    TestBed.configureTestingModule({
+      providers: [{ provide: POCKETBASE_INSTANCE, useValue: pocketBase }],
+    });
+    const service = TestBed.inject(PocketBaseAuthService);
+    const tokens: string[] = [];
+
+    service.onSessionChange(() => tokens.push(service.token));
+    const session = await service.changePassword('u1', 'member@example.test', {
+      oldPassword: 'test-current-pw',
+      password: 'test-new-pw',
+      passwordConfirm: 'test-new-pw',
+    });
+
+    expect(session?.token).toBe(renewed);
+    // One change, to the new session: an empty one in between would send the app to the login.
+    expect(tokens).toEqual([renewed]);
   });
 });
 

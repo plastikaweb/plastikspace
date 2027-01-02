@@ -66,12 +66,16 @@ function dropDeadSessions(client: PocketBase): void {
 /**
  * @description Factory function to create a PocketBase instance with the configured base API URL.
  * It never sends an expired token, and closes a session that the server no longer accepts.
+ * A session ends when its token expires: nothing renews it on its own.
  * @returns {PocketBase} A configured PocketBase client instance.
  */
 export function pocketBaseFactory(): PocketBase {
   const environment = inject(ENVIRONMENT);
   const client = new PocketBase((environment as EnvironmentPocketBaseWithTranslations).baseApiUrl);
 
+  // The SDK would renew the token 6 seconds before it expires, so a session would last for as long as
+  // its tab stays open.
+  client.autoAuthRefresh(false);
   dropDeadSessions(client);
 
   return client;

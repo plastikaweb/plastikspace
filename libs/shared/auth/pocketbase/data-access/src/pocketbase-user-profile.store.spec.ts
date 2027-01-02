@@ -287,10 +287,10 @@ describe('pocketBaseUserProfileStore \u2014 email change', () => {
 });
 
 describe('pocketBaseUserProfileStore — password change', () => {
-  const update = vi.fn();
+  const send = vi.fn();
   const authWithPassword = vi.fn();
   const createNotification = vi.fn();
-  const usersCollection = { update, authWithPassword };
+  const usersCollection = { authWithPassword };
   const record = { id: 'u1', email: 'user@mail.com' };
   const changeData = {
     oldPassword: 'test-current-pw',
@@ -311,6 +311,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
         {
           provide: POCKETBASE_INSTANCE,
           useValue: {
+            send,
             collection: () => usersCollection,
             authStore: Object.assign(authStore, { onChange }),
           },
@@ -325,18 +326,21 @@ describe('pocketBaseUserProfileStore — password change', () => {
   }
 
   beforeEach(() => {
-    update.mockReset();
+    send.mockReset();
     authWithPassword.mockReset();
     createNotification.mockClear();
   });
 
   it('changePassword PATCHes the password fields, re-authenticates and keeps the session', async () => {
-    update.mockResolvedValueOnce({ ...record });
+    send.mockResolvedValueOnce({ ...record });
     authWithPassword.mockResolvedValueOnce({ record: { ...record }, token: 'fresh-token' });
     const store = setup();
 
     expect(await store.changePassword(changeData)).toBe(true);
-    expect(update).toHaveBeenCalledWith('u1', changeData);
+    expect(send).toHaveBeenCalledWith('/api/collections/users/records/u1', {
+      method: 'PATCH',
+      body: changeData,
+    });
     expect(authWithPassword).toHaveBeenCalledWith('user@mail.com', 'test-new-pw');
     expect(store.isAuthenticated()).toBe(true);
     expect(store.user()?.id).toBe('u1');
@@ -358,7 +362,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
     };
     const store = setup(authStoreMock);
 
-    update.mockImplementationOnce(async () => {
+    send.mockImplementationOnce(async () => {
       authStore.isValid = false;
       authStore.record = null;
       store.checkAuth();
@@ -377,7 +381,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
   });
 
   it('changePassword maps the 400 invalid-old-password response to its own toast', async () => {
-    update.mockRejectedValueOnce(refusedField('oldPassword', 'validation_invalid_old_password'));
+    send.mockRejectedValueOnce(refusedField('oldPassword', 'validation_invalid_old_password'));
     const store = setup();
 
     expect(await store.changePassword(changeData)).toBe(false);
@@ -389,7 +393,7 @@ describe('pocketBaseUserProfileStore — password change', () => {
   });
 
   it('changePassword returns false on generic error and shows the generic toast', async () => {
-    update.mockRejectedValueOnce(new Error('boom'));
+    send.mockRejectedValueOnce(new Error('boom'));
     const store = setup();
 
     expect(await store.changePassword(changeData)).toBe(false);
@@ -663,6 +667,7 @@ describe('pocketBaseUserProfileStore — a session of another user', () => {
               requestOTP: () => Promise.resolve({ otpId: 'test-otp' }),
               update: write,
             }),
+            send: write,
             authStore: {
               onChange,
               clear: vi.fn(),
