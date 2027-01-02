@@ -2,6 +2,42 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2027-01-02 · TAG-04 · grupos de etiquetas
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6, que no tiene grupos
+- **Diseño nuevo:** una [copia del mock con grupos](https://claude.ai/artifact/KgKwgYdxNhiFtB4mFBBH8e), versión 1798888293-fbe6, con datos inventados. El enlace es privado
+- **Veredicto:** aprobado. Mientras no haya ningún grupo, de lo aprobado en DES-03 solo cambia la hoja de la etiqueta
+
+| Dónde | Qué cambia |
+| --- | --- |
+| Hoja de una etiqueta | Sección «Grup», debajo del nombre. Un grupo dice qué incluye y lleva «Canvia què inclou»; una etiqueta de dentro dice dónde está y lleva «Canvia on va»; una suelta lleva «Posa-la dins d’una altra» e «Inclou-hi altres etiquetes» |
+| Elegir las etiquetas | Otra hoja, con buscador y una lista en la que se marcan varias. Desde un grupo se elige qué incluye; desde una etiqueta, dentro de cuáles va. En las dos se puede crear la que falte |
+| Lista de etiquetas | Sigue plana y en orden alfabético. Debajo del nombre pone «Inclou aigua · lloguer» o «Dins de llar». El número de un grupo es el de todos los gastos que cuentan en él |
+| Resumen por etiqueta | Un grupo es una línea con su total. «En 4 etiquetes» la despliega y enseña en cuáles se reparte. La última, «només llar», es lo que lleva el grupo y ninguna de las de dentro |
+| Tablas | Una flecha al lado del nombre enseña las filas de dentro. «Mostra-les totes» cuenta solo las de fuera |
+| Filtros y tendencias | Un grupo se elige como cualquier etiqueta, y debajo dice qué incluye. En los filtros activos sale como «llar +5» |
+| Apuntar un gasto, y su detalle | Ningún paso más. Con «neteja», una línea avisa: «També comptarà a «llar»» |
+
+**Decisiones para la app:**
+
+- Un grupo empieza plegado, salvo si el filtro lleva su etiqueta o alguna de las de dentro. Lo que abras o cierres vale en el resumen y en la tabla, mientras no cambien las etiquetas del filtro.
+- Si ya filtras por un grupo, pulsar una de sus etiquetas la pone en su lugar. «Només llar» filtra por la etiqueta del grupo y sin las de dentro, y cuenta como un solo filtro.
+- «En 4 etiquetes» cuenta solo las que tienen gastos en ese periodo; por eso no dice «Inclou».
+- Las líneas de dentro no llevan porcentaje: no se sabría si es del grupo o del total. Pueden sumar más que el grupo, porque un gasto con dos de sus etiquetas sale en las dos.
+- Un gasto con «menjar» y «restaurants» cuenta en «llar» si «menjar» está dentro. Para que no cuente, lleva solo «restaurants».
+- Una etiqueta que no puede entrar sale solo al buscarla, apagada y con el motivo: «Ja inclou altres etiquetes».
+- El nombre, el color o el icono que hayas cambiado en la hoja de la etiqueta se guardan junto con el grupo, y «Desfés» lo deshace todo.
+- Las etiquetas que se proponen al apuntar un gasto siguen ordenadas por cuántas veces usas cada una, sin sumar a un grupo lo de dentro.
+- La lista para marcar varias puede ser la `mat-selection-list` de Angular Material, que ya resuelve el teclado.
+
+**Requisitos:** en el modelo de datos, es el grupo el que guarda qué etiquetas incluye (`members`), y no cada etiqueta sus grupos. La hoja cambia varias a la vez, y así basta con una petición, que se deshace con otra. Las reglas de RF-15 no cambian. Probado en un PocketBase aparte, con datos inventados: no deja incluir la etiqueta de otro usuario, poner un grupo dentro de otro ni borrar un grupo con etiquetas, y la vista del grupo cuenta cada gasto una vez.
+
+**Sistema de diseño:** las piezas nuevas son las líneas de dentro, la flecha de las tablas y la lista para marcar varias. Están en `app/app.css` del diseño nuevo, en «Grupos de etiquetas (TAG-04)», y pasan al sistema de diseño con esta ronda.
+
+**Comprobado:** en Chrome, a 320, 390, 834 y 1280 px, en claro y en oscuro. Con clics y teclado: montar un grupo, crearlo desde una etiqueta, deshacer, filtrar por él y por lo de dentro, desplegarlo y apuntar un gasto. axe (WCAG 2.2 AA) solo avisa, a 834 px, de una casilla de la tabla de 12 meses que asoma por debajo de la columna fija, como ya pasaba a 320 px en el diseño aprobado. También con nombres de 30 letras, con contraste alto y con el movimiento normal y el reducido. Con los grupos apagados, las 81 pantallas del mock aprobado salen idénticas, píxel a píxel.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2027-01-02 · FIL-01 · el periodo de la lista en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6

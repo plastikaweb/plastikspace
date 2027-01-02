@@ -173,7 +173,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 | `expenses` | `date`, `amountCents`, `tags`, `vatLines`, `name`, `merchant`, `paymentMethod`, `note`, `receipt`, `importBatch`, `deletedAt` | Obligatorios: `date`, `amountCents` y al menos una etiqueta en `tags`. `name` es el concepto y `merchant`, un texto libre; `vatLines` es una lista opcional con `rate`, `baseCents` y `vatCents`, vacía si no hay desglose. `receipt` llega en la fase 3 |
 | `incomes` | `date`, `amountCents`, `tags`, `name`, `payer`, `note`, `importBatch`, `deletedAt` | Fase 2. Aparte de `expenses`, con las mismas etiquetas y los mismos campos obligatorios. `date` es el día del cobro |
 | `saved_views` | `name`, `filters`, `groupBy`, `display`, `order` | Guarda la consulta, no los datos. «Indispensables» es una vista más |
-| `tags` | `name`, `color`, `icon`, `archived`, `groups` | Lista plana, salvo los grupos (RF-15): `groups` dice en qué etiquetas está, con un solo nivel. Una etiqueta en uso se archiva o se fusiona, no se borra |
+| `tags` | `name`, `color`, `icon`, `archived`, `members` | Lista plana, salvo los grupos (RF-15): `members` dice qué etiquetas incluye un grupo, con un solo nivel. Una etiqueta en uso se archiva o se fusiona, no se borra |
 | `merchants` | `name`, `aliases`, `defaultTags` | Fase 3. Base de la sugerencia de etiquetas; se empareja por el nombre del comercio |
 | `receipts` | `file`, `status`, `extracted`, `model` | Fase 3. Archivo protegido; `extracted` guarda la lectura original |
 | `accounts` | `name`, `active` | Fase 2. El efectivo es una cuenta más |
