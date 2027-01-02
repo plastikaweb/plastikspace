@@ -3911,6 +3911,9 @@ html {
   :is(:where(.group)[aria-current] .group-aria-\[current\]\:\[font-variation-settings\:\'FILL\'_1\]) {
     font-variation-settings: "FILL" 1;
   }
+  .first-letter\:uppercase::first-letter {
+    text-transform: uppercase;
+  }
   .before\:absolute::before {
     content: var(--tw-content);
     position: absolute;
