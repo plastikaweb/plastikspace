@@ -100,12 +100,14 @@ jobs:
       - name: Tracker schema and isolation
         if: ${{ !cancelled() && steps.scope.outputs.markdown_only != 'true' }}
         run: |
-          if git diff --quiet "$NX_BASE" HEAD -- apps/tracker-pocketbase 'tools/scripts/*tracker-p*' .github/workflows/ci.yml; then
-            echo "The PocketBase of the tracker did not change: skipped."
+          if git diff --quiet "$NX_BASE" HEAD -- apps/tracker-pocketbase 'tools/scripts/*tracker-p*' \
+            libs/tracker/expenses/data-access/src/tracker-expenses-filter.ts .github/workflows/ci.yml; then
+            echo "Neither the PocketBase of the tracker nor the filter of its expenses changed: skipped."
             exit 0
           fi
           node apps/tracker-pocketbase/scripts/setup.js
           node tools/scripts/test-tracker-pb-schema.mjs
+          node tools/scripts/test-tracker-pb-filter.mjs
           node tools/scripts/tracker-pb-isolation.mjs
           node tools/scripts/test-tracker-pb-isolation.mjs
 

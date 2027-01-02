@@ -153,6 +153,8 @@ describe('trackerExpensesStore', () => {
       { to: '2026-12-30' },
       { minCents: 1 },
       { maxCents: 9000 },
+      { tags: ['food'] },
+      { withoutTags: ['food'] },
     ])('does not show those of a query that differs only in %o', async change => {
       request.mockResolvedValueOnce(pageOf([SPENT]));
       const store = TestBed.inject(trackerExpensesStore);
@@ -165,6 +167,47 @@ describe('trackerExpensesStore', () => {
       expect(store.query()).toEqual({ ...DECEMBER, ...change });
       expect(store.isRead()).toBe(false);
       expect(store.expenses()).toEqual([]);
+    });
+
+    it.each<[Partial<TrackerExpensesQuery>, Partial<TrackerExpensesQuery>]>([
+      [{ tags: ['food'] }, { tags: ['clothes'] }],
+      [{ withoutTags: ['food'] }, { withoutTags: ['clothes'] }],
+    ])('does not show those of %o for those of %o', async (before, after) => {
+      request.mockResolvedValueOnce(pageOf([SPENT]));
+      const store = TestBed.inject(trackerExpensesStore);
+
+      await store.load({ ...DECEMBER, ...before });
+      request.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      await store.load({ ...DECEMBER, ...after });
+
+      expect(store.status()).toBe('error');
+      expect(store.isRead()).toBe(false);
+      expect(store.expenses()).toEqual([]);
+    });
+
+    it('does not show those of any of the tags for those that have them all', async () => {
+      const tags = ['clothes', 'food'];
+
+      request.mockResolvedValueOnce(pageOf([SPENT, REFUND]));
+      const store = TestBed.inject(trackerExpensesStore);
+
+      await store.load({ ...DECEMBER, tags });
+      request.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      await store.load({ ...DECEMBER, tags, tagsMode: 'all' });
+
+      expect(store.expenses()).toEqual([]);
+    });
+
+    it('keeps those of the same tags in another order', async () => {
+      request.mockResolvedValueOnce(pageOf([SPENT]));
+      const store = TestBed.inject(trackerExpensesStore);
+
+      await store.load({ ...DECEMBER, tags: ['food', 'clothes'] });
+      request.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      await store.load({ ...DECEMBER, tags: ['clothes', 'food'] });
+
+      expect(store.status()).toBe('error');
+      expect(store.totalCents()).toBe(4200);
     });
 
     it('drops the answer of an older query that arrives last', async () => {

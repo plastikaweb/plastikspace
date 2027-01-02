@@ -20,15 +20,29 @@ export class TrackerExpensesService extends PocketBaseCrudService<TrackerExpense
    * nothing over a filter, and the total of one page is not the total.
    *
    * A second call cancels the one in flight.
-   * @param {TrackerExpensesQuery} query The ranges.
+   * @param {TrackerExpensesQuery} query The ranges and the tags.
    * @returns {Observable<TrackerExpense[]>} The expenses, each one once.
    */
   getExpenses(query: TrackerExpensesQuery): Observable<TrackerExpense[]> {
-    const filter = trackerExpensesFilter(query, (expression, params) =>
-      this.#pocketBase.filter(expression, params)
-    );
+    return this.getFullList({
+      filter: this.#filterOf(query),
+      sort: '-date,-created,-id',
+    }).pipe(map(withoutRepeated));
+  }
 
-    return this.getFullList({ filter, sort: '-date,-created,-id' }).pipe(map(withoutRepeated));
+  /**
+   * Counts the expenses of a query without reading them, the planned ones too, as the list shows them.
+   *
+   * A second call cancels the one in flight, and neither cancels a read of the list.
+   * @param {TrackerExpensesQuery} query The ranges and the tags.
+   * @returns {Observable<number>} How many there are.
+   */
+  countExpenses(query: TrackerExpensesQuery): Observable<number> {
+    return this.getList({
+      filter: this.#filterOf(query),
+      perPage: 1,
+      requestKey: 'expenses_count',
+    }).pipe(map(({ totalItems }) => totalItems));
   }
 
   /**
@@ -70,6 +84,12 @@ export class TrackerExpensesService extends PocketBaseCrudService<TrackerExpense
       ),
       requestKey: 'expenses_bin_expired',
     });
+  }
+
+  #filterOf(query: TrackerExpensesQuery): string {
+    return trackerExpensesFilter(query, (expression, params) =>
+      this.#pocketBase.filter(expression, params)
+    );
   }
 }
 

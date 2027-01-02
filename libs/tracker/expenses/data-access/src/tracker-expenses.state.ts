@@ -67,7 +67,7 @@ export function readBin(binned: TrackerExpense[]): TrackerBinState {
 }
 
 /**
- * Whether two queries ask for the same expenses.
+ * Whether two queries ask for the same expenses. Both come from `normalizedQuery`.
  * @param {TrackerExpensesQuery | null} one A query.
  * @param {TrackerExpensesQuery} other Another one.
  * @returns {boolean} False when there is no first query.
@@ -81,6 +81,19 @@ export function isSameQuery(
     one.from === other.from &&
     one.to === other.to &&
     one.minCents === other.minCents &&
-    one.maxCents === other.maxCents
+    one.maxCents === other.maxCents &&
+    one.tagsMode === other.tagsMode &&
+    hasSameIds(one.tags, other.tags) &&
+    hasSameIds(one.withoutTags, other.withoutTags)
   );
+}
+
+/**
+ * Whether two lists have the same ids in the same order.
+ * @param {readonly string[]} one A list.
+ * @param {readonly string[]} other Another one.
+ * @returns {boolean} True with both empty.
+ */
+function hasSameIds(one: readonly string[], other: readonly string[]): boolean {
+  return one.length === other.length && one.every((id, index) => id === other[index]);
 }

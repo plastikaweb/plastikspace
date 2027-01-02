@@ -17,10 +17,18 @@ export function monthFromParam(param: string | undefined, today: string): string
 /**
  * What the store has to read to have a month.
  * @param {string} month The month, as `YYYY-MM`.
- * @returns {TrackerExpensesQuery} Its first and last day, with no limit of amount.
+ * @returns {TrackerExpensesQuery} Its first and last day, with any amount and any tag.
  */
 export function monthQuery(month: string): TrackerExpensesQuery {
-  return { from: `${month}-01`, to: lastDayOfMonth(month), minCents: null, maxCents: null };
+  return {
+    from: `${month}-01`,
+    to: lastDayOfMonth(month),
+    minCents: null,
+    maxCents: null,
+    tags: [],
+    tagsMode: 'any',
+    withoutTags: [],
+  };
 }
 
 /**

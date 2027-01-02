@@ -14,6 +14,9 @@ export const DECEMBER: TrackerExpensesQuery = {
   to: '2026-12-31',
   minCents: null,
   maxCents: null,
+  tags: [],
+  tagsMode: 'any',
+  withoutTags: [],
 };
 export const NOVEMBER: TrackerExpensesQuery = { ...DECEMBER, from: '2026-11-01', to: '2026-11-30' };
 
