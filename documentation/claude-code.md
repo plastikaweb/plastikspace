@@ -9,6 +9,7 @@ controls or needs to know why a command was refused.
 `.claude/hooks/guard.sh` runs before every Edit, Write and Bash call (`.claude/settings.json`). It blocks:
 
 - edits to `apps/eco-pocketbase/pocketbase/pb_schema.json` and `yarn.lock`;
+- edits to the main checkout, or to a worktree other than the session's ([Parallel tasks](#parallel-tasks));
 - git commands that skip the Husky hooks (`--no-verify`, `commit -n`, `HUSKY=0`, `core.hooksPath`);
 - `git commit` or `git push` piped into another command, whose exit code then hides the hook's;
 - `git commit -F` from a relative or `$TMPDIR` path, and a message commitlint rejects (`.claude/hooks/commit-msg-check.mjs`), before the pre-commit runs.
@@ -73,6 +74,46 @@ first task has open, run `/clear` and paste it. The same prompt with `--here` at
   it: `/clear` gives the session a new ID but leaves the old title.
 
 When the hook fails, the prompt goes through; `claude --debug` shows the reason. Tests: `yarn session-task:test`, in `yarn check`.
+
+## Parallel tasks
+
+META-92. One task, one worktree, one editor window, one Claude session. The main checkout stays on `develop`, in a window of its own that programs nothing: its
+session creates and deletes the worktrees, and its terminal runs the PocketBase that they all share.
+
+1. **Pick** tasks that do not touch the same screen, the same PocketBase schema or a new library each (a new library edits `tsconfig.base.json`).
+2. **Create** a worktree per task, from the session of the main checkout:
+
+   ```bash
+   git fetch origin develop
+   git worktree add --no-track -b <type>/<clickup-id>-<words> .claude/worktrees/<task>-<words> origin/develop
+   cd .claude/worktrees/<task>-<words> && node tools/scripts/worktree-setup.cjs   # outside the Bash sandbox
+   ```
+
+3. **Open** each one in its own window ("Open Worktree in New Window" in Source Control, or File > New Window and open the folder), start a Claude session
+   there and name the task ("empieza INF-01"). Tell it which other task is under way, and what that one touches.
+4. **Plan** first: Claude reads the specification and the code, presents a plan in plan mode, and edits nothing until you approve it. Only a task that already has
+   an approved plan, or one you say to do without, skips this.
+5. **Serve** from the window of the task. `yarn tracker:serve` takes a free port and prints the address and the branch. `yarn tracker:pb:run` can be run in any
+   window: it uses the PocketBase that is already running, or starts the one of the main checkout.
+6. **After the first merge**, the other branches take in `develop`.
+7. **Once a pull request is merged**, close its window and ask the session of the main checkout to delete the worktree and its local branch. Never use a worktree
+   for a second task.
+
+What notices a session that leaves the flow:
+
+- **An edit in the wrong checkout is refused.** `guard.sh` asks `tools/scripts/worktree-guard.cjs`, which refuses a file of the main checkout, and a file of a
+  worktree other than the one the session works in. That covers any task, a line in a `TASKS.md` included. Files outside the repository and files that git
+  ignores pass. Tests: `yarn worktree-guard:test`.
+- **A task started in the main checkout** goes through with a notice, so that Claude proposes a worktree before programming. Reading and planning are fine there.
+- **A task started in its worktree** gives a notice to begin with the plan. It is a reminder, not a lock: nothing refuses an edit made without one.
+- **A worktree whose branch is already in `develop`** gives a notice once per session, and again if a task starts there, so that Claude says it can be deleted.
+  These notices come from `session-task.cjs`.
+
+When you ask the session of the main checkout to program a task itself, it creates the worktree and enters it with `EnterWorktree`; from then on it may edit that
+worktree and no other. Nothing of this applies in a cloud session, which has a clone of its own.
+
+What it misses: your own edits; a file written from the terminal; two sessions in one worktree; a session whose terminal moved (`cd`) into another worktree, which
+then counts as working there. A merged branch is seen only after a `git fetch`, and not when it was merged by squash or rebase.
 
 ## Cloud sessions
 

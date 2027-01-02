@@ -35,12 +35,16 @@ let passed = 0;
  * @param {string} tool The tool name.
  * @param {Record<string, string>} toolInput The tool input.
  * @param {string} [guard] The guard to run.
+ * @param {string} [cwd] The folder the session works in.
  * @returns {{ decision: string, output: string }} The decision and what the guard printed.
  */
-function runGuard(tool, toolInput, guard = GUARD) {
+function runGuard(tool, toolInput, guard = GUARD, cwd = undefined) {
+  // In a cloud session the worktree guard refuses nothing, and its case here expects a block.
+  const { CLAUDE_CODE_REMOTE: _, ...env } = process.env;
   const result = spawnSync('bash', [guard], {
-    input: JSON.stringify({ tool_name: tool, tool_input: toolInput }),
+    input: JSON.stringify({ tool_name: tool, tool_input: toolInput, cwd }),
     encoding: 'utf8',
+    env,
   });
   let decision = 'allow';
   if (result.status === 2) decision = 'block';
@@ -88,6 +92,7 @@ function expectEdit(expected, filePath, guard, tool = 'Edit') {
 
 fs.mkdirSync(path.join(ROOT, 'tmp'), { recursive: true });
 const fixture = fs.mkdtempSync(path.join(ROOT, 'tmp', 'guard-'));
+const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-repo-'));
 const goodFile = path.join(fixture, 'good.txt');
 const badFile = path.join(fixture, 'bad.txt');
 const unwritten = path.join(fixture, 'written-by-the-command.txt');
@@ -238,8 +243,32 @@ try {
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(GUARD, copy);
   expectEdit('ask', path.join(ROOT, 'apps/eco-store/src/app/app.config.ts'), copy);
+
+  // The worktree guard (META-92) is called, and before the lanes, whose question would let the
+  // edit through. Its rules are in test-worktree-guard.mjs. A repository of its own, since ROOT is
+  // a worktree on a computer and the main checkout in CI, and outside this one, where the sandbox
+  // refuses a `git init`.
+  const wired = path.join(repo, 'copy/hooks/guard.sh');
+  fs.mkdirSync(path.dirname(wired), { recursive: true });
+  fs.copyFileSync(GUARD, wired);
+  fs.mkdirSync(path.join(repo, 'tools/scripts'), { recursive: true });
+  for (const name of ['checkout.cjs', 'worktree-guard.cjs']) {
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(repo, 'tools/scripts', name));
+  }
+  const init = spawnSync('git', ['init', '-q'], { cwd: repo, encoding: 'utf8' });
+  if (init.status !== 0) throw new Error(`git init failed: ${init.stderr}`);
+  const edited = { file_path: path.join(repo, 'a.ts') };
+  for (const [expected, cwd] of [
+    ['block', repo],
+    ['ask', undefined],
+  ]) {
+    const { decision, output } = runGuard('Edit', edited, wired, cwd);
+    if (decision === expected) passed++;
+    else
+      failures.push(`main checkout, cwd ${cwd}: expected ${expected}, got ${decision}\n${output}`);
+  }
 } finally {
-  fs.rmSync(fixture, { recursive: true, force: true });
+  for (const made of [fixture, repo]) fs.rmSync(made, { recursive: true, force: true });
 }
 
 if (failures.length > 0) {

@@ -5,7 +5,8 @@
  *
  * The cases run a copy of the script in a throwaway git repository with its own task docs, and
  * send it prompts on stdin as Claude Code does. The prompts that start a task, and those that only
- * name one, are what the owner has written in real sessions.
+ * name one, are what the owner has written in real sessions. The notices of META-92 are tried in the
+ * main checkout of that repository and in a worktree with a new, an open and a merged branch.
  *
  * Run: yarn session-task:test (CI: yarn check).
  * SESSION_TASK_SCRIPT=<path> runs the cases against another copy of the script (mutation runs).
@@ -20,7 +21,8 @@ const SCRIPT = path.resolve(
   process.env.SESSION_TASK_SCRIPT ?? path.join(ROOT, 'tools/scripts/session-task.cjs')
 );
 const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
-for (const name of Object.keys(GIT_ENV)) if (/^GIT_(?!CONFIG)/.test(name)) delete GIT_ENV[name];
+for (const name of Object.keys(GIT_ENV))
+  if (/^GIT_(?!CONFIG)|^CLAUDE_CODE_REMOTE$/.test(name)) delete GIT_ENV[name];
 
 const DOCS = {
   'TASKS.md': `# Tasks
@@ -121,6 +123,7 @@ const NOT_TYPED = [
   '<artifact-content-authored-by-others/>\nA note.\nThis session is being continued from a previous conversation.\ndo META-70',
 ];
 
+const identity = ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid'];
 const failures = [];
 let passed = 0;
 let sessions = 0;
@@ -157,16 +160,17 @@ function newSession() {
  * @param {string} sessionId Session that the prompt belongs to.
  * @param {string} prompt Text of the prompt.
  * @param {object} [more] Other fields of the hook's input.
- * @returns {{ status: number | null, stdout: string, stderr: string, title?: string, reason?: string, out?: object }} What the hook answered.
+ * @param {object} [env] Environment variables to add.
+ * @returns {{ status: number | null, stdout: string, stderr: string, title?: string, notice: string, reason?: string, out?: object }} What the hook answered.
  */
-function send(sessionId, prompt, more = {}) {
+function send(sessionId, prompt, more = {}, env = {}) {
   const input = { session_id: sessionId, cwd: repo, hook_event_name: 'UserPromptSubmit', prompt };
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     [path.join(repo, 'tools/scripts/session-task.cjs')],
     {
       input: JSON.stringify({ ...input, ...more }),
-      env: GIT_ENV,
+      env: { ...GIT_ENV, ...env },
       encoding: 'utf8',
       timeout: 10_000,
     }
@@ -174,7 +178,9 @@ function send(sessionId, prompt, more = {}) {
   const out = stdout ? JSON.parse(stdout) : undefined;
   const title = out?.hookSpecificOutput?.sessionTitle;
 
-  return { status, stdout, stderr, out, title, reason: out?.reason };
+  const notice = out?.hookSpecificOutput?.additionalContext ?? '';
+
+  return { status, stdout, stderr, out, title, notice, reason: out?.reason };
 }
 
 function isSilent({ status, stdout, stderr }) {
@@ -275,6 +281,47 @@ function testWorktree() {
   );
 }
 
+function testMainNotice() {
+  const session = newSession();
+  const first = send(session, 'do META-70');
+  const isRight = first.notice.includes('main checkout') && first.title?.startsWith('META-70');
+  expect('a task started in the main checkout gets a notice, and its title', isRight, first);
+  const cloud = send(newSession(), 'do META-70', {}, { CLAUDE_CODE_REMOTE: 'true' });
+  expect('not in a cloud session', cloud.title && !cloud.notice, cloud);
+  const stopped = send(session, 'do META-71');
+  expect('a prompt that is stopped gets none', stopped.reason && !stopped.notice, stopped);
+}
+
+function testMergedNotice() {
+  const cwd = path.join(repo, '.claude/worktrees/task');
+  gitOk(repo, ['worktree', 'add', '-q', '-b', 'task', cwd]);
+  const fresh = send(newSession(), 'do META-70', { cwd });
+  const isPlan = ({ notice }) => notice.includes('with a plan') && !notice.includes('merged');
+  expect('a task started in a new worktree asks for a plan', fresh.title && isPlan(fresh), fresh);
+
+  gitOk(cwd, [...identity, 'commit', '-q', '--allow-empty', '-m', 'work']);
+  const open = send(newSession(), 'hola', { cwd });
+  expect('a branch that is not merged gets no notice', isSilent(open), open);
+  const later = send(newSession(), 'do META-70', { cwd });
+  expect('a task started on a branch with commits too', isPlan(later), later);
+  const cloudStart = send(newSession(), 'do META-70', { cwd }, { CLAUDE_CODE_REMOTE: 'true' });
+  expect('not in a cloud session, in a worktree', !cloudStart.notice, cloudStart);
+
+  gitOk(repo, [...identity, 'merge', '-q', '--no-ff', '-m', 'merge', 'task']);
+  gitOk(repo, ['update-ref', 'refs/remotes/origin/develop', 'HEAD']);
+  const session = newSession();
+  const merged = send(session, 'hola', { cwd });
+  expect('a merged one does, whatever the prompt says', merged.notice.includes(cwd), merged);
+  expect('once per session', isSilent(send(session, 'hola', { cwd })));
+  const started = send(session, 'do META-70', { cwd });
+  const isRepeated = started.title && started.notice.includes(cwd) && !isPlan(started);
+  expect('a task started there is told again, and asks for no plan', isRepeated, started);
+  expect('and after that no more', isSilent(send(session, 'hola', { cwd })));
+  const cloud = send(newSession(), 'hola', { cwd }, { CLAUDE_CODE_REMOTE: 'true' });
+  expect('a merged one in a cloud session gets none', isSilent(cloud), cloud);
+  expect('nor does the main checkout', isSilent(send(newSession(), 'hola')));
+}
+
 function testFailures() {
   const old = path.join(stateDir, 'old.json');
   fs.writeFileSync(old, '{}');
@@ -304,18 +351,20 @@ function testFailures() {
 try {
   write(repo, DOCS);
   fs.mkdirSync(path.join(repo, 'tools/scripts'), { recursive: true });
-  for (const name of ['sync-eco-store-tasks.cjs', 'task.cjs', 'task-homes.json']) {
+  for (const name of ['checkout.cjs', 'sync-eco-store-tasks.cjs', 'task.cjs', 'task-homes.json']) {
     fs.copyFileSync(path.join(ROOT, 'tools/scripts', name), path.join(repo, 'tools/scripts', name));
   }
   fs.copyFileSync(SCRIPT, path.join(repo, 'tools/scripts/session-task.cjs'));
   gitOk(repo, ['init', '-q', '-b', 'develop']);
   gitOk(repo, ['add', '-A']);
-  const identity = ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid'];
   gitOk(repo, [...identity, 'commit', '-q', '-m', 'fixture']);
+  gitOk(repo, ['update-ref', 'refs/remotes/origin/develop', 'HEAD']);
   testTitles();
   testPhrases();
   testSecondTask();
   testWorktree();
+  testMainNotice();
+  testMergedNotice();
   testFailures();
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });

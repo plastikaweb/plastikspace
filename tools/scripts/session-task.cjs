@@ -11,13 +11,19 @@
  * worktrees share. The title cannot tell them: `/clear` gives a new ID but keeps the old title.
  * The title comes from the task docs, then from the prompt, and else it is the ID alone.
  *
+ * META-92: it also gives Claude a notice, which stops nothing, when a task starts (in the
+ * main checkout, to propose a worktree; in a worktree, to begin with a plan) and, once per session
+ * and at each start, when the worktree it works in was already merged.
+ *
  * Whatever fails, the prompt goes through: exit 0, with the reason on stderr (`claude --debug`).
- * Test: yarn session-task:test. Docs: documentation/claude-code.md, "One task per session".
+ * Test: yarn session-task:test. Docs: documentation/claude-code.md, "One task per session"
+ * and "Parallel tasks".
  */
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { checkoutOf, isMerged } = require('./checkout.cjs');
 const { buildGrammar, loadConfig, splitRow } = require('./sync-eco-store-tasks.cjs');
 const { classify, collectDocs, findDefinitions, tableHeader } = require('./task.cjs');
 
@@ -56,6 +62,10 @@ const LEADS = [
 // A prompt that a person did not write: a command, or a message or summary of Claude Code.
 const NOT_TYPED_RE =
   /^(?:\/|\[(?!Image)|Another Claude session sent|Stop hook feedback:)|This session is being continued from a/;
+
+const DOCS = 'documentation/claude-code.md, "Parallel tasks"';
+const MAIN_NOTICE = `This session works in the main checkout, which stays on develop: edits of its files are refused. Reading and planning are fine here. Before programming the task, propose to the user a worktree for it, opened in its own window with its own session; if the user asked this session to program it, create the worktree, enter it with EnterWorktree and start with a plan. See ${DOCS}.`;
+const PLAN_NOTICE = `A task starts in its worktree with a plan: read its specification and the code it touches, present the plan in plan mode (EnterPlanMode) and edit no file until the user approves it. Skip this only when the task already has an approved plan or the user says to go on without one. See ${DOCS}.`;
 
 /**
  * Lowercases a text and drops its accents, one character for one, so positions still match.
@@ -208,19 +218,21 @@ function stateFile(sessionId) {
   return path.join(gitDir, 'claude-session-task', `${sessionId}.json`);
 }
 
-function readTasks(file) {
+function readState(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8')).tasks;
+    const { tasks = [], mergedRoots = [] } = JSON.parse(fs.readFileSync(file, 'utf8'));
+
+    return { tasks, mergedRoots };
   } catch {
-    return [];
+    return { tasks: [], mergedRoots: [] };
   }
 }
 
 // Also deletes what sessions of more than STATE_DAYS ago left.
-function writeTasks(file, tasks) {
+function writeState(file, state) {
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(file, JSON.stringify({ tasks }));
+  fs.writeFileSync(file, JSON.stringify(state));
   for (const name of fs.readdirSync(dir)) {
     const old = path.join(dir, name);
     if (Date.now() - fs.statSync(old).mtimeMs > STATE_DAYS * DAY_MS) fs.rmSync(old);
@@ -241,23 +253,17 @@ ${promptToPaste(prompt)}`;
 }
 
 /**
- * Decides what to do with a prompt.
+ * Decides what to do with the tasks that a prompt starts.
+ * @param {{id: string, title: string}[]} starts Tasks from `findStarts`, at least one.
  * @param {object} input Input of the UserPromptSubmit hook.
- * @returns {object | null} Output of the hook; null lets the prompt through as it is.
+ * @param {object} config Content of task-homes.json.
+ * @param {boolean} isHere Whether the prompt ends in `--here`.
+ * @returns {object | null} Output of the hook; null when the session has that task already.
  */
-function answer(input) {
-  const { prompt = '', session_id: sessionId = '', agent_id: agentId, cwd } = input;
-  const text = ownWords(prompt);
-  if (agentId || !/^[\w-]+$/.test(sessionId) || NOT_TYPED_RE.test(text)) return null;
-  const config = loadConfig(CONFIG_PATH);
-  const isHere = HERE_RE.test(text);
-  const words = text.replace(HERE_RE, '').trim().slice(0, MAX_TEXT);
-  const starts = findStarts(words, config.idFamilies);
-  if (!starts.length) return null;
-
-  const roots = docRoots(cwd);
-  const file = stateFile(sessionId);
-  const tasks = readTasks(file);
+function answerStart(starts, input, config, isHere) {
+  const roots = docRoots(input.cwd);
+  const file = stateFile(input.session_id);
+  const { tasks, mergedRoots } = readState(file);
   const current = tasks.at(-1);
   const isSame = (one, other) => one.keys.some(key => other.keys.includes(key));
   const started = starts.map(start => describeTask(start, config, roots));
@@ -271,13 +277,55 @@ function answer(input) {
   if (current && !isHere && !tasks.some(isNext)) {
     return {
       decision: 'block',
-      reason: blockMessage(current, next, prompt),
+      reason: blockMessage(current, next, input.prompt),
       hookSpecificOutput: { ...hookSpecificOutput, suppressOriginalPrompt: true },
     };
   }
-  writeTasks(file, [...tasks.filter(task => !isNext(task)), next]);
+  writeState(file, { tasks: [...tasks.filter(task => !isNext(task)), next], mergedRoots });
 
   return { hookSpecificOutput: { ...hookSpecificOutput, sessionTitle: next.name } };
+}
+
+/**
+ * What Claude has to know about the checkout it works in, before it follows the prompt.
+ * @param {object} input Input of the UserPromptSubmit hook.
+ * @param {boolean} isStart Whether the session takes on a task with this prompt.
+ * @returns {string} The notice, empty when there is none.
+ */
+function checkoutNotice({ cwd, session_id: sessionId }, isStart) {
+  if (process.env.CLAUDE_CODE_REMOTE === 'true' || !fs.existsSync(cwd ?? '')) return '';
+  const checkout = checkoutOf(cwd);
+  if (checkout?.isMain && isStart) return MAIN_NOTICE;
+  if (!checkout || checkout.isMain) return '';
+  const file = stateFile(sessionId);
+  const state = readState(file);
+  const isTold = state.mergedRoots.includes(checkout.root);
+  if (isTold && !isStart) return '';
+  if (!isMerged(checkout.root)) return isStart ? PLAN_NOTICE : '';
+  if (!isTold) writeState(file, { ...state, mergedRoots: [...state.mergedRoots, checkout.root] });
+
+  return `The branch of this worktree (${checkout.root}) is already merged into develop. Tell the user that its task is over: they can close this window and ask the session of the main checkout to delete the worktree, once nothing in it is left uncommitted. Start no new task here: each one gets a new worktree. See ${DOCS}.`;
+}
+
+/**
+ * Decides what to do with a prompt.
+ * @param {object} input Input of the UserPromptSubmit hook.
+ * @returns {object | null} Output of the hook; null lets the prompt through as it is.
+ */
+function answer(input) {
+  const { prompt = '', session_id: sessionId = '', agent_id: agentId } = input;
+  const text = ownWords(prompt);
+  if (agentId || !/^[\w-]+$/.test(sessionId) || NOT_TYPED_RE.test(text)) return null;
+  const config = loadConfig(CONFIG_PATH);
+  const words = text.replace(HERE_RE, '').trim().slice(0, MAX_TEXT);
+  const starts = findStarts(words, config.idFamilies);
+  const output = starts.length ? answerStart(starts, input, config, HERE_RE.test(text)) : null;
+  if (output?.decision) return output;
+  const additionalContext = checkoutNotice(input, Boolean(output));
+  if (!additionalContext) return output;
+  const hookSpecificOutput = { hookEventName: 'UserPromptSubmit', ...output?.hookSpecificOutput };
+
+  return { hookSpecificOutput: { ...hookSpecificOutput, additionalContext } };
 }
 
 async function main() {

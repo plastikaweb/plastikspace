@@ -91,6 +91,7 @@ A change that lets one cooperative read or write another's records, or that expo
 
 - Branches: `<type>/<description>` or `<type>/<task-id>-<description>`, with a type from `branchNameLint.json`.
 - Commits: the `commitizen-git-flow` skill is the source of truth (`<type>(<scope>): #<clickup-id> <description>`, scopes in `.cz-config.cjs`). The hooks check the ClickUp ID, a task ID on eco code and the changelog fragment: `yarn changelog:new "<title>" --task <TASK-ID>` writes it in `changelog.d/`, and no branch edits `CHANGELOG.md` (`documentation/commit-conventions.md`, "Changelog fragments").
+- Each task is programmed in its own worktree, in its own window and session. The main checkout stays on `develop`, and a guard refuses Claude's edits there and in a worktree other than the session's: propose a worktree, or enter one with `EnterWorktree` when asked to do the work from the main checkout. A new task there starts with a plan in plan mode, and no file is edited until the user approves it (`documentation/claude-code.md`, "Parallel tasks").
 - Worktrees: run `node tools/scripts/worktree-setup.cjs --branch <type>/<task-id>-<words>` outside the Bash sandbox before the first commit (not `yarn worktree:setup`: Yarn runs no script before the worktree is installed), so the worktree runs its own hooks and has the main checkout's ignored files (AGENTS.md "Worktrees").
 
 `autoskills` and `nx configure-ai-agents` write generated blocks into this file, which every call then loads (38 KB for the first): delete them if they come back.
