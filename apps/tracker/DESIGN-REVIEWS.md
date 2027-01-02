@@ -20,6 +20,12 @@ Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo
 | Falla al leer | Si aún no había nada, un aviso ocupa su sitio. Si ya había datos, se quedan, con un aviso encima. Los dos llevan «Torna-ho a provar» |
 | Estados nuevos del prototipo | «No se puede leer», «Datos sin actualizar», «No se abre la pantalla», «Contraseña nueva» y «Enlace caducado» |
 
+**Pantallas que se programan por partes:**
+
+- **Resumen por etiqueta (INF-01).** En móvil y tableta está en «Gràfic», así que hasta INF-02 solo hay dos formas de ver: «Llista» y «Gràfic». En el ordenador va al lado de la lista, y hasta entonces no hace falta elegir.
+- **Barras de «Gràfic», por día y por mes.** Son de INF-02, con «Calendari» y «Taula».
+- **Exportar (CSV-01).** Hasta CSV-02, «Importa i exporta» se llama «Exporta» y solo lleva esa parte.
+
 **Tareas:** las que ya tienen diseño dicen en TASKS.md dónde verlo. Seis de la fase 3 no esperaban a ninguno, y ahora dependen de DES-04: GAS-06, GAS-07, TAG-03, INF-06, SAL-03 y CSV-04.
 
 **Aún sin diseño:** el icono (DES-06), que hace falta para publicar el MVP; los artículos de una compra y la búsqueda por producto (GAS-09 y FIL-04); la fase 2 (DES-05) y la fase 3 (DES-04).
