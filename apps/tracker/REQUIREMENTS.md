@@ -60,6 +60,22 @@ Decidido por Carlos el 25 de diciembre de 2026.
 | RF-12 | Vistas guardadas: una combinación con nombre de filtros, agrupación y forma de mostrarla. «Indispensables» sería una, con la misma definición para todos los años | Hoja, corregido | 1 |
 | RF-13 | Autocompletar al escribir una etiqueta, con las más usadas primero, y avisar si ya hay una casi igual | Nuevo | MVP |
 | RF-14 | Sugerir etiquetas según el comercio y tus gastos anteriores, también al importar un extracto | Nuevo | 3 |
+| RF-15 | Grupos de etiquetas: poner una etiqueta dentro de otra, como «neteja» dentro de «llar». Al filtrar o sumar por «llar» entran también los gastos de las etiquetas de dentro, cada uno una sola vez, aunque se apuntaran antes de crear el grupo | Nuevo | 1 |
+
+#### Grupos de etiquetas
+
+Pedido por Carlos el 2 de enero de 2027. Los gastos importados llevan etiquetas más generales que los nuevos, y un grupo permite comparar unos con otros.
+
+- Un grupo es una etiqueta normal con otras dentro. Se puede seguir eligiendo: sirve para los gastos importados, que no dan más detalle, y para una compra que lo mezcla todo.
+- El grupo no se escribe en el gasto: se calcula al filtrar y al sumar. Si cambia, cambian también los resultados de los años anteriores, sin tocar ningún gasto.
+- Elegir un grupo en el filtro equivale a elegir su etiqueta o cualquiera de las de dentro, también en «con todas» y en «sin ninguna».
+- Un gasto cuenta una sola vez en el grupo, aunque lleve dos de sus etiquetas. Por eso el total de un grupo puede ser menor que la suma de sus etiquetas.
+- Hay un solo nivel. Una etiqueta puede estar en varios grupos, pero un grupo no puede estar dentro de otro.
+- Conviene que un grupo reúna lo que se compra, no dónde. Con «menjar» dentro de «supermercat», lo comprado en cualquier otra tienda contaría como supermercado.
+- El CSV lleva las etiquetas elegidas, sin sus grupos.
+- Un grupo con etiquetas dentro se puede archivar, pero no eliminar.
+
+Se descartaron otras dos opciones. Añadir «llar» al gasto al elegir «neteja» es más simple, pero la copia se queda vieja cuando cambia un grupo y obliga a corregir los gastos antiguos. Una vista guardada «Llar» (RF-12) filtra lo mismo, pero no sale como una línea más en el resumen ni en la tabla de meses.
 
 ### Búsqueda y filtros
 
@@ -157,7 +173,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 | `expenses` | `date`, `amountCents`, `tags`, `vatLines`, `name`, `merchant`, `paymentMethod`, `note`, `receipt`, `importBatch`, `deletedAt` | Obligatorios: `date`, `amountCents` y al menos una etiqueta en `tags`. `name` es el concepto y `merchant`, un texto libre; `vatLines` es una lista opcional con `rate`, `baseCents` y `vatCents`, vacía si no hay desglose. `receipt` llega en la fase 3 |
 | `incomes` | `date`, `amountCents`, `tags`, `name`, `payer`, `note`, `importBatch`, `deletedAt` | Fase 2. Aparte de `expenses`, con las mismas etiquetas y los mismos campos obligatorios. `date` es el día del cobro |
 | `saved_views` | `name`, `filters`, `groupBy`, `display`, `order` | Guarda la consulta, no los datos. «Indispensables» es una vista más |
-| `tags` | `name`, `color`, `icon`, `archived` | Lista plana y sin jerarquía. Una etiqueta en uso se archiva o se fusiona, no se borra |
+| `tags` | `name`, `color`, `icon`, `archived`, `members` | Lista plana, salvo los grupos (RF-15): `members` dice qué etiquetas incluye un grupo, con un solo nivel. Una etiqueta en uso se archiva o se fusiona, no se borra |
 | `merchants` | `name`, `aliases`, `defaultTags` | Fase 3. Base de la sugerencia de etiquetas; se empareja por el nombre del comercio |
 | `receipts` | `file`, `status`, `extracted`, `model` | Fase 3. Archivo protegido; `extracted` guarda la lectura original |
 | `accounts` | `name`, `active` | Fase 2. El efectivo es una cuenta más |
@@ -165,7 +181,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 | `recurring_expenses` | `name`, `tags`, `amountCents`, `rule`, `nextDate`, `endDate`, `paused` | Fase 3 |
 | `budgets` | `tag` o `view`, `amountCents`, `from`, `to` | Fase 3 |
 | `import_batches` | `fileName`, `rows` | Permite deshacer una importación; su fecha es `created`, que lleva toda colección |
-| `monthly_totals` y `monthly_tag_totals` | `month`, `totalCents`, `count`; la segunda añade `tag` | Vistas SQL de solo lectura, sin contar lo previsto. El total del mes sale de la primera, que cuenta cada gasto una vez; sumar etiquetas lo contaría de más |
+| `monthly_totals` y `monthly_tag_totals` | `month`, `totalCents`, `count`; la segunda añade `tag` | Vistas SQL de solo lectura, sin contar lo previsto. El total del mes sale de la primera, que cuenta cada gasto una vez; sumar etiquetas lo contaría de más. Por lo mismo, los grupos (RF-15) necesitan su propia vista |
 
 ### Reglas de los datos
 
@@ -325,7 +341,7 @@ La imagen sale hacia Anthropic, y un ticket puede mostrar los últimos dígitos 
 1. **Fase 0, base.** App vacía en el repo con sus reglas, instancia de PocketBase, esquema, acceso, tema y CI. Termina cuando puedes iniciar sesión en la app en local.
 2. **Fase 1, gastos.** Es la prioritaria y se entrega en dos partes, para empezar a usar la app cuanto antes:
    - **MVP.** Apuntar, editar y eliminar gastos con sus etiquetas y su IVA, filtrarlos, ver el total y el reparto por etiqueta, y exportarlos. Termina con la app publicada en PocketHost y una copia de seguridad restaurada. Desde ese momento, los gastos nuevos se apuntan en la app.
-   - **Dejar la hoja de gastos.** Búsqueda, vistas guardadas, calendario, tabla de meses, tendencias, importador e histórico desde el primer año de la hoja. Termina cuando los totales cuadran y llevas un mes apuntando los gastos solo en la app; ese mes cuenta desde el MVP.
+   - **Dejar la hoja de gastos.** Búsqueda, grupos de etiquetas, vistas guardadas, calendario, tabla de meses, tendencias, importador e histórico desde el primer año de la hoja. Termina cuando los totales cuadran y llevas un mes apuntando los gastos solo en la app; ese mes cuenta desde el MVP.
 3. **Fase 2, ingresos y saldos.** En este orden: saldos del día 1, ingreso estimado, registro de ingresos, cuadre del mes y ahorro. Termina cuando cierras un mes entero sin abrir la hoja.
 4. **Fase 3, mejoras.** Tickets, recurrentes, presupuestos, comparativas, sugerencia de etiquetas, gastos sin conexión, avisos, previsión de saldo y plantillas de banco. El orden se decide con la app en uso; la propuesta es empezar por los tickets.
 
