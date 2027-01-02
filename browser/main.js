@@ -1,7 +1,7 @@
 import {
   notificationStore,
   provideNotificationConfig
-} from "./chunk-BY76J7FZ.js";
+} from "./chunk-VEHXI23N.js";
 import {
   NG_VALUE_ACCESSOR
 } from "./chunk-JVAYBLMH.js";
@@ -21,7 +21,7 @@ import {
   provideWithApiEnv,
   routerReducers,
   selectLayoutFeature
-} from "./chunk-5NAALV5G.js";
+} from "./chunk-FZPGJWF2.js";
 import {
   SelectionModel
 } from "./chunk-OMGORM3P.js";
@@ -6746,11 +6746,11 @@ var environment = {
 var routes = [
   {
     path: "search",
-    loadChildren: () => import("./src-SBWRAGAI.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
+    loadChildren: () => import("./src-5X2IADG6.js").then((routes2) => routes2.nasaImagesSearchFeatureRoutes)
   },
   {
     path: "faqs",
-    loadChildren: () => import("./src-ZRDTXIYL.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
+    loadChildren: () => import("./src-G3GPHJCK.js").then((routes2) => routes2.nasaImagesFaqsFeatureRoutes)
   },
   { path: "**", redirectTo: "search", pathMatch: "full" }
 ];

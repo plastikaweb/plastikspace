@@ -1303,6 +1303,9 @@ html {
   .-ml-1\.5 {
     margin-left: calc(var(--spacing) * -1.5);
   }
+  .-ml-2 {
+    margin-left: calc(var(--spacing) * -2);
+  }
   .-ml-3 {
     margin-left: calc(var(--spacing) * -3);
   }
@@ -3034,6 +3037,9 @@ html {
   }
   .pb-8 {
     padding-bottom: calc(var(--spacing) * 8);
+  }
+  .pb-10 {
+    padding-bottom: calc(var(--spacing) * 10);
   }
   .pb-12 {
     padding-bottom: calc(var(--spacing) * 12);
