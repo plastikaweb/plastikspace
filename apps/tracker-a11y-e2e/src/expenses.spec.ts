@@ -1,3 +1,4 @@
+import { auditInPlace, expectNothingOffTheSides } from '@plastik/shared/util/a11y-audit';
 import { TRACKER_URLS } from '@plastik/tracker/entities';
 import type { Locator, Page } from '@playwright/test';
 import { EXPENSES, FULL_EXPENSE, PLANNED_EXPENSE, REFUND, TODAY } from './support/records';
@@ -46,6 +47,27 @@ test.describe('with expenses', () => {
     await auditScreen(page, testInfo);
   });
 
+  test('the menu of the periods', async ({ page }, testInfo) => {
+    await page.goto(TRACKER_URLS.expenses);
+    await page.getByRole('button', { name: /^Període: / }).click();
+    await expect(page.getByRole('menuitemradio', { name: 'Aquest mes' })).toBeChecked();
+
+    await expectNothingOffTheSides(page);
+    // The walk with Tab of the whole audit would close it.
+    await auditInPlace(page, testInfo);
+  });
+
+  test('several months', async ({ page, server }, testInfo) => {
+    server.list('expenses', [
+      ...EXPENSES,
+      { ...FULL_EXPENSE, id: 'expfixture00030', date: '2026-11-14' },
+    ]);
+    await page.goto(`${TRACKER_URLS.expenses}?period=last-12-months`);
+    await expect(page.getByRole('heading', { name: 'Novembre de 2026' })).toBeVisible();
+
+    await auditScreen(page, testInfo);
+  });
+
   for (const [title, { name }] of [
     ['with everything in it', FULL_EXPENSE],
     ['of a refund', REFUND],
@@ -87,7 +109,7 @@ test.describe('with expenses', () => {
 
 test('a month with none', async ({ page, server }, testInfo) => {
   server.list('expenses', EXPENSES);
-  await page.goto(`${TRACKER_URLS.expenses}?mes=2026-10`);
+  await page.goto(`${TRACKER_URLS.expenses}?month=2026-10`);
   await expect(page.getByRole('heading', { name: 'Cap despesa en aquest període' })).toBeVisible();
 
   await auditScreen(page, testInfo);

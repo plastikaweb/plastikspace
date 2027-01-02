@@ -1,11 +1,10 @@
-import { TrackerExpense } from '@plastik/tracker/entities';
+import { TrackerExpense, TrackerExpensesQuery } from '@plastik/tracker/entities';
 import PocketBase from 'pocketbase';
 
 import {
   isInTrackerExpensesQuery,
   normalizedQuery,
   trackerExpensesFilter,
-  TrackerExpensesQuery,
   withSavedExpense,
 } from './tracker-expenses-filter';
 

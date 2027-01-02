@@ -15,7 +15,6 @@ import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import {
   TitleStrategy,
   provideRouter,
-  withComponentInputBinding,
   withAutoCleanupInjectors,
   withInMemoryScrolling,
   withNavigationErrorHandler,
@@ -56,7 +55,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       appRoutes,
       withViewTransitions({ skipInitialTransition: true }),
-      withComponentInputBinding(),
       withAutoCleanupInjectors(),
       withRouterConfig({ onSameUrlNavigation: 'reload' }),
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'top' }),

@@ -3,12 +3,7 @@ import localeCa from '@angular/common/locales/ca';
 import { computed, LOCALE_ID, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
-import {
-  provideRouter,
-  Router,
-  withComponentInputBinding,
-  withRouterConfig,
-} from '@angular/router';
+import { provideRouter, Router, withRouterConfig } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
   provideTranslateCompiler,
@@ -16,12 +11,18 @@ import {
   TranslateService,
 } from '@ngx-translate/core';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
-import { TRACKER_PATHS, TRACKER_URLS, TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
+import {
+  TRACKER_PATHS,
+  TRACKER_URLS,
+  TrackerExpense,
+  TrackerExpensesQuery,
+  TrackerTag,
+} from '@plastik/tracker/entities';
 import {
   TrackerBinEmptying,
   TrackerExpenseInput,
   TrackerExpensesLoadStatus,
-  TrackerExpensesQuery,
+  isInTrackerExpensesQuery,
   trackerExpensesStore,
 } from '@plastik/tracker/expenses/data-access';
 import { TrackerTagsLoadStatus, trackerTagsStore } from '@plastik/tracker/tags/data-access';
@@ -107,10 +108,10 @@ export function createExpensesStore(initial: TrackerExpense[]) {
   const status = signal<TrackerExpensesLoadStatus>('idle');
   const isRead = signal(false);
   const expenses = computed(() => {
-    const { from, to } = query() ?? {};
+    const asked = query();
 
     return all().filter(
-      ({ date, deletedAt }) => isRead() && !deletedAt && date >= (from ?? '') && date <= (to ?? '9')
+      expense => isRead() && asked !== null && isInTrackerExpensesQuery(expense, asked)
     );
   });
   const answer = { next: 'loaded' as TrackerExpensesLoadStatus };
@@ -282,7 +283,6 @@ export async function openExpensesScreen({
           { path: TRACKER_PATHS.bin, component: TrackerBinComponent },
           { path: TRACKER_PATHS.more, children: [] },
         ],
-        withComponentInputBinding(),
         withRouterConfig({ onSameUrlNavigation: 'reload' })
       ),
       // As in the application. The one of the tests does not hear the buttons of the browser.

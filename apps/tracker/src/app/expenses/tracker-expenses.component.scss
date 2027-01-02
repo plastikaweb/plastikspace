@@ -33,6 +33,12 @@
   line-height: var(--amount-small-line-height);
 }
 
+.amount-medium {
+  font-size: var(--amount-medium-size);
+  font-weight: var(--amount-medium-weight);
+  line-height: var(--amount-medium-line-height);
+}
+
 .fold {
   display: grid;
   grid-template-rows: 1fr;

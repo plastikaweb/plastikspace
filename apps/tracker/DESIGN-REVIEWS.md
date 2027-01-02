@@ -2,6 +2,20 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2027-01-02 · FIL-01 · el periodo de la lista en la app
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6
+- **Veredicto:** el menú del periodo, la media junto al número de gastos y el encabezado de cada mes, con su total, siguen el diseño. Los filtros por etiqueta e importe ya funcionan desde la dirección, y su formulario llega en la siguiente entrega de la misma tarea
+
+| Dónde | Diseño | App | Por qué |
+| --- | --- | --- | --- |
+| Menú del periodo | También «Tria les dates…» | Solo los cuatro accesos rápidos | Las fechas se eligen en el formulario de filtros, que aún no está |
+| Flechas de periodo | En el ordenador, delante del nombre | Siempre detrás | El orden con el teclado y en pantalla es el mismo en todos los anchos |
+
+**Comprobado:** en Chrome, con la app compilada para producción, un PocketBase simulado y datos inventados. Un mes, el menú abierto, los últimos 12 meses y un mes vacío, a 320, 390 y 1280 px, en claro y en oscuro: se ven bien. El menú abierto y la lista de varios meses, sin fallos de axe (WCAG 2.2 AA) ni desplazamiento horizontal. Con el teclado: abrir el menú y elegir un periodo, con el foco de vuelta en su botón. El total de los 12 meses y su media cuadran con los gastos.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2027-01-01 · GAS-04 · la papelera en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6

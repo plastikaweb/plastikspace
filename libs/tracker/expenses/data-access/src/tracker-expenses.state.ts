@@ -1,7 +1,5 @@
 import { BasePocketBaseEntityNameless } from '@plastik/core/entities';
-import { TrackerExpense } from '@plastik/tracker/entities';
-
-import { TrackerExpensesQuery } from './tracker-expenses-filter';
+import { TrackerExpense, TrackerExpensesQuery } from '@plastik/tracker/entities';
 
 /** What a new expense says. Its owner is whoever is signed in. */
 export type TrackerExpenseInput = Omit<

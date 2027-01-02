@@ -42,12 +42,16 @@ export class TrackerExpenseDaysComponent {
   readonly today = input.required<string>();
   /** The level of the heading of each day: 4 when the list has a heading of its own. */
   readonly headingLevel = input<3 | 4>(3);
+  /** Whether a day of another year says which one. Not needed under the heading of its month. */
+  readonly hasYear = input(false);
   /** Somebody asked for the detail of an expense. */
   readonly opened = output<ExpenseOpening>();
 
   protected readonly formatCents = formatCents;
 
   protected shortDate(date: string): string {
-    return formatDate(date, 'd LLL', this.#locale);
+    const isOtherYear = date.slice(0, 4) !== this.today().slice(0, 4);
+
+    return formatDate(date, this.hasYear() && isOtherYear ? 'd LLL y' : 'd LLL', this.#locale);
   }
 }

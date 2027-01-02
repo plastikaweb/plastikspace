@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { POCKETBASE_INSTANCE, PocketBaseCrudService } from '@plastik/core/api-pocketbase';
-import { TrackerExpense } from '@plastik/tracker/entities';
+import { TrackerExpense, TrackerExpensesQuery } from '@plastik/tracker/entities';
 import { map, Observable } from 'rxjs';
 
 import { expiredInBinFilter, IN_BIN } from './tracker-expenses-bin';
-import { NOT_IN_BIN, trackerExpensesFilter, TrackerExpensesQuery } from './tracker-expenses-filter';
+import { NOT_IN_BIN, trackerExpensesFilter } from './tracker-expenses-filter';
 
 /** The records of `expenses`. The API rules keep each user to their own. */
 @Injectable({ providedIn: 'root' })

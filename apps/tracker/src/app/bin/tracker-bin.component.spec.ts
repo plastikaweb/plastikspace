@@ -215,7 +215,7 @@ describe('the bin', () => {
       await screen.press(screen.row('late'));
       await screen.press(screen.button(SHOW));
 
-      expect(screen.router.url).toBe(`${TRACKER_URLS.expenses}?mes=2026-11`);
+      expect(screen.router.url).toBe(`${TRACKER_URLS.expenses}?month=2026-11`);
       expect(screen.rows()).toEqual(['late']);
       expect(focused()).toBe('late');
     });

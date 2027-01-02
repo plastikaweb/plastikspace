@@ -58,6 +58,15 @@ describe('the row of an expense', () => {
     expect(keys.filter(key => text.includes(key))).toEqual(marks);
   });
 
+  it('ends with its day, for who does not see under which one it is', () => {
+    const [november, december] = ['2026-11-14', '2026-12-14'].map(date =>
+      textOf(paint({ name: 'Lloguer', date }))
+    );
+
+    expect(november).toMatch(/, November 14, 2026$/);
+    expect(december).toMatch(/, December 14, 2026$/);
+  });
+
   it('has no accessibility violations', async () => {
     const row = paint({ merchant: 'Forn' }, { tagNames: ['a', 'b', 'c', 'd'], isPlanned: true });
 
