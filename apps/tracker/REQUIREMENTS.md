@@ -254,7 +254,7 @@ Todas llevan `scope:tracker` y su `type:*`, salvo las de `libs/shared`, que son 
 | --- | --- | --- |
 | CRUD y estado | `@plastik/core/api-pocketbase` y `@plastik/signal-state/pocketbase` (`withPocketBaseCrud`) | El tipo de filtro admite texto, booleanos y nulos: los rangos de fecha e importe se traducen en el servicio de gastos. El store de gastos no usa `withPocketBaseCrud`, que trae una página: PocketBase no suma sobre un filtro, y el total necesita todos los gastos |
 | Lista | `@plastik/shared/table/ui` y `@plastik/pagination/ui` | Selección múltiple de filas, que hoy no tiene |
-| Filtros | `@plastik/shared/filter-bar/ui` | Campos de rango de fechas y de importes, y elegir varias etiquetas: el filtro de opciones actual solo admite una |
+| Filtros | Formly con Material, y el campo de fecha de `@plastik/shared/form/datepicker` | Los campos de etiquetas y de importe para filtrar, que están en `libs/tracker/form-fields/ui`. No usa `@plastik/shared/filter-bar/ui`, que solo admite una opción por filtro y no tiene rangos |
 | Formularios | Formly con Material, y el campo de fecha de `@plastik/shared/form/datepicker` | Los campos de importe, etiquetas e IVA, que están en `libs/tracker/form-fields/ui` |
 | Acceso | `@plastik/auth/feature` (pantalla), `@plastik/auth/config/util` (formularios) y `@plastik/auth/pocketbase/data-access` (sesión, guards y recuperación). Todo se usa desde `libs/tracker/auth` | El store de perfil compartido carga direcciones y perfil fiscal de eco, así que la sesión tiene un store propio |
 | Imagen del ticket | `@plastik/shared/img-cropper` y `@plastik/shared/form/img-loader` | Compresión previa y PDF |
