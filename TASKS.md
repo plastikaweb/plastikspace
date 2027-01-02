@@ -114,6 +114,7 @@
 | **TECH-39** | One session store and one pair of recovery facades for the three PocketBase apps | `123kjkdunx3` |
 | **TECH-40** | One set of scripts for the two local PocketBases | `123kjkdunx5` |
 | **TECH-41** | Move `ws` and `js-yaml` to the releases without the new advisories, which fail every PR | `123kjkduq26` |
+| **TECH-42** | Move the PocketBase SDK to 0.30 and keep the session ending when its token expires | `123kjkdut3r` |
 
 ### Accessibility
 
@@ -582,6 +583,19 @@ ClickUp `123kjkduq26`. Since 2026-12-31 `yarn audit:delta` fails every PR on fiv
 - Drop from `tools/audit-baseline.json` the five older advisories that the same releases fix.
 
 Done when `yarn audit:delta` passes, and `wrangler dev` still serves a worker over HTTP and WebSocket.
+
+### TECH-42 — PocketBase SDK 0.30, with the session ending as it does now
+
+ClickUp `123kjkdut3r`. From the review of the Dependabot PRs (2027-01-02). The `minor-and-patch` group (#1835) fails CI because of `pocketbase` 0.30.0: the SDK now renews the session by itself, 6 seconds before the token expires, so a session lasts for as long as its tab stays open. The owner decided on 2027-01-02 that it keeps ending when its token expires, as with 0.29. `autoAuthRefresh()` does not exist in 0.29, so the upgrade and the switch go in the same PR, before the rest of the group.
+
+- `pocketbase` moves to `^0.30.0`, and `pocketBaseFactory()` calls `client.autoAuthRefresh(false)` next to `autoClearAuthStore(false)`, with the reason in a comment. A test of the factory checks, with fake timers, that no renewal is sent before the token expires and that the session then closes.
+- `close-session-on-expiry.spec.ts` builds its own client, so the timer of the SDK counts in its "stops with its injector" test, the one that fails. Its client turns the renewal off as the factory does, and so does the one of `tracker-session.store.spec.ts`.
+- The scripts build their own clients too. Node waits for a pending timer, so one that signs in and does not call `process.exit()` does not end until the token expires or is renewed. Those turn the renewal off: `seed.ts`, `benchmark-order.ts`, `backfill-user-defaults.js` and the script that pushes to staging in `apps/eco-pocketbase/scripts`, `createClient()` in `apps/tracker-pocketbase/scripts/instance.js`, and `tools/scripts/test-tracker-pb-schema.mjs`, which CI runs. `test-tracker-pb-filter.mjs` needs nothing: an impersonation token cannot be renewed.
+- With 0.30, `collection('users').update()` empties the auth store when the answer has `tokenKeyChanged`, as a password change does on a server that sends it. `changePassword()` would take that for a session closed in another tab and not sign the member in again. It sends the change with `pb.send()`, which leaves the session alone; a test with the real SDK covers it. The local PocketOne binary (alpha.17) does not send the field yet, so this would have failed on a server upgrade.
+- The SDK also reconnects realtime when the session changes, which affects nothing: no app subscribes.
+- 0.31 removes what is deprecated: `PocketBaseAuthService` changes `AuthModel` for `AuthRecord`, and no call is left that makes the SDK warn.
+
+Done when the tests and builds of eco-store, eco-admin and the tracker pass with 0.30, the scripts end by themselves, and #1835, rebased by Dependabot, no longer carries `pocketbase` and passes CI.
 
 ### A11Y-046 — The focus ring after the app moves the focus
 
