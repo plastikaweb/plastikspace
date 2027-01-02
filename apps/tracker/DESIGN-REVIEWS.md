@@ -2,6 +2,40 @@
 
 Registro de cada ronda de Claude Design, con la más reciente arriba. El encargo está en [DESIGN-BRIEF.md](DESIGN-BRIEF.md) y las tareas en [TASKS.md](TASKS.md).
 
+## 2027-01-02 · GAS-05 · gastos recurrentes
+
+- **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2), versión 1798889962-891c, que no tiene recurrentes
+- **Diseño nuevo:** una [copia del mock con recurrentes](https://claude.ai/artifact/EGbRYr4t9F9TdqbXhwtHKc), versión 1798898964-2211, con datos inventados. El enlace es privado
+- **Veredicto:** aprobado. De lo que ya estaba aprobado solo cambian la hoja de un gasto, que gana un interruptor, y el menú, que gana «Recurrents»
+
+| Dónde | Qué cambia |
+| --- | --- |
+| Apuntar o editar un gasto | Debajo de las etiquetas, el interruptor «Es repeteix cada mes», apagado. Al activarlo, una línea dice cuándo será el próximo o, si el gasto es antiguo, qué meses quedarán por confirmar |
+| Lista | Encima, un bloque que se pliega: «4 per confirmar», con una suma que no entra en el total. El círculo de cada línea la confirma tal cual, y el resto de la línea abre su hoja. Al pie, «Confirma-les totes» |
+| Hoja de uno por confirmar | Los campos de un gasto, con «Confirma» y «Aquest mes no». Si cambias algo, sale «També per als mesos següents», apagado |
+| Detalle de un gasto | «Es repeteix: cada mes, el dia 12», con un botón que abre el recurrente |
+| Pantalla «Recurrents», dentro de «Més» en el móvil | Cuánto suman al mes y una lista por día, con la próxima fecha de cada uno o cuántos tiene por confirmar. Al pulsar uno, se cambia o se elimina |
+
+**Decisiones para la app:**
+
+- El bloque solo sale en la lista, y sin filtros. Si el periodo incluye hoy, lleva también los atrasados, marcados; en otro mes, solo los suyos. La navegación no lleva ningún aviso.
+- Enseña hasta cinco, y el resto con «Mostra-les totes». «Confirma-les totes» los confirma todos, no solo los que se ven.
+- Al confirmar, la línea se pliega y el gasto sale en su día con el destello de recién guardado, sin mover la página. El aviso dice en qué mes está, si no es el que miras, o desde cuándo sumará, si su día no ha llegado. El foco pasa al siguiente por confirmar.
+- «Desfés» después de confirmar borra el gasto del todo. En la papelera seguiría ocupando su mes, y no se podría volver a confirmar.
+- Un cambio hecho al confirmar vale solo para ese mes, y el aviso lo dice. Con «També per als mesos següents», cambia también el recurrente; su día solo cambia si la fecha nueva es del mismo mes.
+- En un gasto que se repite, apagar el interruptor elimina el recurrente, y lo ya apuntado se queda. Cualquier otro cambio de esa hoja vale solo para ese gasto.
+- Eliminar un recurrente no pregunta nada, porque «Desfés» lo devuelve. Un gasto duplicado no se repite.
+- Si ya se había confirmado en otro dispositivo, la app lo da por hecho: «Ja l’havies confirmat en un altre dispositiu».
+- La lista espera a tener los gastos y los recurrentes, con el mismo esqueleto. Si no, el bloque la empujaría al llegar.
+
+**Requisitos:** en el modelo de datos, `recurring_expenses` gana `skippedMonths`, los meses saltados después de `nextMonth`. Sin él, al saltar diciembre con noviembre aún por confirmar, diciembre volvería a salir. «També per als mesos següents» es nuevo, y queda en las reglas de RF-06; las demás no cambian. Probado en un PocketBase aparte, con datos inventados.
+
+**Sistema de diseño:** las piezas nuevas son la línea por confirmar, con su círculo, y el interruptor con una explicación debajo, que se lee al cambiar. Al aprobar esta ronda pasan al [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV) y al mock, en el estado «Gastos recurrentes».
+
+**Comprobado:** en Chrome, a 320, 390, 834 y 1280 px, en claro y en oscuro. Con clics, con el teclado y con el dedo: crear uno desde un gasto nuevo y desde uno antiguo; confirmar uno y todos; cambiarlo antes; saltarlo; deshacer cada cosa; uno atrasado, uno que aún no ha llegado, uno del día 31 y nueve a la vez; sin conexión y con un fallo al guardar. axe (WCAG 2.2 AA), sin avisos en las 23 pantallas nuevas. También con nombres e importes largos, con contraste alto y con el movimiento normal y el reducido. Con los recurrentes apagados, las 105 pantallas del mock salen idénticas, píxel a píxel.
+
+**Sin comprobar:** lector de pantalla y móvil real.
+
 ## 2027-01-02 · FIL-01 · los filtros en la app
 
 - **Diseño de partida:** el [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) aprobado en DES-03, versión 1798393696-e4d6

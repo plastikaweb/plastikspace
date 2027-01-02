@@ -62,7 +62,7 @@ Carlos decidió el 2 de enero de 2027 adelantar a la fase 1 la versión sencilla
 - Una propuesta no es un gasto: no suma, y no sale en los filtros ni en el CSV. Confirmada, es un gasto normal. Si su día no ha llegado, queda como previsto (RF-07).
 - Si el mes no tiene ese día, cae en el último: uno del 31 se apunta el 28 de febrero, y en marzo vuelve al 31.
 - Si quedan meses sin confirmar, la app los propone también, cada uno con su fecha.
-- Un cambio en el recurrente vale desde la propuesta siguiente, y los gastos ya confirmados no cambian. Para dejar de recibir propuestas se elimina, y sus gastos se quedan.
+- Un cambio hecho al confirmar vale solo para ese mes, salvo que se pida también para los siguientes. Un cambio en el recurrente vale desde la propuesta siguiente, y los gastos ya confirmados no cambian. Para dejar de recibir propuestas se elimina, y sus gastos se quedan.
 - Cada recurrente deja como mucho un gasto por mes, aunque se confirme a la vez en dos dispositivos. Lo impide la base de datos, no la pantalla.
 
 Se descartaron otras dos opciones. Apuntar el gasto sin preguntar contaría dinero que quizá no se ha pagado, o que ha cambiado de importe. Proponerlo el mismo día obligaría a confirmar varias veces al mes, y lo que falta por pagar no saldría como previsto.
@@ -211,7 +211,7 @@ El centro es el gasto, un registro propio con sus etiquetas; todo lo demás son 
 | `receipts` | `file`, `status`, `extracted`, `model` | Fase 3. Archivo protegido; `extracted` guarda la lectura original |
 | `accounts` | `name`, `active` | Fase 2. El efectivo es una cuenta más |
 | `balance_snapshots` | `account`, `date`, `amountCents`, `forecast` | Fase 2. Un saldo por cuenta y mes, escrito a mano; `forecast` llega en la fase 3 |
-| `recurring_expenses` | `day`, `nextMonth`, `amountCents`, `tags`, `vatLines`, `name`, `merchant`, `paymentMethod`, `note` | Desde GAS-05. `day` es el día del mes y `nextMonth`, el primer mes sin confirmar ni saltar. Lo demás es lo mismo que en un gasto. La fase 3 añade la frecuencia, el final y la pausa |
+| `recurring_expenses` | `day`, `nextMonth`, `skippedMonths`, `amountCents`, `tags`, `vatLines`, `name`, `merchant`, `paymentMethod`, `note` | Desde GAS-05. `day` es el día del mes y `nextMonth`, el primer mes sin confirmar ni saltar. `skippedMonths` es la lista de los saltados después de ese, casi siempre vacía. Lo demás es lo mismo que en un gasto. La fase 3 añade la frecuencia, el final y la pausa |
 | `budgets` | `tag` o `view`, `amountCents`, `from`, `to` | Fase 3 |
 | `import_batches` | `fileName`, `rows` | Permite deshacer una importación; su fecha es `created`, que lleva toda colección |
 | `monthly_totals` y `monthly_tag_totals` | `month`, `totalCents`, `count`; la segunda añade `tag` | Vistas SQL de solo lectura, sin contar lo previsto. El total del mes sale de la primera, que cuenta cada gasto una vez; sumar etiquetas lo contaría de más. Por lo mismo, los grupos (RF-15) necesitan su propia vista |
