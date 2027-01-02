@@ -1,7 +1,12 @@
 import { TrackerTagRemoval, TrackerTagUpdate } from '@plastik/tracker/tags/data-access';
 import { axe } from 'vitest-axe';
 
-import { createTag, createTagsStore, openTagsScreen, TagsStoreStub } from './tags-screen-driver';
+import {
+  createTag,
+  createTagsScreenStore,
+  openTagsScreen,
+  TagsStoreStub,
+} from './tags-screen-driver';
 
 const TAGS = [
   createTag('aigua', { color: 'cel', icon: 'water_drop' }),
@@ -19,7 +24,7 @@ describe('TrackerTagSheetComponent', () => {
   let store: TagsStoreStub;
 
   beforeEach(() => {
-    store = createTagsStore(TAGS, { aigua: 11 });
+    store = createTagsScreenStore(TAGS, { aigua: 11 });
   });
 
   it('starts from what the tag has', async () => {
@@ -61,7 +66,7 @@ describe('TrackerTagSheetComponent', () => {
   });
 
   it('keeps a color and an icon that it does not know', async () => {
-    store = createTagsStore([createTag('aigua', { color: 'fúcsia', icon: 'rocket' })]);
+    store = createTagsScreenStore([createTag('aigua', { color: 'fúcsia', icon: 'rocket' })]);
 
     const screen = await openTagsScreen(store);
     const sheet = await screen.open('aigua');
@@ -73,7 +78,7 @@ describe('TrackerTagSheetComponent', () => {
   });
 
   it('changes the color of a tag whose name another one already had', async () => {
-    store = createTagsStore([createTag('aigua'), createTag('Aigua', { id: 'clash' })]);
+    store = createTagsScreenStore([createTag('aigua'), createTag('Aigua', { id: 'clash' })]);
 
     const screen = await openTagsScreen(store);
     const sheet = await screen.open('aigua');

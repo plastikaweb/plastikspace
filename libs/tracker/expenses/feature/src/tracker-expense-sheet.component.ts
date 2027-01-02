@@ -181,10 +181,10 @@ export class TrackerExpenseSheetComponent implements OnInit {
       .subscribe(() => this.#amountCents.set(this.#currentModel().amountCents));
 
     effect(() => {
-      const tags = this.#tagsStore.tags();
-      const isRead = this.#tagsStore.status() === 'loaded' || tags.length > 0;
+      // `isRead` stays true after the first tags, and a tag of the expense may come later.
+      this.#tagsStore.tags();
 
-      if (isRead && !this.#areTagsReady()) {
+      if (this.#tagsStore.isRead() && !this.#areTagsReady()) {
         untracked(() => this.#putPendingTags());
       }
     });
@@ -377,9 +377,9 @@ export class TrackerExpenseSheetComponent implements OnInit {
   /** Gives the form the tags of the expense, once they are all known. */
   #putPendingTags(): void {
     const { pendingTagIds } = this.#base();
-    const tags = this.#tagsStore.tags();
-    const isRead = this.#tagsStore.status() === 'loaded' || tags.length > 0;
-    const values = isRead ? tagValuesOf(pendingTagIds, tags) : null;
+    const values = this.#tagsStore.isRead()
+      ? tagValuesOf(pendingTagIds, this.#tagsStore.tags())
+      : null;
 
     if (!values) {
       return;

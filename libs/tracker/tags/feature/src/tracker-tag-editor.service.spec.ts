@@ -1,6 +1,11 @@
 import { TrackerTagUpdate } from '@plastik/tracker/tags/data-access';
 
-import { createTag, createTagsStore, openTagsScreen, TagsStoreStub } from './tags-screen-driver';
+import {
+  createTag,
+  createTagsScreenStore,
+  openTagsScreen,
+  TagsStoreStub,
+} from './tags-screen-driver';
 
 const TAGS = [
   createTag('aigua', { color: 'cel', icon: 'water_drop' }),
@@ -13,7 +18,7 @@ describe('TrackerTagEditorService', () => {
   let store: TagsStoreStub;
 
   beforeEach(() => {
-    store = createTagsStore(TAGS, { aigua: 11 });
+    store = createTagsScreenStore(TAGS, { aigua: 11 });
   });
 
   it('puts back only what was changed', async () => {

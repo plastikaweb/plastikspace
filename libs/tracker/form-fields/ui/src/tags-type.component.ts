@@ -24,7 +24,11 @@ import { MatInput } from '@angular/material/input';
 import { FormlyAttributes, FormlyValidationMessagesPipe } from '@ngx-formly/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TrackerTag } from '@plastik/tracker/entities';
-import { TrackerTagChipComponent } from '@plastik/tracker/ui';
+import {
+  removeButtonsOf,
+  TrackerRemovableTagChipComponent,
+  TrackerTagChipComponent,
+} from '@plastik/tracker/ui';
 import {
   cleanTagName,
   focusNear,
@@ -80,6 +84,7 @@ interface Announcement {
     MatLabel,
     MatOption,
     ReactiveFormsModule,
+    TrackerRemovableTagChipComponent,
     TrackerRequiredInputDirective,
     TrackerTagChipComponent,
     TrackerTagLineComponent,
@@ -96,8 +101,9 @@ export class TrackerTagsTypeComponent extends TrackerFieldType<TrackerTagsProps>
 
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly trigger = viewChild.required(MatAutocompleteTrigger);
-  private readonly removeButtons = viewChildren<ElementRef<HTMLButtonElement>>('removeButton');
+  private readonly removableChips = viewChildren(TrackerRemovableTagChipComponent);
   private readonly proposalButtons = viewChildren<ElementRef<HTMLButtonElement>>('proposalButton');
+  readonly #removeButtons = removeButtonsOf(this.removableChips);
 
   protected readonly maxLength = MAX_TAG_NAME_LENGTH;
   /** The text of the search. Material also puts the option in it for an instant when one is picked. */
@@ -209,7 +215,7 @@ export class TrackerTagsTypeComponent extends TrackerFieldType<TrackerTagsProps>
     // The form field would focus the search, and a phone would open its keyboard.
     event.stopPropagation();
     this.#removeAt(index);
-    this.#focusAfterRender(this.removeButtons, index);
+    this.#focusAfterRender(this.#removeButtons, index);
   }
 
   /**

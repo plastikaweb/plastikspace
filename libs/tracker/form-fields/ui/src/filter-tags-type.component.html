@@ -7,17 +7,10 @@
           <!-- A tag that is gone has no name of its own to say. -->
           @let name = chip.tag?.name ?? (chip.nameKey | translate);
           <li class="flex max-w-full min-w-0">
-            <tracker-tag-chip
-              [tag]="{ name, color: chip.tag?.color ?? '', icon: chip.tag?.icon ?? '' }">
-              <button
-                #removeButton
-                type="button"
-                class="-mr-4 -ml-1.5 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full"
-                [attr.aria-label]="'fields.tags.remove' | translate: { name }"
-                (click)="remove($event, $index)">
-                <mat-icon aria-hidden="true" class="size-[18px]! text-[18px]!">close</mat-icon>
-              </button>
-            </tracker-tag-chip>
+            <tracker-removable-tag-chip
+              [tag]="{ name, color: chip.tag?.color ?? '', icon: chip.tag?.icon ?? '' }"
+              [removeLabel]="'fields.tags.remove' | translate: { name }"
+              (removed)="remove($event, $index)" />
           </li>
         }
       </ul>

@@ -1,14 +1,8 @@
 @for (one of active(); track one.id) {
-  <tracker-tag-chip [tag]="one.tag">
-    <button
-      #removeButton
-      class="-mr-4 -ml-1.5 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full"
-      type="button"
-      [attr.aria-label]="'expenses.filter.chips.remove' | translate: { name: one.tag.name }"
-      (click)="remove($index)">
-      <mat-icon aria-hidden="true" class="size-[18px]! text-[18px]!">close</mat-icon>
-    </button>
-  </tracker-tag-chip>
+  <tracker-removable-tag-chip
+    [tag]="one.tag"
+    [removeLabel]="'expenses.filter.chips.remove' | translate: { name: one.tag.name }"
+    (removed)="remove($index)" />
 }
 @if (filter().tags.length > 1) {
   @let isAll = filter().tagsMode === 'all';

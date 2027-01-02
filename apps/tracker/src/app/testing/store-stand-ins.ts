@@ -17,7 +17,7 @@ import { TODAY } from './records';
  * @param {TrackerExpense[]} initial Every expense of the user, the latest first.
  * @returns {object} The store.
  */
-export function createExpensesStore(initial: TrackerExpense[]) {
+export function createAppExpensesStore(initial: TrackerExpense[]) {
   const all = signal(initial);
   const today = signal(TODAY);
   const query = signal<TrackerExpensesQuery | null>(null);
@@ -90,11 +90,15 @@ export function createExpensesStore(initial: TrackerExpense[]) {
  * @param {TrackerTag[]} initial The tags of the user.
  * @returns {object} The store.
  */
-export function createTagsStore(initial: TrackerTag[]) {
+export function createAppTagsStore(initial: TrackerTag[]) {
+  const tags = signal(initial);
+  const status = signal<TrackerTagsLoadStatus>('loaded');
+
   return {
-    tags: signal(initial),
-    status: signal<TrackerTagsLoadStatus>('loaded'),
+    tags,
+    status,
+    isRead: computed(() => status() === 'loaded' || tags().length > 0),
     uses: signal<Record<string, number> | null>(null),
-    load: vi.fn(async () => undefined),
+    load: vi.fn(async (): Promise<void> => undefined),
   };
 }

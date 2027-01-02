@@ -198,7 +198,7 @@ export class TrackerExpensesComponent {
     }
 
     // An expense with no concept is called by its tags.
-    if (this.#tags.tags().length > 0 || this.#tags.status() === 'loaded') {
+    if (this.#tags.isRead()) {
       return 'list';
     }
 

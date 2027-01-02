@@ -13,10 +13,9 @@ import {
   viewChildren,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { capitalize } from '@plastik/shared/capitalize';
-import { TrackerTagChipComponent } from '@plastik/tracker/ui';
+import { removeButtonsOf, TrackerRemovableTagChipComponent } from '@plastik/tracker/ui';
 import { focusNear, onlyPeriod, TrackerExpensesFilter } from '@plastik/tracker/util';
 
 import { describeAmount } from './describe-filter';
@@ -35,7 +34,7 @@ interface ActiveFilter {
  */
 @Component({
   selector: 'tracker-active-filters',
-  imports: [MatButton, MatIcon, TrackerTagChipComponent, TranslatePipe],
+  imports: [MatButton, TrackerRemovableTagChipComponent, TranslatePipe],
   templateUrl: './tracker-active-filters.component.html',
   host: {
     role: 'group',
@@ -62,9 +61,8 @@ export class TrackerActiveFiltersComponent {
   readonly #locale = inject(LOCALE_ID);
   readonly #translate = inject(TranslateService);
 
-  private readonly removeButtons = viewChildren<unknown, ElementRef<HTMLElement>>('removeButton', {
-    read: ElementRef,
-  });
+  private readonly removableChips = viewChildren(TrackerRemovableTagChipComponent);
+  readonly #removeButtons = removeButtonsOf(this.removableChips);
 
   protected readonly active = computed<ActiveFilter[]>(() => {
     const filter = this.filter();
@@ -134,7 +132,7 @@ export class TrackerActiveFiltersComponent {
     afterNextRender(
       () => {
         if (isFocusLost(this.#document, () => true)) {
-          focusNear(this.removeButtons(), index, fallback);
+          focusNear(this.#removeButtons(), index, fallback);
         }
       },
       { injector: this.#injector }

@@ -2,7 +2,7 @@ import { axe } from 'vitest-axe';
 
 import {
   createTag,
-  createTagsStore,
+  createTagsScreenStore,
   openTagsScreen,
   TagsScreenDriver,
   TagsStoreStub,
@@ -21,7 +21,7 @@ describe('TrackerTagsFeatureComponent', () => {
   let store: TagsStoreStub;
 
   beforeEach(() => {
-    store = createTagsStore(TAGS, { aigua: 11 });
+    store = createTagsScreenStore(TAGS, { aigua: 11 });
   });
 
   it('reads the tags and lists the archived ones apart', async () => {

@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
 
 import ca from '../../public/i18n/ca.json';
 import { appRoutes } from './app.routes';
-import { createExpensesStore, createTagsStore } from './testing/store-stand-ins';
+import { createAppExpensesStore, createAppTagsStore } from './testing/store-stand-ins';
 import { TRACKER_NAV } from './shell/tracker-nav';
 import { TrackerShellComponent } from './shell/tracker-shell.component';
 import { TrackerTitleStrategy } from './tracker-title.strategy';
@@ -49,10 +49,11 @@ describe('appRoutes', () => {
             activeTags: signal([]),
             archivedTags: signal([]),
             status: signal('loading'),
+            isRead: signal(false),
             load: vi.fn(),
           },
         },
-        { provide: trackerExpensesStore, useValue: createExpensesStore([]) },
+        { provide: trackerExpensesStore, useValue: createAppExpensesStore([]) },
       ],
     });
   });
@@ -140,8 +141,8 @@ describe('appRoutes with a session that expires while the device sleeps', () => 
         provideRouter(appRoutes),
         provideTranslateService(),
         { provide: POCKETBASE_INSTANCE, useValue: pocketBase },
-        { provide: trackerExpensesStore, useValue: createExpensesStore([]) },
-        { provide: trackerTagsStore, useValue: createTagsStore([]) },
+        { provide: trackerExpensesStore, useValue: createAppExpensesStore([]) },
+        { provide: trackerTagsStore, useValue: createAppTagsStore([]) },
       ],
     });
 

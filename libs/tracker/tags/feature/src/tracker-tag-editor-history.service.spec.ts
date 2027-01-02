@@ -4,7 +4,7 @@ import { TrackerTagRemoval, TrackerTagUpdate } from '@plastik/tracker/tags/data-
 
 import {
   createTag,
-  createTagsStore,
+  createTagsScreenStore,
   openTagsScreen,
   TagsScreenDriver,
   TagsStoreStub,
@@ -30,7 +30,7 @@ describe('the back button with the sheet of a tag', () => {
   };
 
   beforeEach(async () => {
-    store = createTagsStore([createTag('aigua'), createTag('telèfon')], { aigua: 11 });
+    store = createTagsScreenStore([createTag('aigua'), createTag('telèfon')], { aigua: 11 });
     screen = await openTagsScreen(store);
     router = TestBed.inject(Router);
     // As the application does when it starts: the router then hears the buttons of the browser.

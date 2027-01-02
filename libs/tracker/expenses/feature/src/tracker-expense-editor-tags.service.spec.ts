@@ -46,6 +46,23 @@ describe('the sheet of an expense before the tags are read', () => {
     expect(screen.expenses.update).toHaveBeenCalledExactlyOnceWith('dinner', { amountCents: 2000 });
   });
 
+  it('waits for a tag of the expense that comes after the first ones', async () => {
+    const [food, home] = [createTag('menjar'), createTag('casa')];
+
+    screen = prepareSheet([food, home], 'loading');
+    screen.tags.tags.set([food]);
+    void screen.editor.edit(createExpense('dinner', { tags: ['casa'] }));
+    await screen.settle();
+
+    expect(screen.hasText(LOADING)).toBe(true);
+
+    screen.tags.tags.set([food, home]);
+    await screen.settle();
+
+    expect(screen.hasText(LOADING)).toBe(false);
+    expect(screen.chosenTags()[0]).toContain('casa');
+  });
+
   it('offers to read them again when they could not be read', async () => {
     screen = prepareSheet([createTag('menjar')], 'error');
     screen.tags.load.mockResolvedValueOnce(undefined);
