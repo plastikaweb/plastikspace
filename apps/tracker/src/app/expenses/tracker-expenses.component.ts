@@ -13,69 +13,50 @@ import {
   LOCALE_ID,
   signal,
   untracked,
+  viewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
-import { addMonths, monthOf } from '@plastik/shared/calendar-day';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { formatCents } from '@plastik/shared/cents';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
+import type { TrackerFilterFocus } from '@plastik/tracker/expenses/feature';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { TrackerStaleNoticeComponent, TrackerStateBlockComponent } from '@plastik/tracker/ui';
 import {
   averageOfDays,
+  filterCount,
   filterFromParams,
   filterQuery,
   filterToParams,
   hasSeveralMonths,
   ignoreSecondClick,
-  isSamePeriod,
+  isSameFilter,
   monthTitle,
-  movePeriod,
+  onlyPeriod,
   periodTitle,
+  TrackerExpensesFilter,
   TrackerExpensesPeriod,
 } from '@plastik/tracker/util';
 import { merge } from 'rxjs';
 
 import { ExpenseEditorLoaderService } from '../shell/expense-editor-loader.service';
+import { describeFilter } from './describe-filter';
 import { groupByDay, groupByMonth, listExpense, ListedExpense } from './expense-days';
 import { ExpenseDetailService } from './expense-detail.service';
+import { ExpenseFiltersOpenerService } from './expense-filters-opener.service';
+import { injectTagOf } from './inject-tag-of';
 import { isFocusLost } from './lost-focus';
 import { shownExpenseId } from './shown-expense';
+import { TrackerActiveFiltersComponent } from './tracker-active-filters.component';
 import { ExpenseOpening, TrackerExpenseDaysComponent } from './tracker-expense-days.component';
-import { TrackerHeroAmountComponent } from './tracker-hero-amount.component';
-
-/** The bones of each day while they load: the widths of the name, the tags and the amount of each row. */
-const SKELETON_DAYS = [
-  { heading: '96px', rows: [['60%', '75%', '64px']] },
-  {
-    heading: '110px',
-    rows: [
-      ['45%', '60%', '56px'],
-      ['70%', '50%', '72px'],
-    ],
-  },
-  { heading: '84px', rows: [['52%', '66%', '60px']] },
-];
-
-/**
- * The periods that are one tap away.
- * @param {string} today Today, as `YYYY-MM-DD`.
- * @returns {{ key: string; period: TrackerExpensesPeriod }[]} Each one with the key of its text.
- */
-function periodChoices(today: string): { key: string; period: TrackerExpensesPeriod }[] {
-  const lastMonth = monthOf(addMonths(`${monthOf(today)}-01`, -1));
-
-  return [
-    { key: 'expenses.period.thisMonth', period: { kind: 'month', month: monthOf(today) } },
-    { key: 'expenses.period.lastMonth', period: { kind: 'month', month: lastMonth } },
-    { key: 'expenses.period.last12Months', period: { kind: 'last-12-months' } },
-    { key: 'expenses.period.thisYear', period: { kind: 'year', year: today.slice(0, 4) } },
-  ];
-}
+import { TrackerExpensesHeaderComponent } from './tracker-expenses-header.component';
+import { TrackerExpensesSkeletonComponent } from './tracker-expenses-skeleton.component';
+import { TrackerExpensesTotalComponent } from './tracker-expenses-total.component';
+import { TrackerNoResultsComponent } from './tracker-no-results.component';
 
 /**
  * The «Despeses» screen: what was spent in a period, the expenses still to come apart, and the others by
@@ -87,12 +68,12 @@ function periodChoices(today: string): { key: string; period: TrackerExpensesPer
   imports: [
     MatButton,
     MatIcon,
-    MatIconButton,
-    MatMenu,
-    MatMenuItem,
-    MatMenuTrigger,
+    TrackerActiveFiltersComponent,
     TrackerExpenseDaysComponent,
-    TrackerHeroAmountComponent,
+    TrackerExpensesHeaderComponent,
+    TrackerExpensesSkeletonComponent,
+    TrackerExpensesTotalComponent,
+    TrackerNoResultsComponent,
     TrackerStaleNoticeComponent,
     TrackerStateBlockComponent,
     TranslatePipe,
@@ -100,7 +81,8 @@ function periodChoices(today: string): { key: string; period: TrackerExpensesPer
   templateUrl: './tracker-expenses.component.html',
   styleUrl: './tracker-expenses.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: '@container block' },
+  providers: [ExpenseFiltersOpenerService],
+  host: { class: 'block' },
 })
 export class TrackerExpensesComponent {
   readonly #store = inject(trackerExpensesStore);
@@ -112,10 +94,14 @@ export class TrackerExpensesComponent {
   readonly #destroyRef = inject(DestroyRef);
   readonly #document = inject(DOCUMENT);
   readonly #locale = inject(LOCALE_ID);
+  readonly #translate = inject(TranslateService);
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly editor = inject(ExpenseEditorLoaderService);
+  protected readonly filters = inject(ExpenseFiltersOpenerService);
 
-  protected readonly skeletonDays = SKELETON_DAYS;
+  private readonly header = viewChild.required(TrackerExpensesHeaderComponent);
+  private readonly filtersSlot = viewChild.required('filtersSlot', { read: ViewContainerRef });
+
   protected readonly formatCents = formatCents;
   protected readonly today = this.#store.today;
   /** Whether somebody asked for what is on screen, and has to hear how it goes. */
@@ -125,32 +111,40 @@ export class TrackerExpensesComponent {
   #shownId = shownExpenseId(this.#router);
 
   readonly #params = toSignal(this.#route.queryParamMap, { requireSync: true });
-  readonly #filter = computed(() => filterFromParams(this.#params(), this.today()));
+  readonly #address = computed(() => filterFromParams(this.#params(), this.today()), {
+    equal: isSameFilter,
+  });
+  /**
+   * The filter of the address. A new one counts before the address has it, so that a second change made
+   * meanwhile adds to the first.
+   */
+  protected readonly filter = linkedSignal(() => this.#address(), { equal: isSameFilter });
   /**
    * The same one while it asks for the same days, so that a month is not read again when the day
    * changes. The last 12 months are: they go on one day.
    */
-  readonly #query = computed(() => filterQuery(this.#filter(), this.today()), {
+  readonly #query = computed(() => filterQuery(this.filter(), this.today()), {
     equal: (one, other) => JSON.stringify(one) === JSON.stringify(other),
   });
 
-  protected readonly title = computed(() => periodTitle(this.#filter().period, this.#locale));
+  protected readonly title = computed(() => periodTitle(this.filter().period, this.#locale));
   protected readonly isFuture = computed(() => (this.#query().from ?? '') > this.today());
   /** Whether each month needs a heading, and a day may be of another year. */
   protected readonly hasMonths = computed(() => hasSeveralMonths(this.#query()));
-  /** A period with an open end has none before or after. */
-  protected readonly canMove = computed(
-    () => movePeriod(this.#filter().period, 1, this.today()) !== null
-  );
-  protected readonly periodChoices = computed(() =>
-    periodChoices(this.today()).map(({ key, period }) => ({
-      key,
-      period,
-      isChosen: isSamePeriod(period, this.#filter().period),
-    }))
-  );
+  protected readonly filterCount = computed(() => filterCount(this.filter()));
 
   readonly #tagsById = computed(() => new Map(this.#tags.tags().map(tag => [tag.id, tag])));
+  /** The look of a tag of the filter. */
+  protected readonly tagOf = injectTagOf();
+  /** What the filters ask for, in words. Empty with no filter. */
+  protected readonly description = computed(() =>
+    describeFilter(this.filter(), {
+      nameOf: id => this.tagOf()(id).name,
+      translate: (key, params) => this.#translate.instant(key, params),
+      locale: this.#locale,
+    })
+  );
+  protected readonly filtersButton = computed(() => this.header().filtersButton());
 
   protected readonly totalCents = this.#store.totalCents;
   protected readonly spentCount = computed(() => this.#store.spentExpenses().length);
@@ -196,7 +190,11 @@ export class TrackerExpensesComponent {
     }
 
     if (this.#store.expenses().length === 0) {
-      return this.#store.hasNoExpenses() ? 'none' : 'empty';
+      if (this.#store.hasNoExpenses()) {
+        return 'none';
+      }
+
+      return this.filterCount() > 0 ? 'noResults' : 'empty';
     }
 
     // An expense with no concept is called by its tags.
@@ -215,6 +213,10 @@ export class TrackerExpensesComponent {
   protected readonly statusKey = computed(() => {
     const view = this.view();
     const status = this.#store.status();
+
+    if (this.filters.isOpening()) {
+      return 'expenses.filter.opening';
+    }
 
     if (view === 'loading' || (this.#isAsked() && status === 'loading')) {
       return 'expenses.list.loading';
@@ -259,33 +261,55 @@ export class TrackerExpensesComponent {
   }
 
   /**
-   * Goes to the period before this one, or to the one after it.
-   * @param {1 | -1} step The one after it, or the one before.
-   */
-  protected move(step: 1 | -1): void {
-    const period = movePeriod(this.#filter().period, step, this.today());
-
-    if (period) {
-      this.showPeriod(period);
-    }
-  }
-
-  /**
-   * Goes to another period, with the same filters. It takes the place of this one in the history, so that
-   * going back leaves the screen instead of walking the periods.
+   * Goes to another period, with the same filters.
    * @param {TrackerExpensesPeriod} period The period.
    */
   protected showPeriod(period: TrackerExpensesPeriod): void {
-    if (isSamePeriod(period, this.#filter().period)) {
+    this.show({ ...this.filter(), period });
+  }
+
+  /**
+   * Shows another filter. It takes the place of this one in the history, so that going back leaves the
+   * screen instead of walking the filters.
+   * @param {TrackerExpensesFilter} filter The filter.
+   */
+  protected show(filter: TrackerExpensesFilter): void {
+    if (isSameFilter(filter, this.filter())) {
       return;
     }
 
+    this.filter.set(filter);
     this.#isAsked.set(true);
     this.#shownId = null;
     void this.#router.navigate([], {
       relativeTo: this.#route,
-      queryParams: filterToParams({ ...this.#filter(), period }, this.today()),
+      queryParams: filterToParams(filter, this.today()),
       replaceUrl: true,
+    });
+  }
+
+  /** Shows the same filters on any date. The button that asks for it goes, so the focus goes to the screen. */
+  protected showAllDates(): void {
+    this.#focusScreen();
+    this.showPeriod({ kind: 'all' });
+  }
+
+  /** Takes every filter out. The button that asks for it goes, so the focus goes to the one of the filters. */
+  protected clearFilters(): void {
+    this.filtersButton().nativeElement.focus({ preventScroll: true });
+    this.show(onlyPeriod(this.filter().period));
+  }
+
+  /**
+   * Opens the filters, or closes them when they are next to the list.
+   * @param {TrackerFilterFocus} target What takes the focus there.
+   */
+  protected openFilters(target: TrackerFilterFocus): void {
+    void this.filters.toggle(target, {
+      filter: this.filter,
+      show: filter => this.show(filter),
+      container: () => this.filtersSlot(),
+      opener: () => this.filtersButton().nativeElement,
     });
   }
 

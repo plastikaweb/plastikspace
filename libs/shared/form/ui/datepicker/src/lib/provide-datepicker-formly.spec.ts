@@ -18,11 +18,20 @@ import { provideDatepickerFormly } from './provide-datepicker-formly';
 class HostComponent {
   readonly form = new FormGroup({});
   readonly model = { day: new Date(2026, 11, 25) };
+  readonly dateChange = vi.fn();
   readonly fields: FormlyFieldConfig[] = [
     {
       key: 'day',
       type: 'datepicker',
       props: { label: 'Data', datepickerOptions: { min: new Date(2026, 10, 10) } },
+    },
+    {
+      key: 'lastDay',
+      type: 'named-datepicker',
+      props: {
+        label: 'Fins a',
+        datepickerOptions: { min: new Date(2026, 10, 10), dateChange: this.dateChange },
+      },
     },
   ];
 }
@@ -83,6 +92,50 @@ describe('provideDatepickerFormly', () => {
 
     expect(TestBed.inject(MatDatepickerIntl).openCalendarLabel).toBe('Abre el calendario');
     expect(button().getAttribute('aria-label')).toBe('Abre el calendario');
+  });
+
+  describe('the field whose button says which date it is for', () => {
+    const lastInput = (): HTMLInputElement => fixture.nativeElement.querySelectorAll('input')[1];
+    const lastButton = (): HTMLButtonElement => fixture.nativeElement.querySelectorAll('button')[1];
+
+    const typeLast = async (text: string): Promise<void> => {
+      lastInput().value = text;
+      lastInput().dispatchEvent(new Event('input'));
+      lastInput().dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    it('should add its label to the name of the button, in the language of the interface', async () => {
+      expect(lastButton().getAttribute('aria-label')).toBe('Obre el calendari: Fins a');
+
+      TestBed.inject(TranslateService).use('es');
+      await fixture.whenStable();
+
+      expect(lastButton().getAttribute('aria-label')).toBe('Abre el calendario: Fins a');
+    });
+
+    it('should read a typed date and say that it changed', async () => {
+      await typeLast('03/02/2027');
+
+      expect(fixture.componentInstance.form.get('lastDay')?.value).toEqual(new Date(2027, 1, 3));
+      expect(fixture.componentInstance.dateChange).toHaveBeenCalledOnce();
+    });
+
+    it('should reject a day before the first one allowed', async () => {
+      await typeLast('03/02/2026');
+
+      expect(fixture.componentInstance.form.get('lastDay')?.hasError('matDatepickerMin')).toBe(
+        true
+      );
+    });
+
+    it('should open a calendar with our header', async () => {
+      lastButton().click();
+      await fixture.whenStable();
+
+      expect(document.querySelector('.mat-calendar-period-button')).not.toBeNull();
+      expect(document.querySelector('plastik-calendar-header')).not.toBeNull();
+    });
   });
 
   describe('the header of the calendar', () => {

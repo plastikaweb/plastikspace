@@ -138,6 +138,7 @@
   "terminal.integrated.fontSize": 12,
   "markdown.preview.fontSize": 13,
   "i18n-ally.sourceLanguage": "ca",
+  "i18n-ally.displayLanguage": "ca",
   "terminal.integrated.profiles.osx": {
     "zsh": {
       "path": "/bin/zsh",

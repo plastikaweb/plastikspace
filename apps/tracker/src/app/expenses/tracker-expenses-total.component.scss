@@ -1,0 +1,100 @@
+/* The sheets under the total stand for the months before it. */
+:host {
+  display: block;
+  isolation: isolate;
+  padding-bottom: 1rem;
+  position: relative;
+
+  &::before,
+  &::after {
+    border-radius: var(--mat-sys-corner-extra-large);
+    content: '';
+    height: 4rem;
+    position: absolute;
+    z-index: -1;
+  }
+
+  &::before {
+    background: color-mix(in oklab, var(--mat-sys-primary) 42%, var(--mat-sys-surface));
+    bottom: 0.5rem;
+    inset-inline: 1rem;
+  }
+
+  &::after {
+    background: color-mix(in oklab, var(--mat-sys-primary) 18%, var(--mat-sys-surface));
+    bottom: 0;
+    inset-inline: 2.125rem;
+    z-index: -2;
+  }
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+
+  /* A line with nothing in it, so that the last row also has a height to lose once the count leaves. */
+  &::after {
+    content: '\a0';
+    grid-area: 3 / 1;
+    line-height: 1.25rem;
+    min-height: 0;
+  }
+}
+
+.count {
+  grid-area: 3 / 1;
+  min-height: 0;
+}
+
+/* The count sits beside the amount, and the row it has under it on a narrow card is left empty. */
+@container (width >= 560px) {
+  .card {
+    grid-template: auto auto 0fr / auto 1fr;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+
+  .count {
+    align-self: end;
+    grid-area: 2 / 2;
+    justify-self: end;
+    padding: 0 0 1rem 1rem;
+  }
+}
+
+/* When the filters open next to the list, the card takes its other height little by little. */
+@media (prefers-reduced-motion: no-preference) {
+  .card,
+  .title,
+  .amount {
+    interpolate-size: allow-keywords;
+    transition-duration: var(--duration-medium);
+    transition-property:
+      font-size, grid-template-rows, height, line-height, margin, opacity, padding;
+    transition-timing-function: var(--easing-standard);
+  }
+}
+
+/* Here and not in utilities: these would go in the styles that every screen loads. */
+@container (width < 560px) {
+  :host([data-compact]) {
+    .card {
+      padding-block: 1rem;
+    }
+
+    /* Out of sight, but still the heading that a screen reader finds. */
+    .title {
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .amount {
+      font-size: 2.25rem;
+      line-height: 2.625rem;
+      margin: 0;
+    }
+  }
+}

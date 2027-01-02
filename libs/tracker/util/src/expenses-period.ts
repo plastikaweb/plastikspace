@@ -32,6 +32,28 @@ export interface TrackerPeriodTitle {
   readonly params: Readonly<Record<string, string>>;
 }
 
+/** A period that is one tap away, with the key of its text. */
+export interface TrackerPeriodChoice {
+  readonly key: string;
+  readonly period: TrackerExpensesPeriod;
+}
+
+/**
+ * The periods that are one tap away.
+ * @param {string} today Today, as `YYYY-MM-DD`.
+ * @returns {TrackerPeriodChoice[]} The periods.
+ */
+export function periodChoices(today: string): TrackerPeriodChoice[] {
+  const lastMonth = monthOf(addMonths(`${monthOf(today)}-01`, -1));
+
+  return [
+    { key: 'expenses.period.thisMonth', period: { kind: 'month', month: monthOf(today) } },
+    { key: 'expenses.period.lastMonth', period: { kind: 'month', month: lastMonth } },
+    { key: 'expenses.period.last12Months', period: { kind: 'last-12-months' } },
+    { key: 'expenses.period.thisYear', period: { kind: 'year', year: today.slice(0, 4) } },
+  ];
+}
+
 /**
  * The period of two days, by its name when it is a whole month or a whole year.
  * @param {string | null} from The first day, as `YYYY-MM-DD`.
@@ -142,14 +164,20 @@ export function movePeriod(
  * How many months go from one day to another, such as from the 15th to the 14th.
  * @param {string} from The first day, as `YYYY-MM-DD`.
  * @param {string} to The last day, included.
- * @returns {number | null} The months, or null when some days are left over.
+ * @returns {number | null} The months, or null when some days are left over, or when moving by months
+ * would not come back to the same days: some months have no 29th, 30th or 31st.
  */
 function wholeMonths(from: string, to: string): number | null {
   const touched = monthsBetween(from, to).length;
+  const isInEveryMonth = from.slice(8) <= '28';
+  const isInEveryYear = !from.endsWith('-02-29');
 
   return (
     [touched - 1, touched].find(
-      months => months > 0 && addDays(addMonths(from, months), -1) === to
+      months =>
+        months > 0 &&
+        addDays(addMonths(from, months), -1) === to &&
+        (isInEveryMonth || (isInEveryYear && months % 12 === 0))
     ) ?? null
   );
 }

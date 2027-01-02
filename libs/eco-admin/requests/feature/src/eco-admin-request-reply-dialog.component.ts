@@ -19,6 +19,7 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { EcoTenantRequest } from '@plastik/eco/entities';
 import { ecoAdminPlannedDay, EcoAdminRequestReply } from '@plastik/eco-admin/requests/data-access';
+import { dateOf } from '@plastik/shared/calendar-day';
 import { SharedFormFeatureComponent } from '@plastik/shared/form';
 import { startOfDay } from 'date-fns';
 
@@ -30,7 +31,6 @@ import {
   ecoAdminReplyTextForDay,
 } from './eco-admin-request-reply-templates';
 import {
-  ecoAdminDateOfDay,
   ecoAdminDayOfDate,
   ecoAdminRequestReplyFormConfig,
   EcoAdminRequestReplyModel,
@@ -121,10 +121,11 @@ export class EcoAdminRequestReplyDialogComponent {
   readonly #committedDay = linkedSignal(() => this.#start().day);
 
   /** What the form starts from, and what it is given again when the dialog rewrites the text. */
-  protected readonly seed = linkedSignal<EcoAdminRequestReplyModel>(() => ({
-    text: this.#start().text,
-    plannedDate: ecoAdminDateOfDay(this.#start().day),
-  }));
+  protected readonly seed = linkedSignal<EcoAdminRequestReplyModel>(() => {
+    const { text, day } = this.#start();
+
+    return { text, plannedDate: day ? dateOf(day) : null };
+  });
 
   /** What the form holds now. */
   protected readonly current = linkedSignal(() => ({
@@ -198,7 +199,7 @@ export class EcoAdminRequestReplyDialogComponent {
     this.#committedDay.set(day);
 
     if (next !== text) {
-      this.seed.set({ text: next, plannedDate: ecoAdminDateOfDay(day) });
+      this.seed.set({ text: next, plannedDate: day ? dateOf(day) : null });
       this.current.set({ text: next, day });
     }
   }

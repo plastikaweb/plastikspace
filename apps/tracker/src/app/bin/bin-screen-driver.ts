@@ -1,12 +1,12 @@
 import { TRACKER_URLS, TrackerExpense } from '@plastik/tracker/entities';
 
+import { createExpense } from '../testing/records';
 import {
-  createExpense,
   ExpensesScreenDriver,
   ExpensesScreenOptions,
   openExpensesScreen,
-  textOf,
 } from '../expenses/expenses-screen-driver';
+import { textOf } from '../testing/text-of';
 
 export const LATE = createExpense('late', { date: '2026-11-20', deletedAt: '2026-12-11' });
 /** Of today, of half a month ago, and on its last day. */

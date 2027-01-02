@@ -33,15 +33,16 @@ export class TrackerExpensesService extends PocketBaseCrudService<TrackerExpense
   /**
    * Counts the expenses of a query without reading them, the planned ones too, as the list shows them.
    *
-   * A second call cancels the one in flight, and neither cancels a read of the list.
+   * A second call with the same key cancels the one in flight, and none cancels a read of the list.
    * @param {TrackerExpensesQuery} query The ranges and the tags.
+   * @param {string} [requestKey] One of its own for each place that counts.
    * @returns {Observable<number>} How many there are.
    */
-  countExpenses(query: TrackerExpensesQuery): Observable<number> {
+  countExpenses(query: TrackerExpensesQuery, requestKey = 'expenses_count'): Observable<number> {
     return this.getList({
       filter: this.#filterOf(query),
       perPage: 1,
-      requestKey: 'expenses_count',
+      requestKey,
     }).pipe(map(({ totalItems }) => totalItems));
   }
 

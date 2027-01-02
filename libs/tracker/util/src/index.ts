@@ -1,6 +1,7 @@
 export * from './average';
 export * from './expenses-filter';
 export * from './expenses-period';
+export * from './focus-near';
 export * from './ignore-second-click';
 export * from './planned';
 export * from './tag-look';

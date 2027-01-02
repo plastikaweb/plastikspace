@@ -2,7 +2,8 @@ import { signal, WritableSignal } from '@angular/core';
 import { TrackerTag } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
-import { cleanText, FormDriver, openForm } from './form-driver';
+import { cleanText } from './testing/clean-text';
+import { FormDriver, openForm } from './testing/form-driver';
 import { settleTypedTag } from './half-typed-tag';
 import { TRACKER_TAGS_TYPE } from './provide-tracker-form-fields';
 import { TRACKER_STARTER_TAGS, TrackerTagValue } from './tracker-tag-value';

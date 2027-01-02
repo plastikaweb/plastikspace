@@ -2,7 +2,7 @@ import { ParamMap, Params } from '@angular/router';
 import { isCalendarDay, monthOf } from '@plastik/shared/calendar-day';
 import { TrackerExpensesQuery } from '@plastik/tracker/entities';
 
-import { periodDays, periodOf, TrackerExpensesPeriod } from './expenses-period';
+import { isSamePeriod, periodDays, periodOf, TrackerExpensesPeriod } from './expenses-period';
 
 /** What the address of a list of expenses asks for: a period, and which of its expenses. */
 export interface TrackerExpensesFilter extends Omit<TrackerExpensesQuery, 'from' | 'to'> {
@@ -15,10 +15,14 @@ export interface TrackerExpensesFilter extends Omit<TrackerExpensesQuery, 'from'
  */
 export const TRACKER_MAX_FILTER_TAGS = 100;
 
+/** The largest amount that an address takes. */
+export const TRACKER_MAX_FILTER_CENTS = 999_999_999;
+
+/** The first and the last day that an address takes. */
+export const TRACKER_FILTER_DAYS = { first: '1900-01-01', last: '2999-12-31' } as const;
+
 const ID = /^[a-z0-9]{15}$/;
 const CENTS = /^\d{1,9}$/;
-const FIRST_DAY = '1900-01-01';
-const LAST_DAY = '2999-12-31';
 
 /**
  * Reads the filter of an address, which can have anything in it. What makes no sense does not count.
@@ -101,6 +105,46 @@ export function filterQuery(
 }
 
 /**
+ * How many filters there are besides the period: each tag is one, and both ends of the amount are one.
+ * @param {TrackerExpensesFilter} filter The filter.
+ * @returns {number} How many.
+ */
+export function filterCount({
+  tags,
+  withoutTags,
+  minCents,
+  maxCents,
+}: TrackerExpensesFilter): number {
+  return tags.length + withoutTags.length + (minCents === null && maxCents === null ? 0 : 1);
+}
+
+/**
+ * A filter that only asks for a period.
+ * @param {TrackerExpensesPeriod} period The period.
+ * @returns {TrackerExpensesFilter} The filter.
+ */
+export function onlyPeriod(period: TrackerExpensesPeriod): TrackerExpensesFilter {
+  return { period, minCents: null, maxCents: null, tags: [], tagsMode: 'any', withoutTags: [] };
+}
+
+/**
+ * Whether two filters are the same one.
+ * @param {TrackerExpensesFilter} one A filter.
+ * @param {TrackerExpensesFilter} other Another one.
+ * @returns {boolean} True with the same tags in the same order.
+ */
+export function isSameFilter(one: TrackerExpensesFilter, other: TrackerExpensesFilter): boolean {
+  return (
+    isSamePeriod(one.period, other.period) &&
+    one.minCents === other.minCents &&
+    one.maxCents === other.maxCents &&
+    one.tagsMode === other.tagsMode &&
+    one.tags.join() === other.tags.join() &&
+    one.withoutTags.join() === other.withoutTags.join()
+  );
+}
+
+/**
  * The period of an address. Two dates win over a named period, then a year, then a month.
  * @param {ParamMap} params The query of the address.
  * @param {string} today Today, as `YYYY-MM-DD`.
@@ -136,7 +180,10 @@ function periodFromParams(params: ParamMap, today: string): TrackerExpensesPerio
  * @returns {string | null} The day, or `null` when it does not exist or is out of the limits.
  */
 function dayOf(text: string | null): string | null {
-  return text !== null && isCalendarDay(text) && text >= FIRST_DAY && text <= LAST_DAY
+  return text !== null &&
+    isCalendarDay(text) &&
+    text >= TRACKER_FILTER_DAYS.first &&
+    text <= TRACKER_FILTER_DAYS.last
     ? text
     : null;
 }

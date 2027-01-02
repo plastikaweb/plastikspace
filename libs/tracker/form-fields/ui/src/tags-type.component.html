@@ -60,33 +60,32 @@
       track option.kind + (option.kind === 'create' ? option.name : option.tag.id)
     ) {
       <mat-option class="min-h-13! *:flex-1" [value]="option">
-        <span class="flex items-center gap-3">
-          @if (option.kind === 'create') {
-            <mat-icon aria-hidden="true" class="text-sys-primary! m-0! shrink-0">add</mat-icon>
-            <span class="text-sys-primary min-w-0 flex-1 font-semibold wrap-anywhere">
-              {{ 'fields.tags.create' | translate: { name: option.name } }}
-            </span>
-          } @else {
-            <span
-              aria-hidden="true"
-              class="mx-2 size-2 shrink-0 rounded-full bg-(--tag-mark) forced-color-adjust-none"
-              [attr.data-tag]="colorOf(option.tag.color)"></span>
-            <span class="min-w-0 flex-1 wrap-anywhere">
-              @if (option.kind === 'restore') {
-                {{ 'fields.tags.restore' | translate: { name: option.tag.name } }}
-              } @else {
-                {{ option.tag.name }}
-              }
-            </span>
-            <span class="text-on-surface-variant text-body-small leading-body-small shrink-0">
-              @if (option.kind === 'restore') {
-                {{ 'fields.tags.archived' | translate }}
-              } @else if (usesOf(option.tag) !== null) {
-                {{ 'tags.uses' | translate: { count: usesOf(option.tag) } }}
-              }
+        @switch (option.kind) {
+          @case ('create') {
+            <span class="flex items-center gap-3">
+              <mat-icon aria-hidden="true" class="text-sys-primary! m-0! shrink-0">add</mat-icon>
+              <span class="text-sys-primary min-w-0 flex-1 font-semibold wrap-anywhere">
+                {{ 'fields.tags.create' | translate: { name: option.name } }}
+              </span>
             </span>
           }
-        </span>
+          @case ('restore') {
+            <tracker-tag-line
+              [color]="option.tag.color"
+              [name]="'fields.tags.restore' | translate: { name: option.tag.name }"
+              [note]="'fields.tags.archived' | translate" />
+          }
+          @case ('existing') {
+            <tracker-tag-line
+              [color]="option.tag.color"
+              [name]="option.tag.name"
+              [note]="
+                usesOf(option.tag) === null
+                  ? ''
+                  : ('tags.uses' | translate: { count: usesOf(option.tag) })
+              " />
+          }
+        }
       </mat-option>
     }
   </mat-autocomplete>

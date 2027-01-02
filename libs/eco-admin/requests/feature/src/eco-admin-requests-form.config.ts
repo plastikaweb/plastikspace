@@ -42,21 +42,6 @@ export function ecoAdminDayOfDate(date: Date | null | undefined): string | null 
 }
 
 /**
- * The datepicker value of a day: its local midnight.
- * @param {string | null} day The day as `YYYY-MM-DD`, or null.
- * @returns {Date | null} The date, or null.
- */
-export function ecoAdminDateOfDay(day: string | null): Date | null {
-  if (!day) {
-    return null;
-  }
-
-  const [year, month, dayOfMonth] = day.split('-').map(Number);
-
-  return new Date(year, month - 1, dayOfMonth);
-}
-
-/**
  * The search of the filter bar, by name or email.
  * A field with no button that answers as one types (`Vista Sol·licituds`: placeholder «Cerca nom o
  * correu», name «Cerca per nom o correu», shown as its label).

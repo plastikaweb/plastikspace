@@ -5,7 +5,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import { axe } from 'vitest-axe';
 
-import { createExpense, createExpensesStore, TODAY } from '../expenses/expenses-screen-driver';
+import { createExpense, TODAY } from '../testing/records';
+import { createExpensesStore } from '../testing/store-stand-ins';
 import { TRACKER_NAV } from '../shell/tracker-nav';
 import { TrackerMoreComponent } from './tracker-more.component';
 

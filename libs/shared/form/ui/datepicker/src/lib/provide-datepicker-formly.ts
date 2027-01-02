@@ -8,9 +8,13 @@ import type { Locale } from 'date-fns';
 
 import { CalendarHeaderComponent } from './calendar-header.component';
 import { TranslatedDatepickerIntl } from './datepicker-intl.service';
+import { NamedDatepickerTypeComponent } from './named-datepicker-type.component';
 
-/** Adds our header to the calendar of every field; a field can still set its own. */
-const CALENDAR_HEADER: ConfigOption = {
+/**
+ * Adds our header to the calendar of every field, which can still set its own, and the field whose
+ * button says which date it is for.
+ */
+const CALENDAR_TYPES: ConfigOption = {
   types: [
     {
       name: 'datepicker',
@@ -18,11 +22,18 @@ const CALENDAR_HEADER: ConfigOption = {
         props: { datepickerOptions: { calendarHeaderComponent: CalendarHeaderComponent } },
       },
     },
+    {
+      name: 'named-datepicker',
+      extends: 'datepicker',
+      component: NamedDatepickerTypeComponent,
+    },
   ],
 };
 
 /**
- * Provides the `datepicker` Formly field type, on date-fns.
+ * Provides the `datepicker` and `named-datepicker` Formly field types, on date-fns.
+ *
+ * The second one is for a form with more than one date.
  *
  * Add it next to a Formly core provider with `withFormlyFormField()`, the wrapper of the field. The
  * buttons of the calendar are named with the `common.datepicker` keys of the application.
@@ -32,7 +43,7 @@ const CALENDAR_HEADER: ConfigOption = {
 export function provideDatepickerFormly(locale: Locale): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: FORMLY_CONFIG, multi: true, useValue: withFormlyFieldDatepicker() },
-    { provide: FORMLY_CONFIG, multi: true, useValue: CALENDAR_HEADER },
+    { provide: FORMLY_CONFIG, multi: true, useValue: CALENDAR_TYPES },
     provideDateFnsAdapter(),
     { provide: MAT_DATE_LOCALE, useValue: locale },
     { provide: MatDatepickerIntl, useClass: TranslatedDatepickerIntl },

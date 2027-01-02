@@ -39,6 +39,7 @@ import { environment } from '../environments/environment';
 import { TRACKER_APP_NAME } from './app-name';
 import { appRoutes } from './app.routes';
 import { openLoadError } from './load-error/load-error';
+import { skipSamePathTransition } from './skip-same-path-transition';
 import { TrackerTitleStrategy } from './tracker-title.strategy';
 
 registerLocaleData(localeCa);
@@ -54,7 +55,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(
       appRoutes,
-      withViewTransitions({ skipInitialTransition: true }),
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated: skipSamePathTransition,
+      }),
       withAutoCleanupInjectors(),
       withRouterConfig({ onSameUrlNavigation: 'reload' }),
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'top' }),

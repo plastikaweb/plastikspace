@@ -1,0 +1,31 @@
+/* It fades while the screen makes room for it, or takes it back. */
+:host {
+  /* One that opens while the last one leaves takes its place. */
+  grid-area: 1 / 1;
+  /* Its own, so that its content does not move while the room grows. */
+  width: var(--filters-width);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: filters-in var(--duration-medium) var(--easing-standard);
+  }
+}
+
+:host(.leaving) {
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: filters-out var(--duration-medium) var(--easing-standard) forwards;
+  }
+}
+
+@keyframes filters-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes filters-out {
+  to {
+    opacity: 0;
+  }
+}

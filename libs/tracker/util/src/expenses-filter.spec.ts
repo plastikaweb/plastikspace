@@ -1,9 +1,12 @@
 import { convertToParamMap, Params } from '@angular/router';
 
 import {
+  filterCount,
   filterFromParams,
   filterQuery,
   filterToParams,
+  isSameFilter,
+  onlyPeriod,
   TRACKER_MAX_FILTER_TAGS,
   TrackerExpensesFilter,
 } from './expenses-filter';
@@ -166,5 +169,50 @@ it('asks the store for the days of the period and for the rest of the filter', (
     tags: [FOOD],
     tagsMode: 'any',
     withoutTags: [],
+  });
+});
+
+describe('how many filters there are', () => {
+  it.each<[Params, number]>([
+    [{ year: '2026' }, 0],
+    [{ tags: `${FOOD},${HOME}`, withoutTags: TRIP }, 3],
+    [{ min: '1000' }, 1],
+    [{ max: '0' }, 1],
+    // Both ends are one filter, as they are read and removed together.
+    [{ min: '1000', max: '2500', tags: FOOD }, 2],
+  ])('in %o', (params, count) => {
+    expect(filterCount(read(params))).toBe(count);
+  });
+});
+
+it('keeps only the period when the filters are removed', () => {
+  const filter = read({ year: '2025', tags: `${FOOD},${HOME}`, tagsMode: 'all', min: '5' });
+
+  expect(filterToParams(onlyPeriod(filter.period), TODAY)).toEqual({ year: '2025' });
+});
+
+describe('whether two filters are the same', () => {
+  const all = {
+    year: '2025',
+    tags: `${FOOD},${HOME}`,
+    tagsMode: 'all',
+    withoutTags: TRIP,
+    min: '5',
+    max: '9',
+  };
+
+  it('is true for two readings of an address', () => {
+    expect(isSameFilter(read(all), read(all))).toBe(true);
+  });
+
+  it.each<Params>([
+    { year: '2026' },
+    { tags: FOOD },
+    { tagsMode: 'any' },
+    { withoutTags: '' },
+    { min: '6' },
+    { max: '8' },
+  ])('is false with %o', change => {
+    expect(isSameFilter(read(all), read({ ...all, ...change }))).toBe(false);
   });
 });

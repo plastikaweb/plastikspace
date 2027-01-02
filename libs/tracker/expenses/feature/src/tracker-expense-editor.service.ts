@@ -10,14 +10,18 @@ import {
 } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import {
   UNDO_SNACK_BAR_DURATION,
   UndoSnackBarComponent,
 } from '@plastik/shared/notification/ui/mat-snackbar';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
-import { TrackerExpense } from '@plastik/tracker/entities';
-import { trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
+import { TRACKER_URLS, TrackerExpense } from '@plastik/tracker/entities';
+import {
+  isInTrackerExpensesQuery,
+  trackerExpensesStore,
+} from '@plastik/tracker/expenses/data-access';
 import { trackerTagsStore } from '@plastik/tracker/tags/data-access';
 import { isPlannedExpense, TrackerSheetHistoryService } from '@plastik/tracker/util';
 import { firstValueFrom, Subject } from 'rxjs';
@@ -44,6 +48,7 @@ export class TrackerExpenseEditorService {
   readonly #session = inject(trackerSessionStore);
   readonly #writer = inject(TrackerExpenseWriterService);
   readonly #history = inject(TrackerSheetHistoryService);
+  readonly #router = inject(Router);
   readonly #locale = inject(LOCALE_ID);
   readonly #changed$ = new Subject<TrackerExpense['id']>();
   /**
@@ -183,8 +188,9 @@ export class TrackerExpenseEditorService {
     const isPlanned = isPlannedExpense(saved, this.#expenses.today());
     const added = isPlanned ? 'planned' : 'added';
     const isElsewhere = this.#isOutOfList(saved.date);
+    const unseen = isElsewhere ? 'Elsewhere' : this.#isFilteredOut(saved) ? 'Hidden' : '';
     const notice = this.#notify(
-      `expenses.notice.${saved.previous ? 'edited' : added}${isElsewhere ? 'Elsewhere' : ''}`,
+      `expenses.notice.${saved.previous ? 'edited' : added}${unseen}`,
       () => void this.#undo(saved)
     );
 
@@ -203,6 +209,23 @@ export class TrackerExpenseEditorService {
     const { from = null, to = null } = untracked(this.#expenses.query) ?? {};
 
     return (from !== null && date < from) || (to !== null && date > to);
+  }
+
+  /**
+   * Whether the filters of the list on screen leave an expense out. From another screen they are not in
+   * sight, and the notice does not speak of them.
+   * @param {TrackerSavedExpense} saved The expense.
+   * @returns {boolean} False when no list was read.
+   */
+  #isFilteredOut(saved: TrackerSavedExpense): boolean {
+    const query = untracked(this.#expenses.query);
+    const [path] = this.#router.url.split(/[?#]/);
+
+    return (
+      path === TRACKER_URLS.expenses &&
+      query !== null &&
+      !isInTrackerExpensesQuery({ ...saved, deletedAt: '' }, query)
+    );
   }
 
   /**

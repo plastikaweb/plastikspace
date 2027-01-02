@@ -54,4 +54,25 @@ describe('countExpenses', () => {
 
     await expect(list).resolves.toHaveLength(1);
   });
+
+  it('cancels the count in flight of the same place, and not the one of another', async () => {
+    hold();
+    const service = TestBed.inject(TrackerExpensesService);
+    const count = (requestKey: string): AbortSignal | null | undefined => {
+      service.countExpenses(DECEMBER, requestKey).subscribe({ error: () => undefined });
+
+      return request.mock.lastCall?.[1]?.signal;
+    };
+    const first = count('one');
+
+    hold();
+    count('other');
+
+    expect(first?.aborted).toBe(false);
+
+    hold();
+    count('one');
+
+    expect(first?.aborted).toBe(true);
+  });
 });

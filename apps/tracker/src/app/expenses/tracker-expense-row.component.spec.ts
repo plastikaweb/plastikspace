@@ -3,7 +3,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { TrackerExpense } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
-import { createExpense, createTag, textOf } from './expenses-screen-driver';
+import { createExpense, createTag } from '../testing/records';
+import { textOf } from '../testing/text-of';
 import { TrackerExpenseRowComponent } from './tracker-expense-row.component';
 
 describe('the row of an expense', () => {

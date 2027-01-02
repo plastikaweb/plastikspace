@@ -1,12 +1,9 @@
 import { TRACKER_URLS } from '@plastik/tracker/entities';
 import { axe } from 'vitest-axe';
 
-import {
-  createExpense,
-  ExpensesScreenDriver,
-  openExpensesScreen,
-  textOf,
-} from './expenses-screen-driver';
+import { createExpense } from '../testing/records';
+import { ExpensesScreenDriver, openExpensesScreen } from './expenses-screen-driver';
+import { textOf } from '../testing/text-of';
 
 const PREVIOUS = 'expenses.list.previous';
 const NEXT = 'expenses.list.next';
@@ -241,7 +238,7 @@ describe('the screen of the expenses', () => {
 
   describe('the average', () => {
     const meta = ({ main }: ExpensesScreenDriver): string =>
-      textOf(main.querySelector('.deck p') as Element);
+      textOf(main.querySelector('tracker-expenses-total p') as Element);
 
     it.each([
       // 615 € in 28 days, and the planned ones do not count.
@@ -267,7 +264,9 @@ describe('the screen of the expenses', () => {
       const screen = await openExpensesScreen({ expenses: [LUNCH, BREAD, RENT] });
 
       expect(screen.rows()).toEqual(['lunch', 'bread', 'rent']);
-      expect(textOf(screen.main.querySelector('.deck') as Element)).toContain('615,00');
+      expect(textOf(screen.main.querySelector('tracker-expenses-total') as Element)).toContain(
+        '615,00'
+      );
       expect([...screen.main.querySelectorAll('tracker-expense-days h3')].map(textOf)).toEqual([
         expect.stringMatching(/^expenses\.day\.today 28 des\. 15,00\s€$/),
         'Dimarts 1 des.',
@@ -291,7 +290,9 @@ describe('the screen of the expenses', () => {
       const block = screen.main.querySelector('#tracker-planned') as HTMLElement;
 
       expect(screen.rows()).toEqual(['gift', 'trip', 'lunch', 'bread', 'rent']);
-      expect(textOf(screen.main.querySelector('.deck') as Element)).toContain('615,00');
+      expect(textOf(screen.main.querySelector('tracker-expenses-total') as Element)).toContain(
+        '615,00'
+      );
       expect(textOf(fold(screen))).toContain('110,00');
       expect(fold(screen).getAttribute('aria-expanded')).toBe('false');
       expect(block.hasAttribute('inert')).toBe(true);

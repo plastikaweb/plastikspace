@@ -1,5 +1,6 @@
 import type { BrowserContext, Request, Route } from '@playwright/test';
 import { authToken as tokenOf } from '@plastik/shared/util/a11y-audit';
+import { type FilteredRecord, readFilter } from './record-filter';
 import { RESET_LINK, TAG_TOTALS, TAGS, USER } from './records';
 
 /** A request as the answers name it: the method and the path after `/api/collections/`. */
@@ -68,17 +69,15 @@ export class TrackerServer {
   }
 
   /**
-   * Makes a collection list these records, the ones of the days asked for when they have a date.
+   * Makes a collection list these records, the ones that pass the filter of each request.
    * @param { string } collection - The collection.
-   * @param { { date?: string }[] } items - The records.
+   * @param { FilteredRecord[] } items - The records.
    */
-  list(collection: string, items: { date?: string }[]): void {
+  list(collection: string, items: FilteredRecord[]): void {
     this.#answers.set(`GET ${collection}/records`, request => {
       const filter = new URL(request.url()).searchParams.get('filter') ?? '';
-      const from = /date >= "([\d-]+)"/.exec(filter)?.[1] ?? '';
-      const to = /date <= "([\d-]+)"/.exec(filter)?.[1] ?? '9999';
 
-      return listOf(items.filter(({ date }) => !date || (date >= from && date <= to)));
+      return listOf(items.filter(readFilter(filter)));
     });
   }
 

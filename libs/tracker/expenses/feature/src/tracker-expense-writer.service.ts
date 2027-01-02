@@ -12,10 +12,11 @@ import {
   TrackerExpenseReadyModel,
 } from './tracker-expense-draft';
 
+/** What says whether an expense is in a list. */
+type ListedFields = Readonly<Pick<TrackerExpense, 'id' | 'date' | 'amountCents' | 'tags'>>;
+
 /** An expense that was saved, with what it takes to undo it. */
-export interface TrackerSavedExpense {
-  readonly id: TrackerExpense['id'];
-  readonly date: TrackerExpense['date'];
+export interface TrackerSavedExpense extends ListedFields {
   /** What the changed fields had. Null when the expense is new. */
   readonly previous: Partial<TrackerExpenseFields> | null;
   /** The tags written for it. */
@@ -120,17 +121,26 @@ export class TrackerExpenseWriterService {
     if (kind !== 'edit' || !source) {
       const created = await this.#expenses.create({ ...fields, importBatch: '', deletedAt: '' });
 
-      return created && { id: created.id, date: created.date, previous: null };
+      return created && { ...listedFields(created), previous: null };
     }
 
     const { changes, previous } = changesOf(source, fields);
     const isSame = Object.keys(changes).length === 0;
     const updated = isSame ? source : await this.#expenses.update(source.id, changes);
 
-    return updated && { id: updated.id, date: updated.date, previous };
+    return updated && { ...listedFields(updated), previous };
   }
 
   #userId(): string | null {
     return untracked(() => this.#session.user()?.id ?? null);
   }
+}
+
+/**
+ * Keeps of an expense what says whether it is in a list.
+ * @param {TrackerExpense} expense The expense.
+ * @returns {ListedFields} Those fields.
+ */
+function listedFields({ id, date, amountCents, tags }: TrackerExpense): ListedFields {
+  return { id, date, amountCents, tags };
 }

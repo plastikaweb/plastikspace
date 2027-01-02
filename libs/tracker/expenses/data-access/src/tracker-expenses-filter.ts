@@ -74,12 +74,17 @@ export function trackerExpensesFilter(
 
 /**
  * Whether an expense is one of a query, as `trackerExpensesFilter` asks it to the server.
- * @param {TrackerExpense} expense The expense.
+ * @param {Pick<TrackerExpense, 'date' | 'amountCents' | 'deletedAt' | 'tags'>} expense The expense.
  * @param {TrackerExpensesQuery} query The query.
  * @returns {boolean} False for what is in the bin.
  */
 export function isInTrackerExpensesQuery(
-  { date, amountCents, deletedAt, tags: ownTags }: TrackerExpense,
+  {
+    date,
+    amountCents,
+    deletedAt,
+    tags: ownTags,
+  }: Pick<TrackerExpense, 'date' | 'amountCents' | 'deletedAt' | 'tags'>,
   { from, to, minCents, maxCents, tags, tagsMode, withoutTags }: TrackerExpensesQuery
 ): boolean {
   const cents = Math.abs(amountCents);

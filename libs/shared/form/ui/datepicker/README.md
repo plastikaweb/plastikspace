@@ -13,6 +13,9 @@ providers: [provideFormlyCore([withFormlyFormField()]), provideDatepickerFormly(
 
 - The value of the field is a `Date`. `locale` says how it is written and read, and does not follow the
   language of the interface.
+- `type: 'named-datepicker'` is the same field for a form with more than one date: its button says which
+  one it opens («Obre el calendari: Des de»), so that a screen reader can tell them apart. Of the
+  `datepickerOptions` it reads `min`, `max` and `dateChange`.
 - Material names the buttons in English only. The application needs these keys under `common.datepicker`:
   `calendar`, `open`, `close`, `previousMonth`, `nextMonth`, `previousYear`, `nextYear`,
   `previousYears`, `nextYears`, `chooseDate` and `chooseMonthAndYear`.

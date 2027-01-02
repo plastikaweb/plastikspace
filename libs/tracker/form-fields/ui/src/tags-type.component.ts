@@ -27,8 +27,8 @@ import { TrackerTag } from '@plastik/tracker/entities';
 import { TrackerTagChipComponent } from '@plastik/tracker/ui';
 import {
   cleanTagName,
+  focusNear,
   MAX_TAG_NAME_LENGTH,
-  tagColor,
   tagNameKey,
   TagOption,
   tagOptions,
@@ -37,6 +37,7 @@ import {
 import { TrackerFieldType } from './field-type';
 import { registerTagSettler, setHalfTypedTag } from './half-typed-tag';
 import { TrackerRequiredInputDirective } from './required-input.directive';
+import { TrackerTagLineComponent } from './tag-line.component';
 import { TrackerTagValue } from './tracker-tag-value';
 
 /** The most tags proposed under the field. */
@@ -81,6 +82,7 @@ interface Announcement {
     ReactiveFormsModule,
     TrackerRequiredInputDirective,
     TrackerTagChipComponent,
+    TrackerTagLineComponent,
     TranslatePipe,
   ],
   templateUrl: './tags-type.component.html',
@@ -98,7 +100,6 @@ export class TrackerTagsTypeComponent extends TrackerFieldType<TrackerTagsProps>
   private readonly proposalButtons = viewChildren<ElementRef<HTMLButtonElement>>('proposalButton');
 
   protected readonly maxLength = MAX_TAG_NAME_LENGTH;
-  protected readonly colorOf = tagColor;
   /** The text of the search. Material also puts the option in it for an instant when one is picked. */
   protected readonly typed = new FormControl<string | TagOption>('', { nonNullable: true });
   readonly #typedText = signal('');
@@ -400,12 +401,8 @@ export class TrackerTagsTypeComponent extends TrackerFieldType<TrackerTagsProps>
    * @returns {void}
    */
   #focusAfterRender(buttons: Signal<readonly ElementRef<HTMLElement>[]>, index: number): void {
-    afterNextRender(
-      () =>
-        (buttons()[index] ?? buttons().at(-1) ?? this.search()).nativeElement.focus({
-          preventScroll: true,
-        }),
-      { injector: this.#injector }
-    );
+    afterNextRender(() => focusNear(buttons(), index, this.search()), {
+      injector: this.#injector,
+    });
   }
 }
