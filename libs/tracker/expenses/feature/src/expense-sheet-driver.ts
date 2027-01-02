@@ -4,12 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
-import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
-import {
-  TrackerExpenseInput,
-  TrackerExpensesQuery,
-  trackerExpensesStore,
-} from '@plastik/tracker/expenses/data-access';
+import { TrackerExpense, TrackerExpensesQuery, TrackerTag } from '@plastik/tracker/entities';
+import { TrackerExpenseInput, trackerExpensesStore } from '@plastik/tracker/expenses/data-access';
 import {
   TrackerObtainedTag,
   TrackerTagChanges,

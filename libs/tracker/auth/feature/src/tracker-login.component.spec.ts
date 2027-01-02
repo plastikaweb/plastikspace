@@ -45,7 +45,7 @@ describe('TrackerLoginComponent', () => {
       screen = await openAuthScreen(
         routes,
         session,
-        `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(`${TRACKER_URLS.expenses}?mes=3`)}`
+        `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(`${TRACKER_URLS.expenses}?month=2026-03`)}`
       );
     });
 
@@ -90,7 +90,7 @@ describe('TrackerLoginComponent', () => {
       await signIn();
 
       expect(session.signIn).toHaveBeenCalledWith('demo@example.test', LONG_PASSWORD);
-      expect(TestBed.inject(Router).url).toBe(`${TRACKER_URLS.expenses}?mes=3`);
+      expect(TestBed.inject(Router).url).toBe(`${TRACKER_URLS.expenses}?month=2026-03`);
     });
 
     // An email field already trims what is typed, so the facade is asked directly.

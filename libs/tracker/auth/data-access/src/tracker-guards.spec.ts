@@ -74,8 +74,8 @@ describe('tracker session guards', () => {
   });
 
   it('keeps the address a visitor asked for', async () => {
-    expect(await open(`${TRACKER_URLS.expenses}?mes=2026-12`)).toBe(
-      `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(`${TRACKER_URLS.expenses}?mes=2026-12`)}`
+    expect(await open(`${TRACKER_URLS.expenses}?month=2026-12`)).toBe(
+      `${TRACKER_URLS.login}?returnUrl=${encodeURIComponent(`${TRACKER_URLS.expenses}?month=2026-12`)}`
     );
   });
 

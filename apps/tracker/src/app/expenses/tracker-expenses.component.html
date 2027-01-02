@@ -1,23 +1,56 @@
+@let periodName = title().key | translate: title().params;
+
 <p class="sr-only" role="status">
   @if (statusKey(); as key) {
-    {{ key | translate: { month: title(), count: spentCount(), planned: plannedCount() } }}
+    {{ key | translate: { period: periodName, count: spentCount(), planned: plannedCount() } }}
   }
 </p>
 
 <div class="mb-4 flex items-center gap-2">
-  <h2 class="text-title-large leading-title-large min-w-0 flex-1 font-bold">{{ title() }}</h2>
+  <h2 class="min-w-0 flex-1">
+    <button
+      class="rounded-small text-title-large leading-title-large relative -ml-2 flex min-h-11 max-w-full cursor-pointer items-center gap-1 px-2 text-left font-bold before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-current/8 active:before:bg-current/14"
+      type="button"
+      [matMenuTriggerFor]="periods">
+      <span class="min-w-0">
+        <span class="sr-only">{{ 'expenses.period.label' | translate }}: </span>{{ periodName }}
+      </span>
+      <mat-icon aria-hidden="true" class="shrink-0">keyboard_arrow_down</mat-icon>
+    </button>
+  </h2>
+  <mat-menu #periods="matMenu" [aria-label]="'expenses.period.label' | translate">
+    @for (choice of periodChoices(); track choice.key) {
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        type="button"
+        [attr.aria-checked]="choice.isChosen"
+        (click)="showPeriod(choice.period)">
+        <span class="flex items-center gap-4">
+          <span class="flex-1" [class.font-bold]="choice.isChosen">{{
+            choice.key | translate
+          }}</span>
+          <mat-icon aria-hidden="true" class="m-0!" [class.invisible]="!choice.isChosen">
+            check
+          </mat-icon>
+        </span>
+      </button>
+    }
+  </mat-menu>
   <button
     matIconButton
     type="button"
     [attr.aria-label]="'expenses.list.previous' | translate"
-    (click)="goTo(-1)">
+    [disabled]="!canMove()"
+    (click)="move(-1)">
     <mat-icon aria-hidden="true">chevron_left</mat-icon>
   </button>
   <button
     matIconButton
     type="button"
     [attr.aria-label]="'expenses.list.next' | translate"
-    (click)="goTo(1)">
+    [disabled]="!canMove()"
+    (click)="move(1)">
     <mat-icon aria-hidden="true">chevron_right</mat-icon>
   </button>
 </div>
@@ -88,6 +121,13 @@
           {{ 'expenses.list.plannedCount' | translate: { count: plannedCount() } }}
         } @else {
           {{ 'expenses.list.count' | translate: { count: spentCount() } }}
+        }
+        @if (average(); as mean) {
+          <span aria-hidden="true">{{ ' · ' }}</span><span class="sr-only">, </span>
+          {{
+            (mean.per === 'month' ? 'expenses.list.averageMonth' : 'expenses.list.averageDay')
+              | translate: { amount: formatCents(mean.cents), count: mean.count }
+          }}
         }
       </p>
     </div>
@@ -162,6 +202,7 @@
             <tracker-expense-days
               class="pt-3 pb-2"
               [days]="plannedDays()"
+              [hasYear]="hasMonths()"
               [headingLevel]="4"
               [today]="today()"
               (opened)="open($event)" />
@@ -170,6 +211,24 @@
       </div>
     }
 
-    <tracker-expense-days [days]="spentDays()" [today]="today()" (opened)="open($event)" />
+    @if (hasMonths()) {
+      @for (month of spentMonths(); track month.month) {
+        <h3
+          class="text-title-large leading-title-large flex items-baseline gap-3 px-1.5 pt-2 pb-4 font-bold">
+          <span class="min-w-0">{{ month.title }}</span>
+          <span class="amount-medium ml-auto whitespace-nowrap tabular-nums">
+            {{ formatCents(month.totalCents) }}
+          </span>
+        </h3>
+        <tracker-expense-days
+          class="pb-10 last:pb-0"
+          [days]="month.days"
+          [headingLevel]="4"
+          [today]="today()"
+          (opened)="open($event)" />
+      }
+    } @else {
+      <tracker-expense-days [days]="spentDays()" [today]="today()" (opened)="open($event)" />
+    }
   }
 }

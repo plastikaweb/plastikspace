@@ -66,4 +66,7 @@
       }
     </span>
   }
+
+  <!-- In a period of several months, two rows can say the same but for their day. -->
+  <span class="sr-only">, {{ expense().date | date: 'longDate' }}</span>
 </button>

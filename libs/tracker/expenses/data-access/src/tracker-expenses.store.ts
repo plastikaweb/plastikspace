@@ -7,14 +7,14 @@ import {
 import { computed, effect, inject, isDevMode, untracked } from '@angular/core';
 import { signalStore, withComputed, withHooks, withMethods, withProps } from '@ngrx/signals';
 import { trackerSessionStore } from '@plastik/tracker/auth/data-access';
-import { TrackerExpense } from '@plastik/tracker/entities';
+import { TrackerExpense, TrackerExpensesQuery } from '@plastik/tracker/entities';
 import { isPlannedExpense, totalExpenseCents } from '@plastik/tracker/util';
 import { firstValueFrom, from, Observable } from 'rxjs';
 
 import { currentDay } from './current-day';
 import { deleteExpenses } from './delete-expenses';
 import { isExpiredInBin, withBinnedExpense } from './tracker-expenses-bin';
-import { normalizedQuery, TrackerExpensesQuery, withSavedExpense } from './tracker-expenses-filter';
+import { normalizedQuery, withSavedExpense } from './tracker-expenses-filter';
 import { TrackerExpensesService } from './tracker-expenses.service';
 import {
   initialList,

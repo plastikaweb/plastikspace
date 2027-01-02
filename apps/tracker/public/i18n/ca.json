@@ -68,13 +68,27 @@
     "loading": "S''està obrint la pantalla."
   },
   "expenses": {
+    "period": {
+      "label": "Període",
+      "thisMonth": "Aquest mes",
+      "lastMonth": "Mes passat",
+      "last12Months": "Últims 12 mesos",
+      "thisYear": "Aquest any",
+      "all": "Tot l''historial",
+      "year": "Any {year}",
+      "dates": "{dates}",
+      "since": "{article, select, elided {Des de l''} other {Des del }}{dates}",
+      "until": "{article, select, elided {Fins a l''} other {Fins al }}{dates}"
+    },
     "list": {
       "loading": "S''estan carregant les despeses.",
-      "loaded": "{month}: {count, plural, =0 {cap despesa} one {# despesa} other {# despeses}}{planned, plural, =0 {} one { i # prevista} other { i # previstes}}.",
+      "loaded": "{period}: {count, plural, =0 {cap despesa} one {# despesa} other {# despeses}}{planned, plural, =0 {} one { i # prevista} other { i # previstes}}.",
       "previous": "Període anterior",
       "next": "Període següent",
       "total": "Has gastat",
       "count": "{count, plural, =0 {Cap despesa} one {# despesa} other {# despeses}}",
+      "averageMonth": "{amount} al mes de mitjana, en {count, plural, one {# mes complet} other {# mesos complets}}",
+      "averageDay": "{amount} al dia de mitjana",
       "plannedCount": "{count, plural, one {# prevista} other {# previstes}}",
       "plannedNote": "{count, plural, one {no suma encara} other {no sumen encara}}",
       "planned": "Previst",

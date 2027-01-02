@@ -1,6 +1,6 @@
 # @plastik/tracker/entities
 
-`@plastik/tracker/entities` (`scope:tracker`, `type:entity`): the types of what plastikTracker keeps in its PocketBase, and the addresses of its screens.
+`@plastik/tracker/entities` (`scope:tracker`, `type:entity`): the types of what plastikTracker keeps in its PocketBase and of what it asks for, and the addresses of its screens.
 
 Besides types and addresses, it has only three lists: the payment methods, and the colors and icons of a tag.
 
@@ -8,6 +8,7 @@ Besides types and addresses, it has only three lists: the payment methods, and t
 | ------------------------------------------- | --------------------------------------------------------------------------------- |
 | `TrackerExpense`                            | A record of `expenses`: whole cents, and a day as `YYYY-MM-DD`                    |
 | `TrackerVatLine`                            | The part of an expense that carries one VAT rate, in hundredths of a point        |
+| `TrackerExpensesQuery`, `TrackerTagsMode`   | Which expenses to read: the days, the amounts and the tags                        |
 | `TrackerPaymentMethod`                      | One of `TRACKER_PAYMENT_METHODS`, the values that the collection accepts          |
 | `TrackerTag`                                | A record of `tags`                                                                |
 | `TrackerTagColor`, `TrackerTagIcon`         | One of `TRACKER_TAG_COLORS` or `TRACKER_TAG_ICONS`: what the application offers   |

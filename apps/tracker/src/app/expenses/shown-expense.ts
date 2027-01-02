@@ -1,6 +1,7 @@
-import { Params, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { monthOf } from '@plastik/shared/calendar-day';
 import { TRACKER_URLS, TrackerExpense } from '@plastik/tracker/entities';
+import { periodToParams } from '@plastik/tracker/util';
 
 /** What goes with the navigation, and is not in the address: opened again, it shows nothing. */
 interface ShownExpenseInfo {
@@ -8,17 +9,7 @@ interface ShownExpenseInfo {
 }
 
 /**
- * What the address of «Despeses» needs to open a month.
- * @param {string} month The month, as `YYYY-MM`.
- * @param {string} today Today, as `YYYY-MM-DD`.
- * @returns {Params} No month for the one of today, which opens without asking.
- */
-export function monthParams(month: string, today: string): Params {
-  return { mes: month === monthOf(today) ? null : month };
-}
-
-/**
- * Opens «Despeses» in the month of an expense, with the focus on it.
+ * Opens «Despeses» in the month of an expense, with no filter that could hide it and the focus on it.
  * @param {Router} router The router.
  * @param {Pick<TrackerExpense, 'id' | 'date'>} expense The expense.
  * @param {string} today Today, as `YYYY-MM-DD`.
@@ -30,7 +21,7 @@ export function showExpense(
   today: string
 ): Promise<boolean> {
   return router.navigate([TRACKER_URLS.expenses], {
-    queryParams: monthParams(monthOf(date), today),
+    queryParams: periodToParams({ kind: 'month', month: monthOf(date) }, today),
     // eslint-disable-next-line id-denylist -- The router gives this option its name.
     info: { shownExpenseId: id } satisfies ShownExpenseInfo,
   });

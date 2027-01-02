@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { POCKETBASE_INSTANCE } from '@plastik/core/api-pocketbase';
 import { providePocketBaseEnv } from '@plastik/core/environments';
 import { trackerSessionStore, TrackerSessionUser } from '@plastik/tracker/auth/data-access';
+import { TrackerExpensesQuery } from '@plastik/tracker/entities';
 import PocketBase, { BaseAuthStore } from 'pocketbase';
 import type { Mock } from 'vitest';
 
-import { TrackerExpensesQuery } from './tracker-expenses-filter';
 import { TrackerExpenseInput } from './tracker-expenses.store';
 
 export const DECEMBER: TrackerExpensesQuery = {

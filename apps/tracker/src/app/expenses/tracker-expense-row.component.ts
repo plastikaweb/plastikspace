@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -19,7 +20,7 @@ const REFUND_NAME = 'Devolució';
  */
 @Component({
   selector: 'tracker-expense-row',
-  imports: [MatIcon, TrackerExpenseTileComponent, TrackerTagLineComponent, TranslatePipe],
+  imports: [DatePipe, MatIcon, TrackerExpenseTileComponent, TrackerTagLineComponent, TranslatePipe],
   templateUrl: './tracker-expense-row.component.html',
   styles: `
     .amount {

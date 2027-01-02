@@ -1,3 +1,4 @@
+import { monthOf } from '@plastik/shared/calendar-day';
 import { TrackerExpense, TrackerTag } from '@plastik/tracker/entities';
 
 /** An expense with what the list needs to paint it. */
@@ -61,6 +62,38 @@ export function groupByDay(expenses: readonly ListedExpense[]): ExpenseDay[] {
     expenses: group,
     totalCents:
       group.length > 1 ? group.reduce((sum, { expense }) => sum + expense.amountCents, 0) : null,
+  }));
+}
+
+/** The days of one month. */
+export interface ExpenseMonth {
+  /** The month, as `YYYY-MM`. */
+  readonly month: string;
+  readonly days: readonly ExpenseDay[];
+  /** What its expenses add up to, in cents. */
+  readonly totalCents: number;
+}
+
+/**
+ * Groups days by month.
+ * @param {readonly ExpenseDay[]} days The days, already sorted.
+ * @returns {ExpenseMonth[]} The months that have any, in the same order.
+ */
+export function groupByMonth(days: readonly ExpenseDay[]): ExpenseMonth[] {
+  const groups = new Map<string, ExpenseDay[]>();
+
+  for (const day of days) {
+    const month = monthOf(day.date);
+
+    groups.set(month, [...(groups.get(month) ?? []), day]);
+  }
+
+  return [...groups].map(([month, group]) => ({
+    month,
+    days: group,
+    totalCents: group
+      .flatMap(({ expenses }) => expenses)
+      .reduce((sum, { expense }) => sum + expense.amountCents, 0),
   }));
 }
 
