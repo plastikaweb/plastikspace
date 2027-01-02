@@ -1,17 +1,9 @@
+import { pocketBaseStatusOf } from '@plastik/core/api-pocketbase';
 import { TrackerExpense } from '@plastik/tracker/entities';
 import { firstValueFrom } from 'rxjs';
 
 import { TrackerBinEmptying } from './tracker-expenses.state';
 import { TrackerExpensesService } from './tracker-expenses.service';
-
-/**
- * Tells whether the server said that a record is not there.
- * @param {unknown} error What the service threw.
- * @returns {boolean} False for anything else, such as no connection.
- */
-function isNotFound(error: unknown): boolean {
-  return ((error ?? {}) as { code?: unknown }).code === 404;
-}
 
 /**
  * Deletes some expenses for good, one at a time. One that fails does not stop the others.
@@ -39,7 +31,7 @@ export async function deleteExpenses(
       await firstValueFrom(service.delete(id));
     } catch (error) {
       // Gone already, from another device: it is what was asked for.
-      if (!isNotFound(error)) {
+      if (pocketBaseStatusOf(error) !== 404) {
         failed++;
         continue;
       }

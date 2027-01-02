@@ -1,3 +1,5 @@
+import { pocketBaseFieldCodesOf, pocketBaseStatusOf } from '@plastik/core/api-pocketbase';
+
 /**
  * How a write to one row of the allowlist ended (revoke, restore, note, delete).
  *
@@ -51,32 +53,8 @@ export interface EcoAdminAllowlistAddProgress {
 export type EcoAdminAllowlistCreateFailure =
   'alreadyListed' | Exclude<EcoAdminAllowlistAddFailure, 'unsent'>;
 
-/**
- * The part of a PocketBase `ClientResponseError` this file reads. Its `response` is the body of the
- * answer, whose `data` holds one entry per refused field, each with a `code`.
- */
-interface PocketBaseFailure {
-  readonly status?: number;
-  readonly response?: Record<string, unknown>;
-}
-
 /** The code PocketBase gives a value that breaks a unique index. */
 const NOT_UNIQUE = 'validation_not_unique';
-
-/**
- * Reads the validation codes of a PocketBase error, by field.
- * @param {PocketBaseFailure | null} failure The error the SDK threw.
- * @returns {Record<string, string>} The code of each refused field.
- */
-function fieldCodesOf(failure: PocketBaseFailure | null): Record<string, string> {
-  const fields = (failure?.response?.['data'] ?? {}) as Record<string, { code?: unknown } | null>;
-
-  return Object.fromEntries(
-    Object.entries(fields)
-      .map(([field, refusal]) => [field, refusal?.code])
-      .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
-  );
-}
 
 /**
  * Says what a failed write to a row of `member_allowlist` means (REQUIREMENTS §5.7).
@@ -89,7 +67,7 @@ function fieldCodesOf(failure: PocketBaseFailure | null): Record<string, string>
  * @returns {EcoAdminAllowlistWriteFailure} What the failure means.
  */
 export function ecoAdminAllowlistWriteFailure(error: unknown): EcoAdminAllowlistWriteFailure {
-  const status = ((error ?? null) as PocketBaseFailure | null)?.status ?? 0;
+  const status = pocketBaseStatusOf(error);
 
   if (status === 404) {
     return 'conflict';
@@ -109,15 +87,14 @@ export function ecoAdminAllowlistWriteFailure(error: unknown): EcoAdminAllowlist
  * @returns {EcoAdminAllowlistCreateFailure} What the failure means.
  */
 export function ecoAdminAllowlistCreateFailure(error: unknown): EcoAdminAllowlistCreateFailure {
-  const failure = (error ?? null) as PocketBaseFailure | null;
-  const status = failure?.status ?? 0;
+  const status = pocketBaseStatusOf(error);
 
   if (status === 429) {
     return 'tooMany';
   }
 
   if (status === 400) {
-    const codes = fieldCodesOf(failure);
+    const codes = pocketBaseFieldCodesOf(error);
 
     if (Object.values(codes).includes(NOT_UNIQUE)) {
       return 'alreadyListed';

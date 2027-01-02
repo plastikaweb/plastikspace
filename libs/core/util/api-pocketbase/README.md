@@ -34,6 +34,7 @@ It implements a set of base classes and utilities to streamline CRUD operations,
 - **Type Safety**: Generic interfaces for fully typed requests and responses.
 - **Automated Caching**: Built-in `shareReplay` caching for read operations.
 - **Error Handling**: Centralized error management via `BaseDataService`.
+- **Failures**: `pocketBaseStatusOf` reads the HTTP status of a failed request, `pocketBaseFieldCodesOf` the code of each field the server refused, and `isAbortedRequest` tells a cancelled request.
 - **Realtime**: Support for PocketBase realtime subscriptions.
 - **Dead sessions**: `pocketBaseFactory` never sends an expired token, closes the session after a 401 to the current one, and signs in without the token of an earlier session.
 

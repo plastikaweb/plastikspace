@@ -10,7 +10,7 @@ A utility library providing text highlighting capabilities for Angular applicati
 ## Features
 
 - **HighlightPipe**: A standalone pipe (`highlight`) that wraps matching search terms in a `<mark>` tag.
-- **Accent Insensitive**: Uses `latinize` utility to match terms regardless of accents (e.g., searching "piz" will match "Pizza").
+- **Accent Insensitive**: Uses the `normalizeText` utility to match terms regardless of accents (e.g., searching "piz" will match "Pizza").
 - **Case Insensitive**: Matches terms regardless of case while preserving the original casing in the output.
 - **Safe HTML**: Returns `SafeHtml` to allow direct binding to `[innerHTML]`.
 
