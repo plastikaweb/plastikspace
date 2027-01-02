@@ -10,7 +10,7 @@ Este documento es la fuente de verdad de las tareas: cuáles existen, qué hace 
 - **El ID no cambia** aunque la tarea cambie de fase. Una tarea descartada se borra de la tabla y se cierra en ClickUp con el motivo.
 - **Un prefijo no se repite en el repositorio**: `yarn tasks:check` falla si dos listas tienen el mismo ID. Por eso las tareas de publicación y copias son PUB y no OPS, que ya usa eco-store.
 - **La fase 1 se programa según el diseño aprobado** en DES-03. Si hay que cambiarlo, se anota antes en [DESIGN-REVIEWS.md](DESIGN-REVIEWS.md).
-  - **Cómo se ve y se comporta cada pantalla:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) (privado). El README de su copia, en la carpeta externa, explica 51 decisiones y qué hay en cada archivo.
+  - **Cómo se ve y se comporta cada pantalla:** [mock funcional](https://claude.ai/artifact/XAqKqMaAe5Mr3uJh3uRUu2) (privado). El README de su copia, en la carpeta externa, explica 61 decisiones y qué hay en cada archivo.
   - **Colores, letra y medidas:** el [sistema de diseño](https://claude.ai/artifact/65jojf2WLxAsT1YS6wtgmV) (privado), con los tokens en `tokens.json` y los estilos de cada pieza en `components/bundle.css`. `tokens.css` está en el mock, en `app/`.
   - **Cálculos y CSV:** `core.js` y `csv.js`, en `app/` del mock, sirven de guía para las pruebas, y `data.js` tiene 366 gastos inventados.
 - **Se trabaja en local.** Publicar la app es una tarea aparte, PUB-03, al final del MVP.
